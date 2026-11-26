@@ -13,10 +13,10 @@
 .dest-actions{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
 .dest-jump{display:flex;flex-wrap:wrap;gap:8px}
 .dest-jump a{padding:8px 14px;border:1px solid var(--ds-line,#dbe1ee);border-radius:999px;background:#fff;color:inherit;text-decoration:none;min-height:40px;display:inline-flex;gap:6px;align-items:center}
-.dest-note{padding:14px 18px;border-left:4px solid #2447e8;background:var(--ds-soft,#f3f6fc);border-radius:8px}
+.dest-note{padding:14px 18px;border-left:4px solid #0b5fd1;background:var(--ds-soft,#f3f6fc);border-radius:8px}
 .dest-areas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .dest-areas a{display:grid;gap:4px;padding:14px 16px;border:1px solid var(--ds-line,#dbe1ee);border-radius:12px;background:#fff;color:inherit;text-decoration:none;min-height:60px}
-.dest-areas a:hover,.dest-areas a:focus-visible{border-color:#2447e8}
+.dest-areas a:hover,.dest-areas a:focus-visible{border-color:#0b5fd1}
 .dest-areas small{color:var(--ds-muted,#5c667b)}
 .dest-areas-compact{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
 .dest-areas-compact a{min-height:44px;padding:10px 14px}
@@ -27,38 +27,38 @@
 
 /* ---- Trang chu tra cuu: bat dau theo nhu cau ---- */
 .hm-page{display:grid;gap:36px}
-.hm-hero{position:relative;color:#fff;background:#142447;overflow:hidden}
+.hm-hero{position:relative;color:#fff;background:#18222e;overflow:hidden}
 .hm-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 58%}
-.hm-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,36,71,.4),rgba(20,36,71,.84))}
+.hm-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,34,46,.4),rgba(24,34,46,.84))}
 .hm-hero-in{position:relative;z-index:1;display:grid;gap:16px;max-width:1480px;margin:auto;padding:clamp(44px,8vw,92px) clamp(18px,4vw,64px) clamp(30px,5vw,54px)}
 body .hm-hero h1{margin:0;color:#fff;font-size:clamp(2rem,5vw,3.3rem);line-height:1.08;letter-spacing:-.03em;max-width:20ch;text-wrap:balance}
-body .hm-hero h1 em{font-style:normal;color:#def69b}
+body .hm-hero h1 em{font-style:normal;color:#cfe0fa}
 body .hm-hero p{color:#e8ecf7;max-width:56ch;margin:0}
-body .hm-hero .eyebrow{color:#def69b;margin:0}
+body .hm-hero .eyebrow{color:#cfe0fa;margin:0}
 .hm-hero .hm-search{background:#fff;border-radius:18px;padding:6px;max-width:680px;box-shadow:0 14px 36px rgba(10,20,50,.3);flex-wrap:nowrap}
 .hm-hero .hm-search .ds-query-row{border:0;box-shadow:none;background:transparent;min-height:50px}
 .hm-hero .hm-search .btn{min-height:50px;border-radius:13px}
 .hm-hero .hm-quick{color:#e8ecf7}
 .hm-hero .hm-quick a{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.42);color:#fff}
-.hm-hero .hm-quick a:hover,.hm-hero .hm-quick a:focus-visible{background:#fff;color:#2447e8;border-color:#fff}
+.hm-hero .hm-quick a:hover,.hm-hero .hm-quick a:focus-visible{background:#fff;color:#0b5fd1;border-color:#fff}
 .hm-search{position:relative;display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
 .hm-search .ds-query-row{flex:1 1 320px;min-height:56px}
 .hm-search .btn{min-height:56px;padding-inline:26px}
 .hm-search .ds-suggestions{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#fff;border:1px solid var(--ds-line,#dbe1ee);border-radius:14px;box-shadow:0 12px 28px rgba(21,33,62,.14);max-height:360px;overflow:auto}
 .hm-quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--ds-muted,#5c667b)}
 .hm-quick a{padding:6px 14px;border:1px solid var(--ds-line,#dbe1ee);border-radius:999px;background:#fff;color:inherit;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
-.hm-quick a:hover,.hm-quick a:focus-visible{border-color:#2447e8;color:#2447e8}
+.hm-quick a:hover,.hm-quick a:focus-visible{border-color:#0b5fd1;color:#0b5fd1}
 .hm-section{display:grid;gap:16px}
 .hm-tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
 .hm-tiles a{display:grid;gap:4px;justify-items:start;align-content:start;padding:18px 16px;border:1px solid var(--ds-line,#dbe1ee);border-radius:16px;background:#fff;color:inherit;text-decoration:none;min-height:132px;transition:border-color .15s,transform .15s}
-.hm-tiles a:hover,.hm-tiles a:focus-visible{border-color:#2447e8;transform:translateY(-2px)}
-.hm-tile-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ds-soft,#f3f6fc);color:#2447e8;margin-bottom:6px}
+.hm-tiles a:hover,.hm-tiles a:focus-visible{border-color:#0b5fd1;transform:translateY(-2px)}
+.hm-tile-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ds-soft,#f3f6fc);color:#0b5fd1;margin-bottom:6px}
 .hm-tiles small{color:var(--ds-muted,#5c667b)}
 .hm-dest-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-body .hm-dest{position:relative;display:flex;align-items:flex-end;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#2447e8,#142447);color:#fff;text-decoration:none}
+body .hm-dest{position:relative;display:flex;align-items:flex-end;aspect-ratio:3/4;border-radius:18px;overflow:hidden;background:linear-gradient(160deg,#0b5fd1,#18222e);color:#fff;text-decoration:none}
 .hm-dest img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
 .hm-dest:hover img,.hm-dest:focus-visible img{transform:scale(1.04)}
-.hm-dest::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(20,36,71,.9))}
+.hm-dest::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(24,34,46,.9))}
 .hm-dest-blank{position:absolute;inset:0;display:grid;place-items:start end;padding:16px;color:rgba(255,255,255,.3)}
 .hm-dest-blank .icon{width:72px;height:72px}
 .hm-dest-copy{position:relative;z-index:1;display:grid;gap:3px;padding:16px}
@@ -70,15 +70,15 @@ body .hm-dest-copy small{color:#e8ecf7}
 
 /* ---- Trang diem den: tab theo nhu cau, danh sach + ban do ---- */
 .dest-hero-compact{padding:0;gap:18px}
-.dest-hero-photo{position:relative;display:flex;align-items:flex-end;min-height:clamp(200px,28vw,300px);border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#2447e8,#142447);color:#fff}
+.dest-hero-photo{position:relative;display:flex;align-items:flex-end;min-height:clamp(200px,28vw,300px);border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#0b5fd1,#18222e);color:#fff}
 .dest-hero-photo>img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;border-radius:0;aspect-ratio:auto}
-.dest-hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,36,71,.1) 25%,rgba(20,36,71,.82))}
+.dest-hero-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,34,46,.1) 25%,rgba(24,34,46,.82))}
 .dest-hero-in{position:relative;z-index:1;padding:clamp(18px,3vw,30px);display:grid;gap:6px}
 body .dest-hero-photo h1{margin:0;color:#fff;font-size:clamp(1.8rem,4.4vw,2.8rem);letter-spacing:-.03em}
 body .dest-hero-photo p{margin:0;color:#e8ecf7;max-width:58ch}
 .dest-fold{border:1px solid var(--ds-line,#dbe1ee);border-radius:14px;padding:4px 18px;background:#fff}
 .dest-fold>summary{display:flex;justify-content:space-between;gap:12px;align-items:center;cursor:pointer;min-height:52px;font-weight:650;list-style:none}
-.dest-fold>summary span{color:#2447e8;font-weight:500;font-size:.9rem}
+.dest-fold>summary span{color:#0b5fd1;font-weight:500;font-size:.9rem}
 .dest-fold>summary::-webkit-details-marker{display:none}
 .dest-fold .qa-box{border:0;box-shadow:none;padding:0 0 14px}
 .dest-hero-compact h1{margin:.1em 0 .2em}
@@ -86,14 +86,14 @@ body .dest-hero-photo p{margin:0;color:#e8ecf7;max-width:58ch}
 .dest-tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--ds-line,#dbe1ee);position:sticky;top:80px;background:var(--bg,#fff);z-index:15;padding-top:6px}
 .dest-tabs a{display:inline-flex;gap:6px;align-items:center;white-space:nowrap;padding:12px 16px;min-height:48px;border-bottom:3px solid transparent;color:inherit;text-decoration:none;font-weight:600}
 .dest-tabs a small{padding:1px 8px;border-radius:999px;background:var(--ds-soft,#f3f6fc);color:var(--ds-muted,#5c667b);font-weight:500}
-.dest-tabs a.active{border-bottom-color:#2447e8;color:#2447e8}
+.dest-tabs a.active{border-bottom-color:#0b5fd1;color:#0b5fd1}
 .dest-tabs a:hover,.dest-tabs a:focus-visible{background:var(--ds-soft,#f3f6fc)}
 .dest-filters{display:grid;gap:10px}
 .dest-chiprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .dest-chiprow>span{color:var(--ds-muted,#5c667b);margin-right:4px}
 .dest-chiprow a{padding:6px 14px;border:1px solid var(--ds-line,#dbe1ee);border-radius:999px;background:#fff;color:inherit;text-decoration:none;min-height:36px;display:inline-flex;gap:6px;align-items:center}
 .dest-chiprow a small{color:var(--ds-muted,#5c667b)}
-.dest-chiprow a.active{background:#2447e8;border-color:#2447e8;color:#fff}
+.dest-chiprow a.active{background:#0b5fd1;border-color:#0b5fd1;color:#fff}
 .dest-chiprow a.active small{color:#dbe4ff}
 .dest-split{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:22px;align-items:start}
 .dest-count{margin:0 0 10px;color:var(--ds-muted,#5c667b)}
@@ -106,12 +106,12 @@ body .dest-hero-photo p{margin:0;color:#e8ecf7;max-width:58ch}
 .dest-legend{display:flex;flex-wrap:wrap;gap:16px}
 .dest-legend span{display:inline-flex;gap:6px;align-items:center}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%}
-.dot-tham-quan{background:#2447e8}.dot-an-uong{background:#d9480f}.dot-luu-tru{background:#2b8a3e}.dot-di-chuyen{background:#7048e8}
+.dot-tham-quan{background:#0b5fd1}.dot-an-uong{background:#d9480f}.dot-luu-tru{background:#2b8a3e}.dot-di-chuyen{background:#7048e8}
 @media(max-width:1000px){.hm-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.hm-dest-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dest-split{grid-template-columns:1fr}.dest-mapwrap{position:static;order:-1}.dest-map{min-height:280px;height:300px}}
 @media(max-width:560px){.hm-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.hm-search .btn{width:100%}.dest-hero-compact img{display:none}}
 
 /* The muc tra cuu khong co anh that: khoi mau theo loai thay vi anh cua noi khac */
-.ds-card-photo .ds-card-blank{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;border-radius:0;display:grid;place-items:center;color:#2447e8;background:#e6ebff}
+.ds-card-photo .ds-card-blank{position:absolute;inset:0;width:auto;height:auto;margin:0;padding:0;border-radius:0;display:grid;place-items:center;color:#0b5fd1;background:#e6ebff}
 .ds-card-photo .ds-card-blank svg{width:44px;height:44px;color:inherit}
 .ds-card-photo .ds-tone-eat{background:#fdebd9;color:#9a4a12}
 .ds-card-photo .ds-tone-stay{background:#e3f1ec;color:#1d6a4f}
@@ -126,11 +126,11 @@ body .dest-hero-photo p{margin:0;color:#e8ecf7;max-width:58ch}
 .pv-steps li.done{background:#f1f8f3;border-color:#b7dfc2}
 .pv-steps small{display:block;color:var(--ds-muted,#5c667b);margin-top:2px}
 .pv-steps a{color:inherit;text-decoration:none}
-.pv-step-no{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:50%;background:#2447e8;color:#fff;font-weight:700}
+.pv-step-no{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:50%;background:#0b5fd1;color:#fff;font-weight:700}
 .pv-steps li.done .pv-step-no{background:#2b8a3e}
 .pv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px;margin-top:18px}
 .pv-card{padding:0;overflow:hidden;display:grid;grid-template-rows:170px auto}
-.pv-card-photo{display:block;background:linear-gradient(135deg,#2447e8,#15213e);color:#fff}
+.pv-card-photo{display:block;background:linear-gradient(135deg,#0b5fd1,#17202b);color:#fff}
 .pv-card-photo img{width:100%;height:170px;object-fit:cover;display:block}
 .pv-card-photo span{display:grid;place-items:center;height:170px;gap:4px;align-content:center}
 .pv-card-body{padding:16px;display:grid;gap:8px}
@@ -148,11 +148,11 @@ body .dest-hero-photo p{margin:0;color:#e8ecf7;max-width:58ch}
 .pv-main{display:grid;gap:18px}
 .pv-fieldset{border:0;padding:0;margin:0;min-width:0}
 .pv-section h2{display:flex;gap:10px;align-items:center;margin:0 0 14px}
-.pv-section h2 span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#2447e8;color:#fff;font-size:.95rem}
+.pv-section h2 span{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0b5fd1;color:#fff;font-size:.95rem}
 .pv-side{position:sticky;top:76px}
 .pv-score{display:grid;gap:8px}
 .pv-score-top{display:flex;gap:10px;align-items:baseline}
-.pv-score-top strong{font-size:2rem;color:#2447e8}
+.pv-score-top strong{font-size:2rem;color:#0b5fd1}
 .pv-score-title{margin:6px 0 0;font-weight:600}
 .pv-missing-list{margin:0;padding-left:18px;color:var(--ds-muted,#5c667b)}
 .pv-ok{color:#2b8a3e;font-weight:600;margin:0}
@@ -172,28 +172,28 @@ body .dest-hero-photo p{margin:0;color:#e8ecf7;max-width:58ch}
 .photo-credit:hover,.photo-credit:focus-visible{opacity:1;text-decoration:underline}
 .entry-photo{margin:0 0 22px;display:grid;gap:6px}
 .entry-photo img{width:100%;max-height:420px;object-fit:cover;border-radius:18px}
-.entry-photo figcaption{font-size:12px;color:var(--ds-muted,#5c667b)}
+.entry-photo figcaption{font-size:13px;color:var(--ds-muted,#5c667b)}
 
 /* Tuyen doc duong */
 .rt-stops{display:grid;gap:8px;margin:10px 0 6px}
 .rt-field{position:relative}
 .rt-row{display:flex;align-items:center;gap:8px;border:1px solid var(--ds-line,#dbe1ee);border-radius:12px;padding:4px 6px 4px 8px;background:#fff}
-.rt-row.active{border-color:#2447e8;box-shadow:0 0 0 3px #2447e81f}
+.rt-row.active{border-color:#0b5fd1;box-shadow:0 0 0 3px #0b5fd11f}
 .rt-row .form-control{border:0;box-shadow:none;padding:8px 4px;min-height:40px;flex:1;min-width:0;background:transparent}
-.rt-tag{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#142447;color:#def69b;flex-shrink:0}
+.rt-tag{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;background:#18222e;color:#cfe0fa;flex-shrink:0}
 .rt-pick,.rt-remove{width:34px;height:34px;border:0;border-radius:9px;background:#f3f6fc;cursor:pointer;flex-shrink:0;font-size:16px;line-height:1}
-.rt-pick:hover,.rt-remove:hover{background:#edf1ff}
+.rt-pick:hover,.rt-remove:hover{background:#eef4fd}
 .rt-suggest{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;background:#fff;border:1px solid var(--ds-line,#dbe1ee);border-radius:12px;box-shadow:0 12px 28px rgba(21,33,62,.16);max-height:280px;overflow:auto;padding:4px}
 .rt-hit{display:grid;gap:1px;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:8px;cursor:pointer}
-.rt-hit:hover,.rt-hit:focus-visible{background:#edf1ff}
+.rt-hit:hover,.rt-hit:focus-visible{background:#eef4fd}
 .rt-hit small{color:var(--ds-muted,#5c667b)}
 .rt-empty{margin:0;padding:8px 10px;font-size:13px;color:var(--ds-muted,#5c667b)}
 .rt-tools{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
 .rt-modes{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
 .rt-modes button{border:1px solid var(--ds-line,#dbe1ee);background:#fff;border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;cursor:pointer}
-.rt-modes button[aria-checked="true"]{background:#142447;border-color:#142447;color:#fff}
+.rt-modes button[aria-checked="true"]{background:#18222e;border-color:#18222e;color:#fff}
 .rt-adv{margin:0 0 12px!important;padding:0!important;border:0!important}
-.rt-adv>summary{cursor:pointer;color:#2447e8;font-weight:600;font-size:14px}
+.rt-adv>summary{cursor:pointer;color:#0b5fd1;font-weight:600;font-size:14px}
 .rt-go{width:100%}
 /* Ket qua tra cuu cuon theo trang (khong cuon long); ban do + bang tuyen dinh ben phai */
 .ds-results-grid > [data-ds-list]{max-height:none!important;overflow:visible!important;padding:0!important}
@@ -207,7 +207,7 @@ body .dest-hero-photo p{margin:0;color:#e8ecf7;max-width:58ch}
 .saved-ds-item a{display:grid;gap:2px;text-decoration:none;color:inherit;min-width:0}
 .saved-ds-item strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .saved-ds-item small{color:var(--muted)}
-.saved-ds-kind{font-size:12px;font-weight:700;color:var(--teal)}
+.saved-ds-kind{font-size:13px;font-weight:700;color:var(--teal)}
 [data-ds-save].saved{color:var(--teal);font-weight:700}
 /* The khong co anh tren dien thoai: dai mau mong thay o trong cao 160px */
 @media(max-width:560px){.ds-card-photo.is-blank{aspect-ratio:auto!important;height:56px;min-height:0}.ds-card-photo.is-blank .ds-card-blank svg{width:24px;height:24px}}

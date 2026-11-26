@@ -62,7 +62,7 @@
     out.innerHTML = h;
     loadLeaflet().then(function () {
       var el = document.getElementById('today-map'); if (!el) return;
-      map = L.map(el, { scrollWheelZoom: false }); if (window.htBaseMap) window.htBaseMap(map); else L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+      map = L.map(el, { scrollWheelZoom: false }); if (window.htBaseMap) window.htBaseMap(map);
       var line = d.line.length ? d.line : pts.map(function (p) { return [p.lat, p.lng]; });
       L.polyline(line, { color: '#2f5bd8', weight: 5, opacity: .85 }).addTo(map);
       pts.forEach(function (p, i) { L.marker([p.lat, p.lng], { icon: L.divIcon({ className: 'route-pin route-pin-' + p.kind, html: '<span>' + (p.kind === 'origin' ? 'A' : p.kind === 'end' ? 'B' : i) + '</span>', iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(map).bindPopup(esc(p.name)); });

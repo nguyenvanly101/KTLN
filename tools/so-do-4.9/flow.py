@@ -35,6 +35,12 @@ class Choice:
         self.cond, self.yes, self.no = cond, yes, no
 
 
+class Switch:
+    """quyết định nhiều nhánh (ISO 5807): một hình thoi, mỗi lối ra ghi một giá trị"""
+    def __init__(self, cond, branches):
+        self.cond, self.branches = cond, branches
+
+
 def has_err(items):
     return any(i.kind == 'err' for i in items)
 
@@ -132,6 +138,15 @@ class Conv:
             st['wrote'] = st['wrote'] or st2['wrote']
             st['tx'] = st2['tx'] if not st2['tx'] == st['tx'] and False else st['tx']
             return [Choice(cap(ops[0]['guard']) + '?', body, [])]
+        # alt rẽ theo giá trị của cùng một biến, từ ba nhánh trở lên: một hình thoi nhiều lối ra
+        ms = [_re.match(r'^(\w+) = (.+)$', o['guard']) for o in ops]
+        if len(ops) >= 3 and all(ms) and len({m.group(1) for m in ms}) == 1:
+            branches = []
+            for o, m in zip(ops, ms):
+                st2 = dict(st)
+                branches.append((m.group(2), self.conv(o['items'], st2)))
+                st['wrote'] = st['wrote'] or st2['wrote']
+            return [Switch(ms[0].group(1) + '?', branches)]
         # alt nhiều nhánh thường
         def chain_ops(k):
             st2 = dict(st)
@@ -237,6 +252,8 @@ def lay(e):
         return lay_check(e)
     if isinstance(e, Choice):
         return lay_choice(e)
+    if isinstance(e, Switch):
+        return lay_switch(e)
     raise ValueError(e)
 
 
@@ -329,6 +346,49 @@ def lay_choice(c):
     return b
 
 
+def lay_switch(c):
+    b = Block()
+    b.items.append(('diamond', 0, 0))
+    lines, tw, th = cond_text(c.cond)
+    b.items.append(('text', -DW / 2 - 6 - tw, DH / 2 - th / 2, tw, th, chr(10).join(lines), 'right'))
+    ytop = DH + 26
+    lays = [lay_seq(el) if el else None for _, el in c.branches]
+    xs = [0]
+    for i in range(1, len(lays)):
+        prev = lays[i - 1]
+        pw = max(prev.wr if prev else 0, DW / 2 if i == 1 else 0)
+        lw = max(text_w(c.branches[i][0], FS) + 12, 0)
+        cur = lays[i]
+        xs.append(xs[-1] + max(pw, 30) + 50 + max(cur.wl if cur else 0, 10))
+    # lối ra thứ nhất: đáy hình thoi; các lối khác: đỉnh phải, đi ngang rồi xuống
+    b.items.append(('line', [(0, DH), (0, ytop)], 'block', False))
+    b.items.append(('text', 4, DH + 1, 120, LINE_H, c.branches[0][0], 'left'))
+    b.items.append(('line', [(DW / 2, DH / 2), (xs[-1], DH / 2), (xs[-1], ytop)], 'block', False))
+    for i in range(1, len(xs) - 1):
+        b.items.append(('dot', xs[i], DH / 2))
+        b.items.append(('line', [(xs[i], DH / 2), (xs[i], ytop)], 'block', False))
+    for i in range(1, len(xs)):
+        b.items.append(('text', xs[i] + 4, DH / 2 + 2, 140, LINE_H, c.branches[i][0], 'left'))
+    hs = [L.h if L else 0 for L in lays]
+    merge = ytop + max(hs) + 18
+    for i, L in enumerate(lays):
+        if L:
+            for it in L.items:
+                b.items.append(shift(it, xs[i], ytop))
+            for st in L.stubs:
+                b.stubs.append((st[0], st[1] + xs[i], st[2] + ytop, st[3]))
+    b.items.append(('line', [(0, ytop + hs[0]), (0, merge)], None, False))
+    for i in range(1, len(xs) - 1):
+        b.items.append(('line', [(xs[i], ytop + hs[i]), (xs[i], merge)], None, False))
+        b.items.append(('dot', xs[i], merge))
+    b.items.append(('line', [(xs[-1], ytop + hs[-1]), (xs[-1], merge), (0, merge)], 'block', False))
+    b.items.append(('dot', 0, merge))
+    b.h = merge
+    b.wl = max(lays[0].wl if lays[0] else 0, DW / 2 + 6 + tw)
+    b.wr = xs[-1] + max(lays[-1].wr if lays[-1] else 0, 140)
+    return b
+
+
 def count(elems):
     n = 0
     for e in elems:
@@ -338,6 +398,8 @@ def count(elems):
             n += 1 + count(e.chain)
         elif isinstance(e, Choice):
             n += 1 + count(e.yes) + count(e.no)
+        elif isinstance(e, Switch):
+            n += 1 + sum(count(el) for _, el in e.branches)
     return n
 
 

@@ -2,7 +2,7 @@
 @{ViewData["Title"]="Hỏi đáp — "+Model.Unit.Name;var signed=User.Identity?.IsAuthenticated==true;}
 <div class="container-narrow">
  <a class="back" href="/diem-den/@Model.Unit.Id">← @Model.Unit.FullName</a>
- <div class="page-head"><div><span class="eyebrow">HỎI ĐÁP</span><h1>Hỏi đáp về @Model.Unit.Name</h1><p>Hỏi người đã đi hoặc người địa phương. Câu trả lời hữu ích do người hỏi chọn sẽ được đưa lên đầu.</p></div></div>
+ <div class="page-head"><div><span class="eyebrow">Hỏi đáp</span><h1>Hỏi đáp về @Model.Unit.Name</h1><p>Hỏi người đã đi hoặc người địa phương. Câu trả lời hữu ích do người hỏi chọn sẽ được đưa lên đầu.</p></div></div>
  @if(signed)
  {
   <div class="panel"><form action="/hoi-dap/@Model.Unit.Id" method="post">@Html.AntiForgeryToken()<div asp-validation-summary="All"></div>

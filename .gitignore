@@ -34,3 +34,8 @@ preview/gan-don-vi.sql
 # Khoa ma hoa cua cac may chu thu (khong dua len kho)
 preview/**/keys/
 preview/*-keys/
+
+~$*
+.claude/
+preview/taste/
+src/.postman/

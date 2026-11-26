@@ -1,7 +1,7 @@
 @model List<ServiceKindRow>
 @{ViewData["Title"]="Loại dịch vụ";}
 <div class="container-wide">
- <div class="page-head"><div><span class="eyebrow">NỘI DUNG</span><h1>Loại dịch vụ</h1><p>Mỗi loại có bộ trường riêng và khả năng riêng. Thêm loại mới là có thêm một kiểu dịch vụ nhà cung cấp đăng được, không cần sửa mã nguồn.</p></div><a class="btn btn-dark" href="/quan-tri/loai-dich-vu/soan">+ Thêm loại</a></div>
+ <div class="page-head"><div><span class="eyebrow">Nội dung</span><h1>Loại dịch vụ</h1><p>Mỗi loại có bộ trường riêng và khả năng riêng. Thêm loại mới là có thêm một kiểu dịch vụ nhà cung cấp đăng được, không cần sửa mã nguồn.</p></div><a class="btn btn-dark" href="/quan-tri/loai-dich-vu/soan">+ Thêm loại</a></div>
  <div class="panel table-wrap"><table class="table"><thead><tr><th>Loại</th><th>Nhóm</th><th>Khả năng</th><th>Trường riêng</th><th>Đang dùng</th><th></th></tr></thead><tbody>
  @foreach(var r in Model){var k=r.Kind;<tr class="@(k.Active?"":"muted")">
   <td><b>@k.Label</b><span class="help">@k.Code@(k.Builtin?" · có sẵn":"")@(k.Active?"":" · đã tắt")</span></td>

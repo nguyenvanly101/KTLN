@@ -17,7 +17,7 @@
  @if(changes.Count==0){<div class="empty">@Ui.Icon("calendar")<h2>Chưa có đề nghị thay đổi hoặc hủy</h2><p>@(customer?"Bạn có thể gửi đề nghị trước ngày bắt đầu phục vụ khi chưa có kết quả ghi nhận.":"Các đề nghị thay đổi hoặc hủy từ khách sẽ xuất hiện tại đây.")</p></div>}
  @foreach(var d in changes){
   <article class="panel">
-   <span class="eyebrow">ĐỀ NGHỊ #@d.MaDeNghi · @Labels.Status(d.LoaiDeNghi.ToString())</span>
+   <span class="eyebrow">Đề nghị #@d.MaDeNghi · @Labels.Status(d.LoaiDeNghi.ToString())</span>
    <span class="badge @Labels.Badge(d.TrangThai.ToString())">@Labels.Status(d.TrangThai.ToString())</span>
    <p class="prose mt-3">Lý do: @d.LyDo</p>
    @if(d.LoaiDeNghi==LoaiDeNghi.ThayDoi){

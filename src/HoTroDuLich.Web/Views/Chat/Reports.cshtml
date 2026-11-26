@@ -1,7 +1,7 @@
 @model (string Status,List<ChatReportDto> Items)
 @{ViewData["Title"]="Báo cáo tin nhắn";}
 <div class="container-wide pl-manage">
- <div class="page-head"><div><span class="eyebrow">KIỂM DUYỆT</span><h1>Báo cáo tin nhắn</h1><p>Chỉ hiển thị tin bị báo cáo và vài tin ngay trước đó. Nội dung cuộc trò chuyện khác không được mở.</p></div>
+ <div class="page-head"><div><span class="eyebrow">Kiểm duyệt</span><h1>Báo cáo tin nhắn</h1><p>Chỉ hiển thị tin bị báo cáo và vài tin ngay trước đó. Nội dung cuộc trò chuyện khác không được mở.</p></div>
   <div class="soc-tabs"><a class="btn @(Model.Status=="Open"?"btn-dark":"btn-outline")" href="/quan-tri/bao-cao-chat">Đang chờ</a> <a class="btn @(Model.Status=="Done"?"btn-dark":"btn-outline")" href="/quan-tri/bao-cao-chat?status=Done">Đã xử lý</a></div></div>
  @if(Model.Items.Count==0){<div class="empty"><h3>Không có báo cáo nào</h3></div>}
  @foreach(var r in Model.Items)

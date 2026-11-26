@@ -13,31 +13,31 @@
 .trip-hero .badge {margin-left:8px}
 .trip-hero-photo {position:relative;min-height:250px}
 .trip-hero-photo img {position:absolute;width:100%;height:100%;object-fit:cover}
-.trip-hero-photo:after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#142447aa,transparent 65%)}
+.trip-hero-photo:after {content:"";position:absolute;inset:0;background:linear-gradient(0deg,#18222eaa,transparent 65%)}
 .trip-hero-photo>span {position:absolute;z-index:1;bottom:25px;left:25px;right:25px;color:white;display:flex;align-items:center;gap:8px;font-weight:650}
-.trip-hero-photo small {font-size:11px;margin-left:auto;font-weight:400}
+.trip-hero-photo small {font-size:13px;margin-left:auto;font-weight:400}
 .trip-section-nav {display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:1px solid var(--line);border-radius:16px;background:white;margin-bottom:28px}
 .trip-section-nav>a {display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;flex:1 1 auto;padding:10px 16px;border-radius:10px;color:var(--ink);font-size:14px;font-weight:650}
 .trip-section-nav>a:hover {background:var(--accent-soft);color:var(--accent)}
-.trip-section-nav span {background:var(--accent-soft);color:var(--accent);min-width:23px;padding:1px 6px;text-align:center;border-radius:6px;font-size:12px}
+.trip-section-nav span {background:var(--accent-soft);color:var(--accent);min-width:23px;padding:1px 6px;text-align:center;border-radius:6px;font-size:13px}
 .trip-overview-grid {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:24px;margin-bottom:38px;align-items:start}
 .experience-refresh .trip-task-panel {margin:0;padding:26px}
 .trip-task-panel .section-head {margin:0 0 14px;gap:12px;align-items:start}
 .trip-task-panel .section-head h2 {font-size:23px;margin:0}
 .trip-task-panel .section-head .eyebrow {margin-bottom:8px}
-.trip-task-panel .quiet-link {font-size:12px;white-space:nowrap}
+.trip-task-panel .quiet-link {font-size:13px;white-space:nowrap}
 .trip-task {display:flex;align-items:center;gap:13px;padding:16px 0;border-top:1px solid var(--line);color:var(--ink);min-width:0}
 .trip-task>span:nth-last-child(2) {flex:1;min-width:0}
 .trip-task strong {font-size:14px;display:block;line-height:1.5;overflow-wrap:anywhere}
-.trip-task small {display:block;font-size:12px;color:var(--muted);margin-top:4px;line-height:1.6;overflow-wrap:anywhere}
+.trip-task small {display:block;font-size:13px;color:var(--muted);margin-top:4px;line-height:1.6;overflow-wrap:anywhere}
 .trip-task-icon {width:37px;height:37px;display:grid;place-items:center;border-radius:11px;background:var(--accent-soft);color:var(--accent);flex-shrink:0}
 .trip-task.needs-attention .trip-task-icon {background:#fff0d7;color:#7a4900}
-.trip-task-action {display:flex;align-items:center;gap:6px;font-size:12px;font-weight:650;color:var(--accent)}
+.trip-task-action {display:flex;align-items:center;gap:6px;font-size:13px;font-weight:650;color:var(--accent)}
 .trip-task:hover strong {text-decoration:underline;text-underline-offset:3px}
 .trip-task-action .icon {width:14px;height:14px;flex-shrink:0}
 .trip-more-tasks {border-top:1px solid var(--line);padding-top:12px}
 .trip-more-tasks>summary {cursor:pointer;min-height:44px;align-content:center;color:var(--accent);font-size:14px}
-.trip-status-line {display:flex;flex-wrap:wrap;gap:8px 20px;border-top:1px solid var(--line);padding-top:18px;margin-top:4px;font-size:12px;color:var(--muted)}
+.trip-status-line {display:flex;flex-wrap:wrap;gap:8px 20px;border-top:1px solid var(--line);padding-top:18px;margin-top:4px;font-size:13px;color:var(--muted)}
 .trip-status-line span {display:flex;align-items:center;gap:7px}
 .trip-status-line .icon {width:16px;height:16px}
 .trip-ready {display:flex;align-items:start;gap:14px;padding:16px 0 22px}
@@ -52,23 +52,23 @@
 .trip-budget-card dl>div {display:flex;justify-content:space-between;gap:10px;padding-top:14px;font-size:13px}
 .trip-budget-card dt {font-weight:400;color:var(--muted)}
 .trip-budget-card dd {font-weight:650;margin:0;text-align:right;overflow-wrap:anywhere}
-.trip-budget-card .trip-budget-note {font-size:12px;line-height:1.7;margin-bottom:12px}
+.trip-budget-card .trip-budget-note {font-size:13px;line-height:1.7;margin-bottom:12px}
 .trip-workspace .section-head h2 {font-size:26px}
 .trip-workspace .itinerary-layout {grid-template-columns:minmax(0,1fr) 285px;margin-top:18px}
 .trip-workspace .timeline-item {align-items:start}
 .trip-activity-copy {min-width:0;flex:1}
 .trip-activity-copy h3 {overflow-wrap:anywhere}
 .trip-activity-links {display:flex;flex-wrap:wrap;gap:2px 18px;margin-top:6px}
-.trip-activity-links .text-link {font-size:12px;display:inline-flex;align-items:center;min-height:44px}
+.trip-activity-links .text-link {font-size:13px;display:inline-flex;align-items:center;min-height:44px}
 .trip-activity-actions {gap:8px;flex-shrink:0;flex-wrap:wrap;max-width:180px;justify-content:flex-end}
 .trip-activity-actions form {display:flex;gap:6px}
 .trip-activity-actions .btn:disabled {opacity:.45;cursor:default}
-.trip-delete>summary {font-size:12px;color:var(--muted);min-height:44px;padding:10px 8px;cursor:pointer}
+.trip-delete>summary {font-size:13px;color:var(--muted);min-height:44px;padding:10px 8px;cursor:pointer}
 .trip-delete form {padding-top:8px}
 .trip-tools .panel {margin:0 0 18px;padding:24px}
 .trip-tools h3 {display:flex;align-items:center;gap:8px;font-size:17px}
 .trip-tools p {font-size:13px;line-height:1.7}
-.trip-tools .eyebrow {font-size:10px}
+.trip-tools .eyebrow {font-size:13px}
 .trip-decision {margin-top:24px}
 .trip-decision h3 {font-size:18px}
 .trip-decision p {font-size:13px}
@@ -129,7 +129,7 @@
  .experience-refresh .trip-hero h1 {font-size:28px}
  .trip-hero .actions>a {width:100%;justify-content:center}
  .trip-section-nav {gap:4px;padding:6px}
- .trip-section-nav>a {font-size:12px;padding:8px 10px}
+ .trip-section-nav>a {font-size:13px;padding:8px 10px}
  .experience-refresh .trip-task-panel {padding:20px}
  .trip-task-panel .section-head {flex-direction:column;gap:4px}
  .trip-task {flex-wrap:wrap;gap:10px}

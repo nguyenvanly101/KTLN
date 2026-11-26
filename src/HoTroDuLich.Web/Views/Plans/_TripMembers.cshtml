@@ -1,7 +1,7 @@
 @model TripMembersPage
 @{var planId=(long)ViewData["PlanId"]!;var me=(long)ViewData["Me"]!;}
 <section id="trip-members" class="panel trip-members" aria-labelledby="trip-members-title">
- <div class="section-head"><div><span class="eyebrow">CÙNG LÊN KẾ HOẠCH</span><h2 id="trip-members-title">Người cùng đi</h2><p>Người lập kế hoạch là trưởng nhóm. Thành viên đã tham gia đều sửa được kế hoạch, và nhóm chat của chuyến đi được tạo tự động khi có người tham gia.</p></div></div>
+ <div class="section-head"><div><span class="eyebrow">Cùng lên kế hoạch</span><h2 id="trip-members-title">Người cùng đi</h2><p>Người lập kế hoạch là trưởng nhóm. Thành viên đã tham gia đều sửa được kế hoạch, và nhóm chat của chuyến đi được tạo tự động khi có người tham gia.</p></div></div>
  <ul class="trip-member-list">
   @foreach(var m in Model.Members)
   {

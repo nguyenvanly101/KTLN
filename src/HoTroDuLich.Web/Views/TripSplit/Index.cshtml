@@ -2,7 +2,7 @@
 @{ViewData["Title"]="Chia tiền nhóm";var plan=Model.Plan;var me=Context.RequestServices.GetRequiredService<TravelService>().UserId;}
 <div class="container-wide">
  <a class="back" href="/Plans/Detail/@plan.MaKeHoach">← @plan.TenKeHoach</a>
- <div class="page-head"><div><span class="eyebrow">CHUYẾN ĐI / CHI TIÊU NHÓM</span><h1>Chia tiền nhóm</h1><p>Ghi ai đã trả khoản gì và chia cho ai. Hệ thống tính ai cần gửi lại cho ai với ít lần chuyển nhất. Trang này chỉ ghi nhận, tiền do các bạn tự chuyển cho nhau.</p></div><span class="count-pill">Tổng @Labels.Money(Model.Total)</span></div>
+ <div class="page-head"><div><span class="eyebrow">Chuyến đi / chi tiêu nhóm</span><h1>Chia tiền nhóm</h1><p>Ghi ai đã trả khoản gì và chia cho ai. Hệ thống tính ai cần gửi lại cho ai với ít lần chuyển nhất. Trang này chỉ ghi nhận, tiền do các bạn tự chuyển cho nhau.</p></div><span class="count-pill">Tổng @Labels.Money(Model.Total)</span></div>
  <div class="split-grid">
   <section class="panel"><h2>Ghi khoản chi</h2>
    <form action="/Plans/Split/@plan.MaKeHoach" method="post">@Html.AntiForgeryToken()<div asp-validation-summary="All"></div>

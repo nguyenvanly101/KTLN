@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" asp-append-version="true"/>
 <div class="container-wide pe-page" id="pe" data-draft="@json" data-owner="@(Model.IsOwner?"1":"0")" data-today="@today" data-new="@(isNew?"1":"0")">
  <a class="back" href="@(isNew?"/Plans":"/Plans/Detail/"+d.Id)">← @(isNew?"Chuyến đi của tôi":d.Name)</a>
- <header class="pe-head"><div><span class="eyebrow">@(isNew?"LẬP KẾ HOẠCH MỚI":"SỬA KẾ HOẠCH")</span><h1>@(isNew?"Lập kế hoạch chuyến đi":"Sửa kế hoạch")</h1></div></header>
+ <header class="pe-head"><div><span class="eyebrow">@(isNew?"Lập kế hoạch mới":"Sửa kế hoạch")</span><h1>@(isNew?"Lập kế hoạch chuyến đi":"Sửa kế hoạch")</h1></div></header>
  @if(!Model.IsOwner){<div class="notice">Bạn là thành viên của chuyến đi này. Bạn sửa được lịch trình; tên, điểm đến, ngày và ngân sách do trưởng nhóm đổi.</div>}
  <div class="pe-error" id="pe-error" role="alert" hidden></div>
 

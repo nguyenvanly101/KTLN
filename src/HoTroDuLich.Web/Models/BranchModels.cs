@@ -98,7 +98,7 @@ public sealed record PlaceSuggestion(string Id,string Name,string Address,string
 public sealed record MapAnchor(string Kind,long? Id,string? GooglePlaceId,string Name,string Address,MapPosition Position,List<PlaceAttribution>? Attributions=null);
 public sealed record PlaceHit(string Key,string Name,string Address,string Category,MapPosition? Position,double? DistanceKm,CoSoDichVu? Branch,List<DichVuDuLich> Services,GooglePlace? Google,string Url)
 {
- public string Source=>Branch!=null?"Website":Google!=null?"Google Maps":"OpenStreetMap";
+ public string Source=>Branch!=null?"Website":Google!=null?"Google Maps":"Goong";
 }
 public sealed record PlaceSearchPage(PlaceSearchFilter Filter,MapAnchor? Anchor,List<PlaceHit> Hits,List<MocDiaDiem> Landmarks,int Total,int MissingLocations,List<string> Notices,bool MapsReady,bool PlacesReady);
 public sealed record GoogleRoute(int DistanceMeters,double DurationSeconds,string EncodedPolyline,List<string> Warnings);

@@ -1,0 +1,494 @@
+/* Hành Trình — lớp hoàn thiện giao diện theo taste-skill (design-taste-frontend 2.5).
+   Nạp cuối cùng trong _Layout. Chỉ đổi cách trình bày: một hệ màu, một kiểu nút, một kiểu thẻ,
+   một thang chữ, hai lề bằng nhau, chuyển động nhỏ khi rê/nhấn và một lần xuất hiện của hero. */
+
+/* 1. Token: giao diện 90–95% trung tính, một màu nhấn (xanh biển, hue OKLCH ~258, không ngả tím). */
+:root{
+ --ink:#17202b; --muted:#56616e; --paper:#fff; --canvas:#f6f7f9; --line:#e3e6eb; --line-strong:#c9ced6;
+ --teal:#0b5fd1; --teal-dark:#0a4fae; --teal-light:#eef4fd; --accent:#0b5fd1; --accent-soft:#eef4fd;
+ --navy:#18222e; --lime:#cfe0fa; --control-border:#9aa3af;
+ --radius:16px; --r-lg:16px; --r-md:12px; --r-sm:10px; --r-btn:10px;
+ --shadow:0 12px 24px rgba(23,32,43,.07);
+ --ease:cubic-bezier(.2,.8,.2,1); --ease-enter:cubic-bezier(.22,1,.36,1);
+ --m-in:150ms; --m-out:120ms; --m-press:90ms; --m-image:600ms;
+ --gutter:max(20px,calc((100% - 1256px)/2));
+ --pl-ink:#17202b; --pl-muted:#56616e; --pl-blue:#0b5fd1; --pl-line:#e3e6eb; --pl-paper:#f6f7f9; --pl-lime:#cfe0fa;
+}
+.ds-page{--ds-ink:#17202b;--ds-muted:#56616e;--ds-blue:#0b5fd1;--ds-line:#e3e6eb;--ds-soft:#f6f7f9}
+
+/* 2. Chữ: nội dung đọc ≥16px, nhãn ≥13px, chữ thường theo câu, độ tương phản bằng màu mực. */
+body.experience-refresh{font:16px/1.6 'Segoe UI',system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.experience-refresh :is(h1,h2,h3,h4){color:var(--ink);font-weight:650;letter-spacing:-.022em}
+.experience-refresh h1{letter-spacing:-.03em}
+.experience-refresh p{color:var(--muted)}
+.experience-refresh .eyebrow,.experience-refresh .hero-kicker{font-size:14px!important;font-weight:600;letter-spacing:0!important;text-transform:none!important;color:var(--muted);margin-bottom:8px}
+.experience-refresh .help,.experience-refresh .field :is(.help,small){font-size:14px;line-height:1.6}
+.experience-refresh .location{font-size:14px}
+.experience-refresh .badge{font-size:13px;font-weight:500;padding:3px 10px;border-radius:999px;line-height:1.5}
+.experience-refresh .badge.gray{background:#eef0f3;color:#46505c}
+.experience-refresh .badge.blue{background:var(--teal-light);color:var(--teal-dark)}
+.experience-refresh .notice{font-size:14px;line-height:1.65;background:var(--canvas);border:1px solid var(--line);color:var(--ink)}
+.experience-refresh .notice.warning{background:#fff8eb;border-color:#f0dcb4;color:#6b4510}
+.experience-refresh .page-head h1{font-size:clamp(28px,2.6vw,36px);letter-spacing:-.03em;line-height:1.15;margin-bottom:8px}
+.experience-refresh .page-head p{font-size:16px;line-height:1.6}
+.experience-refresh .panel h2,.experience-refresh .workspace-section-title{font-size:22px!important;letter-spacing:-.02em!important}
+.experience-refresh .back{font-size:14px;color:var(--muted)}
+.experience-refresh .back:hover{color:var(--ink)}
+
+/* 3. Liên kết: một kiểu, đường gạch vẽ từ trái sang khi rê. */
+.experience-refresh :is(.text-link,.quiet-link,.dest-all){font-size:15px;color:var(--teal);font-weight:500;text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size var(--m-out) var(--ease),color var(--m-out)}
+.experience-refresh :is(.text-link,.quiet-link,.dest-all):hover{color:var(--teal-dark);text-decoration:none;background-size:100% 1px;transition-duration:var(--m-in)}
+
+/* 4. Nút: một nút chính (đầy màu), một nút phụ (viền); cao 44px, bước 1px khi rê, lún khi nhấn. */
+.experience-refresh .btn{min-height:44px;border-radius:var(--r-btn);padding:10px 20px;font-size:15px;font-weight:600;letter-spacing:0;box-shadow:none;transition:background-color var(--m-out) var(--ease),border-color var(--m-out) var(--ease),color var(--m-out),transform var(--m-out) var(--ease)}
+.experience-refresh :is(.btn-dark,.btn-primary,.btn-lime){background:var(--teal);border:1px solid var(--teal);color:#fff}
+.experience-refresh :is(.btn-dark,.btn-primary,.btn-lime):hover{background:color-mix(in srgb,var(--teal) 86%,var(--ink));border-color:color-mix(in srgb,var(--teal) 86%,var(--ink));color:#fff;box-shadow:none}
+.experience-refresh .btn-outline{background:#fff;border:1px solid var(--line-strong);color:var(--ink)}
+.experience-refresh .btn-outline:hover{background:var(--canvas);border-color:var(--ink);color:var(--ink)}
+.experience-refresh .btn-small{min-height:40px;font-size:14px;padding:8px 14px}
+@media (hover:hover) and (pointer:fine){
+ .experience-refresh .btn:hover{transform:translateY(-1px);transition-duration:var(--m-in)}
+}
+.experience-refresh .btn:active{transform:translateY(1px) scale(.985);transition-duration:var(--m-press)}
+.experience-refresh .btn .icon{transition:transform var(--m-out) var(--ease)}
+.experience-refresh .btn:hover .icon:last-child:not(:first-child){transform:translateX(3px)}
+
+/* 5. Ô nhập: viền 1px, vòng sáng 3px khi focus. */
+.experience-refresh :is(.form-control,.form-select){border-radius:var(--r-sm);border-color:var(--control-border);transition:border-color 140ms,box-shadow 140ms}
+.experience-refresh :is(.form-control,.form-select):focus{border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 16%,transparent)}
+.experience-refresh .field label{font-size:14px;font-weight:600}
+.experience-refresh :is(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--teal);outline-offset:2px;transition:none}
+
+/* 6. Thẻ: một kiểu — nền trắng, viền 1px, bo 16px, không đổ bóng khi đứng yên. */
+.experience-refresh :is(.panel,.list-card,.stat,.plan-card,.ds-panel,.pl-search-panel,.pl-result-card,.admin-task,.function-card,.fb-card,.soc-card){border-radius:var(--r-lg);border:1px solid var(--line);box-shadow:none}
+.experience-refresh .panel{padding:28px}
+.experience-refresh .stat{border-left-width:1px!important;border-left-color:var(--line)!important;padding:20px 22px}
+.experience-refresh .stat small{font-size:14px}
+.experience-refresh .stat strong{font-size:32px;font-weight:650;letter-spacing:-.02em}
+.experience-refresh .stat>.icon{color:var(--muted)}
+/* Thẻ có liên kết: nâng 2px, viền đậm một bậc, bóng mềm chỉ khi rê. */
+.experience-refresh :is(.plan-card,.stat-link,.hm-tiles a,.admin-task,.workspace-shortcuts>a,.function-card,.pl-result-card,.hm-dest){transition:transform 180ms var(--ease),border-color 180ms var(--ease),box-shadow 180ms var(--ease)}
+@media (hover:hover) and (pointer:fine){
+ .experience-refresh :is(.plan-card,.stat-link,.hm-tiles a,a.admin-task,.workspace-shortcuts>a,.function-card,.hm-dest):hover{transform:translateY(-2px);border-color:var(--line-strong);box-shadow:var(--shadow)}
+}
+/* Ảnh trong thẻ có liên kết: phóng 1.03 trong khung, không phủ màu. */
+.experience-refresh :is(.hm-dest,.plan-card-visual,.managed-service-thumb,.pl-result-card,.dest-card,.detail-cover){overflow:hidden}
+.experience-refresh :is(.hm-dest img,.plan-card-visual>img,.dest-card img){transition:transform 400ms var(--ease)}
+@media (hover:hover) and (pointer:fine){
+ .experience-refresh :is(.hm-dest:hover img,.plan-card:hover .plan-card-visual>img,.dest-card:hover img){transform:scale(1.03);transition-duration:var(--m-image)}
+}
+
+/* 7. Thanh trên: nền đặc, vạch 1px, logo và nút chính nằm đúng hai lề của nội dung. */
+.experience-refresh .topbar,.experience-refresh.is-workspace .topbar{height:72px;padding:0 var(--gutter);background:#fff;box-shadow:none}
+.experience-refresh.is-workspace .topbar{padding:0 24px}
+.experience-refresh .brand{font-size:21px;letter-spacing:-.02em;font-weight:650}
+.experience-refresh .brandmark{width:36px;height:36px;border-radius:10px;background:var(--ink)}
+.experience-refresh .brandmark .icon{width:24px;height:24px}
+.experience-refresh .brand-sub{display:none}
+.experience-refresh .mainnav>a{font-size:15px;font-weight:500;color:var(--muted);background:none!important;border-radius:0;height:72px;padding:0 14px;position:relative;transition:color var(--m-out)}
+.experience-refresh .mainnav>a:hover{color:var(--ink)}
+.experience-refresh .mainnav>a.active{color:var(--ink);background:none}
+.experience-refresh .mainnav>a.active:after{display:block;content:'';position:absolute;left:14px;right:14px;bottom:-1px;height:2px;background:var(--ink);border-radius:0}
+.experience-refresh .icon-button{background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);transition:border-color var(--m-out),background-color var(--m-out)}
+.experience-refresh .icon-button:hover{border-color:var(--line-strong);background:var(--canvas)}
+.experience-refresh .avatar{background:var(--canvas);border:1px solid var(--line);color:var(--ink);font-weight:600}
+.experience-refresh .account-menu>summary{font-size:15px}
+.experience-refresh .notification-count,.chat-badge{background:var(--teal);font-size:11px;font-weight:600}
+.experience-refresh .login-link{font-size:15px;font-weight:500;padding:0 6px}
+.experience-refresh .nav-scrim{inset:72px 0 0;background:rgba(23,32,43,.32);backdrop-filter:none}
+/* Thanh bên của không gian quản lý: mục đang dùng có vạch mực, không nền màu. */
+.experience-refresh .workspace-sidebar{background:#fff;border-right:1px solid var(--line)}
+.experience-refresh .sidebar-direct,.experience-refresh .sidebar-group>summary{font-size:15px;color:var(--muted);border-radius:var(--r-sm)}
+.experience-refresh .sidebar-direct:hover,.experience-refresh .sidebar-group>summary:hover{background:var(--canvas);color:var(--ink)}
+.experience-refresh .sidebar-direct.active{background:var(--canvas);color:var(--ink);font-weight:600;box-shadow:inset 2px 0 0 var(--ink)}
+.experience-refresh .sidebar-subnav a{font-size:14px}
+.experience-refresh .sidebar-subnav a.active{color:var(--ink);font-weight:600}
+.experience-refresh .sidebar-eyebrow{font-size:13px;letter-spacing:0;text-transform:none}
+.experience-refresh .workspace-topline{font-size:14px}
+
+/* 8. Lề: mọi trang công khai dùng chung cột 1256px với lề trái/phải bằng nhau. */
+.experience-refresh:not(.is-workspace) .container-wide{max-width:none;padding-left:var(--gutter);padding-right:var(--gutter)}
+.experience-refresh .ds-page,.experience-refresh .pl-page{max-width:none;padding-left:var(--gutter);padding-right:var(--gutter)}
+.experience-refresh .hm-hero-in{max-width:none;padding-left:var(--gutter);padding-right:var(--gutter)}
+
+/* 9. Trang chủ khám phá. Hero: ảnh toàn khung, chữ trên vùng tối của ảnh, một lớp phủ phẳng nhẹ. */
+.experience-refresh .hm-hero{min-height:min(640px,calc(100svh - 72px));display:grid;align-items:end}
+.experience-refresh .hm-hero::after{background:rgba(14,20,28,.42)}
+.experience-refresh .hm-hero-in{width:100%;gap:20px;padding-top:96px;padding-bottom:64px}
+.experience-refresh .hm-hero h1{font-size:clamp(36px,5vw,64px);font-weight:650;line-height:1.05;letter-spacing:-.035em;max-width:20ch}
+.experience-refresh .hm-hero h1 em{color:rgba(255,255,255,.72)}
+.experience-refresh .hm-hero p{font-size:18px;line-height:1.55;color:rgba(255,255,255,.9);max-width:48ch}
+.experience-refresh .hm-hero .eyebrow{color:rgba(255,255,255,.85);font-size:14px}
+.experience-refresh .hm-hero .hm-search{border-radius:14px;padding:6px;box-shadow:none;max-width:640px}
+.experience-refresh .hm-hero .hm-search .btn{border-radius:10px;min-height:48px}
+.experience-refresh .hm-hero .hm-quick a{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.4);min-height:40px;font-size:15px;transition:background-color var(--m-out),color var(--m-out)}
+.experience-refresh .hm-hero .hm-quick a:hover,.experience-refresh .hm-hero .hm-quick a:focus-visible{background:#fff;color:var(--ink)}
+.experience-refresh .hm-page{gap:0;padding-top:0;padding-bottom:0}
+.experience-refresh .hm-section{gap:32px;padding:80px 0 0}
+.experience-refresh .hm-section:last-of-type{padding-bottom:24px}
+.experience-refresh .hm-section h2{font-size:clamp(26px,2.4vw,34px);letter-spacing:-.03em;margin:0}
+.experience-refresh .hm-tiles{gap:16px}
+.experience-refresh .hm-tiles a{border-radius:var(--r-lg);border-color:var(--line);padding:20px;min-height:140px;gap:6px}
+.experience-refresh .hm-tiles a:hover,.experience-refresh .hm-tiles a:focus-visible{border-color:var(--line-strong)}
+.experience-refresh .hm-tiles strong{font-size:17px;font-weight:600}
+.experience-refresh .hm-tiles small{font-size:14px;line-height:1.45}
+.experience-refresh .hm-tile-icon{background:var(--teal-light);color:var(--teal);border-radius:10px}
+/* Thẻ điểm đến: ảnh trong khung, tên nằm dưới ảnh — không chữ trên ảnh, không lớp phủ chuyển màu. */
+.experience-refresh .hm-dest-grid{gap:24px 16px}
+.experience-refresh .hm-dest{display:grid;grid-template-rows:auto auto;align-items:start;aspect-ratio:auto;border-radius:0;background:none;color:var(--ink);overflow:visible}
+.experience-refresh .hm-dest:hover{transform:none!important;box-shadow:none!important}
+.experience-refresh .hm-dest::after{display:none}
+.experience-refresh .hm-dest-frame{display:block;position:relative;aspect-ratio:4/3;border-radius:var(--r-lg);overflow:hidden;background:var(--canvas)}
+.experience-refresh .hm-dest img,.experience-refresh .hm-dest-blank{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.experience-refresh .hm-dest-blank{display:grid;place-items:center;padding:0;color:var(--line-strong)}
+.experience-refresh .hm-dest-copy{padding:14px 2px 0;gap:2px}
+.experience-refresh .hm-dest-copy strong{color:var(--ink);font-size:18px;font-weight:600;line-height:1.3}
+.experience-refresh .hm-dest-copy small{color:var(--muted);font-size:14px}
+.experience-refresh .hm-dest:hover .hm-dest-copy strong{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.experience-refresh .hm-links{padding:48px 0 96px;margin:0;gap:12px 28px;font-size:15px}
+.experience-refresh .hm-links a{color:var(--teal);font-weight:500}
+
+/* 10. Trang tìm quanh mốc và trang chi tiết. Tiêu đề không tô màu một nửa; nửa sau là câu xám. */
+.experience-refresh .pl-hero h1{font-size:clamp(32px,4vw,52px);font-weight:650;letter-spacing:-.035em;line-height:1.08}
+.experience-refresh .pl-hero h1 em{color:var(--muted)}
+.experience-refresh .pl-hero p{font-size:17px}
+.experience-refresh .pl-hero-note{background:var(--canvas);border:1px solid var(--line);border-radius:var(--r-lg)}
+.experience-refresh .pl-search-panel{border-radius:var(--r-lg)}
+.experience-refresh .detail-cover{border-radius:var(--r-lg)}
+.experience-refresh .detail-title{letter-spacing:-.03em}
+.experience-refresh .sticky-panel{border-radius:var(--r-lg)}
+
+/* 11. Chuyến đi: thẻ chuyến đi, ô tạo mới phẳng, khoảng cách giữa các phần. */
+.experience-refresh .plan-card{border-radius:var(--r-lg)}
+.experience-refresh .plan-card-visual:after{display:none}
+.experience-refresh .plan-card-blank{background:var(--canvas)!important;color:var(--line-strong)}
+.experience-refresh .plan-card-blank .icon{color:var(--muted)}
+.experience-refresh .plan-card .card-content>p{font-size:14px}
+.experience-refresh .plan-card .card-content h3{font-size:20px;font-weight:650;letter-spacing:-.02em}
+.experience-refresh .plan-create-tile{background:#fff!important;border:1px dashed var(--line-strong)!important;border-radius:var(--r-lg)!important}
+.experience-refresh .plan-create-tile:hover{border-color:var(--ink)!important}
+.experience-refresh .plan-grid+.section-head,.experience-refresh .cards+.section-head{margin-top:64px}
+.experience-refresh .section-head{margin-top:48px}
+.experience-refresh .tabs>a{font-size:15px;border-radius:0;padding:10px 14px;position:relative}
+.experience-refresh .tabs>a.active{background:none;color:var(--ink)}
+.experience-refresh .tabs>a.active:after{content:'';position:absolute;left:14px;right:14px;bottom:-8px;height:2px;background:var(--ink)}
+.experience-refresh .tabs>a:hover,.experience-refresh .tabs>a.active:hover{background:none;color:var(--ink)}
+.experience-refresh .trip-hero{border-radius:var(--r-lg)}
+.experience-refresh .empty{border:1px dashed var(--line-strong);border-radius:var(--r-lg)}
+.experience-refresh .empty>.icon{background:var(--canvas);color:var(--muted)}
+.experience-refresh .empty p{font-size:16px}
+
+/* 12. Quản trị và nhà cung cấp: việc chờ nổi bật bằng độ đậm, không bằng nền đỏ hay vạch màu. */
+.experience-refresh .admin-task{background:#fff;border-radius:var(--r-lg)}
+.experience-refresh .admin-task.is-open{background:#fff;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.experience-refresh .admin-task.is-open .admin-task-count{color:var(--teal)}
+.experience-refresh .admin-task-copy small,.experience-refresh .admin-task small{font-size:14px}
+.experience-refresh .admin-task-icon{background:var(--canvas)!important;color:var(--ink)!important}
+.experience-refresh .admin-tasks-quiet .admin-task{background:#fff}
+.experience-refresh .managed-service{border-radius:var(--r-lg)}
+.experience-refresh .managed-service-thumb{border-radius:var(--r-md)}
+.experience-refresh .managed-remove{font-size:14px}
+
+/* 13. Bảng tin: một màu mực cho ảnh đại diện và nút lọc đang chọn. */
+.experience-refresh .soc-tabs button{min-height:40px;font-size:15px;font-weight:500;transition:border-color var(--m-out),background-color var(--m-out)}
+.experience-refresh .soc-tabs button:hover{border-color:var(--line-strong)}
+.experience-refresh .soc-tabs button.active{background:var(--ink);border-color:var(--ink);color:#fff}
+
+/* 14. Chân trang: nền sáng, chữ ≥13px, không chữ hoa giãn cách. */
+.experience-refresh .site-footer{background:var(--canvas);color:var(--ink);border-top:1px solid var(--line);padding:64px var(--gutter) 0}
+.experience-refresh .footer-invitation{border-color:var(--line)}
+.experience-refresh .footer-invitation .eyebrow{color:var(--muted);font-size:14px}
+.experience-refresh .footer-invitation h2{color:var(--ink)!important;font-size:clamp(28px,3vw,40px)!important;font-weight:650;letter-spacing:-.03em}
+.experience-refresh .footer-main .brand{color:var(--ink);font-size:21px}
+.experience-refresh .footer-main p{color:var(--muted);font-size:15px}
+.experience-refresh .footer-main h3{color:var(--ink);font-size:15px;font-weight:600}
+.experience-refresh .footer-main>div>a:not(.brand){color:var(--muted);font-size:15px;min-height:40px}
+.experience-refresh .footer-main>div>a:hover{color:var(--ink)}
+.experience-refresh .footer-bottom{font-size:13px;color:var(--muted);border-color:var(--line)}
+.experience-refresh .footer-bottom a{color:var(--muted)}
+.experience-refresh .footer-bottom a:hover{color:var(--ink)}
+.experience-refresh .footer-bottom>span:last-child{display:none}
+
+/* 15. Hero xuất hiện một lần khi tải trang: chữ nhô lên 12px, ảnh lắng từ 1.05 về 1. */
+@media (prefers-reduced-motion:no-preference){
+ [data-enter] :is(h1,.eyebrow,p,form,.hm-quick,.btn,.pl-hero-note){animation:t-rise 560ms var(--ease-enter) both}
+ [data-enter] .eyebrow{animation-delay:0ms}
+ [data-enter] h1{animation-duration:700ms;animation-delay:40ms}
+ [data-enter] h1+p{animation-delay:220ms}
+ [data-enter] form,[data-enter] .btn{animation-delay:300ms}
+ [data-enter] .hm-quick,[data-enter] .pl-hero-note{animation-delay:380ms}
+ [data-enter]>img{animation:t-settle 1100ms var(--ease-enter) both}
+}
+@keyframes t-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes t-settle{from{transform:scale(1.05)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){
+ .experience-refresh *{transition-duration:0ms!important;animation:none!important}
+}
+
+/* 16. Màn hình nhỏ. */
+@media (max-width:1000px){
+ .experience-refresh .topbar,.experience-refresh.is-workspace .topbar{height:64px;padding:0 20px}
+ .experience-refresh .mainnav>a{height:56px}
+ .experience-refresh .mainnav>a.active:after{left:0;right:auto;width:2px;top:12px;bottom:12px;height:auto}
+ .experience-refresh .nav-scrim{inset:64px 0 0}
+}
+@media (max-width:640px){
+ .experience-refresh .hm-hero{min-height:auto}
+ .experience-refresh .hm-hero-in{padding-top:56px;padding-bottom:40px;gap:16px}
+ .experience-refresh .hm-hero p{font-size:16px}
+ .experience-refresh .hm-section{padding-top:64px;gap:24px}
+ .experience-refresh .hm-dest-grid{gap:20px 12px}
+ .experience-refresh .hm-dest-copy strong{font-size:16px}
+ .experience-refresh .hm-links{padding:40px 0 64px}
+ .experience-refresh .panel{padding:20px}
+ .experience-refresh .site-footer{padding-top:48px}
+ .experience-refresh .btn{font-size:16px}
+}
+
+/* 17. Bổ sung sau lượt chụp đầu: dòng tiêu đề có dấu tiếng Việt cần khoảng dòng rộng hơn; đoạn mô tả đọc được. */
+.experience-refresh .hm-hero h1{line-height:1.12}
+.experience-refresh .detail-title+*+.prose,.experience-refresh .detail-title~.prose{font-size:17px;line-height:1.6;color:var(--ink)}
+.experience-refresh .panel p{font-size:15px;line-height:1.65}
+.experience-refresh .panel .help{font-size:14px}
+.experience-refresh .btn{white-space:nowrap}
+.experience-refresh .plan-card-actions{flex-wrap:wrap}
+.experience-refresh .plan-date-tile{border-radius:var(--r-sm);box-shadow:none;border:1px solid var(--line)}
+.experience-refresh .tabs>a :is(span,small,b){font-size:13px}
+.experience-refresh .stat:before{display:none}
+@media (max-width:640px){
+ .experience-refresh:not(.is-workspace) .container-wide{padding-top:28px}
+}
+/* Ô ảnh trống: một nền trung tính cho mọi loại (bỏ các tông màu riêng, trong đó có tím). */
+.experience-refresh .ds-card-photo :is(.ds-card-blank,[class*="ds-tone-"]){background:var(--canvas)!important;color:var(--muted)!important}
+/* Biểu mẫu lập kế hoạch: khoảng thở giữa các ô. */
+.experience-refresh .pe-card .field+.field,.experience-refresh .pe-card .field+.pe-row,.experience-refresh .pe-card .pe-row+.field{margin-top:20px}
+.experience-refresh .pe-card .field>.help{margin-top:6px}
+
+/* ===================================================================================
+   v2 — "Có sức sống": màu biển + nắng chiều, nền cát ấm, ảnh dẫn dắt, bố cục so le.
+   =================================================================================== */
+:root{
+ --sea:#0b5fd1; --sea-deep:#0d2b45; --lagoon:#0f9bb0; --sun:#f08a24; --sun-soft:#fff1e2;
+ --leaf:#2f9e6b; --leaf-soft:#e7f6ee; --coral:#e8590c; --sand:#faf6ef; --sand-line:#efe5d3;
+ --chip-1:#e8f1fd; --chip-1-ink:#0b5fd1; --chip-2:#fff1e2; --chip-2-ink:#c25e0c; --chip-3:#e7f6ee; --chip-3-ink:#21875a;
+ --chip-4:#e6f6f8; --chip-4-ink:#0b7f91; --chip-5:#fdecef; --chip-5-ink:#c2304a; --chip-6:#fff8db; --chip-6-ink:#9a6b00;
+ --brand-grad:linear-gradient(135deg,#0b5fd1 0%,#0f9bb0 100%);
+}
+.experience-refresh .brandmark{background:var(--brand-grad)}
+.ht-map-notice{position:absolute;inset:auto 12px 12px 12px;z-index:500;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--ink);box-shadow:var(--shadow)}
+
+/* Nhãn nhỏ phía trên tiêu đề: chấm nắng phía trước. */
+.experience-refresh .eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--sea-deep)}
+.experience-refresh .eyebrow::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--sun);flex-shrink:0}
+.experience-refresh .hm-hero .eyebrow{color:#fff}
+
+/* ---------- Đầu trang nội dung: dải nền cát ấm có ảnh phong cảnh ở góc phải ---------- */
+.experience-refresh .page-head,
+.experience-refresh .prov-head,.experience-refresh .admin-home-head{
+ position:relative;isolation:isolate;overflow:hidden;background:var(--sand);border:1px solid var(--sand-line);border-radius:24px;
+ padding:36px 40px;margin-bottom:32px;min-height:168px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.experience-refresh .page-head::after,
+.experience-refresh .prov-head::after,.experience-refresh .admin-home-head::after{
+ content:'';position:absolute;z-index:-1;top:0;right:0;bottom:0;width:38%;background:url(/images/vietnam-bay.jpg) center/cover no-repeat;
+ -webkit-mask-image:linear-gradient(90deg,transparent,#000 55%);mask-image:linear-gradient(90deg,transparent,#000 55%);opacity:.9}
+.experience-refresh .prov-head::after{background-image:url(/images/dalat.jpg)}
+.experience-refresh .admin-home-head::after{background-image:url(/images/hoian.jpg)}
+.experience-refresh :is(.page-head,.prov-head,.admin-home-head)>div:first-child{max-width:62%;position:relative}
+.experience-refresh :is(.page-head,.prov-head,.admin-home-head) h1{font-size:clamp(30px,3vw,42px);margin:4px 0 8px;letter-spacing:-.035em}
+.experience-refresh :is(.page-head,.prov-head,.admin-home-head) .btn-outline{background:#fff}
+
+/* ---------- Trang chủ ---------- */
+.experience-refresh .hm-hero{min-height:min(760px,calc(100svh - 72px))}
+.experience-refresh .hm-hero::after{background:linear-gradient(90deg,rgba(8,24,40,.62) 0%,rgba(8,24,40,.28) 55%,rgba(8,24,40,.08) 100%)}
+.experience-refresh .hm-hero-in{padding-top:120px;padding-bottom:88px}
+.experience-refresh .hm-hero h1{font-size:clamp(42px,6.2vw,84px);line-height:1.04;max-width:14ch;text-shadow:0 2px 24px rgba(0,0,0,.18)}
+.experience-refresh .hm-hero h1 em{color:#ffd8a8}
+.experience-refresh .hm-hero p{font-size:clamp(17px,1.4vw,20px)}
+.experience-refresh .hm-hero .eyebrow{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);padding:6px 14px;border-radius:999px;width:max-content}
+.experience-refresh .hm-hero .hm-search{max-width:680px;padding:8px;border-radius:18px;box-shadow:0 24px 48px rgba(4,18,32,.28)}
+.experience-refresh .hm-hero .hm-search .btn{min-height:54px;padding-inline:28px;border-radius:12px;font-size:16px}
+.experience-refresh .hm-hero .hm-search .ds-query-row{min-height:54px;font-size:17px}
+
+/* Ô "Bạn cần tìm gì?": mỗi ô một màu biểu tượng. */
+.experience-refresh .hm-tiles a{padding:24px 22px;min-height:168px;background:#fff;gap:8px}
+.experience-refresh .hm-tile-icon{width:52px;height:52px;border-radius:16px;margin-bottom:10px;transition:transform 180ms var(--ease)}
+.experience-refresh .hm-tile-icon .icon{width:26px;height:26px}
+.experience-refresh .hm-tiles li:nth-child(6n+1) .hm-tile-icon{background:var(--chip-2);color:var(--chip-2-ink)}
+.experience-refresh .hm-tiles li:nth-child(6n+2) .hm-tile-icon{background:var(--chip-1);color:var(--chip-1-ink)}
+.experience-refresh .hm-tiles li:nth-child(6n+3) .hm-tile-icon{background:var(--chip-3);color:var(--chip-3-ink)}
+.experience-refresh .hm-tiles li:nth-child(6n+4) .hm-tile-icon{background:var(--chip-4);color:var(--chip-4-ink)}
+.experience-refresh .hm-tiles li:nth-child(6n+5) .hm-tile-icon{background:var(--chip-5);color:var(--chip-5-ink)}
+.experience-refresh .hm-tiles li:nth-child(6n+6) .hm-tile-icon{background:var(--chip-6);color:var(--chip-6-ink)}
+@media (hover:hover) and (pointer:fine){.experience-refresh .hm-tiles a:hover .hm-tile-icon{transform:translateY(-2px) scale(1.04)}}
+.experience-refresh .hm-tiles strong{font-size:18px}
+
+/* Điểm đến nổi bật: lưới so le (một ô lớn, một ô ngang), tên trên nhãn trắng. */
+.experience-refresh .hm-dest-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:240px;gap:16px}
+.experience-refresh .hm-dest{position:relative;display:block;height:100%}
+.experience-refresh .hm-dest-frame{position:absolute;inset:0;aspect-ratio:auto;border-radius:20px}
+.experience-refresh .hm-dest:nth-child(1){grid-column:span 2;grid-row:span 2}
+.experience-refresh .hm-dest:nth-child(6){grid-column:span 2}
+.experience-refresh .hm-dest-copy{position:absolute;left:14px;bottom:14px;max-width:calc(100% - 28px);padding:10px 14px;background:#fff;border-radius:12px;box-shadow:0 8px 20px rgba(10,34,56,.16)}
+.experience-refresh .hm-dest:nth-child(1) .hm-dest-copy{left:20px;bottom:20px;padding:14px 18px}
+.experience-refresh .hm-dest:nth-child(1) .hm-dest-copy strong{font-size:24px}
+.experience-refresh .hm-dest-copy strong{font-size:17px}
+.experience-refresh .hm-dest-copy small{font-size:13px}
+.experience-refresh .hm-dest:hover .hm-dest-copy strong{text-decoration:none;color:var(--sea)}
+
+/* Dải lên kế hoạch: ảnh lớn bên trái, ba bước đánh số lớn bên phải. */
+.experience-refresh .hm-story{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center;margin-top:96px;padding:40px;background:var(--sand);border:1px solid var(--sand-line);border-radius:28px}
+.experience-refresh .hm-story-photo{border-radius:20px;overflow:hidden;aspect-ratio:4/3}
+.experience-refresh .hm-story-photo img{width:100%;height:100%;object-fit:cover}
+.experience-refresh .hm-story h2{font-size:clamp(28px,2.6vw,40px);letter-spacing:-.03em;line-height:1.12;margin:8px 0 28px}
+.experience-refresh .hm-steps{list-style:none;margin:0 0 32px;padding:0;display:grid;gap:22px}
+.experience-refresh .hm-steps li{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start}
+.experience-refresh .hm-steps b{font-size:40px;line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--sun)}
+.experience-refresh .hm-steps li:nth-child(2) b{color:var(--lagoon)}
+.experience-refresh .hm-steps li:nth-child(3) b{color:var(--sea)}
+.experience-refresh .hm-steps strong{display:block;font-size:18px;color:var(--ink);margin-bottom:2px}
+.experience-refresh .hm-steps span{color:var(--muted);font-size:16px;line-height:1.55}
+.experience-refresh .hm-links{gap:12px}
+.experience-refresh .hm-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 18px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);transition:border-color var(--m-out),background-color var(--m-out)}
+.experience-refresh .hm-links a:hover{border-color:var(--sea);color:var(--sea);background:var(--chip-1)}
+
+/* ---------- Thẻ chuyến đi ---------- */
+.experience-refresh .plan-card-visual{height:180px}
+.experience-refresh .plan-card-visual:after{display:block;inset:45% 0 0;background:linear-gradient(transparent,rgba(10,34,56,.35))}
+.experience-refresh .plan-card-visual>.badge{background:#fff!important}
+.experience-refresh .plan-date-tile{background:#fff;border:0;box-shadow:0 6px 16px rgba(10,34,56,.18)}
+.experience-refresh .plan-create-tile{background:var(--sand)!important;border:2px dashed var(--sand-line)!important}
+.experience-refresh .plan-create-tile:hover{border-color:var(--sun)!important}
+
+/* ---------- Trang chi tiết, điểm đến, tìm quanh mốc ---------- */
+.experience-refresh .detail-cover{border-radius:24px}
+.experience-refresh .sticky-panel{border-radius:20px;box-shadow:0 18px 40px rgba(10,34,56,.08)}
+.experience-refresh .pl-hero{background:var(--sand);border:1px solid var(--sand-line);border-radius:28px;padding:44px;margin:8px 0 28px;position:relative;isolation:isolate;overflow:hidden}
+.experience-refresh .pl-hero::after{content:'';position:absolute;z-index:-1;right:0;top:0;bottom:0;width:36%;background:url(/images/hoian.jpg) center/cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 50%);mask-image:linear-gradient(90deg,transparent,#000 50%)}
+.experience-refresh .pl-hero-note{background:#fff;position:relative;z-index:1}
+.experience-refresh .pl-hero h1 em{color:var(--sea)}
+.experience-refresh .pl-result-art{background:var(--chip-1)!important;color:var(--sea)!important}
+
+/* ---------- Không gian quản lý (nhà cung cấp, quản trị): thanh bên màu biển sâu ---------- */
+.experience-refresh.is-workspace,.experience-refresh.is-workspace .app-content{background:#f6f4ef}
+.experience-refresh .workspace-sidebar{background:var(--sea-deep);border-right:0;color:#d7e3f0}
+.experience-refresh .workspace-sidebar :is(strong,b){color:#fff}
+.experience-refresh .workspace-sidebar :is(small,.sidebar-eyebrow){color:#9fb4c9!important}
+.experience-refresh .sidebar-direct,.experience-refresh .sidebar-group>summary{color:#c9d7e6;font-weight:500}
+.experience-refresh .sidebar-direct .icon,.experience-refresh .sidebar-group>summary>.icon{color:#8fb0d1}
+.experience-refresh .sidebar-direct:hover,.experience-refresh .sidebar-group>summary:hover,.experience-refresh .sidebar-group[open]>summary{background:rgba(255,255,255,.07);color:#fff}
+.experience-refresh .sidebar-direct.active{background:rgba(255,255,255,.12);color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--sun)}
+.experience-refresh .sidebar-direct.active .icon{color:var(--sun)}
+.experience-refresh .sidebar-subnav{border-left-color:rgba(255,255,255,.16)}
+.experience-refresh .sidebar-subnav>a{color:#b5c6d8}
+.experience-refresh .sidebar-subnav>a:hover{background:rgba(255,255,255,.07);color:#fff}
+.experience-refresh .sidebar-subnav>a.active{background:rgba(255,255,255,.12);color:#fff}
+.experience-refresh .sidebar-subnav>a.active:before{background:var(--sun);box-shadow:0 0 0 4px var(--sea-deep)}
+.experience-refresh .sidebar-divider,.experience-refresh .sidebar-user{border-color:rgba(255,255,255,.12)}
+.experience-refresh .workspace-sidebar .avatar{background:var(--brand-grad);color:#fff;border:0}
+.experience-refresh .branch-switch>summary{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#fff;border-radius:14px}
+.experience-refresh .branch-switch>summary .icon{color:#fff}
+.experience-refresh .branch-switch-list,.experience-refresh .branch-switch-list :is(strong,b){color:var(--ink)}
+.experience-refresh .sidebar-explore{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.experience-refresh .sidebar-explore p{color:#b5c6d8}
+.experience-refresh .sidebar-explore>a{color:#ffd8a8}
+.experience-refresh .workspace-topline{background:transparent;border-bottom:1px solid var(--sand-line)}
+
+/* Thẻ số liệu và hàng việc: mỗi thẻ một màu biểu tượng. */
+.experience-refresh .stat{background:#fff;border-radius:20px;padding:22px 24px}
+.experience-refresh .stat>.icon{width:44px;height:44px;padding:11px;border-radius:14px;top:20px;right:20px;background:var(--chip-1);color:var(--chip-1-ink)}
+.experience-refresh .stat:nth-child(4n+2)>.icon{background:var(--chip-3);color:var(--chip-3-ink)}
+.experience-refresh .stat:nth-child(4n+3)>.icon{background:var(--chip-2);color:var(--chip-2-ink)}
+.experience-refresh .stat:nth-child(4n+4)>.icon{background:var(--chip-4);color:var(--chip-4-ink)}
+.experience-refresh .stat strong{font-size:38px;color:var(--sea-deep)}
+.experience-refresh .admin-task{background:#fff;border-radius:20px;padding:20px}
+.experience-refresh .admin-task-icon{width:46px;height:46px;border-radius:14px;display:grid;place-items:center}
+.experience-refresh .admin-tasks .admin-task:nth-child(6n+1) .admin-task-icon{background:var(--chip-1)!important;color:var(--chip-1-ink)!important}
+.experience-refresh .admin-tasks .admin-task:nth-child(6n+2) .admin-task-icon{background:var(--chip-3)!important;color:var(--chip-3-ink)!important}
+.experience-refresh .admin-tasks .admin-task:nth-child(6n+3) .admin-task-icon{background:var(--chip-2)!important;color:var(--chip-2-ink)!important}
+.experience-refresh .admin-tasks .admin-task:nth-child(6n+4) .admin-task-icon{background:var(--chip-5)!important;color:var(--chip-5-ink)!important}
+.experience-refresh .admin-tasks .admin-task:nth-child(6n+5) .admin-task-icon{background:var(--chip-4)!important;color:var(--chip-4-ink)!important}
+.experience-refresh .admin-tasks .admin-task:nth-child(6n+6) .admin-task-icon{background:var(--chip-6)!important;color:var(--chip-6-ink)!important}
+.experience-refresh .admin-task.is-open{border:2px solid var(--sun);box-shadow:0 14px 30px rgba(240,138,36,.16)}
+.experience-refresh .admin-task.is-open .admin-task-count{color:var(--coral);font-size:30px}
+.experience-refresh .admin-home-title{font-size:20px;margin:28px 0 14px}
+
+/* Danh sách dịch vụ của nhà cung cấp: ảnh lớn hơn, hàng thoáng. */
+.experience-refresh .managed-service{background:#fff;border-radius:20px;padding:20px 24px}
+.experience-refresh .managed-service-thumb{width:128px!important;height:96px!important;border-radius:14px;flex-shrink:0}
+.experience-refresh .managed-service-thumb img{width:100%;height:100%;object-fit:cover}
+@media (hover:hover) and (pointer:fine){.experience-refresh .managed-service:hover{border-color:var(--line-strong);box-shadow:var(--shadow)}}
+
+/* Bảng và thẻ danh sách trong không gian quản lý. */
+.experience-refresh.is-workspace :is(.panel,.list-card){border-radius:20px;background:#fff}
+.experience-refresh .table-wrap{border:1px solid var(--line);border-radius:16px;overflow:auto;background:#fff}
+.experience-refresh .table{margin:0}
+.experience-refresh .table>thead th{background:var(--sand);color:var(--sea-deep);font-size:14px;font-weight:600;border-bottom:1px solid var(--sand-line);padding:14px 16px}
+.experience-refresh .table>tbody td{padding:14px 16px;border-color:var(--line);vertical-align:middle}
+.experience-refresh .table>tbody tr:hover td{background:#fbfaf7}
+
+/* Huy hiệu trạng thái: màu theo nghĩa. */
+.experience-refresh .badge.green{background:var(--leaf-soft);color:#1d6b47}
+.experience-refresh .badge.orange{background:var(--sun-soft);color:#9a4a07}
+.experience-refresh .badge.blue{background:var(--chip-1);color:var(--sea)}
+
+/* Bảng tin. */
+.experience-refresh :is(.fb-card,.soc-card){border-radius:20px}
+
+/* Chân trang: dải mời gọi có ảnh. */
+.experience-refresh .footer-invitation{position:relative;isolation:isolate;overflow:hidden;border:0;border-radius:28px;padding:56px 48px;margin-bottom:56px;background:var(--sea-deep)}
+.experience-refresh .footer-invitation::after{content:'';position:absolute;z-index:-1;inset:0 0 0 45%;background:url(/images/dalat.jpg) center/cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.experience-refresh .footer-invitation .eyebrow{color:#ffd8a8}
+.experience-refresh .footer-invitation h2{color:#fff!important}
+.experience-refresh .footer-invitation .btn{background:var(--sun);border-color:var(--sun);color:#1c1003}
+.experience-refresh .footer-invitation .btn:hover{background:#ffa149;border-color:#ffa149;color:#1c1003}
+.experience-refresh .site-footer{background:var(--sand);border-top:1px solid var(--sand-line)}
+
+@media (max-width:1000px){
+ .experience-refresh .hm-dest-grid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:200px}
+ .experience-refresh .hm-story{grid-template-columns:1fr;gap:28px;padding:24px}
+}
+@media (max-width:640px){
+ .experience-refresh .hm-hero-in{padding-top:64px;padding-bottom:48px}
+ .experience-refresh .hm-hero h1{font-size:40px;line-height:1.1}
+ .experience-refresh .hm-dest-grid{grid-auto-rows:170px;gap:12px}
+ .experience-refresh .hm-dest:nth-child(1){grid-row:span 1}
+ .experience-refresh .hm-dest:nth-child(1) .hm-dest-copy strong{font-size:18px}
+ .experience-refresh .hm-dest-copy,.experience-refresh .hm-dest:nth-child(1) .hm-dest-copy{left:8px;bottom:8px;padding:8px 10px}
+ .experience-refresh .hm-story{margin-top:64px;padding:16px;border-radius:20px}
+ .experience-refresh .hm-steps li{grid-template-columns:48px 1fr}
+ .experience-refresh .hm-steps b{font-size:30px}
+ .experience-refresh .page-head,.experience-refresh .prov-head,.experience-refresh .admin-home-head,.experience-refresh .pl-hero{padding:24px 20px;border-radius:20px;flex-direction:column;align-items:flex-start}
+ .experience-refresh :is(.page-head,.prov-head,.admin-home-head,.pl-hero)::after{width:100%;opacity:.16;-webkit-mask-image:none;mask-image:none}
+ .experience-refresh :is(.page-head,.prov-head,.admin-home-head)>div:first-child{max-width:100%}
+ .experience-refresh .footer-invitation{padding:32px 22px}
+ .experience-refresh .footer-invitation::after{inset:0;opacity:.25;-webkit-mask-image:none;mask-image:none}
+}
+/* v2 sửa sau ảnh chụp đầu. */
+.experience-refresh .workspace-sidebar{top:72px;height:calc(100vh - 72px)}
+.experience-refresh .branch-switch{background:transparent;border:0;margin:4px 0 16px}
+.experience-refresh .branch-switch>summary small{color:#9fb4c9}
+.experience-refresh .branch-switch-list{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:6px;overflow:hidden}
+.experience-refresh .pl-input-icon{position:relative}
+.experience-refresh .pl-input-icon>.icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+.experience-refresh .pl-input-icon>.form-control{padding-left:44px}
+.experience-refresh .hm-hero h1{max-width:18ch}
+.experience-refresh .hm-page>.hm-section:first-child{padding-top:72px}
+@media (max-width:1000px){.experience-refresh .workspace-sidebar{top:64px;height:calc(100vh - 64px)}}
+.experience-refresh .sticky-panel{box-shadow:none}
+.experience-refresh .sticky-panel>.panel:first-child,.experience-refresh .sticky-panel .price-panel{background:linear-gradient(180deg,var(--sand) 0,#fff 140px);border-color:var(--sand-line)}
+.experience-refresh .detail-cover{max-height:460px;width:100%;object-fit:cover}
+.experience-refresh .sticky-panel{background:none;border:0}
+/* v2 lượt 2. */
+.experience-refresh .table>thead>tr>th{background:var(--sand);color:var(--sea-deep);text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;border-bottom:1px solid var(--sand-line)}
+.experience-refresh :is(.page-head,.prov-head,.admin-home-head)>:not(:first-child) a:not(.btn),
+.experience-refresh :is(.page-head,.prov-head,.admin-home-head)>a:not(.btn){display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;background:#fff;border-radius:999px;box-shadow:0 4px 14px rgba(10,34,56,.12);color:var(--ink)}
+.experience-refresh .plan-card-actions{gap:8px}
+.experience-refresh .plan-card-actions .btn{padding:8px 14px;min-height:40px}
+.experience-refresh .chat-placeholder{opacity:1;color:var(--muted);display:grid;justify-items:center;gap:12px}
+.experience-refresh .chat-placeholder .icon{width:72px;height:72px;padding:18px;border-radius:24px;background:var(--chip-1);color:var(--sea)}
+.experience-refresh :is(.chat-list,.chat-main,.chat-thread){border-radius:20px}
+@media (max-width:640px){
+ .experience-refresh .hm-hero{min-height:auto}
+ .experience-refresh .stats,.experience-refresh .stats:has(>.stat:nth-child(4)){grid-template-columns:1fr 1fr}
+ .experience-refresh .stat strong{font-size:30px}
+}

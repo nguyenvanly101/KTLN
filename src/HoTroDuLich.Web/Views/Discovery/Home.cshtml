@@ -14,10 +14,10 @@
  };
 }
 <div data-discovery-search>
- <section class="hm-hero">
+ <section class="hm-hero" data-enter>
   <img src="/images/vietnam-bay.jpg" alt="" width="1600" height="900" fetchpriority="high"/>
   <div class="hm-hero-in">
-   <span class="eyebrow">TÌM HIỂU TRƯỚC KHI ĐI</span>
+   <span class="eyebrow">Tìm hiểu trước khi đi</span>
    <h1>Một nơi muốn đến. <em>Nhiều điều muốn biết.</em></h1>
    <p>Xem ăn gì, ở đâu, chơi gì và đi lại thế nào. Mỗi thông tin có nguồn và ngày kiểm tra.</p>
    <form method="get" action="/Discovery" class="hm-search" role="search" data-ds-search-form>
@@ -41,8 +41,22 @@
    @if(Model.Count==0){<p class="dest-empty">Chưa có điểm đến nào được công bố.</p>}
    else
    {
-    <div class="hm-dest-grid">@foreach(var d in Model.OrderBy(x=>photos.ContainsKey(x.UnitId)?0:1).Take(8)){var photo=photos.GetValueOrDefault(d.UnitId);<a class="hm-dest" href="/diem-den/@d.UnitId">@if(photo!=null){<img src="@photo.Path" alt="" title="@photo.Credit" width="600" height="800" loading="lazy"/>}else{<span class="hm-dest-blank" aria-hidden="true">@Ui.Icon("pin")</span>}<span class="hm-dest-copy"><strong>@d.Name</strong><small>@(d.Count>0?d.Count+" mục thông tin":"Chưa có thông tin")</small></span></a>}</div>
+    <div class="hm-dest-grid">@foreach(var d in Model.OrderBy(x=>photos.ContainsKey(x.UnitId)?0:1).Take(8)){var photo=photos.GetValueOrDefault(d.UnitId);<a class="hm-dest" href="/diem-den/@d.UnitId"><span class="hm-dest-frame">@if(photo!=null){<img src="@photo.Path" alt="" title="@photo.Credit" width="600" height="800" loading="lazy"/>}else{<span class="hm-dest-blank" aria-hidden="true">@Ui.Icon("pin")</span>}</span><span class="hm-dest-copy"><strong>@d.Name</strong><small>@(d.Count>0?d.Count+" mục thông tin":"Chưa có thông tin")</small></span></a>}</div>
    }
+  </section>
+
+  <section class="hm-story" aria-labelledby="hm-story-h">
+   <div class="hm-story-photo"><img src="/images/hoian.jpg" alt="Một con phố ở Hội An rợp hoa giấy" width="1200" height="900" loading="lazy"/></div>
+   <div class="hm-story-copy">
+    <span class="eyebrow">Lên kế hoạch</span>
+    <h2 id="hm-story-h">Từ một ý tưởng đến cả chuyến đi, trên cùng một trang.</h2>
+    <ol class="hm-steps">
+     <li><b aria-hidden="true">01</b><span><strong>Chọn nơi muốn đến</strong>Xem ăn gì, ở đâu và đi lại thế nào ở từng điểm đến.</span></li>
+     <li><b aria-hidden="true">02</b><span><strong>Xếp lịch theo từng ngày</strong>Thêm dịch vụ, hoạt động tự nhập và ghi chú cho mỗi ngày.</span></li>
+     <li><b aria-hidden="true">03</b><span><strong>Đặt chỗ và rủ bạn đi cùng</strong>Gửi yêu cầu cho cơ sở và trao đổi với bạn đồng hành qua tin nhắn.</span></li>
+    </ol>
+    <a class="btn btn-dark" href="/lapkehoach">Lên kế hoạch chuyến đi @Ui.Icon("arrow")</a>
+   </div>
   </section>
 
   <p class="hm-links"><a href="/Discovery?Sort=relevance">Tìm nâng cao với bộ lọc</a><a href="/kham-pha">Bản đồ cơ sở quanh một mốc</a>@if(User.IsInRole(TravelService.Traveler)){<a href="/Saved">Đã lưu</a>}<a href="/lich-mau">Lịch trình mẫu</a></p>

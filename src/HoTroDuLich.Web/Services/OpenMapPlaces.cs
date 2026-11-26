@@ -1,143 +1,60 @@
-using System.Globalization;
-using System.Text.Json;
 using HoTroDuLich.Web.Models;
-using Microsoft.AspNetCore.WebUtilities;
-using Microsoft.Extensions.Caching.Memory;
 
 namespace HoTroDuLich.Web.Services;
 
 public sealed record OpenMapPlace(string Id, string Name, string Address, string Category, MapPosition Position, string Url);
 
-public sealed class OpenMapPlaces(IHttpClientFactory clients, IMemoryCache cache)
+/// <summary>Goi y dia diem va tim dia diem quanh mot moc bang Goong REST (thay cho Photon/OpenStreetMap truoc day).
+/// Giu ten lop va chu ky cu de cac trang dang dung khong phai doi. Khoa chi nam o may chu (Discovery:Goong:RestKey).</summary>
+public sealed class OpenMapPlaces(GoongPlacesService goong)
 {
-    private static readonly Dictionary<string, string[]> TagsByCategory = new()
+    public const string SourceName = "Goong";
+    public const int MaxRadiusKm = 10;
+    private const string Unavailable = "Chưa lấy được gợi ý Goong. Bạn có thể xem cơ sở trên website hoặc đặt ghim.";
+
+    private static readonly Dictionary<string, string> KeywordByCategory = new()
     {
-        ["AnUong"] = ["amenity.restaurant", "amenity.cafe", "amenity.fast_food"],
-        ["LuuTru"] = ["tourism.hotel", "tourism.hostel", "tourism.guest_house", "tourism.motel"],
-        ["PhuongTien"] = ["amenity.car_rental", "amenity.bicycle_rental", "amenity.motorcycle_rental"],
-        ["HoatDong"] = ["tourism.attraction", "tourism.museum", "historic.castle", "historic.monument"],
-        ["Parking"] = ["amenity.parking"],
-        ["Restroom"] = ["amenity.toilets"],
-        ["Fuel"] = ["amenity.fuel"]
+        ["AnUong"] = "nhà hàng",
+        ["LuuTru"] = "khách sạn",
+        ["PhuongTien"] = "thuê xe",
+        ["HoatDong"] = "điểm tham quan",
+        ["Parking"] = "bãi đỗ xe",
+        ["Restroom"] = "nhà vệ sinh công cộng",
+        ["Fuel"] = "cây xăng"
     };
 
-    public const int MaxRadiusKm = 5;
-    private const string Endpoint = "https://photon.komoot.io/";
-    private const string Unavailable = "Chưa lấy được gợi ý OpenStreetMap. Bạn có thể xem cơ sở trên website hoặc đặt ghim.";
-    private readonly SemaphoreSlim gate = new(1, 1);
-    private DateTimeOffset lastRequest;
+    /// <summary>Lien ket xem toa do tren ban do Goong cua chinh website (trang tim quanh moc).</summary>
+    public static string MapLink(MapPosition p, string? name = null) => PlaceText.Around(SourceName, position: p, name: name);
 
     public async Task<List<PlaceSuggestion>> Suggest(string text, CancellationToken ct)
     {
         if (text.Length < 3) return [];
-        var results = await Query("api/", [new("q", text), new("limit", "6")], ct);
-        return results.Select(p => new PlaceSuggestion(p.Id, p.Name, p.Address, "OpenStreetMap",
-            Position: p.Position, MapUrl: p.Url)).ToList();
+        var (hits, ok) = await goong.AutocompleteChecked(text, ct);
+        if (!ok) throw new BusinessException(Unavailable, 503);
+        var details = await Task.WhenAll(hits.Take(6).Select(h => goong.Detail(h.PlaceId, ct)));
+        var list = new List<PlaceSuggestion>();
+        for (var i = 0; i < details.Length; i++)
+        {
+            var d = details[i]; var h = hits[i];
+            var position = d == null ? null : new MapPosition((decimal)d.Lat, (decimal)d.Lng);
+            list.Add(new PlaceSuggestion("goong:" + h.PlaceId, h.Name, h.Secondary.Length > 0 ? h.Secondary : h.Description, SourceName,
+                Position: position, MapUrl: position == null ? null : MapLink(position, h.Name)));
+        }
+        return list;
     }
 
     public async Task<List<OpenMapPlace>> Nearby(MapPosition center, decimal radius, string category, string? text, CancellationToken ct)
     {
         radius = Math.Min(radius, MaxRadiusKm);
-        var args = new List<KeyValuePair<string, string?>>
-        {
-            new("lat", Coordinate(center.Lat)), new("lon", Coordinate(center.Lng)), new("limit", "25")
-        };
-        var tags = TagsByCategory.GetValueOrDefault(category)
-            ?? (text == null ? TagsByCategory.Values.SelectMany(group => group).ToArray() : []);
-        if (tags.Length > 0)
-            args.Add(new("include", string.Join(",", tags.Select(tag => "osm." + tag))));
-
-        if (text == null)
-        {
-            args.Add(new("radius", Coordinate(radius)));
-        }
-        else
-        {
-            var latOffset = radius / 110m;
-            var lngOffset = radius / (111m * Math.Max(0.01m, (decimal)Math.Cos((double)center.Lat * Math.PI / 180)));
-            args.Add(new("q", text));
-            args.Add(new("bbox", string.Join(",", new[]
-            {
-                Coordinate(Math.Max(-180, center.Lng - lngOffset)), Coordinate(Math.Max(-90, center.Lat - latOffset)),
-                Coordinate(Math.Min(180, center.Lng + lngOffset)), Coordinate(Math.Min(90, center.Lat + latOffset))
-            })));
-        }
-
-        var results = await Query(text == null ? "reverse/" : "api/", args, ct);
-        return results.Where(p => (category.Length == 0 || p.Category == category)
-            && PlaceSearchService.Distance(center, p.Position) <= (double)radius).ToList();
+        var keyword = text ?? KeywordByCategory.GetValueOrDefault(category);
+        if (string.IsNullOrWhiteSpace(keyword)) return [];
+        var lat = (double)center.Lat; var lng = (double)center.Lng;
+        var (hits, ok) = await goong.AutocompleteNear(keyword, lat, lng, (double)radius, ct);
+        if (!ok) throw new BusinessException(Unavailable, 503);
+        var details = await Task.WhenAll(hits.Take(10).Select(h => goong.Detail(h.PlaceId, ct)));
+        return details.Where(d => d != null && GoongPlacesService.Haversine(lat, lng, d.Lat, d.Lng) <= (double)radius)
+            .Select(d => d!).GroupBy(d => d.PlaceId).Select(g => g.First())
+            .Select(d => { var p = new MapPosition((decimal)d.Lat, (decimal)d.Lng); return new OpenMapPlace(d.PlaceId, d.Name, d.Address, category, p, MapLink(p, d.Name)); })
+            .ToList();
     }
-
-    private async Task<List<OpenMapPlace>> Query(string path, List<KeyValuePair<string, string?>> args, CancellationToken ct)
-    {
-        if (path == "api/") args.Add(new("countrycode", "VN"));
-        var url = QueryHelpers.AddQueryString(Endpoint + path, args);
-        if (cache.TryGetValue(url, out List<OpenMapPlace>? saved)) return saved!;
-        if (!await gate.WaitAsync(TimeSpan.FromSeconds(2), ct))
-            throw new BusinessException(Unavailable, 503);
-        try
-        {
-            if (cache.TryGetValue(url, out saved)) return saved!;
-            var pause = lastRequest.AddMilliseconds(1100) - DateTimeOffset.UtcNow;
-            if (pause > TimeSpan.Zero) await Task.Delay(pause, ct);
-            lastRequest = DateTimeOffset.UtcNow;
-
-            using var response = await clients.CreateClient("OpenMapPlaces").GetAsync(url, ct);
-            response.EnsureSuccessStatusCode();
-            await using var stream = await response.Content.ReadAsStreamAsync(ct);
-            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
-            var results = doc.RootElement.GetProperty("features").EnumerateArray()
-                .Select(ReadPlace).OfType<OpenMapPlace>().DistinctBy(place => place.Id).ToList();
-            cache.Set(url, results, TimeSpan.FromMinutes(5));
-            return results;
-        }
-        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
-        {
-            throw new BusinessException(Unavailable, 503);
-        }
-        catch (Exception error) when (error is HttpRequestException or JsonException or InvalidOperationException or KeyNotFoundException)
-        {
-            throw new BusinessException(Unavailable, 503);
-        }
-        finally
-        {
-            gate.Release();
-        }
-    }
-
-    private static OpenMapPlace? ReadPlace(JsonElement feature)
-    {
-        var properties = feature.GetProperty("properties");
-        if (!string.Equals(Text(properties, "countrycode"), "VN", StringComparison.OrdinalIgnoreCase)) return null;
-        var kind = Text(properties, "osm_type") switch { "N" => "node", "W" => "way", "R" => "relation", _ => null };
-        if (kind == null || !properties.TryGetProperty("osm_id", out var id) || !id.TryGetInt64(out var osmId) || osmId <= 0)
-            return null;
-
-        var coords = feature.GetProperty("geometry").GetProperty("coordinates");
-        if (coords.GetArrayLength() < 2 || !coords[0].TryGetDecimal(out var lng) || !coords[1].TryGetDecimal(out var lat)
-            || lat is < -90 or > 90 || lng is < -180 or > 180) return null;
-
-        var street = string.Join(" ", new[] { Text(properties, "housenumber"), Text(properties, "street") }
-            .Where(part => part != null));
-        var address = string.Join(", ", new[] { street, Text(properties, "district"), Text(properties, "city"),
-            Text(properties, "county"), Text(properties, "state") }.Where(part => !string.IsNullOrWhiteSpace(part))
-            .Distinct(StringComparer.OrdinalIgnoreCase));
-        var tag = Text(properties, "osm_key") + "." + Text(properties, "osm_value");
-        var category = TagsByCategory.FirstOrDefault(pair => pair.Value.Contains(tag)).Key ?? "";
-        var name = Text(properties, "name");
-        if (name == null && category is "Parking" or "Restroom" or "Fuel")
-            name = PlaceText.Categories[category];
-        if (name == null && category == "" && street.Length > 0) name = street;
-        if (name == null) return null;
-
-        var objectPath = kind + "/" + osmId.ToString(CultureInfo.InvariantCulture);
-        return new(objectPath, name[..Math.Min(200, name.Length)], address, category, new(lat, lng),
-            "https://www.openstreetmap.org/" + objectPath);
-    }
-
-    private static string? Text(JsonElement data, string key) =>
-        data.TryGetProperty(key, out var value) && value.ValueKind == JsonValueKind.String
-        && !string.IsNullOrWhiteSpace(value.GetString()) ? value.GetString()!.Trim() : null;
-
-    private static string Coordinate(decimal value) => value.ToString("0.######", CultureInfo.InvariantCulture);
 }

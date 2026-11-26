@@ -72,7 +72,7 @@
       }
       var box = document.createElement('div'); box.className = 'route-injected route-map'; bar.after(box);
       loadLeaflet().then(function () {
-        map = L.map(box, { scrollWheelZoom: false }); if (window.htBaseMap) window.htBaseMap(map); else L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
+        map = L.map(box, { scrollWheelZoom: false }); if (window.htBaseMap) window.htBaseMap(map);
         var latlngs = d.line.length ? d.line : pts.map(function (p) { return [p.lat, p.lng]; });
         L.polyline(latlngs, { color: '#2f5bd8', weight: 5, opacity: .85 }).addTo(map);
         pts.forEach(function (p, i) {
