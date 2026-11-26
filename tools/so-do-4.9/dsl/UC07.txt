@@ -1,0 +1,61 @@
+# UC07 – Tìm bạn đồng hành
+service: TimBanDongHanh
+
+== Khách du lịch | :TimBanDongHanhView | khách du lịch tự túc (người tìm bạn)
+actor chonTimBanDongHanh()
+req layBaiConHan()
+call NhuCauDongHanh.timConHan(tieuChi, homNay) read
+call KetBan.layDanhSachBan(maKhach) read
+call NhuCauDongHanh.locTheoPhamVi(dsBai, dsBan)
+call KhachDuLich.layThongTinChiaSe(dsNguoiDang) read
+ok hienThiDanhSach(dsBai, boLoc)
+actor locBai(diemDen, thoiGian)
+req locBai(tieuChi)
+call NhuCauDongHanh.timConHan(tieuChi, homNay) read
+call KetBan.layDanhSachBan(maKhach) read
+call NhuCauDongHanh.locTheoPhamVi(dsBai, dsBan)
+call KhachDuLich.layThongTinChiaSe(dsNguoiDang) read
+ret
+alt
+  [không có bài phù hợp]
+    render thongBaoKhongCoBai()
+  [có bài phù hợp]
+    render hienThiDanhSach(dsBai, boLoc)
+end
+actor binhLuan(maNhuCau, noiDung)
+req guiBinhLuan(maNhuCau, noiDung)
+self kiemTraNoiDung(noiDung)
+alt
+  [bình luận trống]
+    err baoLoi("Cần nhập nội dung") | UC07-E2
+  [hợp lệ]
+    call NhuCauDongHanh.kiemTraConHienThi()
+    alt
+      [bài không còn hiển thị]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call DeNghiKetNoiDongHanh.taoBinhLuan(maNhuCau, nguoiGui, noiDung) write
+        call ThongBao.taoThongBao(nguoiDang, "Có người muốn đi cùng") write
+        ok hienThiBinhLuan(binhLuan)
+    end
+end
+opt
+  [tự đăng bài]
+    actor dangBai(diemDen, ngayDi, ngayVe, mongMuon, phamVi)
+    req dangNhuCau(nhuCau)
+    self kiemTraHopLe(nhuCau)
+    alt
+      [dữ liệu bài không hợp lệ]
+        err baoLoi(truongSai) | UC07-E1
+      [hợp lệ]
+        call NhuCauDongHanh.taoNhuCau(maKhach, nhuCau) write
+        ok hienThiBaiDang(nhuCau)
+    end
+end
+
+== Khách du lịch | :TimBanDongHanhView | khách du lịch tự túc (người đăng bài)
+actor xemBinhLuan(maNhuCau)
+req layBinhLuan(maNhuCau)
+call DeNghiKetNoiDongHanh.layTheoNhuCau(maNhuCau) read
+call KhachDuLich.layThongTinChiaSe(dsNguoiBinhLuan) read
+ok hienThiBinhLuan(dsBinhLuan)

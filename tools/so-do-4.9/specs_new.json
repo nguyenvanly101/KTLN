@@ -1,0 +1,2144 @@
+{
+ "DiaDiemDuLich.layDanhSachDiemDen": {
+  "Tên, chữ ký": "DiaDiemDuLich.layDanhSachDiemDen(): DiaDiemDuLich[0..*]",
+  "Chức năng": "Lấy DiaDiemDuLich sắp theo TenDiaDiem.",
+  "Đầu vào": "Không có.",
+  "Đầu ra": "DiaDiemDuLich[0..*]. Không đổi dữ liệu; trả danh sách để Controller đưa vào View",
+  "Dữ liệu": "Đọc DiaDiemDuLich (TenDiaDiem).",
+  "Thuật toán": "1. Đọc DiaDiemDuLich sắp theo TenDiaDiem. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "TraCuuThongTinService.layLoaiThongTin": {
+  "Tên, chữ ký": "TraCuuThongTinService.layLoaiThongTin(): LoaiThongTin[1..*]",
+  "Chức năng": "dsLoaiThongTin ← danh mục loại thông tin (cố định).",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "LoaiThongTin[1..*]. Không đổi dữ liệu; trả danh sách để Controller đưa vào View",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Đọc dsLoaiThongTin ← danh mục loại thông tin (cố định). / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "TraCuuThongTinService.kiemTraTieuChi": {
+  "Tên, chữ ký": "TraCuuThongTinService.kiemTraTieuChi(tieuChi: TieuChiTraCuu): Boolean",
+  "Chức năng": "Trả đúng khi: có ít nhất một tiêu chí; tuKhoa ≤ 200 ký tự; loai thuộc danh mục.",
+  "Đầu vào": "tieuChi: TieuChiTraCuu.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: có ít nhất một tiêu chí; tuKhoa ≤ 200 ký tự; loai thuộc danh mục. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC01-E1."
+ },
+ "DiaDiemDuLich.timTheoTieuChi": {
+  "Tên, chữ ký": "DiaDiemDuLich.timTheoTieuChi(tieuChi: TieuChiTraCuu): DiaDiemDuLich[0..*]",
+  "Chức năng": "Tìm địa điểm du lịch theo tiêu chí.",
+  "Đầu vào": "tieuChi: TieuChiTraCuu.",
+  "Đầu ra": "DiaDiemDuLich[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DiaDiemDuLich (TenDiaDiem, LoaiDiaDiem, KhuVuc, MoTa).",
+  "Thuật toán": "1. Đọc DiaDiemDuLich có TenDiaDiem, MoTa chứa tuKhoa, KhuVuc = diemDen, LoaiDiaDiem = loai. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CoSoDichVu.timDaCongBo": {
+  "Tên, chữ ký": "CoSoDichVu.timDaCongBo(tieuChi: TieuChiTraCuu): CoSoDichVu[0..*]",
+  "Chức năng": "Tìm danh sách cơ sở dịch vụ đã công bố.",
+  "Đầu vào": "tieuChi: TieuChiTraCuu.",
+  "Đầu ra": "CoSoDichVu[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc CoSoDichVu (LoaiHinh, KhuVuc, TrangThai).",
+  "Thuật toán": "1. Đọc CoSoDichVu có TrangThai = “Đã công bố” khớp tuKhoa, KhuVuc, LoaiHinh. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "DichVuDuLich.timDaCongBo": {
+  "Tên, chữ ký": "DichVuDuLich.timDaCongBo(tieuChi: TieuChiTraCuu): DichVuDuLich[0..*]",
+  "Chức năng": "Tìm danh sách dịch vụ du lịch đã công bố.",
+  "Đầu vào": "tieuChi: TieuChiTraCuu.",
+  "Đầu ra": "DichVuDuLich[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DichVuDuLich (LoaiDichVu, KhuVucPhucVu, TrangThaiCongBo).",
+  "Thuật toán": "1. Đọc DichVuDuLich có TrangThaiCongBo = “Đã công bố” khớp tuKhoa, LoaiDichVu, KhuVucPhucVu. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "NhaCungCapDichVu.locDangHoatDong": {
+  "Tên, chữ ký": "NhaCungCapDichVu.locDangHoatDong(dsMaNCC: Ma[0..*]): NhaCungCapDichVu[0..*]",
+  "Chức năng": "Lọc danh sách nhà cung cấp dịch vụ, chỉ giữ đang hoạt động (danh sách mã nhà cung cấp).",
+  "Đầu vào": "dsMaNCC: Ma[0..*].",
+  "Đầu ra": "NhaCungCapDichVu[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc NhaCungCapDichVu (MaNhaCungCap, TrangThaiXacMinh, TrangThaiQuyenHoatDong).",
+  "Thuật toán": "1. Đọc giữ kết quả có MaNhaCungCap ∈ dsMaNCC mà TrangThaiXacMinh = “Đã xác minh” và TrangThaiQuyenHoatDong = “Đang hoạt động”. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "DiaDiemDuLich.layChiTiet": {
+  "Tên, chữ ký": "DiaDiemDuLich.layChiTiet(ma: Ma): DiaDiemDuLich",
+  "Chức năng": "Trả đầy đủ thông tin một địa điểm du lịch theo mã.",
+  "Đầu vào": "ma: Ma.",
+  "Đầu ra": "DiaDiemDuLich. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DiaDiemDuLich (MaDiaDiem).",
+  "Thuật toán": "1. Đọc DiaDiemDuLich theo MaDiaDiem = ma. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC01-E2."
+ },
+ "DanhGiaDichVu.layDanhGiaHienThi": {
+  "Tên, chữ ký": "DanhGiaDichVu.layDanhGiaHienThi(ma: Ma): DanhGiaDichVu[0..*]",
+  "Chức năng": "Lấy DanhGiaDichVu của dịch vụ có TrangThai = “Hiển thị”.",
+  "Đầu vào": "ma: Ma.",
+  "Đầu ra": "DanhGiaDichVu[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DanhGiaDichVu (TrangThai).",
+  "Thuật toán": "1. Đọc DanhGiaDichVu của dịch vụ có TrangThai = “Hiển thị”. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CauHoi.layTheoMuc": {
+  "Tên, chữ ký": "CauHoi.layTheoMuc(ma: Ma): CauHoi[0..*]",
+  "Chức năng": "Trả danh sách câu hỏi theo mục.",
+  "Đầu vào": "ma: Ma.",
+  "Đầu ra": "CauHoi[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc CauHoi (TrangThai, LoaiMuc, MaMuc).",
+  "Thuật toán": "1. Đọc CauHoi có (LoaiMuc, MaMuc) = mục, TrangThai = “Hiển thị”. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaiKinhNghiem.layTheoMuc": {
+  "Tên, chữ ký": "BaiKinhNghiem.layTheoMuc(ma: Ma): BaiKinhNghiem[0..*]",
+  "Chức năng": "Trả danh sách bài kinh nghiệm theo mục.",
+  "Đầu vào": "ma: Ma.",
+  "Đầu ra": "BaiKinhNghiem[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc BaiKinhNghiem (TrangThai, LoaiMuc, MaMuc).",
+  "Thuật toán": "1. Đọc BaiKinhNghiem có (LoaiMuc, MaMuc) = mục, TrangThai = “Hiển thị”. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CoSoDichVu.layChiTiet": {
+  "Tên, chữ ký": "CoSoDichVu.layChiTiet(ma: Ma): CoSoDichVu",
+  "Chức năng": "Trả đầy đủ thông tin một cơ sở dịch vụ theo mã.",
+  "Đầu vào": "ma: Ma.",
+  "Đầu ra": "CoSoDichVu. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc CoSoDichVu (TrangThai).",
+  "Thuật toán": "1. Đọc CoSoDichVu(ma) có TrangThai = “Đã công bố”. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC01-E2."
+ },
+ "DichVuDuLich.layChiTiet": {
+  "Tên, chữ ký": "DichVuDuLich.layChiTiet(ma: Ma): DichVuDuLich",
+  "Chức năng": "Trả đầy đủ thông tin một dịch vụ du lịch theo mã.",
+  "Đầu vào": "ma: Ma.",
+  "Đầu ra": "DichVuDuLich. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DichVuDuLich (TrangThaiCongBo).",
+  "Thuật toán": "1. Đọc DichVuDuLich(ma) có TrangThaiCongBo = “Đã công bố”. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC01-E2."
+ },
+ "DiaDiemDuLich.timGanViTri": {
+  "Tên, chữ ký": "DiaDiemDuLich.timGanViTri(viTri: ToaDo, loaiCanTim: String): DiaDiemDuLich[0..*]",
+  "Chức năng": "Tìm danh sách địa điểm du lịch gần vị trí.",
+  "Đầu vào": "viTri: ToaDo; loaiCanTim: String.",
+  "Đầu ra": "DiaDiemDuLich[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DiaDiemDuLich (ViDo, KinhDo).",
+  "Thuật toán": "1. Đọc DiaDiemDuLich có khoảng cách (ViDo, KinhDo) tới viTri ≤ 10 km, sắp theo khoảng cách. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CoSoDichVu.timGanViTri": {
+  "Tên, chữ ký": "CoSoDichVu.timGanViTri(viTri: ToaDo): CoSoDichVu[0..*]",
+  "Chức năng": "Tìm danh sách cơ sở dịch vụ gần vị trí.",
+  "Đầu vào": "viTri: ToaDo.",
+  "Đầu ra": "CoSoDichVu[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc CoSoDichVu (ViDo, KinhDo, TrangThai).",
+  "Thuật toán": "1. Đọc CoSoDichVu có TrangThai = “Đã công bố”, khoảng cách (ViDo, KinhDo) tới viTri ≤ 10 km. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "LuaChonDaLuu.kiemTraDaLuu": {
+  "Tên, chữ ký": "LuaChonDaLuu.kiemTraDaLuu(maKhach: Ma, loai: LoaiMucDaLuu, ma: Ma): Boolean",
+  "Chức năng": "Kiểm tra đã lưu; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maKhach: Ma; loai: LoaiMucDaLuu; ma: Ma.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc LuaChonDaLuu (LoaiMuc, MaMuc, MaNguoiLuu).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ LuaChonDaLuu (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi chưa có LuaChonDaLuu(MaNguoiLuu = maKhach, LoaiMuc = loai, MaMuc = ma); ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC02-E1."
+ },
+ "LuaChonDaLuu.taoLuaChon": {
+  "Tên, chữ ký": "LuaChonDaLuu.taoLuaChon(maKhach: Ma, loai: LoaiMucDaLuu, ma: Ma, tenMuc: String): LuaChonDaLuu",
+  "Chức năng": "Tạo lựa chọn đã lưu mới.",
+  "Đầu vào": "maKhach: Ma; loai: LoaiMucDaLuu; ma: Ma; tenMuc: String.",
+  "Đầu ra": "LuaChonDaLuu. Một đối tượng LuaChonDaLuu mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng LuaChonDaLuu (TenMuc, ThoiDiemLuu, LoaiMuc, MaMuc, MaNguoiLuu).",
+  "Thuật toán": "1. Tạo đối tượng mới: LuaChonDaLuu(TenMuc, ThoiDiemLuu, LoaiMuc = loai, MaMuc = ma, MaNguoiLuu = maKhach). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "LuaChonDaLuu.layTheoKhach": {
+  "Tên, chữ ký": "LuaChonDaLuu.layTheoKhach(maKhach: Ma): LuaChonDaLuu[0..*]",
+  "Chức năng": "Trả danh sách lựa chọn đã lưu theo khách.",
+  "Đầu vào": "maKhach: Ma.",
+  "Đầu ra": "LuaChonDaLuu[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc LuaChonDaLuu (ThoiDiemLuu, MaNguoiLuu).",
+  "Thuật toán": "1. Đọc LuaChonDaLuu có MaNguoiLuu = maKhach, sắp theo ThoiDiemLuu giảm. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "DiaDiemDuLich.layTomTat": {
+  "Tên, chữ ký": "DiaDiemDuLich.layTomTat(dsMaDiaDiem: Ma[0..*]): DiaDiemDuLich[0..*]",
+  "Chức năng": "Trả danh sách địa điểm du lịch tóm tắt.",
+  "Đầu vào": "dsMaDiaDiem: Ma[0..*].",
+  "Đầu ra": "DiaDiemDuLich[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DiaDiemDuLich (MaDiaDiem, TenDiaDiem, KhuVuc).",
+  "Thuật toán": "1. Đọc DiaDiemDuLich có MaDiaDiem ∈ dsMaDiaDiem: TenDiaDiem, KhuVuc. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "DichVuDuLich.layTomTat": {
+  "Tên, chữ ký": "DichVuDuLich.layTomTat(dsMaDichVu: Ma[0..*]): DichVuDuLich[0..*]",
+  "Chức năng": "Trả danh sách dịch vụ du lịch tóm tắt.",
+  "Đầu vào": "dsMaDichVu: Ma[0..*].",
+  "Đầu ra": "DichVuDuLich[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DichVuDuLich (MaDichVu, TenDichVu, GiaThamKhao).",
+  "Thuật toán": "1. Đọc DichVuDuLich có MaDichVu ∈ dsMaDichVu: TenDichVu, GiaThamKhao. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "DiaDiemDuLich.layThongTinSoSanh": {
+  "Tên, chữ ký": "DiaDiemDuLich.layThongTinSoSanh(dsMaDiaDiem: Ma[0..*]): DiaDiemDuLich[0..*]",
+  "Chức năng": "Trả danh sách địa điểm du lịch thông tin so sánh.",
+  "Đầu vào": "dsMaDiaDiem: Ma[0..*].",
+  "Đầu ra": "DiaDiemDuLich[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DiaDiemDuLich (MaDiaDiem).",
+  "Thuật toán": "1. Đọc DiaDiemDuLich có MaDiaDiem ∈ dsMaDiaDiem: tên, loại, khu vực, địa chỉ. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "DichVuDuLich.layThongTinSoSanh": {
+  "Tên, chữ ký": "DichVuDuLich.layThongTinSoSanh(dsMaDichVu: Ma[0..*]): DichVuDuLich[0..*]",
+  "Chức năng": "Trả danh sách dịch vụ du lịch thông tin so sánh.",
+  "Đầu vào": "dsMaDichVu: Ma[0..*].",
+  "Đầu ra": "DichVuDuLich[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DichVuDuLich (MaDichVu).",
+  "Thuật toán": "1. Đọc DichVuDuLich có MaDichVu ∈ dsMaDichVu: giá, thời gian, điều kiện phục vụ. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "TuyenDuong.taoTuyen": {
+  "Tên, chữ ký": "TuyenDuong.taoTuyen(maKhach: Ma, ten: String, dsDiem: Ma[0..*], phuongTien: String): TuyenDuong",
+  "Chức năng": "Tạo tuyến đường đã lưu mới.",
+  "Đầu vào": "maKhach: Ma; ten: String; dsDiem: Ma[0..*]; phuongTien: String.",
+  "Đầu ra": "TuyenDuong. Một đối tượng TuyenDuong mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng TuyenDuong (TenTuyen, PhuongTien, MaKhach).",
+  "Thuật toán": "1. Tạo đối tượng mới: TuyenDuong(TenTuyen = ten, PhuongTien, MaKhach) và DiemTuyenDuong(ThuTu, ViDo, KinhDo) cho từng điểm. / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "LuaChonDaLuu.xoa": {
+  "Tên, chữ ký": "LuaChonDaLuu.xoa(): void",
+  "Chức năng": "Gỡ bản ghi khỏi danh sách của chủ sở hữu.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "void. Thuộc tính của LuaChonDaLuu được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi LuaChonDaLuu (MaNguoiLuu).",
+  "Thuật toán": "1. Xóa LuaChonDaLuu(maLuaChon) có MaNguoiLuu = maKhach. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "HoiDapService.kiemTraNoiDung": {
+  "Tên, chữ ký": "HoiDapService.kiemTraNoiDung(noiDung: String): Boolean",
+  "Chức năng": "Trả đúng khi: noiDung sau khi bỏ khoảng trắng có 1–2000 ký tự (tin nhắn ≤ 1000).",
+  "Đầu vào": "noiDung: String.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: noiDung sau khi bỏ khoảng trắng có 1–2000 ký tự (tin nhắn ≤ 1000). / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC03-E1."
+ },
+ "CauHoi.taoCauHoi": {
+  "Tên, chữ ký": "CauHoi.taoCauHoi(maKhach: Ma, maMuc: Ma, noiDung: String): CauHoi",
+  "Chức năng": "Tạo câu hỏi mới.",
+  "Đầu vào": "maKhach: Ma; maMuc: Ma; noiDung: String.",
+  "Đầu ra": "CauHoi. Một đối tượng CauHoi mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng CauHoi (NoiDung, TrangThai, ThoiDiemTao, LoaiMuc, MaMuc, MaKhach).",
+  "Thuật toán": "1. Tạo đối tượng mới: CauHoi(NoiDung, TrangThai = “Hiển thị”, ThoiDiemTao, LoaiMuc, MaMuc = maMuc, MaKhach). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "TraLoi.layTheoCauHoi": {
+  "Tên, chữ ký": "TraLoi.layTheoCauHoi(maCauHoi: Ma): TraLoi[0..*]",
+  "Chức năng": "Trả danh sách câu trả lời theo câu hỏi.",
+  "Đầu vào": "maCauHoi: Ma.",
+  "Đầu ra": "TraLoi[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc TraLoi (ThoiDiemTao, MaCauHoi).",
+  "Thuật toán": "1. Đọc TraLoi có MaCauHoi = maCauHoi, sắp theo ThoiDiemTao. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaiKinhNghiem.taoBai": {
+  "Tên, chữ ký": "BaiKinhNghiem.taoBai(maKhach: Ma, maMuc: Ma, baiViet: String): BaiKinhNghiem",
+  "Chức năng": "Tạo bài kinh nghiệm mới.",
+  "Đầu vào": "maKhach: Ma; maMuc: Ma; baiViet: String.",
+  "Đầu ra": "BaiKinhNghiem. Một đối tượng BaiKinhNghiem mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng BaiKinhNghiem (TieuDe, NoiDung, NgayDi, TrangThai, LoaiMuc, MaMuc, MaKhach).",
+  "Thuật toán": "1. Tạo đối tượng mới: BaiKinhNghiem(TieuDe, NoiDung, NgayDi, TrangThai = “Hiển thị”, LoaiMuc, MaMuc = maMuc, MaKhach). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "CauHoi.layCauHoi": {
+  "Tên, chữ ký": "CauHoi.layCauHoi(maCauHoi: Ma): CauHoi",
+  "Chức năng": "Lấy Trả đúng khi: CauHoi(maCauHoi) tồn tại và TrangThai = “Hiển thị”.",
+  "Đầu vào": "maCauHoi: Ma.",
+  "Đầu ra": "CauHoi. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc CauHoi (TrangThai).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ CauHoi (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi CauHoi(maCauHoi) tồn tại và TrangThai = “Hiển thị”; ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC03-E2."
+ },
+ "CoSoDichVu.kiemTraChuCoSo": {
+  "Tên, chữ ký": "CoSoDichVu.kiemTraChuCoSo(maCoSo: Ma, maTaiKhoan: Ma): Boolean",
+  "Chức năng": "Kiểm tra chủ cơ sở; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maCoSo: Ma; maTaiKhoan: Ma.",
+  "Đầu ra": "Boolean.",
+  "Dữ liệu": "Ghi CoSoDichVu.",
+  "Thuật toán": "1. Kiểm tra: kiểm tra chủ cơ sở; trả đúng/sai, không đổi dữ liệu. / 2. Trả đúng khi điều kiện thỏa, ngược lại trả sai.",
+  "Ngoại lệ": "Không có."
+ },
+ "NhaCungCapDichVu.kiemTraQuyenHoatDong": {
+  "Tên, chữ ký": "NhaCungCapDichVu.kiemTraQuyenHoatDong(): Boolean",
+  "Chức năng": "Kiểm tra quyền hoạt động; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc NhaCungCapDichVu (TrangThaiXacMinh, TrangThaiQuyenHoatDong).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ NhaCungCapDichVu (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi NhaCungCapDichVu của maTaiKhoan được phép thao tác theo Bảng 4.25 (TrangThaiXacMinh, TrangThaiQuyenHoatDong); ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC14-E2."
+ },
+ "TraLoi.taoTraLoi": {
+  "Tên, chữ ký": "TraLoi.taoTraLoi(maCauHoi: Ma, maNguoiTraLoi: Ma, noiDung: String): TraLoi",
+  "Chức năng": "Tạo câu trả lời mới.",
+  "Đầu vào": "maCauHoi: Ma; maNguoiTraLoi: Ma; noiDung: String.",
+  "Đầu ra": "TraLoi. Một đối tượng TraLoi mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng TraLoi (NoiDung, LaHuuIch, ThoiDiemTao, MaNguoiTraLoi, MaCauHoi).",
+  "Thuật toán": "1. Tạo đối tượng mới: TraLoi(NoiDung, LaHuuIch = 0, ThoiDiemTao, MaCauHoi, MaNguoiTraLoi). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "ThongBao.taoThongBao": {
+  "Tên, chữ ký": "ThongBao.taoThongBao(nguoiNhan: Ma, noiDung: String): ThongBao",
+  "Chức năng": "Tạo một thông báo chưa đọc cho người nhận.",
+  "Đầu vào": "nguoiNhan: Ma – tài khoản nhận; noiDung: String – nội dung thông báo, 1–500 ký tự.",
+  "Đầu ra": "ThongBao. Một đối tượng ThongBao mới được thêm vào giao dịch.",
+  "Dữ liệu": "Thêm một dòng ThongBao (MaNguoiNhan, NoiDung, DaDoc, ThoiDiemTao).",
+  "Thuật toán": "1. Tạo ThongBao(MaNguoiNhan = nguoiNhan, NoiDung = noiDung, DaDoc = 0, ThoiDiemTao = thời điểm hiện tại). / 2. Thêm vào giao dịch của hàm điều phối. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaoSaiService.layDanhSachMuc": {
+  "Tên, chữ ký": "BaoSaiService.layDanhSachMuc(loai: LoaiThongTin): MucBaoSai[1..*]",
+  "Chức năng": "dsMuc ← danh mục mục có thể báo theo loai (cố định).",
+  "Đầu vào": "loai: LoaiThongTin.",
+  "Đầu ra": "MucBaoSai[1..*]. Không đổi dữ liệu; trả danh sách để Controller đưa vào View",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Đọc dsMuc ← danh mục mục có thể báo theo loai (cố định). / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaoSaiService.kiemTraMoTa": {
+  "Tên, chữ ký": "BaoSaiService.kiemTraMoTa(moTa: String): Boolean",
+  "Chức năng": "Trả đúng khi: moTa sau khi bỏ khoảng trắng có 1–2000 ký tự.",
+  "Đầu vào": "moTa: String.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: moTa sau khi bỏ khoảng trắng có 1–2000 ký tự. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC04-E1."
+ },
+ "BaoSaiCoSo.timTheoLuotGui": {
+  "Tên, chữ ký": "BaoSaiCoSo.timTheoLuotGui(nguoiGui: Ma, maLuotGui: String): BaoSaiCoSo",
+  "Chức năng": "BaoSaiCoSo có MaNguoiBao = maNguoiGui và MaLuotGui = maLuotGui.",
+  "Đầu vào": "nguoiGui: Ma; maLuotGui: String.",
+  "Đầu ra": "BaoSaiCoSo. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc BaoSaiCoSo (MaLuotGui, MaNguoiBao).",
+  "Thuật toán": "1. Đọc BaoSaiCoSo có MaNguoiBao = maNguoiGui và MaLuotGui = maLuotGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành đã có → trả kết quả lần đầu."
+ },
+ "BaoSaiCoSo.demGuiGanDay": {
+  "Tên, chữ ký": "BaoSaiCoSo.demGuiGanDay(maNguoiGui: Ma): Integer",
+  "Chức năng": "Đếm báo sai thông tin cơ sở gửi gần đây theo mã người gửi.",
+  "Đầu vào": "maNguoiGui: Ma.",
+  "Đầu ra": "Integer.",
+  "Dữ liệu": "Đọc BaoSaiCoSo.",
+  "Thuật toán": "1. Đếm báo sai thông tin cơ sở gửi gần đây theo mã người gửi. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CoSoDichVu.kiemTraDangCongBo": {
+  "Tên, chữ ký": "CoSoDichVu.kiemTraDangCongBo(): Boolean",
+  "Chức năng": "Kiểm tra đang công bố; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc CoSoDichVu (TrangThai).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ CoSoDichVu (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi CoSoDichVu(maCoSo) tồn tại và TrangThai = “Đã công bố”; ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC04-E3."
+ },
+ "BaoSaiCoSo.kiemTraTrung": {
+  "Tên, chữ ký": "BaoSaiCoSo.kiemTraTrung(maKhach: Ma, maCoSo: Ma, muc: String): Boolean",
+  "Chức năng": "Kiểm tra trùng; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maKhach: Ma; maCoSo: Ma; muc: String.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc BaoSaiCoSo (MucThongTin, TrangThai, MaNguoiBao, MaCoSo).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ BaoSaiCoSo (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi chưa có BaoSaiCoSo(MaNguoiBao = maKhach, MaCoSo = maCoSo, MucThongTin = muc, TrangThai = “Chờ xử lý”); ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC04-E2."
+ },
+ "BaoSaiCoSo.taoBaoSai": {
+  "Tên, chữ ký": "BaoSaiCoSo.taoBaoSai(maKhach: Ma, maCoSo: Ma, muc: String, moTa: String): BaoSaiCoSo",
+  "Chức năng": "Tạo báo sai thông tin cơ sở mới.",
+  "Đầu vào": "maKhach: Ma; maCoSo: Ma; muc: String; moTa: String.",
+  "Đầu ra": "BaoSaiCoSo. Một đối tượng BaoSaiCoSo mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng BaoSaiCoSo (MucThongTin, NoiDung, TrangThai, ThoiDiemGui, MaLuotGui, MaNguoiBao, MaCoSo).",
+  "Thuật toán": "1. Tạo đối tượng mới: BaoSaiCoSo(MucThongTin = muc, NoiDung = moTa, TrangThai = “Chờ xử lý”, MaLuotGui, ThoiDiemGui, MaNguoiBao = maKhach, MaCoSo = maCoSo). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaoSaiThongTinChung.taoBaoSai": {
+  "Tên, chữ ký": "BaoSaiThongTinChung.taoBaoSai(maKhach: Ma, maMuc: Ma, muc: String, moTa: String): BaoSaiThongTinChung",
+  "Chức năng": "Tạo báo sai thông tin chung mới.",
+  "Đầu vào": "maKhach: Ma; maMuc: Ma; muc: String; moTa: String.",
+  "Đầu ra": "BaoSaiThongTinChung. Một đối tượng BaoSaiThongTinChung mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng BaoSaiThongTinChung (Loai, NoiDung, TrangThai, ThoiDiemGui, MaLuotGui, MaNguoiBao, MaDiaDiem).",
+  "Thuật toán": "1. Tạo đối tượng mới: BaoSaiThongTinChung(Loai = muc, NoiDung = moTa, TrangThai = “Chờ xử lý”, MaLuotGui, ThoiDiemGui, MaNguoiBao = maKhach, MaDiaDiem = maMuc). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaoSaiCoSo.layChiTiet": {
+  "Tên, chữ ký": "BaoSaiCoSo.layChiTiet(maBaoSai: Ma): BaoSaiCoSo",
+  "Chức năng": "Lấy BaoSaiCoSo(maBaoSai): MucThongTin, NoiDung, MaCoSo.",
+  "Đầu vào": "maBaoSai: Ma.",
+  "Đầu ra": "BaoSaiCoSo. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc BaoSaiCoSo (MucThongTin, NoiDung, MaCoSo).",
+  "Thuật toán": "1. Đọc BaoSaiCoSo(maBaoSai): MucThongTin, NoiDung, MaCoSo. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CoSoDichVu.layThongTinHienTai": {
+  "Tên, chữ ký": "CoSoDichVu.layThongTinHienTai(maCoSo: Ma): CoSoDichVu",
+  "Chức năng": "Trả cơ sở dịch vụ thông tin hiện tại.",
+  "Đầu vào": "maCoSo: Ma.",
+  "Đầu ra": "CoSoDichVu. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc CoSoDichVu.",
+  "Thuật toán": "1. Đọc CoSoDichVu(maCoSo): giá trị hiện tại của mục bị báo. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CoSoDichVu.capNhatThongTin": {
+  "Tên, chữ ký": "CoSoDichVu.capNhatThongTin(giaTriMoi: String, phienBan: Integer): Integer",
+  "Chức năng": "Sửa mục thông tin cơ sở bị báo sai, chỉ khi nội dung chưa bị người khác đổi (4.6 M1).",
+  "Đầu vào": "giaTriMoi: String; phienBan: Integer – PhienBanNoiDung nhà cung cấp đã xem.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1).",
+  "Dữ liệu": "Cập nhật CoSoDichVu (cột của mục bị báo sai, PhienBanNoiDung).",
+  "Thuật toán": "1. Cập nhật cột ứng với mục bị báo sai = giaTriMoi, PhienBanNoiDung + 1 với điều kiện PhienBanNoiDung = phienBan. / 2. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành C05."
+ },
+ "BaoSaiCoSo.capNhatKetQua": {
+  "Tên, chữ ký": "BaoSaiCoSo.capNhatKetQua(ketQua: TrangThaiXuLy, phanHoi: String): Integer",
+  "Chức năng": "Ghi kết quả xử lý kèm ghi chú, phản hồi.",
+  "Đầu vào": "ketQua: TrangThaiXuLy; phanHoi: String.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1); chỉ ghi khi trạng thái nguồn còn hợp lệ (4.6 M2).",
+  "Dữ liệu": "Ghi BaoSaiCoSo (TrangThai, PhanHoi).",
+  "Thuật toán": "1. Ghi có điều kiện bằng một câu UPDATE: BaoSaiCoSo.TrangThai = “Đã xử lý”, PhanHoi khi TrangThai = “Chờ xử lý” (M2). / 2. Không ghi được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05. / 3. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành mã lỗi tương ứng (C03 hoặc C05)."
+ },
+ "BaoSaiThongTinChung.layChiTiet": {
+  "Tên, chữ ký": "BaoSaiThongTinChung.layChiTiet(maBaoSai: Ma): BaoSaiThongTinChung",
+  "Chức năng": "Lấy BaoSaiThongTinChung(maBaoSai): Loai, NoiDung, bằng chứng, MaDiaDiem.",
+  "Đầu vào": "maBaoSai: Ma.",
+  "Đầu ra": "BaoSaiThongTinChung. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc BaoSaiThongTinChung (Loai, NoiDung, MaDiaDiem).",
+  "Thuật toán": "1. Đọc BaoSaiThongTinChung(maBaoSai): Loai, NoiDung, bằng chứng, MaDiaDiem. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaoSaiService.kiemTraPhanHoi": {
+  "Tên, chữ ký": "BaoSaiService.kiemTraPhanHoi(phanHoi: String): Boolean",
+  "Chức năng": "Trả đúng khi: phanHoi sau khi bỏ khoảng trắng có 1–2000 ký tự.",
+  "Đầu vào": "phanHoi: String.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: phanHoi sau khi bỏ khoảng trắng có 1–2000 ký tự. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC04-E4."
+ },
+ "DiaDiemDuLich.capNhatThongTin": {
+  "Tên, chữ ký": "DiaDiemDuLich.capNhatThongTin(maMuc: Ma, giaTriMoi: String): void",
+  "Chức năng": "Sửa mục thông tin bị báo sai theo giá trị mới; tăng phiên bản nội dung.",
+  "Đầu vào": "maMuc: Ma; giaTriMoi: String.",
+  "Đầu ra": "void. Thuộc tính của DiaDiemDuLich được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi DiaDiemDuLich.",
+  "Thuật toán": "1. Cập nhật DiaDiemDuLich(maMuc): cột ứng với mục báo sai = giaTriMoi. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaoSaiThongTinChung.capNhatKetQua": {
+  "Tên, chữ ký": "BaoSaiThongTinChung.capNhatKetQua(ketQua: TrangThaiXuLy, phanHoi: String): Integer",
+  "Chức năng": "Ghi kết quả xử lý kèm ghi chú, phản hồi.",
+  "Đầu vào": "ketQua: TrangThaiXuLy; phanHoi: String.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1); chỉ ghi khi trạng thái nguồn còn hợp lệ (4.6 M2).",
+  "Dữ liệu": "Ghi BaoSaiThongTinChung (TrangThai, PhanHoi).",
+  "Thuật toán": "1. Ghi có điều kiện bằng một câu UPDATE: BaoSaiThongTinChung.TrangThai = “Đã xử lý”, PhanHoi khi TrangThai = “Chờ xử lý” (M2). / 2. Không ghi được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05. / 3. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành mã lỗi tương ứng (C03 hoặc C05)."
+ },
+ "LapKeHoachService.kiemTraHopLe": {
+  "Tên, chữ ký": "LapKeHoachService.kiemTraHopLe(thongTin: DuLieuNhap): Boolean",
+  "Chức năng": "Trả đúng khi: trường bắt buộc có giá trị, ngày kết thúc ≥ ngày bắt đầu, số người ≥ 1, số tiền ≥ 0, số sao 1–5.",
+  "Đầu vào": "thongTin: DuLieuNhap.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: trường bắt buộc có giá trị, ngày kết thúc ≥ ngày bắt đầu, số người ≥ 1, số tiền ≥ 0, số sao 1–5. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC05-E1."
+ },
+ "KeHoachChuyenDi.taoKeHoach": {
+  "Tên, chữ ký": "KeHoachChuyenDi.taoKeHoach(maKhach: Ma, thongTin: KeHoachChuyenDi, trangThaiMoi: TrangThaiKeHoach): KeHoachChuyenDi",
+  "Chức năng": "Tạo kế hoạch chuyến đi mới ở trạng thái “Nháp”.",
+  "Đầu vào": "maKhach: Ma; thongTin: KeHoachChuyenDi; trangThaiMoi: TrangThaiKeHoach.",
+  "Đầu ra": "KeHoachChuyenDi. Một đối tượng KeHoachChuyenDi mới ở trạng thái “Nháp” được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng KeHoachChuyenDi (TenKeHoach, NoiDen, NgayBatDau, NgayKetThuc, NganSachDuKien, TrangThai, PhienBan, MaChuKeHoach).",
+  "Thuật toán": "1. Tạo đối tượng mới: KeHoachChuyenDi(TenKeHoach, NoiDen, NgayBatDau, NgayKetThuc, NganSachDuKien, TrangThai = “Nháp”, PhienBan = 1, MaChuKeHoach = maKhach). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "LuaChonDaLuu.layLuaChon": {
+  "Tên, chữ ký": "LuaChonDaLuu.layLuaChon(maLuaChon: Ma): LuaChonDaLuu",
+  "Chức năng": "Lấy LuaChonDaLuu(maLuaChon) của khách: LoaiMuc, MaMuc.",
+  "Đầu vào": "maLuaChon: Ma.",
+  "Đầu ra": "LuaChonDaLuu. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc LuaChonDaLuu (LoaiMuc, MaMuc).",
+  "Thuật toán": "1. Đọc LuaChonDaLuu(maLuaChon) của khách: LoaiMuc, MaMuc. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "DiaDiemDuLich.layViTri": {
+  "Tên, chữ ký": "DiaDiemDuLich.layViTri(maDiaDiem: Ma): ToaDo",
+  "Chức năng": "Trả địa điểm du lịch vị trí.",
+  "Đầu vào": "maDiaDiem: Ma.",
+  "Đầu ra": "ToaDo. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DiaDiemDuLich (ViDo, KinhDo).",
+  "Thuật toán": "1. Đọc ViDo, KinhDo của DiaDiemDuLich(maDiaDiem). / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "DichVuDuLich.layGiaThamKhao": {
+  "Tên, chữ ký": "DichVuDuLich.layGiaThamKhao(maDichVu: Ma): Tien",
+  "Chức năng": "Lấy giá tham khảo của một dịch vụ.",
+  "Đầu vào": "maDichVu: Ma.",
+  "Đầu ra": "Tien. Không đổi dữ liệu; trả rỗng khi dịch vụ chưa có giá.",
+  "Dữ liệu": "Đọc DichVuDuLich (MaDichVu, GiaThamKhao).",
+  "Thuật toán": "1. Đọc GiaThamKhao của DichVuDuLich có MaDichVu = maDichVu. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "KeHoachChuyenDi.kiemTraTrongKhoangNgay": {
+  "Tên, chữ ký": "KeHoachChuyenDi.kiemTraTrongKhoangNgay(ngay: Date): Boolean",
+  "Chức năng": "Kiểm tra trong khoảng ngày; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "ngay: Date.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc KeHoachChuyenDi (NgayBatDau, NgayKetThuc).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ KeHoachChuyenDi (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi NgayBatDau ≤ ngay ≤ NgayKetThuc của KeHoachChuyenDi(maKeHoach); ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC05-E2."
+ },
+ "HoatDongLichTrinh.taoHoatDong": {
+  "Tên, chữ ký": "HoatDongLichTrinh.taoHoatDong(maKeHoach: Ma, hoatDong: DuLieuNhap): HoatDongLichTrinh",
+  "Chức năng": "Thêm một hoạt động vào lịch trình của kế hoạch.",
+  "Đầu vào": "maKeHoach: Ma; hoatDong: DuLieuNhap – ngày, giờ, thứ tự, nội dung, chi phí dự kiến, mã địa điểm hoặc dịch vụ (nếu có).",
+  "Đầu ra": "HoatDongLichTrinh. Một đối tượng mới được thêm vào giao dịch.",
+  "Dữ liệu": "Thêm một dòng HoatDongLichTrinh (Ngay, Gio, ThuTu, NoiDung, ChiPhiDuKien, TrangThai, PhienBan, MaKeHoach, MaDiaDiem, MaDichVu).",
+  "Thuật toán": "1. Tạo HoatDongLichTrinh từ hoatDong, TrangThai = “Chưa thực hiện”, PhienBan = 1, MaKeHoach = maKeHoach. / 2. Thêm vào giao dịch của hàm điều phối. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "HoatDongLichTrinh.kiemTraTrungGio": {
+  "Tên, chữ ký": "HoatDongLichTrinh.kiemTraTrungGio(maKeHoach: Ma, ngay: Date): Boolean",
+  "Chức năng": "Kiểm tra trùng giờ; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maKeHoach: Ma; ngay: Date.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc HoatDongLichTrinh (Ngay, Gio, MaKeHoach).",
+  "Thuật toán": "1. Kiểm tra có HoatDongLichTrinh khác cùng MaKeHoach, Ngay, Gio. / 2. Trả đúng khi có, để hàm điều phối thêm cảnh báo; việc lưu không bị chặn.",
+  "Ngoại lệ": "Không có."
+ },
+ "KeHoachChuyenDi.kiemTraNganSach": {
+  "Tên, chữ ký": "KeHoachChuyenDi.kiemTraNganSach(): Boolean",
+  "Chức năng": "Kiểm tra ngân sách; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc KeHoachChuyenDi (NganSachDuKien).",
+  "Thuật toán": "1. Kiểm tra tổng HoatDongLichTrinh.ChiPhiDuKien của kế hoạch > NganSachDuKien. / 2. Trả đúng khi có, để hàm điều phối thêm cảnh báo; việc lưu không bị chặn.",
+  "Ngoại lệ": "Không có."
+ },
+ "MucChuanBi.taoMuc": {
+  "Tên, chữ ký": "MucChuanBi.taoMuc(maKeHoach: Ma, muc: MucChuanBi): MucChuanBi",
+  "Chức năng": "Tạo mục chuẩn bị mới.",
+  "Đầu vào": "maKeHoach: Ma; muc: MucChuanBi.",
+  "Đầu ra": "MucChuanBi. Một đối tượng MucChuanBi mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng MucChuanBi (NoiDung, Nhom, HanHoanThanh, DaHoanThanh, MaKeHoach).",
+  "Thuật toán": "1. Tạo đối tượng mới: MucChuanBi(NoiDung, Nhom, HanHoanThanh, DaHoanThanh = 0, MaKeHoach). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "GhiChuNgay.luu": {
+  "Tên, chữ ký": "GhiChuNgay.luu(maKeHoach: Ma, ngay: Date, noiDung: String): void",
+  "Chức năng": "Lưu ghi chú cho một ngày của kế hoạch.",
+  "Đầu vào": "maKeHoach: Ma; ngay: Date; noiDung: String.",
+  "Đầu ra": "void. Thuộc tính của GhiChuNgay được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Thêm một dòng GhiChuNgay (NgayThu, NoiDung, MaKeHoach).",
+  "Thuật toán": "1. Tạo đối tượng mới: hoặc cập nhật GhiChuNgay(MaKeHoach, NgayThu = ngay, NoiDung). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "KeHoachChuyenDi.capNhatTrangThai": {
+  "Tên, chữ ký": "KeHoachChuyenDi.capNhatTrangThai(trangThai: TrangThaiKeHoach, phienBan: Integer [0..1]): Integer",
+  "Chức năng": "Chuyển trạng thái kế hoạch (Nháp, Đã chấp nhận); khi có phienBan thì chỉ ghi nếu phiên bản chưa đổi (4.6 M1).",
+  "Đầu vào": "trangThai: TrangThaiKeHoach; phienBan: Integer – có thể rỗng.",
+  "Đầu ra": "Integer. Số dòng được ghi.",
+  "Dữ liệu": "Cập nhật KeHoachChuyenDi (TrangThai, PhienBan).",
+  "Thuật toán": "1. Cập nhật TrangThai = trangThai, PhienBan + 1, thêm điều kiện PhienBan = phienBan khi phienBan có giá trị. / 2. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành C05."
+ },
+ "ChiaSeChuyenDi.taoChiaSe": {
+  "Tên, chữ ký": "ChiaSeChuyenDi.taoChiaSe(maKeHoach: Ma, maTruyCap: String, hanDung: Date, phamVi: String): ChiaSeChuyenDi",
+  "Chức năng": "Tạo chia sẻ chuyến đi mới.",
+  "Đầu vào": "maKeHoach: Ma; maTruyCap: String; hanDung: Date; phamVi: String.",
+  "Đầu ra": "ChiaSeChuyenDi. Một đối tượng ChiaSeChuyenDi mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng ChiaSeChuyenDi (MaTruyCap, HanSuDung, ChiaSeNganSach, ChiaSeDichVu, DaThuHoi, MaKeHoach).",
+  "Thuật toán": "1. Tạo đối tượng mới: ChiaSeChuyenDi(MaTruyCap = chuỗi ngẫu nhiên, HanSuDung = hanDung, ChiaSeNganSach, ChiaSeDichVu theo phamVi, DaThuHoi = 0, MaKeHoach). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "HoatDongLichTrinh.capNhat": {
+  "Tên, chữ ký": "HoatDongLichTrinh.capNhat(thayDoi: DuLieuNhap, phienBan: Integer [0..1]): Integer",
+  "Chức năng": "Sửa hoạt động lịch trình; khi có phienBan thì chỉ ghi nếu phiên bản chưa đổi (4.6 M1).",
+  "Đầu vào": "thayDoi: DuLieuNhap – ngày, giờ, thứ tự, nội dung, chi phí; phienBan: Integer – có thể rỗng.",
+  "Đầu ra": "Integer. Số dòng được ghi.",
+  "Dữ liệu": "Cập nhật HoatDongLichTrinh (Ngay, Gio, ThuTu, NoiDung, ChiPhiDuKien, PhienBan).",
+  "Thuật toán": "1. Cập nhật các trường theo thayDoi, PhienBan + 1, thêm điều kiện PhienBan = phienBan khi phienBan có giá trị. / 2. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành C05."
+ },
+ "KeHoachChuyenDi.kiemTraChuChuyen": {
+  "Tên, chữ ký": "KeHoachChuyenDi.kiemTraChuChuyen(maKhach: Ma): Boolean",
+  "Chức năng": "Kiểm tra chủ chuyến; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maKhach: Ma.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc KeHoachChuyenDi (MaChuKeHoach).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ KeHoachChuyenDi (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi KeHoachChuyenDi(maKeHoach).MaChuKeHoach = maKhach; ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành C03."
+ },
+ "KetBan.layDanhSachBan": {
+  "Tên, chữ ký": "KetBan.layDanhSachBan(maKhach: Ma): KetBan[0..*]",
+  "Chức năng": "Lấy KetBan của maKhach có TrangThai = “Là bạn bè”.",
+  "Đầu vào": "maKhach: Ma.",
+  "Đầu ra": "KetBan[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc KetBan (TrangThai).",
+  "Thuật toán": "1. Đọc KetBan của maKhach có TrangThai = “Là bạn bè”. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CuocTroChuyen.layNguoiDaTroChuyen": {
+  "Tên, chữ ký": "CuocTroChuyen.layNguoiDaTroChuyen(maKhach: Ma): CuocTroChuyen[0..*]",
+  "Chức năng": "Lấy tài khoản đã có CuocTroChuyen hai người với maKhach.",
+  "Đầu vào": "maKhach: Ma.",
+  "Đầu ra": "CuocTroChuyen[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc CuocTroChuyen.",
+  "Thuật toán": "1. Đọc tài khoản đã có CuocTroChuyen hai người với maKhach. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "KeHoachChuyenDi.kiemTraChuaKetThuc": {
+  "Tên, chữ ký": "KeHoachChuyenDi.kiemTraChuaKetThuc(): Boolean",
+  "Chức năng": "Kiểm tra chưa kết thúc; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc KeHoachChuyenDi.",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ KeHoachChuyenDi (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi chưa có TienDoChuyenDi(maKeHoach).ThoiDiemKetThuc (đọc KeHoachChuyenDi kèm khóa ghi); ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC06-E1."
+ },
+ "ThanhVienChuyenDi.kiemTraDaMoi": {
+  "Tên, chữ ký": "ThanhVienChuyenDi.kiemTraDaMoi(maKeHoach: Ma, maKhachDuocMoi: Ma): Boolean",
+  "Chức năng": "Kiểm tra đã mời; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maKeHoach: Ma; maKhachDuocMoi: Ma.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc ThanhVienChuyenDi (MaKeHoach, MaKhachThamGia).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ ThanhVienChuyenDi (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi chưa có ThanhVienChuyenDi(MaKeHoach = maKeHoach, MaKhachThamGia = maKhachDuocMoi); ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC06-E1."
+ },
+ "ThanhVienChuyenDi.taoLoiMoi": {
+  "Tên, chữ ký": "ThanhVienChuyenDi.taoLoiMoi(maKeHoach: Ma, maKhachDuocMoi: Ma, nguoiMoi: Ma): ThanhVienChuyenDi",
+  "Chức năng": "Tạo thành viên chuyến đi mới.",
+  "Đầu vào": "maKeHoach: Ma; maKhachDuocMoi: Ma; nguoiMoi: Ma.",
+  "Đầu ra": "ThanhVienChuyenDi. Một đối tượng ThanhVienChuyenDi mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng ThanhVienChuyenDi (TrangThaiThamGia, MaKeHoach, MaKhachThamGia, MaNguoiMoi).",
+  "Thuật toán": "1. Tạo đối tượng mới: ThanhVienChuyenDi(TrangThaiThamGia = “Chờ nhận lời”, MaKeHoach, MaKhachThamGia = maKhachDuocMoi, MaNguoiMoi = nguoiMoi). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "ThanhVienChuyenDi.xoa": {
+  "Tên, chữ ký": "ThanhVienChuyenDi.xoa(maKeHoach: Ma, maKhach: Ma): void",
+  "Chức năng": "Gỡ bản ghi khỏi danh sách của chủ sở hữu.",
+  "Đầu vào": "maKeHoach: Ma; maKhach: Ma.",
+  "Đầu ra": "void. Thuộc tính của ThanhVienChuyenDi được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi ThanhVienChuyenDi.",
+  "Thuật toán": "1. Xóa ThanhVienChuyenDi(maKeHoach, maKhach). / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CuocTroChuyen.boKhoiNhomChuyenDi": {
+  "Tên, chữ ký": "CuocTroChuyen.boKhoiNhomChuyenDi(maKeHoach: Ma, maKhach: Ma): void",
+  "Chức năng": "Bỏ người rời, bị gỡ khỏi nhóm trò chuyện của chuyến đi.",
+  "Đầu vào": "maKeHoach: Ma; maKhach: Ma.",
+  "Đầu ra": "void. Thuộc tính của CuocTroChuyen được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Xóa ThanhVienCuocTroChuyen (maKhach) khỏi CuocTroChuyen nhóm của maKeHoach.",
+  "Thuật toán": "1. Xóa ThanhVienCuocTroChuyen(maKhach) khỏi nhóm của maKeHoach. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "ThanhVienChuyenDi.capNhatTrangThai": {
+  "Tên, chữ ký": "ThanhVienChuyenDi.capNhatTrangThai(trangThaiMoi: TrangThaiThamGia): Integer",
+  "Chức năng": "Chuyển trạng thái sang “Đã tham gia”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2).",
+  "Đầu vào": "trangThaiMoi: TrangThaiThamGia.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1); chỉ ghi khi trạng thái nguồn còn hợp lệ (4.6 M2).",
+  "Dữ liệu": "Ghi ThanhVienChuyenDi (TrangThaiThamGia, ThoiDiemThamGia).",
+  "Thuật toán": "1. Ghi có điều kiện bằng một câu UPDATE: ThanhVienChuyenDi.TrangThaiThamGia = “Đã tham gia”, ThoiDiemThamGia khi đang “Chờ nhận lời” (M2). / 2. Không ghi được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05. / 3. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành mã lỗi tương ứng (C03 hoặc C05)."
+ },
+ "CuocTroChuyen.themVaoNhomChuyenDi": {
+  "Tên, chữ ký": "CuocTroChuyen.themVaoNhomChuyenDi(maKeHoach: Ma, maKhach: Ma): void",
+  "Chức năng": "Thêm thành viên vừa nhận lời vào nhóm trò chuyện của chuyến đi.",
+  "Đầu vào": "maKeHoach: Ma; maKhach: Ma.",
+  "Đầu ra": "void. Thuộc tính của CuocTroChuyen được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Thêm một dòng CuocTroChuyen.",
+  "Thuật toán": "1. Tạo đối tượng mới: ThanhVienCuocTroChuyen(maKhach) vào CuocTroChuyen loại “Nhóm chuyến đi” của maKeHoach (tạo nhóm nếu chưa có). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "ThanhVienChuyenDi.kiemTraLaThanhVien": {
+  "Tên, chữ ký": "ThanhVienChuyenDi.kiemTraLaThanhVien(maKeHoach: Ma, maKhach: Ma): Boolean",
+  "Chức năng": "Kiểm tra là thành viên; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maKeHoach: Ma; maKhach: Ma.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc ThanhVienChuyenDi.",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ ThanhVienChuyenDi (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi nguoiTra và mọi người trong dsNguoiChia là thành viên “Đã tham gia” hoặc chủ của KeHoachChuyenDi(maKeHoach); ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC06-E2."
+ },
+ "ThanhVienChuyenDi.xoaLoiMoi": {
+  "Tên, chữ ký": "ThanhVienChuyenDi.xoaLoiMoi(maKeHoach: Ma, maKhach: Ma): Integer",
+  "Chức năng": "Hủy lời mời khi lời mời chưa được nhận.",
+  "Đầu vào": "maKeHoach: Ma; maKhach: Ma.",
+  "Đầu ra": "Integer. Số dòng bị xóa (0 hoặc 1); chỉ xóa khi lời mời còn ở trạng thái chờ nhận lời (4.6 M2).",
+  "Dữ liệu": "Xóa ThanhVienChuyenDi (MaKeHoach, MaKhach).",
+  "Thuật toán": "1. Xóa có điều kiện ThanhVienChuyenDi(maKeHoach, maKhach) khi TrangThaiThamGia = “Chờ nhận lời” (M2). / 2. Không xóa được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05. / 3. Trả số dòng bị xóa.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành mã lỗi tương ứng (C03 hoặc C05)."
+ },
+ "KeHoachChuyenDi.layKeHoach": {
+  "Tên, chữ ký": "KeHoachChuyenDi.layKeHoach(maKeHoach: Ma): KeHoachChuyenDi",
+  "Chức năng": "Lấy KeHoachChuyenDi(maKeHoach) kèm HoatDongLichTrinh, thành viên.",
+  "Đầu vào": "maKeHoach: Ma.",
+  "Đầu ra": "KeHoachChuyenDi. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc KeHoachChuyenDi.",
+  "Thuật toán": "1. Đọc KeHoachChuyenDi(maKeHoach) kèm HoatDongLichTrinh, thành viên. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "KhoanChiChung.timTheoLuotGui": {
+  "Tên, chữ ký": "KhoanChiChung.timTheoLuotGui(nguoiGui: Ma, maLuotGui: String): KhoanChiChung",
+  "Chức năng": "KhoanChiChung có MaNguoiTra = maNguoiGui và MaLuotGui = maLuotGui.",
+  "Đầu vào": "nguoiGui: Ma; maLuotGui: String.",
+  "Đầu ra": "KhoanChiChung. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc KhoanChiChung (MaLuotGui, MaNguoiTra).",
+  "Thuật toán": "1. Đọc KhoanChiChung có MaNguoiTra = maNguoiGui và MaLuotGui = maLuotGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành đã có → trả kết quả lần đầu."
+ },
+ "KhoanChiChung.taoKhoanChi": {
+  "Tên, chữ ký": "KhoanChiChung.taoKhoanChi(maKeHoach: Ma, nguoiTra: Ma, noiDung: String, soTien: Tien, ngayChi: Date): KhoanChiChung",
+  "Chức năng": "Tạo khoản chi chung mới.",
+  "Đầu vào": "maKeHoach: Ma; nguoiTra: Ma; noiDung: String; soTien: Tien; ngayChi: Date.",
+  "Đầu ra": "KhoanChiChung. Một đối tượng KhoanChiChung mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng KhoanChiChung (NoiDung, SoTien, NgayChi, ChiaDeu, MaLuotGui, MaKeHoach, MaNguoiTra).",
+  "Thuật toán": "1. Tạo đối tượng mới: KhoanChiChung(NoiDung, SoTien, NgayChi, ChiaDeu, MaLuotGui, MaKeHoach, MaNguoiTra = nguoiTra). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "PhanChiaKhoanChi.taoPhanChia": {
+  "Tên, chữ ký": "PhanChiaKhoanChi.taoPhanChia(maKhoanChi: Ma, dsNguoiChia: Ma[0..*], soTienMoiNguoi: Tien): PhanChiaKhoanChi",
+  "Chức năng": "Tạo phần chia khoản chi mới.",
+  "Đầu vào": "maKhoanChi: Ma; dsNguoiChia: Ma[0..*]; soTienMoiNguoi: Tien.",
+  "Đầu ra": "PhanChiaKhoanChi. Một đối tượng PhanChiaKhoanChi mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng PhanChiaKhoanChi (SoTien, MaKhoanChi, MaNguoiChiu).",
+  "Thuật toán": "1. Tạo đối tượng mới: PhanChiaKhoanChi(SoTien = soTienMoiNguoi, MaKhoanChi, MaNguoiChiu) cho từng người trong dsNguoiChia. / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "NhuCauDongHanh.timConHan": {
+  "Tên, chữ ký": "NhuCauDongHanh.timConHan(tieuChi: TieuChiTraCuu, homNay: Date): NhuCauDongHanh[0..*]",
+  "Chức năng": "Tìm danh sách nhu cầu đồng hành còn hạn.",
+  "Đầu vào": "tieuChi: TieuChiTraCuu; homNay: Date.",
+  "Đầu ra": "NhuCauDongHanh[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc NhuCauDongHanh (NgayKetThuc, TrangThaiHienThi).",
+  "Thuật toán": "1. Đọc NhuCauDongHanh có NgayKetThuc ≥ homNay, TrangThaiHienThi = “Hiển thị”. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "NhuCauDongHanh.locTheoPhamVi": {
+  "Tên, chữ ký": "NhuCauDongHanh.locTheoPhamVi(dsBai: Ma[0..*], dsBan: Ma[0..*]): NhuCauDongHanh[0..*]",
+  "Chức năng": "Lọc danh sách nhu cầu đồng hành, chỉ giữ những bản ghi hợp lệ theo phạm vi (danh sách bài, danh sách bản).",
+  "Đầu vào": "dsBai: Ma[0..*]; dsBan: Ma[0..*].",
+  "Đầu ra": "NhuCauDongHanh[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc NhuCauDongHanh.",
+  "Thuật toán": "1. Đọc giữ bài “Công khai”. / 2. “Chỉ bạn bè” khi người đăng ∈ dsBan. / 3. “Riêng tư” chỉ của người xem. / 4. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "KhachDuLich.layThongTinChiaSe": {
+  "Tên, chữ ký": "KhachDuLich.layThongTinChiaSe(dsNguoiDang: Ma[0..*]): KhachDuLich[0..*]",
+  "Chức năng": "Trả danh sách khách du lịch thông tin chia sẻ.",
+  "Đầu vào": "dsNguoiDang: Ma[0..*].",
+  "Đầu ra": "KhachDuLich[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc KhachDuLich (ThongTinChiaSe).",
+  "Thuật toán": "1. Đọc tên hiển thị, ảnh, phần hồ sơ có ThongTinChiaSe cho phép của các người đăng. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "TimBanDongHanhService.kiemTraNoiDung": {
+  "Tên, chữ ký": "TimBanDongHanhService.kiemTraNoiDung(noiDung: String): Boolean",
+  "Chức năng": "Trả đúng khi: noiDung sau khi bỏ khoảng trắng có 1–2000 ký tự (tin nhắn ≤ 1000).",
+  "Đầu vào": "noiDung: String.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: noiDung sau khi bỏ khoảng trắng có 1–2000 ký tự (tin nhắn ≤ 1000). / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC07-E2."
+ },
+ "DeNghiKetNoiDongHanh.taoBinhLuan": {
+  "Tên, chữ ký": "DeNghiKetNoiDongHanh.taoBinhLuan(maNhuCau: Ma, nguoiGui: Ma, noiDung: String): DeNghiKetNoiDongHanh",
+  "Chức năng": "Tạo đề nghị kết nối đồng hành mới.",
+  "Đầu vào": "maNhuCau: Ma; nguoiGui: Ma; noiDung: String.",
+  "Đầu ra": "DeNghiKetNoiDongHanh. Một đối tượng DeNghiKetNoiDongHanh mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng DeNghiKetNoiDongHanh (LoiGioiThieu, ThoiDiemGui, TrangThai, MaNhuCau, MaNguoiGui).",
+  "Thuật toán": "1. Tạo đối tượng mới: DeNghiKetNoiDongHanh(LoiGioiThieu = noiDung, ThoiDiemGui, TrangThai, MaNhuCau, MaNguoiGui). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "TimBanDongHanhService.kiemTraHopLe": {
+  "Tên, chữ ký": "TimBanDongHanhService.kiemTraHopLe(nhuCau: DuLieuNhap): Boolean",
+  "Chức năng": "Trả đúng khi: trường bắt buộc có giá trị, ngày kết thúc ≥ ngày bắt đầu, số người ≥ 1, số tiền ≥ 0, số sao 1–5.",
+  "Đầu vào": "nhuCau: DuLieuNhap.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: trường bắt buộc có giá trị, ngày kết thúc ≥ ngày bắt đầu, số người ≥ 1, số tiền ≥ 0, số sao 1–5. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC07-E1."
+ },
+ "NhuCauDongHanh.taoNhuCau": {
+  "Tên, chữ ký": "NhuCauDongHanh.taoNhuCau(maKhach: Ma, nhuCau: String): NhuCauDongHanh",
+  "Chức năng": "Tạo nhu cầu đồng hành mới.",
+  "Đầu vào": "maKhach: Ma; nhuCau: String.",
+  "Đầu ra": "NhuCauDongHanh. Một đối tượng NhuCauDongHanh mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng NhuCauDongHanh (NoiDung, DiemDen, NgayBatDau, NgayKetThuc, HinhThucDi, MongMuonDongHanh, PhamViChiaSe, ThoiDiemDang, TrangThaiHienThi, MaNguoiDang).",
+  "Thuật toán": "1. Tạo đối tượng mới: NhuCauDongHanh(NoiDung, DiemDen, NgayBatDau, NgayKetThuc, HinhThucDi, MongMuonDongHanh, PhamViChiaSe, ThoiDiemDang, TrangThaiHienThi = “Hiển thị”, MaNguoiDang). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "DeNghiKetNoiDongHanh.layTheoNhuCau": {
+  "Tên, chữ ký": "DeNghiKetNoiDongHanh.layTheoNhuCau(maNhuCau: Ma): DeNghiKetNoiDongHanh[0..*]",
+  "Chức năng": "Trả danh sách đề nghị kết nối đồng hành theo nhu cầu.",
+  "Đầu vào": "maNhuCau: Ma.",
+  "Đầu ra": "DeNghiKetNoiDongHanh[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DeNghiKetNoiDongHanh (MaNhuCau).",
+  "Thuật toán": "1. Đọc DeNghiKetNoiDongHanh có MaNhuCau = maNhuCau, đang hiển thị. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CoSoDichVu.layNhaCungCap": {
+  "Tên, chữ ký": "CoSoDichVu.layNhaCungCap(maCoSo: Ma): Ma",
+  "Chức năng": "Trả cơ sở dịch vụ nhà cung cấp.",
+  "Đầu vào": "maCoSo: Ma.",
+  "Đầu ra": "Ma. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc CoSoDichVu.",
+  "Thuật toán": "1. Đọc tài khoản của NhaCungCapDichVu sở hữu CoSoDichVu(maCoSo). / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CuocTroChuyen.timHoacTao": {
+  "Tên, chữ ký": "CuocTroChuyen.timHoacTao(nguoiGui: Ma, doiTuong: Ma): CuocTroChuyen",
+  "Chức năng": "Tìm cuộc trò chuyện của người gửi với đối tượng – một khách (cuộc hai người) hoặc một cơ sở; chưa có thì tạo (một cuộc cho mỗi cặp, 4.6 M4).",
+  "Đầu vào": "nguoiGui: Ma; doiTuong: Ma.",
+  "Đầu ra": "CuocTroChuyen. Thuộc tính của CuocTroChuyen được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Đọc CuocTroChuyen (MaCoSo, MaNguoiNho, MaNguoiLon); chưa có thì thêm một dòng CuocTroChuyen.",
+  "Thuật toán": "1. Tìm CuocTroChuyen theo cặp (MaNguoiNho, MaNguoiLon) hoặc MaCoSo. / 2. chưa có thì thêm (UX_CuocTroChuyen_Cap). / 3. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "TinNhan.layTinGanDay": {
+  "Tên, chữ ký": "TinNhan.layTinGanDay(maCuoc: Ma): TinNhan[0..*]",
+  "Chức năng": "Trả danh sách tin nhắn tin gần đây.",
+  "Đầu vào": "maCuoc: Ma.",
+  "Đầu ra": "TinNhan[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc TinNhan (TrangThaiHienThi).",
+  "Thuật toán": "1. Đọc 50 TinNhan gần nhất của maCuoc có TrangThaiHienThi = “Hiển thị”. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "NhanTinService.kiemTraNoiDung": {
+  "Tên, chữ ký": "NhanTinService.kiemTraNoiDung(noiDung: String): Boolean",
+  "Chức năng": "Trả đúng khi: noiDung sau khi bỏ khoảng trắng có 1–2000 ký tự (tin nhắn ≤ 1000).",
+  "Đầu vào": "noiDung: String.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: noiDung sau khi bỏ khoảng trắng có 1–2000 ký tự (tin nhắn ≤ 1000). / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC08-E2."
+ },
+ "TinNhan.timTheoLuotGui": {
+  "Tên, chữ ký": "TinNhan.timTheoLuotGui(nguoiGui: Ma, maLuotGui: String): TinNhan",
+  "Chức năng": "TinNhan có MaTaiKhoan = maNguoiGui và MaLuotGui = maLuotGui.",
+  "Đầu vào": "nguoiGui: Ma; maLuotGui: String.",
+  "Đầu ra": "TinNhan. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc TinNhan (MaLuotGui, MaTaiKhoan).",
+  "Thuật toán": "1. Đọc TinNhan có MaTaiKhoan = maNguoiGui và MaLuotGui = maLuotGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành đã có → trả kết quả lần đầu."
+ },
+ "TinNhan.demGuiGanDay": {
+  "Tên, chữ ký": "TinNhan.demGuiGanDay(maNguoiGui: Ma): Integer",
+  "Chức năng": "Đếm tin nhắn gửi gần đây theo mã người gửi.",
+  "Đầu vào": "maNguoiGui: Ma.",
+  "Đầu ra": "Integer.",
+  "Dữ liệu": "Đọc TinNhan.",
+  "Thuật toán": "1. Đếm tin nhắn gửi gần đây theo mã người gửi. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CuocTroChuyen.kiemTraBiChan": {
+  "Tên, chữ ký": "CuocTroChuyen.kiemTraBiChan(): Boolean",
+  "Chức năng": "Kiểm tra bị chặn; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc CuocTroChuyen (MaNguoiDaChan).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ CuocTroChuyen (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi CuocTroChuyen(maCuoc).MaNguoiDaChan trống (đọc kèm khóa ghi); ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC08-E1."
+ },
+ "TinNhan.taoTin": {
+  "Tên, chữ ký": "TinNhan.taoTin(maCuoc: Ma, nguoiGui: Ma, noiDung: String): TinNhan",
+  "Chức năng": "Tạo tin nhắn mới.",
+  "Đầu vào": "maCuoc: Ma; nguoiGui: Ma; noiDung: String.",
+  "Đầu ra": "TinNhan. Một đối tượng TinNhan mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng TinNhan (NoiDung, Loai, ThoiDiemGui, DaXem, TrangThaiHienThi, MaLuotGui, MaCuoc, MaTaiKhoan).",
+  "Thuật toán": "1. Tạo đối tượng mới: TinNhan(NoiDung, Loai, ThoiDiemGui, DaXem = 0, TrangThaiHienThi = “Hiển thị”, MaLuotGui, MaCuoc, MaTaiKhoan = nguoiGui). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "CuocTroChuyen.capNhatTinCuoi": {
+  "Tên, chữ ký": "CuocTroChuyen.capNhatTinCuoi(): void",
+  "Chức năng": "Ghi thời điểm tin cuối, chỉ khi tin mới muộn hơn tin cuối hiện có.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "void. Thuộc tính của CuocTroChuyen được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi CuocTroChuyen (ThoiDiemTinCuoi).",
+  "Thuật toán": "1. Ghi có điều kiện bằng một câu UPDATE: CuocTroChuyen.ThoiDiemTinCuoi = ThoiDiemGui của tin mới khi lớn hơn giá trị hiện có (M2). / 2. Không ghi được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05.",
+  "Ngoại lệ": "Không có."
+ },
+ "CuocTroChuyen.kiemTraLaNhom": {
+  "Tên, chữ ký": "CuocTroChuyen.kiemTraLaNhom(): Boolean",
+  "Chức năng": "Kiểm tra là nhóm; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc CuocTroChuyen.",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ CuocTroChuyen (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi người gửi thuộc ThanhVienCuocTroChuyen của maCuoc; ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC08-E3."
+ },
+ "CuocTroChuyen.ganNguoiChan": {
+  "Tên, chữ ký": "CuocTroChuyen.ganNguoiChan(nguoiChan: Ma): void",
+  "Chức năng": "Ghi người chặn; từ đó người bị chặn không gửi tin được.",
+  "Đầu vào": "nguoiChan: Ma.",
+  "Đầu ra": "void. Thuộc tính của CuocTroChuyen được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi CuocTroChuyen (MaNguoiDaChan).",
+  "Thuật toán": "1. Cập nhật CuocTroChuyen.MaNguoiDaChan = nguoiChan. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không có."
+ },
+ "CuocTroChuyen.danhDauDaXem": {
+  "Tên, chữ ký": "CuocTroChuyen.danhDauDaXem(nguoiDoc: Ma): void",
+  "Chức năng": "Đánh dấu các tin đã xem của người đọc.",
+  "Đầu vào": "nguoiDoc: Ma.",
+  "Đầu ra": "void. Thuộc tính của CuocTroChuyen được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi CuocTroChuyen.",
+  "Thuật toán": "1. Cập nhật TinNhan.DaXem = 1 cho tin của maCuoc không do nguoiDoc gửi. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không có."
+ },
+ "KetBan.kiemTraQuanHe": {
+  "Tên, chữ ký": "KetBan.kiemTraQuanHe(nguoiGui: Ma, nguoiNhan: Ma): Boolean",
+  "Chức năng": "Kiểm tra quan hệ; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "nguoiGui: Ma; nguoiNhan: Ma.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc KetBan (MaNguoiNho, MaNguoiLon).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ KetBan (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi chưa có KetBan cặp (MaNguoiNho, MaNguoiLon) ở “Chờ” hoặc “Là bạn bè”; ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC09-E1."
+ },
+ "KetBan.taoLoiMoi": {
+  "Tên, chữ ký": "KetBan.taoLoiMoi(nguoiGui: Ma, nguoiNhan: Ma): KetBan",
+  "Chức năng": "Tạo kết bạn mới.",
+  "Đầu vào": "nguoiGui: Ma; nguoiNhan: Ma.",
+  "Đầu ra": "KetBan. Một đối tượng KetBan mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng KetBan (TrangThai, ThoiDiemGui, MaNguoiGui, MaNguoiNhan).",
+  "Thuật toán": "1. Tạo đối tượng mới: KetBan(TrangThai = “Chờ”, ThoiDiemGui, MaNguoiGui, MaNguoiNhan). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "KetBan.layChoChapNhan": {
+  "Tên, chữ ký": "KetBan.layChoChapNhan(nguoiNhan: Ma): KetBan[0..*]",
+  "Chức năng": "Trả danh sách kết bạn chờ chấp nhận.",
+  "Đầu vào": "nguoiNhan: Ma.",
+  "Đầu ra": "KetBan[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc KetBan (TrangThai, MaNguoiNhan).",
+  "Thuật toán": "1. Đọc KetBan có MaNguoiNhan = nguoiNhan, TrangThai = “Chờ”. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "KetBan.capNhatTrangThai": {
+  "Tên, chữ ký": "KetBan.capNhatTrangThai(trangThaiMoi: TrangThaiKetBan): Integer",
+  "Chức năng": "Chuyển trạng thái sang “Là bạn bè”, “Đã từ chối”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2).",
+  "Đầu vào": "trangThaiMoi: TrangThaiKetBan.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1); chỉ ghi khi trạng thái nguồn còn hợp lệ (4.6 M2).",
+  "Dữ liệu": "Ghi KetBan (TrangThai, ThoiDiemPhanHoi).",
+  "Thuật toán": "1. Ghi có điều kiện bằng một câu UPDATE: KetBan.TrangThai = “Là bạn bè” hoặc “Đã từ chối”, ThoiDiemPhanHoi khi TrangThai = “Chờ” (M2). / 2. Không ghi được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05. / 3. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành mã lỗi tương ứng (C03 hoặc C05)."
+ },
+ "TaiKhoan.layThongTinDangNhap": {
+  "Tên, chữ ký": "TaiKhoan.layThongTinDangNhap(maTaiKhoan: Ma): TaiKhoan",
+  "Chức năng": "Trả tài khoản thông tin đăng nhập.",
+  "Đầu vào": "maTaiKhoan: Ma.",
+  "Đầu ra": "TaiKhoan. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc TaiKhoan (Email, SoDienThoai).",
+  "Thuật toán": "1. Đọc Email, SoDienThoai của TaiKhoan(maTaiKhoan). / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "KhachDuLich.layHoSo": {
+  "Tên, chữ ký": "KhachDuLich.layHoSo(maTaiKhoan: Ma): KhachDuLich",
+  "Chức năng": "Trả khách du lịch hồ sơ.",
+  "Đầu vào": "maTaiKhoan: Ma.",
+  "Đầu ra": "KhachDuLich. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc KhachDuLich.",
+  "Thuật toán": "1. Đọc HoSoNguoiDung, KhachDuLich của maTaiKhoan. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "HoSoCaNhanService.kiemTraHopLe": {
+  "Tên, chữ ký": "HoSoCaNhanService.kiemTraHopLe(hoSo: DuLieuNhap): Boolean",
+  "Chức năng": "Trả đúng khi: trường bắt buộc có giá trị, ngày kết thúc ≥ ngày bắt đầu, số người ≥ 1, số tiền ≥ 0, số sao 1–5.",
+  "Đầu vào": "hoSo: DuLieuNhap.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: trường bắt buộc có giá trị, ngày kết thúc ≥ ngày bắt đầu, số người ≥ 1, số tiền ≥ 0, số sao 1–5. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC10-E1."
+ },
+ "HoSoNguoiDung.kiemTraChuHoSo": {
+  "Tên, chữ ký": "HoSoNguoiDung.kiemTraChuHoSo(maHoSo: Ma, maTaiKhoan: Ma): Boolean",
+  "Chức năng": "Kiểm tra chủ hồ sơ; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maHoSo: Ma; maTaiKhoan: Ma.",
+  "Đầu ra": "Boolean.",
+  "Dữ liệu": "Ghi HoSoNguoiDung.",
+  "Thuật toán": "1. Kiểm tra: kiểm tra chủ hồ sơ; trả đúng/sai, không đổi dữ liệu. / 2. Trả đúng khi điều kiện thỏa, ngược lại trả sai.",
+  "Ngoại lệ": "Không có."
+ },
+ "KhachDuLich.capNhat": {
+  "Tên, chữ ký": "KhachDuLich.capNhat(hoSo: KhachDuLich): void",
+  "Chức năng": "Cập nhật các trường người dùng được sửa; không đổi vai trò, trạng thái, chủ sở hữu.",
+  "Đầu vào": "hoSo: KhachDuLich.",
+  "Đầu ra": "void. Thuộc tính của KhachDuLich được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi KhachDuLich (NoiSinhSong, SoThich, ThongTinChiaSe).",
+  "Thuật toán": "1. Cập nhật TenHienThi, GioiThieu (HoSoNguoiDung). / 2. NoiSinhSong, SoThich, ThongTinChiaSe (KhachDuLich) – chỉ các trường được nhập. / 3. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "TaiKhoan.capNhatSoDienThoai": {
+  "Tên, chữ ký": "TaiKhoan.capNhatSoDienThoai(soDienThoai: String): void",
+  "Chức năng": "Đổi số điện thoại của tài khoản.",
+  "Đầu vào": "soDienThoai: String.",
+  "Đầu ra": "void. Thuộc tính của TaiKhoan được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi TaiKhoan (SoDienThoai).",
+  "Thuật toán": "1. Cập nhật TaiKhoan.SoDienThoai = soDienThoai (UX_TaiKhoan_SoDienThoai). / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không có."
+ },
+ "HoSoCaNhanService.kiemTraTep": {
+  "Tên, chữ ký": "HoSoCaNhanService.kiemTraTep(tep: Tep): Boolean",
+  "Chức năng": "Trả đúng khi: ảnh JPG, PNG, WebP theo chữ ký nội dung, ≤ 5 MB; mã hóa lại để bỏ siêu dữ liệu.",
+  "Đầu vào": "tep: Tep.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: ảnh JPG, PNG, WebP theo chữ ký nội dung, ≤ 5 MB; mã hóa lại để bỏ siêu dữ liệu. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC10-E2."
+ },
+ "HoSoCaNhanService.ghiTepVaoKhoTep": {
+  "Tên, chữ ký": "HoSoCaNhanService.ghiTepVaoKhoTep(dsTep: Tep[1..*], maHoa: Boolean): KhoaTep[1..*]",
+  "Chức năng": "Ghi các tệp người dùng tải lên vào kho tệp riêng ngoài thư mục web và trả khóa tệp để lưu trong cơ sở dữ liệu (4.5.4, 4.8.6). Giấy tờ xác minh, tài liệu giải trình được mã hóa trước khi ghi; ảnh hồ sơ thì không.",
+  "Đầu vào": "dsTep: các tệp đã qua kiểm tra loại theo chữ ký nội dung và kích thước. maHoa: có mã hóa AES-256-GCM hay không.",
+  "Đầu ra": "Danh sách khóa tệp (Guid) theo đúng thứ tự dsTep, kèm mã băm SHA-256 của nội dung gốc.",
+  "Dữ liệu": "Không ghi cơ sở dữ liệu; ghi tệp vào kho tệp. Khóa mã hóa đọc từ cấu hình bí mật của máy chủ.",
+  "Thuật toán": "1. Với mỗi tệp trong dsTep: /    1.1. Sinh khóa tệp ngẫu nhiên (Guid). /    1.2. Tính MaBam = SHA-256 của nội dung gốc. /    1.3. Nếu maHoa thì mã hóa nội dung bằng AES-256-GCM (nonce 12 byte, thẻ xác thực 16 byte). /    1.4. Ghi nội dung vào kho tệp dưới tên là khóa tệp. / 2. Nếu ghi một tệp bị lỗi thì xóa các tệp đã ghi trong lần gọi này và báo lỗi. / 3. Trả danh sách khóa tệp và mã băm.",
+  "Ngoại lệ": "Lỗi ghi kho tệp: xóa các tệp vừa ghi, hàm điều phối hủy giao dịch và báo lỗi hệ thống. Khi giao dịch cơ sở dữ liệu bị hủy sau đó, hàm điều phối cũng xóa các tệp đã ghi (4.8.6)."
+ },
+ "KhachDuLich.capNhatAnh": {
+  "Tên, chữ ký": "KhachDuLich.capNhatAnh(loaiAnh: String, duongDan: String): void",
+  "Chức năng": "Thay ảnh đại diện hoặc ảnh bìa sau khi tệp qua kiểm tra loại, kích thước.",
+  "Đầu vào": "loaiAnh: String; duongDan: String.",
+  "Đầu ra": "void. Thuộc tính của KhachDuLich được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi KhachDuLich.",
+  "Thuật toán": "1. Ghi bốn cột ảnh (Ten, Loai, KichThuoc, KhoaTep) của ảnh đại diện hoặc ảnh bìa. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaoCaoViPhamService.layDanhSachLyDo": {
+  "Tên, chữ ký": "BaoCaoViPhamService.layDanhSachLyDo(loai: LoaiNoiDung): LyDoBaoCao[1..*]",
+  "Chức năng": "dsLyDo ← danh mục lý do báo cáo theo loại nội dung (cố định).",
+  "Đầu vào": "loai: LoaiNoiDung.",
+  "Đầu ra": "LyDoBaoCao[1..*]. Không đổi dữ liệu; trả danh sách để Controller đưa vào View",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Đọc dsLyDo ← danh mục lý do báo cáo theo loại nội dung (cố định). / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaoCaoViPham.timTheoLuotGui": {
+  "Tên, chữ ký": "BaoCaoViPham.timTheoLuotGui(nguoiGui: Ma, maLuotGui: String): BaoCaoViPham",
+  "Chức năng": "BaoCaoViPham có MaNguoiBao = maNguoiGui và MaLuotGui = maLuotGui.",
+  "Đầu vào": "nguoiGui: Ma; maLuotGui: String.",
+  "Đầu ra": "BaoCaoViPham. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc BaoCaoViPham (MaLuotGui, MaNguoiBao).",
+  "Thuật toán": "1. Đọc BaoCaoViPham có MaNguoiBao = maNguoiGui và MaLuotGui = maLuotGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành đã có → trả kết quả lần đầu."
+ },
+ "BaoCaoViPham.demGuiGanDay": {
+  "Tên, chữ ký": "BaoCaoViPham.demGuiGanDay(maNguoiGui: Ma): Integer",
+  "Chức năng": "Đếm báo cáo vi phạm gửi gần đây theo mã người gửi.",
+  "Đầu vào": "maNguoiGui: Ma.",
+  "Đầu ra": "Integer.",
+  "Dữ liệu": "Đọc BaoCaoViPham.",
+  "Thuật toán": "1. Đếm báo cáo vi phạm gửi gần đây theo mã người gửi. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "NhuCauDongHanh.kiemTraConHienThi": {
+  "Tên, chữ ký": "NhuCauDongHanh.kiemTraConHienThi(): Boolean",
+  "Chức năng": "Kiểm tra còn hiển thị; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc NhuCauDongHanh (TrangThaiHienThi).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ NhuCauDongHanh (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi NhuCauDongHanh(ma).TrangThaiHienThi = “Hiển thị”; ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC11-E1."
+ },
+ "BaoCaoViPham.kiemTraTrung": {
+  "Tên, chữ ký": "BaoCaoViPham.kiemTraTrung(maKhach: Ma, loai: LoaiNoiDungViPham, ma: Ma): Boolean",
+  "Chức năng": "Kiểm tra trùng; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maKhach: Ma; loai: LoaiNoiDungViPham; ma: Ma.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc BaoCaoViPham (MaDoiTuong, TrangThai, LoaiDoiTuong, MaNguoiBao).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ BaoCaoViPham (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi chưa có BaoCaoViPham(MaNguoiBao = maKhach, LoaiDoiTuong = loai, MaDoiTuong = ma, TrangThai = “Chờ xử lý”); ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC11-E2."
+ },
+ "BaoCaoViPham.taoBaoCao": {
+  "Tên, chữ ký": "BaoCaoViPham.taoBaoCao(maKhach: Ma, loai: LoaiNoiDungViPham, ma: Ma, lyDo: String, ghiChu: String): BaoCaoViPham",
+  "Chức năng": "Tạo báo cáo vi phạm mới.",
+  "Đầu vào": "maKhach: Ma; loai: LoaiNoiDungViPham; ma: Ma; lyDo: String; ghiChu: String.",
+  "Đầu ra": "BaoCaoViPham. Một đối tượng BaoCaoViPham mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng BaoCaoViPham (MaDoiTuong, LyDo, GhiChu, TrangThai, LoaiDoiTuong, ThoiDiemGui, MaLuotGui, MaNguoiBao).",
+  "Thuật toán": "1. Tạo đối tượng mới: BaoCaoViPham(LoaiDoiTuong = loai, MaDoiTuong = ma, LyDo, GhiChu, TrangThai = “Chờ xử lý”, MaLuotGui, ThoiDiemGui, MaNguoiBao). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "DeNghiKetNoiDongHanh.kiemTraConHienThi": {
+  "Tên, chữ ký": "DeNghiKetNoiDongHanh.kiemTraConHienThi(): Boolean",
+  "Chức năng": "Kiểm tra còn hiển thị; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc DeNghiKetNoiDongHanh (TrangThaiHienThi).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ DeNghiKetNoiDongHanh (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi DeNghiKetNoiDongHanh(ma) đang hiển thị (TrangThaiHienThi = “Hiển thị”); ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC11-E1."
+ },
+ "TinNhan.kiemTraThuocCuoc": {
+  "Tên, chữ ký": "TinNhan.kiemTraThuocCuoc(maKhach: Ma): Boolean",
+  "Chức năng": "Kiểm tra thuộc cuộc; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maKhach: Ma.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc TinNhan.",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ TinNhan (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi TinNhan(ma) thuộc CuocTroChuyen mà maKhach là thành viên; ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC11-E1."
+ },
+ "BaoCaoViPham.layTheoTrangThai": {
+  "Tên, chữ ký": "BaoCaoViPham.layTheoTrangThai(trangThai: TrangThaiXuLy): BaoCaoViPham[0..*]",
+  "Chức năng": "Trả danh sách báo cáo vi phạm theo trạng thái.",
+  "Đầu vào": "trangThai: TrangThaiXuLy.",
+  "Đầu ra": "BaoCaoViPham[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc BaoCaoViPham (TrangThai, ThoiDiemGui).",
+  "Thuật toán": "1. Đọc BaoCaoViPham có TrangThai = “Chờ xử lý”, sắp theo ThoiDiemGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "NhuCauDongHanh.anNoiDung": {
+  "Tên, chữ ký": "NhuCauDongHanh.anNoiDung(): void",
+  "Chức năng": "Ẩn nội dung vi phạm khỏi người dùng khác; không xóa.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "void. Thuộc tính của NhuCauDongHanh được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi NhuCauDongHanh (TrangThaiHienThi).",
+  "Thuật toán": "1. Cập nhật NhuCauDongHanh(ma).TrangThaiHienThi = “Ẩn”. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không có."
+ },
+ "DeNghiKetNoiDongHanh.anNoiDung": {
+  "Tên, chữ ký": "DeNghiKetNoiDongHanh.anNoiDung(): void",
+  "Chức năng": "Ẩn nội dung vi phạm khỏi người dùng khác; không xóa.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "void. Thuộc tính của DeNghiKetNoiDongHanh được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi DeNghiKetNoiDongHanh (TrangThaiHienThi).",
+  "Thuật toán": "1. Cập nhật DeNghiKetNoiDongHanh(ma).TrangThaiHienThi = “Ẩn”. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không có."
+ },
+ "TinNhan.anNoiDung": {
+  "Tên, chữ ký": "TinNhan.anNoiDung(): void",
+  "Chức năng": "Ẩn nội dung vi phạm khỏi người dùng khác; không xóa.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "void. Thuộc tính của TinNhan được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi TinNhan (TrangThaiHienThi).",
+  "Thuật toán": "1. Cập nhật TinNhan(ma).TrangThaiHienThi = “Ẩn”. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaoCaoViPham.capNhatKetQua": {
+  "Tên, chữ ký": "BaoCaoViPham.capNhatKetQua(ketQua: TrangThaiXuLy, ghiChu: String): Integer",
+  "Chức năng": "Ghi kết quả xử lý kèm ghi chú, phản hồi.",
+  "Đầu vào": "ketQua: TrangThaiXuLy; ghiChu: String.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1); chỉ ghi khi trạng thái nguồn còn hợp lệ (4.6 M2).",
+  "Dữ liệu": "Ghi BaoCaoViPham (TrangThai, ThoiDiemXuLy).",
+  "Thuật toán": "1. Ghi có điều kiện bằng một câu UPDATE: BaoCaoViPham.TrangThai = “Đã xử lý”, ThoiDiemXuLy, ghi chú khi TrangThai = “Chờ xử lý” (M2). / 2. Không ghi được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05. / 3. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành mã lỗi tương ứng (C03 hoặc C05)."
+ },
+ "NhatKyAnToan.ghi": {
+  "Tên, chữ ký": "NhatKyAnToan.ghi(suKien: LoaiSuKienAnToan, maTaiKhoan: Ma, doiTuong: String, ketQua: KetQuaSuKien, lyDo: String): void",
+  "Chức năng": "Ghi một sự kiện an toàn (quyết định có lý do) vào nhật ký, cùng giao dịch với thao tác được ghi nhận (4.5.5).",
+  "Đầu vào": "suKien: LoaiSuKienAnToan; maTaiKhoan: Ma – người thao tác; doiTuong: String – loại và mã đối tượng bị tác động; ketQua: KetQuaSuKien; lyDo: String (có thể rỗng).",
+  "Đầu ra": "void. Một dòng NhatKyAnToan mới được thêm vào giao dịch.",
+  "Dữ liệu": "Thêm một dòng NhatKyAnToan (ThoiDiem, LoaiSuKien, DiaChiIP, LoaiDoiTuong, MaDoiTuong, KetQua, LyDo, MaNguoiThaoTac).",
+  "Thuật toán": "1. Tạo NhatKyAnToan với ThoiDiem = thời điểm hiện tại, DiaChiIP của yêu cầu. / 2. Thêm vào giao dịch của hàm điều phối; nhật ký không có thao tác sửa, xóa.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaoCaoViPhamService.kiemTraLyDo": {
+  "Tên, chữ ký": "BaoCaoViPhamService.kiemTraLyDo(lyDo: String): Boolean",
+  "Chức năng": "Trả đúng khi: lyDo sau khi bỏ khoảng trắng có 10–500 ký tự.",
+  "Đầu vào": "lyDo: String.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: lyDo sau khi bỏ khoảng trắng có 10–500 ký tự. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC11-E3."
+ },
+ "TaiKhoan.capNhatTrangThai": {
+  "Tên, chữ ký": "TaiKhoan.capNhatTrangThai(trangThaiMoi: TrangThaiTaiKhoan, lyDo: String): void",
+  "Chức năng": "Chuyển trạng thái sang “Đã ngừng”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2).",
+  "Đầu vào": "trangThaiMoi: TrangThaiTaiKhoan; lyDo: String.",
+  "Đầu ra": "void. Trạng thái mới: “Đã ngừng”; chỉ ghi được khi trạng thái nguồn còn hợp lệ (M2), nếu không thì không ghi được → C05",
+  "Dữ liệu": "Ghi TaiKhoan (TrangThai, LyDoNgung, ThoiDiemNgung).",
+  "Thuật toán": "1. Ghi có điều kiện bằng một câu UPDATE: TaiKhoan.TrangThai = “Đã ngừng”, LyDoNgung = lyDo, ThoiDiemNgung khi TrangThai = “Hoạt động” (M2). / 2. Không ghi được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành C05."
+ },
+ "PhienDangNhap.huyTheoTaiKhoan": {
+  "Tên, chữ ký": "PhienDangNhap.huyTheoTaiKhoan(maTaiKhoan: Ma): void",
+  "Chức năng": "Hủy mọi phiên của một tài khoản (khóa tài khoản, đổi mật khẩu).",
+  "Đầu vào": "maTaiKhoan: Ma.",
+  "Đầu ra": "void. Thuộc tính của PhienDangNhap được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi PhienDangNhap (TrangThai).",
+  "Thuật toán": "1. Cập nhật PhienDangNhap.TrangThai = “Bị hủy” cho mọi phiên “Hoạt động” của maTaiKhoan. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaoCaoViPham.capNhatTrangThai": {
+  "Tên, chữ ký": "BaoCaoViPham.capNhatTrangThai(trangThaiMoi: TrangThaiXuLy): Integer",
+  "Chức năng": "Chuyển trạng thái sang “Đã đóng”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2).",
+  "Đầu vào": "trangThaiMoi: TrangThaiXuLy.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1); chỉ ghi khi trạng thái nguồn còn hợp lệ (4.6 M2).",
+  "Dữ liệu": "Ghi BaoCaoViPham (TrangThai, ThoiDiemXuLy).",
+  "Thuật toán": "1. Ghi có điều kiện bằng một câu UPDATE: BaoCaoViPham.TrangThai = “Đã đóng”, ThoiDiemXuLy khi TrangThai = “Chờ xử lý” (M2). / 2. Không ghi được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05. / 3. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành mã lỗi tương ứng (C03 hoặc C05)."
+ },
+ "TienDoChuyenDi.ghiKhoiHanh": {
+  "Tên, chữ ký": "TienDoChuyenDi.ghiKhoiHanh(maKeHoach: Ma, thoiDiem: DateTime): void",
+  "Chức năng": "Ghi thời điểm khởi hành thực tế, chỉ một lần.",
+  "Đầu vào": "maKeHoach: Ma; thoiDiem: DateTime.",
+  "Đầu ra": "void. Trạng thái mới; chỉ ghi được khi trạng thái nguồn còn hợp lệ (M2), nếu không thì không ghi được → C05",
+  "Dữ liệu": "Thêm một dòng TienDoChuyenDi (ThoiDiemKhoiHanh, MaKeHoach).",
+  "Thuật toán": "1. Tạo đối tượng mới: TienDoChuyenDi(MaKeHoach, ThoiDiemKhoiHanh = thoiDiem). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Đã có bản ghi (UX_TienDoChuyenDi_KeHoach) → đã khởi hành. / 4. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành C05."
+ },
+ "HoatDongLichTrinh.layTheoNgay": {
+  "Tên, chữ ký": "HoatDongLichTrinh.layTheoNgay(maKeHoach: Ma, ngay: Date): HoatDongLichTrinh[0..*]",
+  "Chức năng": "Trả danh sách hoạt động lịch trình theo ngày.",
+  "Đầu vào": "maKeHoach: Ma; ngay: Date.",
+  "Đầu ra": "HoatDongLichTrinh[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc HoatDongLichTrinh (Ngay, Gio, ThuTu, MaKeHoach).",
+  "Thuật toán": "1. Đọc HoatDongLichTrinh có MaKeHoach = maKeHoach, Ngay = homNay, sắp theo Gio, ThuTu. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "ChuyenDiHomNayService.kiemTraNgayHoatDong": {
+  "Tên, chữ ký": "ChuyenDiHomNayService.kiemTraNgayHoatDong(maHoatDong: Ma): Boolean",
+  "Chức năng": "Trả đúng khi: hoạt động thuộc lịch trình hôm nay của kế hoạch.",
+  "Đầu vào": "maHoatDong: Ma.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: hoạt động thuộc lịch trình hôm nay của kế hoạch. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC12-E2."
+ },
+ "HoatDongLichTrinh.capNhatTrangThai": {
+  "Tên, chữ ký": "HoatDongLichTrinh.capNhatTrangThai(trangThai: TrangThaiHoatDong): void",
+  "Chức năng": "Chuyển trạng thái sang “Chưa thực hiện”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2).",
+  "Đầu vào": "trangThai: TrangThaiHoatDong.",
+  "Đầu ra": "void. Trạng thái mới: “Chưa thực hiện”; chỉ ghi được khi trạng thái nguồn còn hợp lệ (M2), nếu không thì không ghi được → C05",
+  "Dữ liệu": "Ghi HoatDongLichTrinh (HoanThanhLuc, BoQuaLuc, TrangThai).",
+  "Thuật toán": "1. Cập nhật HoatDongLichTrinh.TrangThai = ketQua; HoanThanhLuc hoặc BoQuaLuc = thời điểm hiện tại (hoàn tác: xóa cả hai). / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành C05."
+ },
+ "ChuyenDiHomNayService.kiemTraNgayChi": {
+  "Tên, chữ ký": "ChuyenDiHomNayService.kiemTraNgayChi(ngayChi: Date): Boolean",
+  "Chức năng": "Trả đúng khi: NgayBatDau ≤ ngayChi ≤ NgayKetThuc của kế hoạch, soTien > 0.",
+  "Đầu vào": "ngayChi: Date.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: NgayBatDau ≤ ngayChi ≤ NgayKetThuc của kế hoạch, soTien > 0. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC12-E3."
+ },
+ "KhoanChiChuyenDi.timTheoLuotGui": {
+  "Tên, chữ ký": "KhoanChiChuyenDi.timTheoLuotGui(nguoiGui: Ma, maLuotGui: String): KhoanChiChuyenDi",
+  "Chức năng": "KhoanChiChuyenDi của kế hoạch có MaLuotGui = maLuotGui.",
+  "Đầu vào": "nguoiGui: Ma; maLuotGui: String.",
+  "Đầu ra": "KhoanChiChuyenDi. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc KhoanChiChuyenDi (MaLuotGui).",
+  "Thuật toán": "1. Đọc KhoanChiChuyenDi của kế hoạch có MaLuotGui = maLuotGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành đã có → trả kết quả lần đầu."
+ },
+ "KhoanChiChuyenDi.taoKhoanChi": {
+  "Tên, chữ ký": "KhoanChiChuyenDi.taoKhoanChi(maKeHoach: Ma, khoanChi: String): KhoanChiChuyenDi",
+  "Chức năng": "Tạo khoản chi chuyến đi mới.",
+  "Đầu vào": "maKeHoach: Ma; khoanChi: String.",
+  "Đầu ra": "KhoanChiChuyenDi. Một đối tượng KhoanChiChuyenDi mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng KhoanChiChuyenDi (NoiDung, LoaiChi, SoTien, NgayChi, GhiChu, MaLuotGui, MaKeHoach).",
+  "Thuật toán": "1. Tạo đối tượng mới: KhoanChiChuyenDi(NoiDung, LoaiChi, SoTien, NgayChi, GhiChu, MaLuotGui, MaKeHoach). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "TienDoChuyenDi.ghiKetThuc": {
+  "Tên, chữ ký": "TienDoChuyenDi.ghiKetThuc(maKeHoach: Ma, thoiDiem: DateTime): void",
+  "Chức năng": "Ghi thời điểm kết thúc thực tế, chỉ khi đã khởi hành và chưa kết thúc.",
+  "Đầu vào": "maKeHoach: Ma; thoiDiem: DateTime.",
+  "Đầu ra": "void. Trạng thái mới; chỉ ghi được khi trạng thái nguồn còn hợp lệ (M2), nếu không thì không ghi được → C05",
+  "Dữ liệu": "Ghi TienDoChuyenDi (ThoiDiemKhoiHanh, ThoiDiemKetThuc).",
+  "Thuật toán": "1. Ghi có điều kiện bằng một câu UPDATE: TienDoChuyenDi.ThoiDiemKetThuc = thoiDiem khi ThoiDiemKhoiHanh có và ThoiDiemKetThuc chưa có (M2). / 2. Không ghi được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành C05."
+ },
+ "HoatDongLichTrinh.layTheoKeHoach": {
+  "Tên, chữ ký": "HoatDongLichTrinh.layTheoKeHoach(maKeHoach: Ma): HoatDongLichTrinh[0..*]",
+  "Chức năng": "Trả danh sách hoạt động lịch trình theo kế hoạch.",
+  "Đầu vào": "maKeHoach: Ma.",
+  "Đầu ra": "HoatDongLichTrinh[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc HoatDongLichTrinh (MaKeHoach).",
+  "Thuật toán": "1. Đọc HoatDongLichTrinh có MaKeHoach = maKeHoach. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "HoatDongLichTrinh.kiemTraThuocKeHoach": {
+  "Tên, chữ ký": "HoatDongLichTrinh.kiemTraThuocKeHoach(dsHoatDong: Ma[0..*], maKeHoach: Ma): Boolean",
+  "Chức năng": "Kiểm tra thuộc kế hoạch; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "dsHoatDong: Ma[0..*]; maKeHoach: Ma.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc HoatDongLichTrinh (MaKeHoach).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ HoatDongLichTrinh (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi mọi hoạt động trong dsHoatDong có MaKeHoach = maKeHoach; ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC13-E2."
+ },
+ "TinhHuongPhatSinh.taoTinhHuong": {
+  "Tên, chữ ký": "TinhHuongPhatSinh.taoTinhHuong(maKeHoach: Ma, tinhHuong: String, dsHoatDong: Ma[0..*]): TinhHuongPhatSinh",
+  "Chức năng": "Tạo tình huống phát sinh mới.",
+  "Đầu vào": "maKeHoach: Ma; tinhHuong: String; dsHoatDong: Ma[0..*].",
+  "Đầu ra": "TinhHuongPhatSinh. Một đối tượng TinhHuongPhatSinh mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng TinhHuongPhatSinh (LoaiTinhHuong, MoTa, ViDo, KinhDo, ThoiDiemGhiNhan, TrangThaiXuLy, MaKeHoach).",
+  "Thuật toán": "1. Tạo đối tượng mới: TinhHuongPhatSinh(LoaiTinhHuong, MoTa, ViDo, KinhDo, ThoiDiemGhiNhan, TrangThaiXuLy = “Chờ xử lý”, MaKeHoach) và TinhHuongHoatDong cho từng hoạt động. / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "HoatDongLichTrinh.layAnhHuong": {
+  "Tên, chữ ký": "HoatDongLichTrinh.layAnhHuong(maTinhHuong: Ma): HoatDongLichTrinh[0..*]",
+  "Chức năng": "Trả danh sách hoạt động lịch trình ảnh hưởng.",
+  "Đầu vào": "maTinhHuong: Ma.",
+  "Đầu ra": "HoatDongLichTrinh[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc HoatDongLichTrinh.",
+  "Thuật toán": "1. Đọc HoatDongLichTrinh nối TinhHuongHoatDong có MaTinhHuong = maTinhHuong. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "YeuCauDatDichVu.layDaDatLienQuan": {
+  "Tên, chữ ký": "YeuCauDatDichVu.layDaDatLienQuan(maKeHoach: Ma): YeuCauDatDichVu[0..*]",
+  "Chức năng": "Trả danh sách yêu cầu đặt dịch vụ đã đặt liên quan.",
+  "Đầu vào": "maKeHoach: Ma.",
+  "Đầu ra": "YeuCauDatDichVu[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc YeuCauDatDichVu (MaKeHoach).",
+  "Thuật toán": "1. Đọc YeuCauDatDichVu “Đã xác nhận” có MaKeHoach = maKeHoach. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "TinhHuongPhatSinh.layDeGhi": {
+  "Tên, chữ ký": "TinhHuongPhatSinh.layDeGhi(maTinhHuong: Ma): TinhHuongPhatSinh",
+  "Chức năng": "Trả tình huống phát sinh để ghi.",
+  "Đầu vào": "maTinhHuong: Ma.",
+  "Đầu ra": "TinhHuongPhatSinh. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc TinhHuongPhatSinh.",
+  "Thuật toán": "1. Đọc TinhHuongPhatSinh(maTinhHuong) đọc kèm khóa ghi (M3). / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có; dòng được khóa ghi tới khi giao dịch kết thúc."
+ },
+ "PhuongAnXuLy.boHienHanh": {
+  "Tên, chữ ký": "PhuongAnXuLy.boHienHanh(maTinhHuong: Ma): void",
+  "Chức năng": "Bỏ dấu hiện hành của phương án đang hiện hành.",
+  "Đầu vào": "maTinhHuong: Ma.",
+  "Đầu ra": "void. Thuộc tính của PhuongAnXuLy được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi PhuongAnXuLy (LaHienHanh).",
+  "Thuật toán": "1. Cập nhật PhuongAnXuLy.LaHienHanh = 0 cho phương án hiện hành của maTinhHuong. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không có."
+ },
+ "PhuongAnXuLy.taoPhuongAn": {
+  "Tên, chữ ký": "PhuongAnXuLy.taoPhuongAn(maTinhHuong: Ma, noiDung: String, laHienHanh: Boolean): PhuongAnXuLy",
+  "Chức năng": "Tạo phương án xử lý mới.",
+  "Đầu vào": "maTinhHuong: Ma; noiDung: String; laHienHanh: Boolean.",
+  "Đầu ra": "PhuongAnXuLy. Một đối tượng PhuongAnXuLy mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng PhuongAnXuLy (NoiDung, ThoiDiemChon, LaHienHanh, MaTinhHuong).",
+  "Thuật toán": "1. Tạo đối tượng mới: PhuongAnXuLy(NoiDung, ThoiDiemChon, LaHienHanh = 1, MaTinhHuong). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "TinhHuongPhatSinh.capNhatKetQua": {
+  "Tên, chữ ký": "TinhHuongPhatSinh.capNhatKetQua(ketQua: TrangThaiTinhHuong): Integer",
+  "Chức năng": "Ghi kết quả xử lý tình huống: đã giải quyết, giải quyết một phần, chưa giải quyết hoặc dừng xử lý (UC13).",
+  "Đầu vào": "ketQua: TrangThaiTinhHuong.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1); chỉ ghi khi trạng thái nguồn còn hợp lệ (4.6 M2).",
+  "Dữ liệu": "Ghi TinhHuongPhatSinh (TrangThaiXuLy).",
+  "Thuật toán": "1. Cập nhật TinhHuongPhatSinh.TrangThaiXuLy = ketQua. / 2. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành mã lỗi tương ứng (C03 hoặc C05)."
+ },
+ "DiaDiemDuLich.timNoiGiupGan": {
+  "Tên, chữ ký": "DiaDiemDuLich.timNoiGiupGan(viTri: ToaDo, dsLoai: String[0..*]): DiaDiemDuLich[0..*]",
+  "Chức năng": "Tìm danh sách địa điểm du lịch nơi trợ giúp gần.",
+  "Đầu vào": "viTri: ToaDo; dsLoai: String[0..*].",
+  "Đầu ra": "DiaDiemDuLich[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DiaDiemDuLich (LoaiDiaDiem).",
+  "Thuật toán": "1. Đọc DiaDiemDuLich có LoaiDiaDiem ∈ dsLoai (y tế, công an, cứu hộ) gần viTri nhất, tối đa 5. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "QuanLyCoSoService.kiemTraBatBuoc": {
+  "Tên, chữ ký": "QuanLyCoSoService.kiemTraBatBuoc(coSo: DuLieuNhap): Boolean",
+  "Chức năng": "Trả đúng khi: đủ trường bắt buộc (tên, loại hình, địa chỉ), văn bản ngắn ≤ 200 ký tự, mô tả ≤ 2000 ký tự.",
+  "Đầu vào": "coSo: DuLieuNhap.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: đủ trường bắt buộc (tên, loại hình, địa chỉ), văn bản ngắn ≤ 200 ký tự, mô tả ≤ 2000 ký tự. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC14-E1."
+ },
+ "CoSoDichVu.taoCoSo": {
+  "Tên, chữ ký": "CoSoDichVu.taoCoSo(maNCC: Ma, coSo: CoSoDichVu, trangThaiMoi: TrangThaiCongBo): CoSoDichVu",
+  "Chức năng": "Tạo cơ sở dịch vụ mới ở trạng thái “Chờ duyệt”.",
+  "Đầu vào": "maNCC: Ma; coSo: CoSoDichVu; trangThaiMoi: TrangThaiCongBo.",
+  "Đầu ra": "CoSoDichVu. Một đối tượng CoSoDichVu mới ở trạng thái “Chờ duyệt” được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng CoSoDichVu (TrangThai, PhienBanNoiDung, MaNhaCungCap).",
+  "Thuật toán": "1. Tạo đối tượng mới: CoSoDichVu(thông tin coSo, TrangThai = “Chờ duyệt”, PhienBanNoiDung = 1, MaNhaCungCap = maNCC). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "BanCapNhat.taoBan": {
+  "Tên, chữ ký": "BanCapNhat.taoBan(maCoSo: Ma, noiDung: String, bangChung: Tep): BanCapNhat",
+  "Chức năng": "Tạo bản cập nhật mới.",
+  "Đầu vào": "maCoSo: Ma; noiDung: String; bangChung: Tep.",
+  "Đầu ra": "BanCapNhat. Một đối tượng BanCapNhat mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng BanCapNhat (SoPhienBan, NoiDungMoi, TrangThaiDuyet, ThoiDiemGui, MaCoSo, MaDichVu).",
+  "Thuật toán": "1. Tạo đối tượng mới: BanCapNhat(SoPhienBan = PhienBanNoiDung + 1, NoiDungMoi, TrangThaiDuyet = “Chờ duyệt”, ThoiDiemGui, MaCoSo hoặc MaDichVu). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "BanCapNhat.layKetQua": {
+  "Tên, chữ ký": "BanCapNhat.layKetQua(maCoSo: Ma): BanCapNhat[0..*]",
+  "Chức năng": "Trả danh sách bản cập nhật kết quả.",
+  "Đầu vào": "maCoSo: Ma.",
+  "Đầu ra": "BanCapNhat[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc BanCapNhat (TrangThaiDuyet, LyDo).",
+  "Thuật toán": "1. Đọc BanCapNhat mới nhất của maCoSo: TrangThaiDuyet, LyDo. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "BaiDangCoSo.taoBaiDang": {
+  "Tên, chữ ký": "BaiDangCoSo.taoBaiDang(maCoSo: Ma, baiDang: String): BaiDangCoSo",
+  "Chức năng": "Tạo bài đăng của cơ sở mới.",
+  "Đầu vào": "maCoSo: Ma; baiDang: String.",
+  "Đầu ra": "BaiDangCoSo. Một đối tượng BaiDangCoSo mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng BaiDangCoSo (Loai, NoiDung, ThoiDiemDang, MaCoSo).",
+  "Thuật toán": "1. Tạo đối tượng mới: BaiDangCoSo(Loai, NoiDung, ảnh, ThoiDiemDang, MaCoSo = maCoSo). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "DiaDiemDuLich.layThongTin": {
+  "Tên, chữ ký": "DiaDiemDuLich.layThongTin(maDiaDiem: Ma): DiaDiemDuLich",
+  "Chức năng": "Trả địa điểm du lịch thông tin.",
+  "Đầu vào": "maDiaDiem: Ma.",
+  "Đầu ra": "DiaDiemDuLich. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DiaDiemDuLich (MaDiaDiem).",
+  "Thuật toán": "1. Đọc DiaDiemDuLich theo MaDiaDiem = maDiaDiem. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "BanCapNhat.capNhatKetQua": {
+  "Tên, chữ ký": "BanCapNhat.capNhatKetQua(ketQua: TrangThaiDuyet, lyDo: String): Integer",
+  "Chức năng": "Ghi kết quả xử lý kèm ghi chú, phản hồi.",
+  "Đầu vào": "ketQua: TrangThaiDuyet; lyDo: String.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1); chỉ ghi khi trạng thái nguồn còn hợp lệ (4.6 M2).",
+  "Dữ liệu": "Ghi BanCapNhat (TrangThaiDuyet, LyDo, ThoiDiemDuyet, MaNguoiDuyet).",
+  "Thuật toán": "1. Ghi có điều kiện bằng một câu UPDATE: BanCapNhat.TrangThaiDuyet = giá trị mới, LyDo, ThoiDiemDuyet, MaNguoiDuyet khi TrangThaiDuyet = “Chờ duyệt” (M2). / 2. Không ghi được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05. / 3. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành mã lỗi tương ứng (C03 hoặc C05)."
+ },
+ "CoSoDichVu.capNhatVanHanh": {
+  "Tên, chữ ký": "CoSoDichVu.capNhatVanHanh(thongTin: CoSoDichVu): void",
+  "Chức năng": "Cập nhật thông tin vận hành (giờ mở cửa, giá, liên hệ, tạm ngừng) không qua duyệt.",
+  "Đầu vào": "thongTin: CoSoDichVu.",
+  "Đầu ra": "void. Thuộc tính của CoSoDichVu được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi CoSoDichVu (SoDienThoai, GioMoCua, TienIch).",
+  "Thuật toán": "1. Cập nhật riêng GioMoCua, SoDienThoai, TienIch của CoSoDichVu(maCoSo) (ghi theo trường, không qua duyệt). / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "NhaCungCapDichVu.kiemTraDangHoatDong": {
+  "Tên, chữ ký": "NhaCungCapDichVu.kiemTraDangHoatDong(): Boolean",
+  "Chức năng": "Kiểm tra đang hoạt động; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc NhaCungCapDichVu (TrangThaiXacMinh, TrangThaiQuyenHoatDong).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ NhaCungCapDichVu (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi NhaCungCapDichVu(maNCC): TrangThaiXacMinh = “Đã xác minh” và TrangThaiQuyenHoatDong = “Đang hoạt động” (đọc kèm khóa ghi); ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC15-E1."
+ },
+ "CoSoDichVu.layTheoNhaCungCap": {
+  "Tên, chữ ký": "CoSoDichVu.layTheoNhaCungCap(maNCC: Ma): CoSoDichVu[0..*]",
+  "Chức năng": "Trả danh sách cơ sở dịch vụ theo nhà cung cấp.",
+  "Đầu vào": "maNCC: Ma.",
+  "Đầu ra": "CoSoDichVu[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc CoSoDichVu (MaNhaCungCap).",
+  "Thuật toán": "1. Đọc CoSoDichVu có MaNhaCungCap = maNCC. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "QuanLyDichVuService.kiemTraBatBuoc": {
+  "Tên, chữ ký": "QuanLyDichVuService.kiemTraBatBuoc(dichVu: DuLieuNhap): Boolean",
+  "Chức năng": "Trả đúng khi: đủ trường bắt buộc (tên, loại hình, địa chỉ), văn bản ngắn ≤ 200 ký tự, mô tả ≤ 2000 ký tự.",
+  "Đầu vào": "dichVu: DuLieuNhap.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: đủ trường bắt buộc (tên, loại hình, địa chỉ), văn bản ngắn ≤ 200 ký tự, mô tả ≤ 2000 ký tự. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC15-E2."
+ },
+ "DichVuDuLich.taoDichVu": {
+  "Tên, chữ ký": "DichVuDuLich.taoDichVu(maNCC: Ma, dsCoSo: Ma[0..*], trangThaiMoi: TrangThaiCongBo): DichVuDuLich",
+  "Chức năng": "Tạo dịch vụ du lịch mới ở trạng thái “Chờ duyệt”.",
+  "Đầu vào": "maNCC: Ma; dsCoSo: Ma[0..*]; trangThaiMoi: TrangThaiCongBo.",
+  "Đầu ra": "DichVuDuLich. Một đối tượng DichVuDuLich mới ở trạng thái “Chờ duyệt” được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng DichVuDuLich (TrangThaiCongBo, TrangThaiTiepNhan, MaNhaCungCap).",
+  "Thuật toán": "1. Tạo đối tượng mới: DichVuDuLich(thông tin, TrangThaiCongBo = “Chờ duyệt”, TrangThaiTiepNhan = “Đang tiếp nhận”, MaNhaCungCap = maNCC) và CoSoCungCapDichVu cho từng cơ sở trong dsCoSo. / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "DichVuDuLich.kiemTraChuCoSo": {
+  "Tên, chữ ký": "DichVuDuLich.kiemTraChuCoSo(maDichVu: Ma, maTaiKhoan: Ma): Boolean",
+  "Chức năng": "Kiểm tra chủ cơ sở; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maDichVu: Ma; maTaiKhoan: Ma.",
+  "Đầu ra": "Boolean.",
+  "Dữ liệu": "Ghi DichVuDuLich.",
+  "Thuật toán": "1. Kiểm tra: kiểm tra chủ cơ sở; trả đúng/sai, không đổi dữ liệu. / 2. Trả đúng khi điều kiện thỏa, ngược lại trả sai.",
+  "Ngoại lệ": "Không có."
+ },
+ "DichVuDuLich.capNhatVanHanh": {
+  "Tên, chữ ký": "DichVuDuLich.capNhatVanHanh(thongTin: DichVuDuLich): void",
+  "Chức năng": "Cập nhật thông tin vận hành (giờ mở cửa, giá, liên hệ, tạm ngừng) không qua duyệt.",
+  "Đầu vào": "thongTin: DichVuDuLich.",
+  "Đầu ra": "void. Thuộc tính của DichVuDuLich được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi DichVuDuLich (GiaThamKhao, ThoiGianPhucVu, TrangThaiTiepNhan).",
+  "Thuật toán": "1. Cập nhật riêng GiaThamKhao, ThoiGianPhucVu, TrangThaiTiepNhan của DichVuDuLich(maDichVu). / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "BanCapNhat.layChoDuyet": {
+  "Tên, chữ ký": "BanCapNhat.layChoDuyet(): BanCapNhat[0..*]",
+  "Chức năng": "Trả danh sách bản cập nhật chờ duyệt.",
+  "Đầu vào": "Không có.",
+  "Đầu ra": "BanCapNhat[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc BanCapNhat (TrangThaiDuyet, ThoiDiemGui).",
+  "Thuật toán": "1. Đọc BanCapNhat có TrangThaiDuyet = “Chờ duyệt”, sắp theo ThoiDiemGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "BanCapNhat.layChiTiet": {
+  "Tên, chữ ký": "BanCapNhat.layChiTiet(maBan: Ma): BanCapNhat",
+  "Chức năng": "Trả đầy đủ thông tin một bản cập nhật theo mã.",
+  "Đầu vào": "maBan: Ma.",
+  "Đầu ra": "BanCapNhat. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc BanCapNhat (NoiDungMoi).",
+  "Thuật toán": "1. Đọc BanCapNhat(maBan): NoiDungMoi, bằng chứng, đối tượng. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CoSoDichVu.layBanDangCongBo": {
+  "Tên, chữ ký": "CoSoDichVu.layBanDangCongBo(maCoSo: Ma): CoSoDichVu",
+  "Chức năng": "Trả cơ sở dịch vụ bản đang công bố.",
+  "Đầu vào": "maCoSo: Ma.",
+  "Đầu ra": "CoSoDichVu. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc CoSoDichVu (PhienBanNoiDung).",
+  "Thuật toán": "1. Đọc CoSoDichVu(maCoSo): nội dung đang công bố, PhienBanNoiDung. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "DichVuDuLich.layBanDangCongBo": {
+  "Tên, chữ ký": "DichVuDuLich.layBanDangCongBo(maDichVu: Ma): DichVuDuLich",
+  "Chức năng": "Trả dịch vụ du lịch bản đang công bố.",
+  "Đầu vào": "maDichVu: Ma.",
+  "Đầu ra": "DichVuDuLich. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DichVuDuLich (PhienBanNoiDung).",
+  "Thuật toán": "1. Đọc DichVuDuLich(maDichVu): nội dung đang công bố, PhienBanNoiDung. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "CoSoDichVu.apDungBan": {
+  "Tên, chữ ký": "CoSoDichVu.apDungBan(noiDung: String): void",
+  "Chức năng": "Chép nội dung của bản cập nhật đã duyệt vào phần nội dung công bố; tăng phiên bản nội dung.",
+  "Đầu vào": "noiDung: String.",
+  "Đầu ra": "void. Thuộc tính của CoSoDichVu được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi CoSoDichVu (TrangThai, PhienBanNoiDung).",
+  "Thuật toán": "1. Chép BanCapNhat.NoiDungMoi vào CoSoDichVu(maCoSo), TrangThai = “Đã công bố”, PhienBanNoiDung + 1. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không có."
+ },
+ "DichVuDuLich.apDungBan": {
+  "Tên, chữ ký": "DichVuDuLich.apDungBan(noiDung: String): void",
+  "Chức năng": "Chép nội dung của bản cập nhật đã duyệt vào phần nội dung công bố; tăng phiên bản nội dung.",
+  "Đầu vào": "noiDung: String.",
+  "Đầu ra": "void. Thuộc tính của DichVuDuLich được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi DichVuDuLich (TrangThaiCongBo, PhienBanNoiDung).",
+  "Thuật toán": "1. Chép BanCapNhat.NoiDungMoi vào DichVuDuLich(maDichVu), TrangThaiCongBo = “Đã công bố”, PhienBanNoiDung + 1. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không có."
+ },
+ "NhaCungCapDichVu.capNhatTrangThaiXacMinh": {
+  "Tên, chữ ký": "NhaCungCapDichVu.capNhatTrangThaiXacMinh(trangThai: TrangThaiXacMinh): void",
+  "Chức năng": "Chuyển trạng thái sang “Đã xác minh”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2).",
+  "Đầu vào": "trangThai: TrangThaiXacMinh.",
+  "Đầu ra": "void. Trạng thái mới: “Đã xác minh”; chỉ ghi được khi trạng thái nguồn còn hợp lệ (M2), nếu không thì không ghi được → C05",
+  "Dữ liệu": "Ghi NhaCungCapDichVu (TrangThaiXacMinh, PhienBan).",
+  "Thuật toán": "1. Cập nhật NhaCungCapDichVu.TrangThaiXacMinh = trangThai, PhienBan + 1. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành C05."
+ },
+ "HoSoXacMinhNhaCungCap.kiemTraDangCho": {
+  "Tên, chữ ký": "HoSoXacMinhNhaCungCap.kiemTraDangCho(maNCC: Ma): Boolean",
+  "Chức năng": "Kiểm tra đang chờ; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maNCC: Ma.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc HoSoXacMinhNhaCungCap.",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ HoSoXacMinhNhaCungCap (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi HoSoXacMinhNhaCungCap của maNCC đang “Chờ xác minh” (đọc kèm khóa ghi); ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành C05, UC20-E2."
+ },
+ "QuyetDinhXacMinh.taoQuyetDinh": {
+  "Tên, chữ ký": "QuyetDinhXacMinh.taoQuyetDinh(maHoSo: Ma, ketQua: KetQuaXacMinh, lyDo: String): QuyetDinhXacMinh",
+  "Chức năng": "Tạo quyết định xác minh mới ở trạng thái “Xác minh”.",
+  "Đầu vào": "maHoSo: Ma; ketQua: KetQuaXacMinh; lyDo: String.",
+  "Đầu ra": "QuyetDinhXacMinh. Một đối tượng QuyetDinhXacMinh mới ở trạng thái “Bổ sung” được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng QuyetDinhXacMinh (LanXuLy, KetQua, LyDo, ThoiDiemQuyetDinh, MaHoSo, MaNguoiRa).",
+  "Thuật toán": "1. Tạo đối tượng mới: QuyetDinhXacMinh(LanXuLy = lần kế tiếp, KetQua, LyDo, ThoiDiemQuyetDinh, MaHoSo, MaNguoiRa). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "HoSoXacMinhNhaCungCap.capNhatTrangThai": {
+  "Tên, chữ ký": "HoSoXacMinhNhaCungCap.capNhatTrangThai(trangThaiMoi: TrangThaiHoSo, phienBan: Integer [0..1]): Integer",
+  "Chức năng": "Chuyển trạng thái hồ sơ xác minh, chỉ từ “Chờ xác minh” và khi phiên bản chưa đổi (4.6 M1, M2).",
+  "Đầu vào": "trangThaiMoi: TrangThaiHoSo – Đã xác minh, Cần bổ sung, Bị từ chối; phienBan: Integer – phiên bản quản trị viên đã xem; rỗng khi xác minh tự động lúc duyệt cơ sở đầu tiên (UC16).",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1).",
+  "Dữ liệu": "Cập nhật HoSoXacMinhNhaCungCap (TrangThaiXuLy, PhienBan).",
+  "Thuật toán": "1. Cập nhật TrangThaiXuLy = trangThaiMoi, PhienBan + 1 với điều kiện TrangThaiXuLy = “Chờ xác minh” và PhienBan = phienBan khi phienBan có giá trị. / 2. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành C05."
+ },
+ "XetDuyetService.kiemTraLyDo": {
+  "Tên, chữ ký": "XetDuyetService.kiemTraLyDo(lyDo: String): Boolean",
+  "Chức năng": "Trả đúng khi: lyDo sau khi bỏ khoảng trắng có 10–500 ký tự.",
+  "Đầu vào": "lyDo: String.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: lyDo sau khi bỏ khoảng trắng có 10–500 ký tự. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC16-E1."
+ },
+ "DichVuDuLich.kiemTraDangTiepNhan": {
+  "Tên, chữ ký": "DichVuDuLich.kiemTraDangTiepNhan(): Boolean",
+  "Chức năng": "Kiểm tra dịch vụ còn được công bố, còn tiếp nhận yêu cầu và còn ít nhất một cơ sở phục vụ đang công bố.",
+  "Đầu vào": "Không có tham số; dùng dịch vụ đã nạp theo mã.",
+  "Đầu ra": "Boolean. Đúng khi còn đặt được; không đổi dữ liệu.",
+  "Dữ liệu": "Đọc DichVuDuLich (TrangThaiCongBo, TrangThaiTiepNhan), CoSoDichVu (TrangThai) của các cơ sở phục vụ.",
+  "Thuật toán": "1. Đúng khi TrangThaiCongBo = “Đã công bố”, TrangThaiTiepNhan = “Đang tiếp nhận” và có CoSoDichVu phục vụ với TrangThai = “Đã công bố”. / 2. Ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả sai thành UC17-E1."
+ },
+ "CoSoDichVu.layCoSoPhucVu": {
+  "Tên, chữ ký": "CoSoDichVu.layCoSoPhucVu(maDichVu: Ma): CoSoDichVu[0..*]",
+  "Chức năng": "Lấy các cơ sở đã công bố đang phục vụ một dịch vụ.",
+  "Đầu vào": "maDichVu: Ma.",
+  "Đầu ra": "CoSoDichVu[0..*]. Không đổi dữ liệu; có thể rỗng.",
+  "Dữ liệu": "Đọc CoSoDichVu nối DichVuCoSo (MaDichVu, MaCoSo, TrangThai).",
+  "Thuật toán": "1. Đọc CoSoDichVu có TrangThai = “Đã công bố” và có DichVuCoSo(MaDichVu = maDichVu). / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "YeuCauDichVuService.tinhThanhTien": {
+  "Tên, chữ ký": "YeuCauDichVuService.tinhThanhTien(gia: Tien, soLuong: Integer): Tien",
+  "Chức năng": "Tính chi phí tạm tính của yêu cầu.",
+  "Đầu vào": "gia: Tien – giá tham khảo (có thể rỗng); soLuong: Integer ≥ 1.",
+  "Đầu ra": "Tien. Rỗng khi dịch vụ chưa có giá.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Nếu gia rỗng: trả rỗng. / 2. Trả gia × soLuong, làm tròn tới đồng.",
+  "Ngoại lệ": "Không có."
+ },
+ "YeuCauDichVuService.kiemTraHopLe": {
+  "Tên, chữ ký": "YeuCauDichVuService.kiemTraHopLe(yeuCau: DuLieuNhap): Boolean",
+  "Chức năng": "Kiểm tra dữ liệu yêu cầu do khách nhập.",
+  "Đầu vào": "yeuCau: DuLieuNhap – cơ sở, ngày bắt đầu, ngày kết thúc, giờ đến, giờ đi, số người, số lượng, ghi chú.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra: đủ trường bắt buộc; ngày bắt đầu ≥ hôm nay; ngày kết thúc ≥ ngày bắt đầu; số người, số lượng ≥ 1; ghi chú ≤ 1000 ký tự. / 2. Trả đúng khi mọi điều kiện thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả sai thành UC17-E2."
+ },
+ "YeuCauDatDichVu.timTheoLuotGui": {
+  "Tên, chữ ký": "YeuCauDatDichVu.timTheoLuotGui(nguoiGui: Ma, maLuotGui: String): YeuCauDatDichVu",
+  "Chức năng": "Tìm yêu cầu đã tạo bởi cùng lượt gửi (chống gửi lặp, 4.6 M5).",
+  "Đầu vào": "nguoiGui: Ma; maLuotGui: String.",
+  "Đầu ra": "YeuCauDatDichVu. Rỗng khi chưa có; không đổi dữ liệu.",
+  "Dữ liệu": "Đọc YeuCauDatDichVu (MaNguoiGui, MaLuotGui); chỉ mục duy nhất UX_YeuCauDatDichVu_LuotGui.",
+  "Thuật toán": "1. Đọc YeuCauDatDichVu có MaNguoiGui = nguoiGui và MaLuotGui = maLuotGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "YeuCauDatDichVu.taoYeuCau": {
+  "Tên, chữ ký": "YeuCauDatDichVu.taoYeuCau(maKhach: Ma, yeuCau: DuLieuNhap, trangThaiMoi: TrangThaiYeuCau): YeuCauDatDichVu",
+  "Chức năng": "Tạo yêu cầu sử dụng dịch vụ mới.",
+  "Đầu vào": "maKhach: Ma; yeuCau: DuLieuNhap – dữ liệu đã kiểm tra, kèm chi phí tạm tính và mã lượt gửi; trangThaiMoi: “Chờ phản hồi”.",
+  "Đầu ra": "YeuCauDatDichVu. Một đối tượng mới được thêm vào giao dịch.",
+  "Dữ liệu": "Thêm một dòng YeuCauDatDichVu (các trường của yêu cầu, ChiPhiTamTinh, TrangThai, PhienBan, MaLuotGui, ThoiDiemGui, MaNguoiGui, MaDichVu, MaCoSo).",
+  "Thuật toán": "1. Tạo YeuCauDatDichVu từ yeuCau, TrangThai = trangThaiMoi, PhienBan = 1, ThoiDiemGui = thời điểm hiện tại, MaNguoiGui = maKhach. / 2. Thêm vào giao dịch của hàm điều phối. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "YeuCauDatDichVu.layChiTiet": {
+  "Tên, chữ ký": "YeuCauDatDichVu.layChiTiet(maYeuCau: Ma, maKhach: Ma [0..1]): YeuCauDatDichVu",
+  "Chức năng": "Lấy đầy đủ một yêu cầu; khi có maKhach thì chỉ lấy yêu cầu của khách đó (mức 3, 4.5.3).",
+  "Đầu vào": "maYeuCau: Ma; maKhach: Ma – có thể rỗng khi đã kiểm tra quyền bằng kiemTraThuocCoSo.",
+  "Đầu ra": "YeuCauDatDichVu. Rỗng khi không tìm thấy; không đổi dữ liệu.",
+  "Dữ liệu": "Đọc YeuCauDatDichVu (MaYeuCau, MaNguoiGui và các trường của yêu cầu).",
+  "Thuật toán": "1. Đọc YeuCauDatDichVu có MaYeuCau = maYeuCau, thêm điều kiện MaNguoiGui = maKhach khi maKhach có giá trị. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả rỗng thành C03."
+ },
+ "KeHoachChuyenDi.kiemTraCuaKhach": {
+  "Tên, chữ ký": "KeHoachChuyenDi.kiemTraCuaKhach(maKhach: Ma): Boolean",
+  "Chức năng": "Kiểm tra kế hoạch thuộc khách (chủ kế hoạch).",
+  "Đầu vào": "maKhach: Ma.",
+  "Đầu ra": "Boolean. Đúng khi kế hoạch có MaKhach = maKhach; không đổi dữ liệu.",
+  "Dữ liệu": "Đọc KeHoachChuyenDi (MaKeHoach, MaKhach).",
+  "Thuật toán": "1. Trả đúng khi KeHoachChuyenDi.MaKhach = maKhach.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả sai thành UC17-E5."
+ },
+ "YeuCauDatDichVu.ganKeHoach": {
+  "Tên, chữ ký": "YeuCauDatDichVu.ganKeHoach(maKeHoach: Ma): void",
+  "Chức năng": "Gắn yêu cầu vào kế hoạch chuyến đi.",
+  "Đầu vào": "maKeHoach: Ma.",
+  "Đầu ra": "void. MaKeHoach của yêu cầu được cập nhật trong giao dịch.",
+  "Dữ liệu": "Cập nhật YeuCauDatDichVu (MaKeHoach).",
+  "Thuật toán": "1. Đặt MaKeHoach = maKeHoach. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không có."
+ },
+ "YeuCauDatDichVu.kiemTraChoPhanHoi": {
+  "Tên, chữ ký": "YeuCauDatDichVu.kiemTraChoPhanHoi(): Boolean",
+  "Chức năng": "Kiểm tra yêu cầu còn ở trạng thái chờ phản hồi.",
+  "Đầu vào": "Không có tham số; dùng yêu cầu đã nạp.",
+  "Đầu ra": "Boolean. Đúng khi TrangThai = “Chờ phản hồi”; không đổi dữ liệu.",
+  "Dữ liệu": "Đọc YeuCauDatDichVu (TrangThai).",
+  "Thuật toán": "1. Trả đúng khi TrangThai = “Chờ phản hồi”.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả sai thành C05."
+ },
+ "YeuCauDatDichVu.capNhat": {
+  "Tên, chữ ký": "YeuCauDatDichVu.capNhat(thayDoi: DuLieuNhap, phienBan: Integer): Integer",
+  "Chức năng": "Sửa hoặc rút yêu cầu đang chờ, chỉ khi phiên bản chưa đổi (4.6 M1).",
+  "Đầu vào": "thayDoi: DuLieuNhap – các trường thay đổi hoặc cờ rút yêu cầu; phienBan: Integer – phiên bản khách đã xem.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1).",
+  "Dữ liệu": "Cập nhật YeuCauDatDichVu (các trường của yêu cầu, TrangThai, PhienBan).",
+  "Thuật toán": "1. Cập nhật YeuCauDatDichVu theo thayDoi (rút: TrangThai = “Đã hủy”), PhienBan + 1, với điều kiện TrangThai = “Chờ phản hồi” và PhienBan = phienBan. / 2. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành C05."
+ },
+ "YeuCauDatDichVu.apDungDeXuat": {
+  "Tên, chữ ký": "YeuCauDatDichVu.apDungDeXuat(dongY: Boolean, phienBan: Integer): Integer",
+  "Chức năng": "Ghi quyết định của khách với đề xuất điều kiện khác của nhà cung cấp, chỉ khi đề xuất chưa đổi (4.6 M1).",
+  "Đầu vào": "dongY: Boolean; phienBan: Integer – phiên bản đề xuất khách đã xem.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1).",
+  "Dữ liệu": "Cập nhật YeuCauDatDichVu (điều kiện, TrangThai, PhienBan).",
+  "Thuật toán": "1. Nếu dongY: chép điều kiện đề xuất vào yêu cầu, TrangThai = “Đã xác nhận”; ngược lại TrangThai = “Đã hủy”. / 2. PhienBan + 1, điều kiện PhienBan = phienBan. / 3. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành UC17-E3."
+ },
+ "DeNghiDieuChinhDichVu.timTheoLuotGui": {
+  "Tên, chữ ký": "DeNghiDieuChinhDichVu.timTheoLuotGui(nguoiGui: Ma, maLuotGui: String): DeNghiDieuChinhDichVu",
+  "Chức năng": "Tìm đề nghị đã tạo bởi cùng lượt gửi (chống gửi lặp, 4.6 M5).",
+  "Đầu vào": "nguoiGui: Ma; maLuotGui: String.",
+  "Đầu ra": "DeNghiDieuChinhDichVu. Rỗng khi chưa có; không đổi dữ liệu.",
+  "Dữ liệu": "Đọc DeNghiDieuChinhDichVu (MaNguoiGui, MaLuotGui).",
+  "Thuật toán": "1. Đọc DeNghiDieuChinhDichVu có MaNguoiGui = nguoiGui và MaLuotGui = maLuotGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "YeuCauDatDichVu.kiemTraTruocNgaySuDung": {
+  "Tên, chữ ký": "YeuCauDatDichVu.kiemTraTruocNgaySuDung(): Boolean",
+  "Chức năng": "Kiểm tra hôm nay còn trước ngày sử dụng của yêu cầu.",
+  "Đầu vào": "Không có tham số; dùng yêu cầu đã nạp và ngày hiện tại của máy chủ.",
+  "Đầu ra": "Boolean. Đúng khi hôm nay < NgayBatDau; không đổi dữ liệu.",
+  "Dữ liệu": "Đọc YeuCauDatDichVu (NgayBatDau).",
+  "Thuật toán": "1. Trả đúng khi ngày hiện tại < NgayBatDau.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả sai thành UC17-E4 hoặc UC18-E4."
+ },
+ "DeNghiDieuChinhDichVu.taoDeNghi": {
+  "Tên, chữ ký": "DeNghiDieuChinhDichVu.taoDeNghi(maYeuCau: Ma, dieuKienMoi: DuLieuNhap): DeNghiDieuChinhDichVu",
+  "Chức năng": "Tạo đề nghị điều chỉnh cho yêu cầu đã xác nhận.",
+  "Đầu vào": "maYeuCau: Ma; dieuKienMoi: DuLieuNhap – điều kiện mới, kèm mã lượt gửi.",
+  "Đầu ra": "DeNghiDieuChinhDichVu. Một đối tượng mới được thêm vào giao dịch.",
+  "Dữ liệu": "Thêm một dòng DeNghiDieuChinhDichVu (điều kiện mới, TrangThai, PhienBan, MaLuotGui, ThoiDiemGui, MaYeuCau).",
+  "Thuật toán": "1. Tạo DeNghiDieuChinhDichVu từ dieuKienMoi, TrangThai = “Chờ phản hồi”, PhienBan = 1. / 2. Thêm vào giao dịch của hàm điều phối. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "YeuCauDatDichVu.capNhatTrangThai": {
+  "Tên, chữ ký": "YeuCauDatDichVu.capNhatTrangThai(trangThaiMoi: TrangThaiYeuCau, lyDo: String, phienBan: Integer [0..1]): Integer",
+  "Chức năng": "Chuyển trạng thái yêu cầu, chỉ từ trạng thái nguồn hợp lệ theo biểu đồ trạng thái Hình 4.32 (4.6 M2); khi có phienBan thì so cả phiên bản (M1).",
+  "Đầu vào": "trangThaiMoi: TrangThaiYeuCau; lyDo: String – bắt buộc khi từ chối, hủy; phienBan: Integer – có thể rỗng.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1).",
+  "Dữ liệu": "Cập nhật YeuCauDatDichVu (TrangThai, LyDo, PhienBan); ràng buộc CK_YeuCauDatDichVu_LyDo.",
+  "Thuật toán": "1. Lấy tập trạng thái nguồn hợp lệ của trangThaiMoi từ biểu đồ trạng thái. / 2. Cập nhật TrangThai = trangThaiMoi, LyDo = lyDo, PhienBan + 1 với điều kiện TrangThai thuộc tập nguồn và PhienBan = phienBan khi phienBan có giá trị. / 3. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành C05 hoặc UC18-E2."
+ },
+ "YeuCauDichVuService.kiemTraLyDo": {
+  "Tên, chữ ký": "YeuCauDichVuService.kiemTraLyDo(lyDo: String): Boolean",
+  "Chức năng": "Kiểm tra lý do hủy.",
+  "Đầu vào": "lyDo: String.",
+  "Đầu ra": "Boolean. Đúng khi lyDo sau khi bỏ khoảng trắng có 10–500 ký tự; không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Bỏ khoảng trắng hai đầu. / 2. Trả đúng khi độ dài trong 10–500.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả sai thành UC17-E2."
+ },
+ "YeuCauDatDichVu.timChuaChotQuaHan": {
+  "Tên, chữ ký": "YeuCauDatDichVu.timChuaChotQuaHan(homNay: Date, toiDa: Integer): YeuCauDatDichVu[0..*]",
+  "Chức năng": "Tìm các yêu cầu chưa chốt mà đã qua ngày sử dụng (BR17-3).",
+  "Đầu vào": "homNay: Date; toiDa: Integer – số yêu cầu tối đa mỗi lần chạy.",
+  "Đầu ra": "YeuCauDatDichVu[0..*]. Không đổi dữ liệu; có thể rỗng.",
+  "Dữ liệu": "Đọc YeuCauDatDichVu (TrangThai, NgayBatDau).",
+  "Thuật toán": "1. Đọc tối đa toiDa YeuCauDatDichVu có TrangThai = “Chờ phản hồi” và NgayBatDau < homNay, sắp theo NgayBatDau. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "YeuCauDatDichVu.layTheoCoSo": {
+  "Tên, chữ ký": "YeuCauDatDichVu.layTheoCoSo(dsCoSo: Ma[0..*], trangThai: TrangThaiYeuCau): YeuCauDatDichVu[0..*]",
+  "Chức năng": "Trả danh sách yêu cầu đặt dịch vụ theo cơ sở.",
+  "Đầu vào": "dsCoSo: Ma[0..*]; trangThai: TrangThaiYeuCau.",
+  "Đầu ra": "YeuCauDatDichVu[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc YeuCauDatDichVu (ThoiDiemGui, TrangThai, MaCoSo).",
+  "Thuật toán": "1. Đọc YeuCauDatDichVu có MaCoSo ∈ dsCoSo và TrangThai = trangThai, sắp theo ThoiDiemGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "YeuCauDatDichVu.kiemTraThuocCoSo": {
+  "Tên, chữ ký": "YeuCauDatDichVu.kiemTraThuocCoSo(maYeuCau: Ma, maTaiKhoan: Ma): Boolean",
+  "Chức năng": "Kiểm tra thuộc cơ sở; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maYeuCau: Ma; maTaiKhoan: Ma.",
+  "Đầu ra": "Boolean.",
+  "Dữ liệu": "Ghi YeuCauDatDichVu.",
+  "Thuật toán": "1. Kiểm tra: kiểm tra thuộc cơ sở; trả đúng/sai, không đổi dữ liệu. / 2. Trả đúng khi điều kiện thỏa, ngược lại trả sai.",
+  "Ngoại lệ": "Không có."
+ },
+ "DichVuDuLich.layThongTin": {
+  "Tên, chữ ký": "DichVuDuLich.layThongTin(maDichVu: Ma): DichVuDuLich",
+  "Chức năng": "Trả dịch vụ du lịch thông tin.",
+  "Đầu vào": "maDichVu: Ma.",
+  "Đầu ra": "DichVuDuLich. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DichVuDuLich (ThoiGianPhucVu, DieuKienPhucVu).",
+  "Thuật toán": "1. Đọc DichVuDuLich(maDichVu): tên, ThoiGianPhucVu, DieuKienPhucVu. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "YeuCauDatDichVu.kiemTraDenNgaySuDung": {
+  "Tên, chữ ký": "YeuCauDatDichVu.kiemTraDenNgaySuDung(): Boolean",
+  "Chức năng": "Kiểm tra đến ngày sử dụng; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc YeuCauDatDichVu (NgayBatDau).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ YeuCauDatDichVu (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi homNay ≥ YeuCauDatDichVu(maYeuCau).NgayBatDau; ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC18-E3."
+ },
+ "KetQuaCungCapDichVu.ghiKetQua": {
+  "Tên, chữ ký": "KetQuaCungCapDichVu.ghiKetQua(maYeuCau: Ma, ketQua: KetQuaThucHien): void",
+  "Chức năng": "Ghi kết quả thực hiện (đã dùng, không đến) của yêu cầu.",
+  "Đầu vào": "maYeuCau: Ma; ketQua: KetQuaThucHien.",
+  "Đầu ra": "void. Thuộc tính của KetQuaCungCapDichVu được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Thêm một dòng KetQuaCungCapDichVu (HangMuc, KetQuaThucHien, MaYeuCau).",
+  "Thuật toán": "1. Tạo đối tượng mới: KetQuaCungCapDichVu(HangMuc, KetQuaThucHien = “Đã dùng” hoặc “Không đến”, MaYeuCau) (UX_KetQua_HangMuc). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "XuLyYeuCauService.kiemTraLyDo": {
+  "Tên, chữ ký": "XuLyYeuCauService.kiemTraLyDo(lyDo: String): Boolean",
+  "Chức năng": "Trả đúng khi: lyDo sau khi bỏ khoảng trắng có 10–500 ký tự.",
+  "Đầu vào": "lyDo: String.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: lyDo sau khi bỏ khoảng trắng có 10–500 ký tự. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC18-E1."
+ },
+ "YeuCauDatDichVu.ghiDeXuat": {
+  "Tên, chữ ký": "YeuCauDatDichVu.ghiDeXuat(dieuKien: YeuCauDatDichVu, phienBanMoi: Integer): Integer",
+  "Chức năng": "Ghi điều kiện nhà cung cấp đề xuất và tăng phiên bản yêu cầu.",
+  "Đầu vào": "dieuKien: YeuCauDatDichVu; phienBanMoi: Integer.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1); chỉ ghi khi trạng thái nguồn còn hợp lệ (4.6 M2).",
+  "Dữ liệu": "Ghi YeuCauDatDichVu (DieuKienDeXuat, PhienBan).",
+  "Thuật toán": "1. Ghi có điều kiện bằng một câu UPDATE: YeuCauDatDichVu.DieuKienDeXuat = dieuKien, PhienBan = phienBanMoi khi PhienBan = phienBan đã xem (M1). / 2. Không ghi được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05. / 3. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành mã lỗi tương ứng (C03 hoặc C05)."
+ },
+ "KhoanCoc.taoHoacCapNhat": {
+  "Tên, chữ ký": "KhoanCoc.taoHoacCapNhat(maYeuCau: Ma, soTien: Tien, trangThai: TrangThaiKhoanCoc): KhoanCoc",
+  "Chức năng": "Tạo mới nếu chưa có, ngược lại cập nhật (tối đa một bản ghi cho mỗi yêu cầu).",
+  "Đầu vào": "maYeuCau: Ma; soTien: Tien; trangThai: TrangThaiKhoanCoc.",
+  "Đầu ra": "KhoanCoc. Một đối tượng KhoanCoc mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng KhoanCoc (SoTien, TrangThai, ThoiDiemNhan, MaYeuCau).",
+  "Thuật toán": "1. Tạo đối tượng mới: hoặc cập nhật KhoanCoc(MaYeuCau) (UX_KhoanCoc_YeuCau): SoTien, TrangThai = “Đã đề nghị” hoặc “Đã nhận”, ThoiDiemNhan. / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "DeNghiDieuChinhDichVu.capNhatTrangThai": {
+  "Tên, chữ ký": "DeNghiDieuChinhDichVu.capNhatTrangThai(ketQua: TrangThaiDeNghi): Integer",
+  "Chức năng": "Chuyển trạng thái; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2).",
+  "Đầu vào": "ketQua: TrangThaiDeNghi.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1); chỉ ghi khi trạng thái nguồn còn hợp lệ (4.6 M2).",
+  "Dữ liệu": "Ghi DeNghiDieuChinhDichVu (TrangThai).",
+  "Thuật toán": "1. Ghi có điều kiện bằng một câu UPDATE: DeNghiDieuChinhDichVu.TrangThai = “Chấp thuận” hoặc “Từ chối” khi đang “Chờ phản hồi” (M2). / 2. Không ghi được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05. / 3. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành mã lỗi tương ứng (C03 hoặc C05)."
+ },
+ "YeuCauDatDichVu.apDungThayDoi": {
+  "Tên, chữ ký": "YeuCauDatDichVu.apDungThayDoi(dieuKienMoi: YeuCauDatDichVu): void",
+  "Chức năng": "Áp dụng điều kiện mới của đề nghị điều chỉnh đã được chấp thuận lên yêu cầu.",
+  "Đầu vào": "dieuKienMoi: YeuCauDatDichVu.",
+  "Đầu ra": "void. Thuộc tính của YeuCauDatDichVu được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi YeuCauDatDichVu (PhienBan).",
+  "Thuật toán": "1. Chép điều kiện mới của DeNghiDieuChinhDichVu vào YeuCauDatDichVu, PhienBan + 1. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "YeuCauDatDichVu.layDaSuDungChuaDanhGia": {
+  "Tên, chữ ký": "YeuCauDatDichVu.layDaSuDungChuaDanhGia(maKhach: Ma): YeuCauDatDichVu[0..*]",
+  "Chức năng": "Trả danh sách yêu cầu đặt dịch vụ đã sử dụng chưa đánh giá.",
+  "Đầu vào": "maKhach: Ma.",
+  "Đầu ra": "YeuCauDatDichVu[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc YeuCauDatDichVu (TrangThai).",
+  "Thuật toán": "1. Đọc YeuCauDatDichVu của maKhach có TrangThai = “Đã sử dụng” và chưa có DanhGiaDichVu. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "DanhGiaDichVu.kiemTraDaDanhGia": {
+  "Tên, chữ ký": "DanhGiaDichVu.kiemTraDaDanhGia(maYeuCau: Ma): Boolean",
+  "Chức năng": "Kiểm tra đã đánh giá; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maYeuCau: Ma.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu; đúng: hàm gọi đi tiếp",
+  "Dữ liệu": "Đọc DanhGiaDichVu (MaYeuCau).",
+  "Thuật toán": "1. Đọc dữ liệu cần so sánh từ DanhGiaDichVu (hoặc dùng đối tượng đã nạp). / 2. Trả đúng khi chưa có DanhGiaDichVu(MaYeuCau = maYeuCau); ngược lại trả sai.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC19-E2."
+ },
+ "DanhGiaService.kiemTraHopLe": {
+  "Tên, chữ ký": "DanhGiaService.kiemTraHopLe(soSao: Integer, noiDung: String): Boolean",
+  "Chức năng": "Trả đúng khi: trường bắt buộc có giá trị, ngày kết thúc ≥ ngày bắt đầu, số người ≥ 1, số tiền ≥ 0, số sao 1–5.",
+  "Đầu vào": "soSao: Integer, noiDung: String.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: trường bắt buộc có giá trị, ngày kết thúc ≥ ngày bắt đầu, số người ≥ 1, số tiền ≥ 0, số sao 1–5. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC19-E1."
+ },
+ "DanhGiaDichVu.timTheoLuotGui": {
+  "Tên, chữ ký": "DanhGiaDichVu.timTheoLuotGui(nguoiGui: Ma, maLuotGui: String): DanhGiaDichVu",
+  "Chức năng": "DanhGiaDichVu có MaLuotGui = maLuotGui.",
+  "Đầu vào": "nguoiGui: Ma; maLuotGui: String.",
+  "Đầu ra": "DanhGiaDichVu. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DanhGiaDichVu (MaLuotGui).",
+  "Thuật toán": "1. Đọc DanhGiaDichVu có MaLuotGui = maLuotGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành đã có → trả kết quả lần đầu."
+ },
+ "DanhGiaDichVu.taoDanhGia": {
+  "Tên, chữ ký": "DanhGiaDichVu.taoDanhGia(maYeuCau: Ma, soSao: Integer, noiDung: String): DanhGiaDichVu",
+  "Chức năng": "Tạo đánh giá dịch vụ mới.",
+  "Đầu vào": "maYeuCau: Ma; soSao: Integer; noiDung: String.",
+  "Đầu ra": "DanhGiaDichVu. Một đối tượng DanhGiaDichVu mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng DanhGiaDichVu (SoSao, NoiDung, TrangThai, MaLuotGui, MaYeuCau).",
+  "Thuật toán": "1. Tạo đối tượng mới: DanhGiaDichVu(SoSao, NoiDung, TrangThai = “Hiển thị”, MaLuotGui, MaYeuCau). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "DanhGiaDichVu.ghiPhanHoi": {
+  "Tên, chữ ký": "DanhGiaDichVu.ghiPhanHoi(noiDung: String): void",
+  "Chức năng": "Ghi phản hồi công khai của nhà cung cấp dưới đánh giá.",
+  "Đầu vào": "noiDung: String.",
+  "Đầu ra": "void. Thuộc tính của DanhGiaDichVu được cập nhật như mô tả; ghi cùng giao dịch của hàm gọi",
+  "Dữ liệu": "Ghi DanhGiaDichVu (PhanHoiNCC, TrangThaiPhanHoi).",
+  "Thuật toán": "1. Ghi riêng PhanHoiNCC = noiDung, TrangThaiPhanHoi = “Hiển thị” (ghi theo trường, M2). / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không có."
+ },
+ "DanhGiaService.kiemTraLyDo": {
+  "Tên, chữ ký": "DanhGiaService.kiemTraLyDo(lyDo: String): Boolean",
+  "Chức năng": "Trả đúng khi: lyDo sau khi bỏ khoảng trắng có 10–500 ký tự.",
+  "Đầu vào": "lyDo: String.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: lyDo sau khi bỏ khoảng trắng có 10–500 ký tự. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC19-E3."
+ },
+ "DanhGiaDichVu.capNhatHienThi": {
+  "Tên, chữ ký": "DanhGiaDichVu.capNhatHienThi(phan: String, hienThi: TrangThaiHienThi, lyDo: String): Integer",
+  "Chức năng": "Đổi trạng thái hiển thị (ẩn) kèm lý do; không xóa đánh giá.",
+  "Đầu vào": "phan: String; hienThi: TrangThaiHienThi; lyDo: String.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1); chỉ ghi khi trạng thái nguồn còn hợp lệ (4.6 M2).",
+  "Dữ liệu": "Ghi DanhGiaDichVu (TrangThai, TrangThaiPhanHoi, LyDoAn).",
+  "Thuật toán": "1. Ghi riêng TrangThai (đánh giá) hoặc TrangThaiPhanHoi (phản hồi) = “Ẩn”, LyDoAn = lyDo. / 2. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành mã lỗi tương ứng (C03 hoặc C05)."
+ },
+ "QuanLyNhaCungCapService.kiemTraHoSo": {
+  "Tên, chữ ký": "QuanLyNhaCungCapService.kiemTraHoSo(hoSo: DuLieuNhap, dsTep: Tep[1..*]): Boolean",
+  "Chức năng": "Trả đúng khi: đủ nội dung đăng ký, người đại diện; 1–10 tệp PDF, JPG, PNG theo chữ ký nội dung, mỗi tệp ≤ 10 MB.",
+  "Đầu vào": "hoSo: DuLieuNhap, dsTep: Tep[1..*].",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: đủ nội dung đăng ký, người đại diện; 1–10 tệp PDF, JPG, PNG theo chữ ký nội dung, mỗi tệp ≤ 10 MB. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC20-E1."
+ },
+ "HoSoXacMinhNhaCungCap.timTheoLuotGui": {
+  "Tên, chữ ký": "HoSoXacMinhNhaCungCap.timTheoLuotGui(nguoiGui: Ma, maLuotGui: String): HoSoXacMinhNhaCungCap",
+  "Chức năng": "HoSoXacMinhNhaCungCap của nhà cung cấp có MaLuotGui = maLuotGui.",
+  "Đầu vào": "nguoiGui: Ma; maLuotGui: String.",
+  "Đầu ra": "HoSoXacMinhNhaCungCap. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc HoSoXacMinhNhaCungCap (MaLuotGui).",
+  "Thuật toán": "1. Đọc HoSoXacMinhNhaCungCap của nhà cung cấp có MaLuotGui = maLuotGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành đã có → trả kết quả lần đầu."
+ },
+ "HoSoXacMinhNhaCungCap.demGuiGanDay": {
+  "Tên, chữ ký": "HoSoXacMinhNhaCungCap.demGuiGanDay(maNguoiGui: Ma): Integer",
+  "Chức năng": "Đếm hồ sơ xác minh nhà cung cấp gửi gần đây theo mã người gửi.",
+  "Đầu vào": "maNguoiGui: Ma.",
+  "Đầu ra": "Integer.",
+  "Dữ liệu": "Đọc HoSoXacMinhNhaCungCap.",
+  "Thuật toán": "1. Đếm hồ sơ xác minh nhà cung cấp gửi gần đây theo mã người gửi. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "QuanLyNhaCungCapService.ghiTepVaoKhoTep": {
+  "Tên, chữ ký": "QuanLyNhaCungCapService.ghiTepVaoKhoTep(dsTep: Tep[1..*], maHoa: Boolean): KhoaTep[1..*]",
+  "Chức năng": "Ghi các tệp người dùng tải lên vào kho tệp riêng ngoài thư mục web và trả khóa tệp để lưu trong cơ sở dữ liệu (4.5.4, 4.8.6). Giấy tờ xác minh, tài liệu giải trình được mã hóa trước khi ghi; ảnh hồ sơ thì không.",
+  "Đầu vào": "dsTep: các tệp đã qua kiểm tra loại theo chữ ký nội dung và kích thước. maHoa: có mã hóa AES-256-GCM hay không.",
+  "Đầu ra": "Danh sách khóa tệp (Guid) theo đúng thứ tự dsTep, kèm mã băm SHA-256 của nội dung gốc.",
+  "Dữ liệu": "Không ghi cơ sở dữ liệu; ghi tệp vào kho tệp. Khóa mã hóa đọc từ cấu hình bí mật của máy chủ.",
+  "Thuật toán": "1. Với mỗi tệp trong dsTep: /    1.1. Sinh khóa tệp ngẫu nhiên (Guid). /    1.2. Tính MaBam = SHA-256 của nội dung gốc. /    1.3. Nếu maHoa thì mã hóa nội dung bằng AES-256-GCM (nonce 12 byte, thẻ xác thực 16 byte). /    1.4. Ghi nội dung vào kho tệp dưới tên là khóa tệp. / 2. Nếu ghi một tệp bị lỗi thì xóa các tệp đã ghi trong lần gọi này và báo lỗi. / 3. Trả danh sách khóa tệp và mã băm.",
+  "Ngoại lệ": "Lỗi ghi kho tệp: xóa các tệp vừa ghi, hàm điều phối hủy giao dịch và báo lỗi hệ thống. Khi giao dịch cơ sở dữ liệu bị hủy sau đó, hàm điều phối cũng xóa các tệp đã ghi (4.8.6)."
+ },
+ "HoSoXacMinhNhaCungCap.taoHoSo": {
+  "Tên, chữ ký": "HoSoXacMinhNhaCungCap.taoHoSo(maNCC: Ma, hoSo: HoSoXacMinhNhaCungCap, trangThaiMoi: TrangThaiHoSo): HoSoXacMinhNhaCungCap",
+  "Chức năng": "Tạo hồ sơ xác minh nhà cung cấp mới ở trạng thái “Chờ xác minh”.",
+  "Đầu vào": "maNCC: Ma; hoSo: HoSoXacMinhNhaCungCap; trangThaiMoi: TrangThaiHoSo.",
+  "Đầu ra": "HoSoXacMinhNhaCungCap. Một đối tượng HoSoXacMinhNhaCungCap mới ở trạng thái “Chờ xác minh” được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng HoSoXacMinhNhaCungCap (NoiDungDangKy, NguoiDaiDien, ThoiDiemNop, SoLanBoSung, TrangThaiXuLy, PhienBan, MaLuotGui, MaNhaCungCap).",
+  "Thuật toán": "1. Tạo đối tượng mới: HoSoXacMinhNhaCungCap(NoiDungDangKy, NguoiDaiDien, ThoiDiemNop, SoLanBoSung = 0, TrangThaiXuLy = “Chờ xác minh”, PhienBan = 1, MaLuotGui, MaNhaCungCap). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "TaiLieuXacMinh.luuTep": {
+  "Tên, chữ ký": "TaiLieuXacMinh.luuTep(maHoSo: Ma, dsTep: Tep[1..*], lanNop: Integer): void",
+  "Chức năng": "Ghi thông tin các tệp giấy tờ của một lần nộp hồ sơ: tên, loại, kích thước, khóa tệp ở kho tệp (nội dung đã mã hóa), mã băm.",
+  "Đầu vào": "maHoSo: Ma; dsTep: Tep[1..*]; lanNop: Integer.",
+  "Đầu ra": "void. Một đối tượng TaiLieuXacMinh mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng TaiLieuXacMinh (TenTaiLieu, LoaiTep, KichThuoc, LanNop, ThoiDiemTaiLen, KhoaTep, MaBam, MaHoSo).",
+  "Thuật toán": "1. Tạo đối tượng mới: TaiLieuXacMinh(TenTaiLieu, LoaiTep, KichThuoc, LanNop, ThoiDiemTaiLen, KhoaTep, MaBam, MaHoSo) cho từng tệp. / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "HoSoXacMinhNhaCungCap.layChiTiet": {
+  "Tên, chữ ký": "HoSoXacMinhNhaCungCap.layChiTiet(maHoSo: Ma): HoSoXacMinhNhaCungCap",
+  "Chức năng": "Trả đầy đủ thông tin một hồ sơ xác minh nhà cung cấp theo mã.",
+  "Đầu vào": "maHoSo: Ma.",
+  "Đầu ra": "HoSoXacMinhNhaCungCap. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc HoSoXacMinhNhaCungCap (PhienBan).",
+  "Thuật toán": "1. Đọc HoSoXacMinhNhaCungCap(maHoSo) kèm PhienBan. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "TaiLieuXacMinh.layTheoHoSo": {
+  "Tên, chữ ký": "TaiLieuXacMinh.layTheoHoSo(maHoSo: Ma): TaiLieuXacMinh[0..*]",
+  "Chức năng": "Trả danh sách tài liệu xác minh theo hồ sơ.",
+  "Đầu vào": "maHoSo: Ma.",
+  "Đầu ra": "TaiLieuXacMinh[0..*]. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc TaiLieuXacMinh (MaHoSo).",
+  "Thuật toán": "1. Đọc TaiLieuXacMinh có MaHoSo = maHoSo (tải về qua kiểm tra quyền, giải mã AES-256-GCM). / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "QuanLyNhaCungCapService.kiemTraLyDo": {
+  "Tên, chữ ký": "QuanLyNhaCungCapService.kiemTraLyDo(lyDo: String): Boolean",
+  "Chức năng": "Trả đúng khi: lyDo sau khi bỏ khoảng trắng có 10–500 ký tự.",
+  "Đầu vào": "lyDo: String.",
+  "Đầu ra": "Boolean. Đúng khi mọi điều kiện thỏa; sai kèm các trường không thỏa để View báo lỗi tại trường, giữ dữ liệu đã nhập. Không đổi dữ liệu.",
+  "Dữ liệu": "Không truy cập cơ sở dữ liệu.",
+  "Thuật toán": "1. Kiểm tra lần lượt các điều kiện: lyDo sau khi bỏ khoảng trắng có 10–500 ký tự. / 2. Trả đúng khi mọi điều kiện thỏa; ngược lại trả sai kèm trường không thỏa.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành UC20-E3."
+ },
+ "CoSoDichVu.demTheoNhaCungCap": {
+  "Tên, chữ ký": "CoSoDichVu.demTheoNhaCungCap(maNCC: Ma): Integer",
+  "Chức năng": "Đếm cơ sở dịch vụ theo nhà cung cấp theo mã nhà cung cấp.",
+  "Đầu vào": "maNCC: Ma.",
+  "Đầu ra": "Integer. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc CoSoDichVu (TrangThai, MaNhaCungCap).",
+  "Thuật toán": "1. Đọc số CoSoDichVu có MaNhaCungCap = maNCC, TrangThai = “Đã công bố”. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "DichVuDuLich.demDangCongBo": {
+  "Tên, chữ ký": "DichVuDuLich.demDangCongBo(maNCC: Ma): Integer",
+  "Chức năng": "Đếm dịch vụ du lịch đang công bố theo mã nhà cung cấp.",
+  "Đầu vào": "maNCC: Ma.",
+  "Đầu ra": "Integer. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DichVuDuLich (TrangThaiCongBo, MaNhaCungCap).",
+  "Thuật toán": "1. Đọc số DichVuDuLich có MaNhaCungCap = maNCC, TrangThaiCongBo = “Đã công bố”. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "YeuCauDatDichVu.demDangMo": {
+  "Tên, chữ ký": "YeuCauDatDichVu.demDangMo(maNCC: Ma): Integer",
+  "Chức năng": "Đếm yêu cầu đặt dịch vụ đang mở theo mã nhà cung cấp.",
+  "Đầu vào": "maNCC: Ma.",
+  "Đầu ra": "Integer. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc YeuCauDatDichVu.",
+  "Thuật toán": "1. Đọc số YeuCauDatDichVu “Chờ phản hồi”, “Đã xác nhận” của dịch vụ thuộc maNCC. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "QuyetDinhQuyenHoatDong.taoQuyetDinh": {
+  "Tên, chữ ký": "QuyetDinhQuyenHoatDong.taoQuyetDinh(maNCC: Ma, loai: TrangThaiQuyenHoatDong, lyDo: String, canCu: String, thoiHan: Date): QuyetDinhQuyenHoatDong",
+  "Chức năng": "Tạo quyết định quyền hoạt động mới.",
+  "Đầu vào": "maNCC: Ma; loai: TrangThaiQuyenHoatDong; lyDo: String; canCu: String; thoiHan: Date.",
+  "Đầu ra": "QuyetDinhQuyenHoatDong. Một đối tượng QuyetDinhQuyenHoatDong mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng QuyetDinhQuyenHoatDong (TrangThaiTruoc, TrangThaiSau, LyDo, CanCu, ThoiHan, ThoiDiem, MaNhaCungCap, MaNguoiRa).",
+  "Thuật toán": "1. Tạo đối tượng mới: QuyetDinhQuyenHoatDong(TrangThaiTruoc, TrangThaiSau, LyDo, CanCu, ThoiHan, ThoiDiem, MaNhaCungCap, MaNguoiRa). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "NhaCungCapDichVu.capNhatQuyenHoatDong": {
+  "Tên, chữ ký": "NhaCungCapDichVu.capNhatQuyenHoatDong(trangThaiMoi: TrangThaiQuyenHoatDong, phienBan: Integer): Integer",
+  "Chức năng": "Đổi quyền hoạt động của nhà cung cấp (tạm đình chỉ, thu hồi), chỉ từ trạng thái nguồn hợp lệ và khi phiên bản chưa đổi (4.6 M1, M2).",
+  "Đầu vào": "trangThaiMoi: TrangThaiQuyenHoatDong; phienBan: Integer – phiên bản quản trị viên đã xem.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1).",
+  "Dữ liệu": "Cập nhật NhaCungCapDichVu (TrangThaiQuyenHoatDong, PhienBan).",
+  "Thuật toán": "1. Cập nhật TrangThaiQuyenHoatDong = trangThaiMoi, PhienBan + 1 với điều kiện trạng thái nguồn hợp lệ (Hình 4.33) và PhienBan = phienBan. / 2. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành C05."
+ },
+ "DichVuDuLich.ngungTiepNhan": {
+  "Tên, chữ ký": "DichVuDuLich.ngungTiepNhan(maNCC: Ma): void",
+  "Chức năng": "Ngừng tiếp nhận yêu cầu mới cho mọi dịch vụ của nhà cung cấp bị đình chỉ, thu hồi.",
+  "Đầu vào": "maNCC: Ma.",
+  "Đầu ra": "void. Trạng thái mới; chỉ ghi được khi trạng thái nguồn còn hợp lệ (M2), nếu không thì không ghi được → C05",
+  "Dữ liệu": "Ghi DichVuDuLich (TrangThaiTiepNhan, MaNhaCungCap).",
+  "Thuật toán": "1. Đặt TrangThaiTiepNhan = “Ngừng tiếp nhận” cho mọi DichVuDuLich có MaNhaCungCap = maNCC. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành C05."
+ },
+ "GiaiTrinhNhaCungCap.capNhatKetQua": {
+  "Tên, chữ ký": "GiaiTrinhNhaCungCap.capNhatKetQua(ketQua: KetQuaXemXet): Integer",
+  "Chức năng": "Ghi kết quả xem xét (giữ nguyên hoặc khôi phục) và chuyển giải trình sang “Đã xử lý”; chỉ khi còn “Chờ xử lý”.",
+  "Đầu vào": "ketQua: KetQuaXemXet.",
+  "Đầu ra": "Integer. Số dòng được ghi (0 hoặc 1); chỉ ghi khi trạng thái nguồn còn hợp lệ (4.6 M2).",
+  "Dữ liệu": "Ghi GiaiTrinhNhaCungCap (TrangThai, KetQuaXemXet).",
+  "Thuật toán": "1. Ghi có điều kiện bằng một câu UPDATE: GiaiTrinhNhaCungCap.TrangThai = “Đã xử lý”, KetQuaXemXet = ketQua khi TrangThai = “Chờ xử lý” (M2). / 2. Không ghi được dòng nào nghĩa là điều kiện không còn đúng; báo cho hàm điều phối để trả C05. / 3. Trả số dòng được ghi.",
+  "Ngoại lệ": "Không ném lỗi; 0 dòng được hàm điều phối đổi thành mã lỗi tương ứng (C03 hoặc C05)."
+ },
+ "NhaCungCapDichVu.khoiPhucQuyenHoatDong": {
+  "Tên, chữ ký": "NhaCungCapDichVu.khoiPhucQuyenHoatDong(): void",
+  "Chức năng": "Chuyển trạng thái; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2).",
+  "Đầu vào": "Không có tham số; dùng đối tượng đã nạp.",
+  "Đầu ra": "void. Trạng thái mới; chỉ ghi được khi trạng thái nguồn còn hợp lệ (M2), nếu không thì không ghi được → C05",
+  "Dữ liệu": "Ghi NhaCungCapDichVu (TrangThaiQuyenHoatDong, PhienBan).",
+  "Thuật toán": "1. Cập nhật NhaCungCapDichVu.TrangThaiQuyenHoatDong = “Đang hoạt động”, PhienBan + 1. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành C05."
+ },
+ "DichVuDuLich.moLaiTiepNhan": {
+  "Tên, chữ ký": "DichVuDuLich.moLaiTiepNhan(maNCC: Ma): void",
+  "Chức năng": "Mở lại tiếp nhận yêu cầu cho các dịch vụ của nhà cung cấp khi được khôi phục quyền.",
+  "Đầu vào": "maNCC: Ma.",
+  "Đầu ra": "void. Trạng thái mới; chỉ ghi được khi trạng thái nguồn còn hợp lệ (M2), nếu không thì không ghi được → C05",
+  "Dữ liệu": "Ghi DichVuDuLich (TrangThaiTiepNhan, MaNhaCungCap).",
+  "Thuật toán": "1. Đặt TrangThaiTiepNhan = “Đang tiếp nhận” cho mọi DichVuDuLich có MaNhaCungCap = maNCC. / 2. Thay đổi được ghi cùng giao dịch của hàm điều phối.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành C05."
+ },
+ "GiaiTrinhNhaCungCap.timTheoLuotGui": {
+  "Tên, chữ ký": "GiaiTrinhNhaCungCap.timTheoLuotGui(nguoiGui: Ma, maLuotGui: String): GiaiTrinhNhaCungCap",
+  "Chức năng": "GiaiTrinhNhaCungCap của quyết định có MaLuotGui = maLuotGui.",
+  "Đầu vào": "nguoiGui: Ma; maLuotGui: String.",
+  "Đầu ra": "GiaiTrinhNhaCungCap. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc GiaiTrinhNhaCungCap (MaLuotGui).",
+  "Thuật toán": "1. Đọc GiaiTrinhNhaCungCap của quyết định có MaLuotGui = maLuotGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành đã có → trả kết quả lần đầu."
+ },
+ "QuyetDinhQuyenHoatDong.kiemTraChuHoSoXacMinh": {
+  "Tên, chữ ký": "QuyetDinhQuyenHoatDong.kiemTraChuHoSoXacMinh(maQuyetDinh: Ma, maTaiKhoan: Ma): Boolean",
+  "Chức năng": "Kiểm tra chủ hồ sơ xác minh; trả đúng/sai, không đổi dữ liệu.",
+  "Đầu vào": "maQuyetDinh: Ma; maTaiKhoan: Ma.",
+  "Đầu ra": "Boolean.",
+  "Dữ liệu": "Ghi QuyetDinhQuyenHoatDong.",
+  "Thuật toán": "1. Kiểm tra: kiểm tra chủ hồ sơ xác minh; trả đúng/sai, không đổi dữ liệu. / 2. Trả đúng khi điều kiện thỏa, ngược lại trả sai.",
+  "Ngoại lệ": "Không có."
+ },
+ "GiaiTrinhNhaCungCap.taoGiaiTrinh": {
+  "Tên, chữ ký": "GiaiTrinhNhaCungCap.taoGiaiTrinh(maQuyetDinh: Ma, noiDung: String, dsTaiLieu: Tep[0..*]): GiaiTrinhNhaCungCap",
+  "Chức năng": "Tạo giải trình nhà cung cấp mới.",
+  "Đầu vào": "maQuyetDinh: Ma; noiDung: String; dsTaiLieu: Tep[0..*].",
+  "Đầu ra": "GiaiTrinhNhaCungCap. Một đối tượng GiaiTrinhNhaCungCap mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng GiaiTrinhNhaCungCap (NoiDung, ThoiDiemGui, TrangThai, MaLuotGui, MaQuyetDinh).",
+  "Thuật toán": "1. Tạo đối tượng mới: GiaiTrinhNhaCungCap(NoiDung, ThoiDiemGui, TrangThai = “Chờ xử lý”, MaLuotGui, MaQuyetDinh). / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "TaiLieuGiaiTrinh.luuTep": {
+  "Tên, chữ ký": "TaiLieuGiaiTrinh.luuTep(maGiaiTrinh: Ma, dsTep: Tep[1..*]): void",
+  "Chức năng": "Ghi thông tin các tệp tài liệu kèm một giải trình: tên, loại, kích thước, khóa tệp ở kho tệp (nội dung đã mã hóa), mã băm (4.5.4).",
+  "Đầu vào": "maGiaiTrinh: Ma; dsTep: Tep[1..*].",
+  "Đầu ra": "void. Một đối tượng TaiLieuGiaiTrinh mới được thêm vào giao dịch",
+  "Dữ liệu": "Thêm một dòng TaiLieuGiaiTrinh (TenTaiLieu, LoaiTep, KichThuoc, ThoiDiemTaiLen, KhoaTep, MaBam, MaGiaiTrinh).",
+  "Thuật toán": "1. Tạo đối tượng mới: TaiLieuGiaiTrinh(TenTaiLieu, LoaiTep, KichThuoc, ThoiDiemTaiLen, KhoaTep, MaBam, MaGiaiTrinh) cho từng tệp. / 2. Thêm đối tượng vào giao dịch của hàm điều phối; bản ghi được lưu khi hàm điều phối xác nhận giao dịch. / 3. Trả đối tượng vừa tạo.",
+  "Ngoại lệ": "Không có."
+ },
+ "CuocTroChuyen.kiemTraThanhVien": {
+  "Tên, chữ ký": "CuocTroChuyen.kiemTraThanhVien(maTaiKhoan: Ma): Boolean",
+  "Chức năng": "Kiểm tra tài khoản là một bên của cuộc trò chuyện (mức 3, 4.5.3).",
+  "Đầu vào": "maTaiKhoan: Ma – người gửi, người đọc hoặc người chặn.",
+  "Đầu ra": "Boolean. Đúng khi tài khoản thuộc cuộc trò chuyện; không đổi dữ liệu.",
+  "Dữ liệu": "Đọc ThanhVienCuocTroChuyen (MaCuoc, MaTaiKhoan).",
+  "Thuật toán": "1. Trả đúng khi có ThanhVienCuocTroChuyen(MaCuoc = mã cuộc trò chuyện, MaTaiKhoan = maTaiKhoan).",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả sai thành C03."
+ },
+ "DanhGiaDichVu.kiemTraChuCoSo": {
+  "Tên, chữ ký": "DanhGiaDichVu.kiemTraChuCoSo(maDanhGia: Ma, maTaiKhoan: Ma): Boolean",
+  "Chức năng": "Kiểm tra đánh giá thuộc dịch vụ của nhà cung cấp đang đăng nhập (mức 3, 4.5.3).",
+  "Đầu vào": "maDanhGia: Ma; maTaiKhoan: Ma.",
+  "Đầu ra": "Boolean. Đúng khi đánh giá thuộc dịch vụ của nhà cung cấp; không đổi dữ liệu.",
+  "Dữ liệu": "Đọc DanhGiaDichVu nối YeuCauDatDichVu, DichVuDuLich (MaNhaCungCap).",
+  "Thuật toán": "1. Đọc DichVuDuLich của yêu cầu được đánh giá. / 2. Trả đúng khi MaNhaCungCap = nhà cung cấp của maTaiKhoan.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả sai thành C03."
+ },
+ "DeNghiDieuChinhDichVu.layDeNghi": {
+  "Tên, chữ ký": "DeNghiDieuChinhDichVu.layDeNghi(maDeNghi: Ma): DeNghiDieuChinhDichVu",
+  "Chức năng": "Lấy đề nghị điều chỉnh kèm mã yêu cầu và điều kiện mới.",
+  "Đầu vào": "maDeNghi: Ma.",
+  "Đầu ra": "DeNghiDieuChinhDichVu. Rỗng khi không tìm thấy; không đổi dữ liệu.",
+  "Dữ liệu": "Đọc DeNghiDieuChinhDichVu (MaDeNghi, MaYeuCau, điều kiện mới, TrangThai).",
+  "Thuật toán": "1. Đọc DeNghiDieuChinhDichVu có MaDeNghi = maDeNghi. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; kết quả rỗng được hàm điều phối đổi thành C03."
+ },
+ "KeHoachChuyenDi.kiemTraChuChuyenVaNgay": {
+  "Tên, chữ ký": "KeHoachChuyenDi.kiemTraChuChuyenVaNgay(maKhach: Ma, homNay: Date): Boolean",
+  "Chức năng": "Kiểm tra khách là chủ chuyến đi và hôm nay nằm trong thời gian chuyến đi.",
+  "Đầu vào": "maKhach: Ma; homNay: Date.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu.",
+  "Dữ liệu": "Đọc KeHoachChuyenDi (MaKhach, NgayBatDau, NgayKetThuc, TrangThai).",
+  "Thuật toán": "1. Trả đúng khi MaKhach = maKhach, TrangThai = “Đã chấp nhận” và NgayBatDau ≤ homNay ≤ NgayKetThuc.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả sai thành UC12-E1."
+ },
+ "ThanhVienChuyenDi.kiemTraThuocChuyenDi": {
+  "Tên, chữ ký": "ThanhVienChuyenDi.kiemTraThuocChuyenDi(maKeHoach: Ma, maKhach: Ma): Boolean",
+  "Chức năng": "Kiểm tra khách là chủ hoặc thành viên đã tham gia của chuyến đi.",
+  "Đầu vào": "maKeHoach: Ma; maKhach: Ma.",
+  "Đầu ra": "Boolean. Không đổi dữ liệu.",
+  "Dữ liệu": "Đọc KeHoachChuyenDi (MaKhach), ThanhVienChuyenDi (MaKeHoach, MaKhachThamGia, TrangThaiThamGia).",
+  "Thuật toán": "1. Trả đúng khi KeHoachChuyenDi(maKeHoach).MaKhach = maKhach hoặc có ThanhVienChuyenDi(MaKeHoach = maKeHoach, MaKhachThamGia = maKhach, TrangThaiThamGia = “Đã tham gia”).",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả sai thành UC13-E1."
+ },
+ "TuyenDuong.layTheoKhach": {
+  "Tên, chữ ký": "TuyenDuong.layTheoKhach(maKhach: Ma): TuyenDuong[0..*]",
+  "Chức năng": "Lấy các tuyến đường khách đã lưu.",
+  "Đầu vào": "maKhach: Ma.",
+  "Đầu ra": "TuyenDuong[0..*]. Không đổi dữ liệu; có thể rỗng.",
+  "Dữ liệu": "Đọc TuyenDuong (MaKhach, TenTuyen, PhuongTien) kèm DiemTuyenDuong (ThuTu, ViDo, KinhDo).",
+  "Thuật toán": "1. Đọc TuyenDuong có MaKhach = maKhach kèm DiemTuyenDuong sắp theo ThuTu. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ },
+ "DiaDiemDuLich.layThongTinHienTai": {
+  "Tên, chữ ký": "DiaDiemDuLich.layThongTinHienTai(maMuc: Ma): DiaDiemDuLich",
+  "Chức năng": "Trả thông tin hiện tại của địa điểm du lịch bị báo sai để quản trị viên so sánh.",
+  "Đầu vào": "maMuc: Ma.",
+  "Đầu ra": "DiaDiemDuLich. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc DiaDiemDuLich (MaDiaDiem).",
+  "Thuật toán": "1. Đọc DiaDiemDuLich theo MaDiaDiem = maMuc. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
+ }
+}

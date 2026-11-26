@@ -1,0 +1,126 @@
+# UC14 – Quản lý cơ sở
+service: QuanLyCoSo
+
+== Nhà cung cấp | :QuanLyCoSoView |
+actor chonThemCoSo()
+req moThemCoSo()
+call NhaCungCapDichVu.kiemTraQuyenHoatDong()
+alt
+  [nhà cung cấp không có quyền hoạt động]
+    err baoLoi("Không có quyền hoạt động") | UC14-E2
+  [hợp lệ]
+    ok hienThiBieuMau(dsLoaiHinh)
+end
+actor nhapCoSo(ten, loaiHinh, diaChi, viTri, gioMoCua, anh, lienHe, bangChung)
+actor guiDuyet()
+req guiCoSo(coSo)
+self kiemTraBatBuoc(coSo)
+alt
+  [thông tin không hợp lệ]
+    err baoLoi(truongSai) | UC14-E1
+  [hợp lệ]
+    call NhaCungCapDichVu.kiemTraQuyenHoatDong()
+    alt
+      [nhà cung cấp không có quyền hoạt động]
+        err baoLoi("Không có quyền hoạt động") | UC14-E2
+      [hợp lệ]
+        call CoSoDichVu.taoCoSo(maNCC, coSo, "Chờ duyệt") write
+        call BanCapNhat.taoBan(maCoSo, noiDung, bangChung) write
+        ok thongBaoDaGui(coSo)
+    end
+end
+actor xemKetQuaDuyet(maCoSo)
+req layKetQua(maCoSo)
+call CoSoDichVu.kiemTraChuCoSo(maCoSo, maTaiKhoan)
+alt
+  [cơ sở không thuộc nhà cung cấp]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call BanCapNhat.layKetQua(maCoSo) read
+    ok hienThiKetQua(ketQua, lyDo)
+end
+opt
+  [đăng tin cho cơ sở]
+    actor dangTin(maCoSo, loai, noiDung, anh)
+    req dangTin(maCoSo, baiDang)
+    call CoSoDichVu.kiemTraChuCoSo(maCoSo, maTaiKhoan)
+    alt
+      [cơ sở không thuộc nhà cung cấp]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call NhaCungCapDichVu.kiemTraQuyenHoatDong()
+        alt
+          [nhà cung cấp không có quyền hoạt động]
+            err baoLoi("Không có quyền hoạt động") | UC14-E2
+          [hợp lệ]
+            call BaiDangCoSo.taoBaiDang(maCoSo, baiDang) write
+            ok hienThiTin(baiDang)
+        end
+    end
+end
+opt
+  [nhận địa điểm có sẵn]
+    actor chonDiaDiemCoSan(maDiaDiem)
+    req nhanDiaDiem(maDiaDiem)
+    call DiaDiemDuLich.layThongTin(maDiaDiem) read
+    ok dienThongTin(ten, diaChi, viTri)
+end
+opt
+  [gửi lại bản đã sửa]
+    actor guiLai(maCoSo, noiDungSua, bangChung)
+    req guiLai(maCoSo, noiDungSua, bangChung)
+    call CoSoDichVu.kiemTraChuCoSo(maCoSo, maTaiKhoan)
+    alt
+      [cơ sở không thuộc nhà cung cấp]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call NhaCungCapDichVu.kiemTraQuyenHoatDong()
+        alt
+          [nhà cung cấp không có quyền hoạt động]
+            err baoLoi("Không có quyền hoạt động") | UC14-E2
+          [hợp lệ]
+            call BanCapNhat.capNhatKetQua("Đã thay thế", null) write
+            call BanCapNhat.taoBan(maCoSo, noiDungSua, bangChung) write
+            ok thongBaoDaGui(coSo)
+        end
+    end
+end
+opt
+  [cập nhật vận hành]
+    actor capNhatVanHanh(maCoSo, gioMoCua, lienHe, tamNgung)
+    req capNhatVanHanh(maCoSo, thongTin)
+    call CoSoDichVu.kiemTraChuCoSo(maCoSo, maTaiKhoan)
+    alt
+      [cơ sở không thuộc nhà cung cấp]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call NhaCungCapDichVu.kiemTraQuyenHoatDong()
+        alt
+          [nhà cung cấp không có quyền hoạt động]
+            err baoLoi("Không có quyền hoạt động") | UC14-E2
+          [hợp lệ]
+            call CoSoDichVu.capNhatVanHanh(thongTin) write
+            ok thongBaoDaCapNhat()
+        end
+    end
+end
+opt
+  [đổi nội dung chính]
+    actor doiNoiDungChinh(maCoSo, noiDungMoi, bangChung)
+    req doiNoiDungChinh(maCoSo, noiDungMoi, bangChung)
+    call CoSoDichVu.kiemTraChuCoSo(maCoSo, maTaiKhoan)
+    alt
+      [cơ sở không thuộc nhà cung cấp]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call NhaCungCapDichVu.kiemTraQuyenHoatDong()
+        alt
+          [nhà cung cấp không có quyền hoạt động]
+            err baoLoi("Không có quyền hoạt động") | UC14-E2
+          [hợp lệ]
+            call BanCapNhat.capNhatKetQua("Đã thay thế", null) write
+            call BanCapNhat.taoBan(maCoSo, noiDungMoi, bangChung) write
+            ok thongBaoChoDuyet()
+        end
+    end
+end

@@ -1,0 +1,46 @@
+# UC02 – Quản lý lựa chọn đã lưu
+service: LuaChonDaLuu
+
+== Khách du lịch | :LuaChonDaLuuView |
+actor chonLuu(loai, ma)
+req luuLuaChon(loai, ma)
+call LuaChonDaLuu.kiemTraDaLuu(maKhach, loai, ma)
+alt
+  [mục đã được lưu]
+    err thongBaoDaCo() | UC02-E1
+  [hợp lệ]
+    call LuaChonDaLuu.taoLuaChon(maKhach, loai, ma, tenMuc) write
+    ok thongBaoDaLuu()
+end
+actor moDanhSachDaLuu()
+req layDanhSach()
+call LuaChonDaLuu.layTheoKhach(maKhach) read
+call TuyenDuong.layTheoKhach(maKhach) read
+call DiaDiemDuLich.layTomTat(dsMaDiaDiem) read
+call DichVuDuLich.layTomTat(dsMaDichVu) read
+ok hienThiDanhSach(dsLuaChon, dsTuyen)
+actor chonSoSanh(dsMaLuaChon)
+req soSanh(dsMaLuaChon)
+call DiaDiemDuLich.layThongTinSoSanh(dsMaDiaDiem) read
+call DichVuDuLich.layThongTinSoSanh(dsMaDichVu) read
+ok hienThiBangSoSanh(bangSoSanh)
+opt
+  [lưu tuyến đường]
+    actor luuTuyenDuong(ten, dsDiem, phuongTien)
+    req luuTuyen(ten, dsDiem, phuongTien)
+    call TuyenDuong.taoTuyen(maKhach, ten, dsDiem, phuongTien) write
+    ok hienThiTuyen(tuyen, banDo)
+end
+opt
+  [bỏ lựa chọn]
+    actor boLuu(maLuaChon)
+    req boLuu(maLuaChon)
+    call LuaChonDaLuu.layLuaChon(maLuaChon) read
+    alt
+      [không có lựa chọn của khách]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call LuaChonDaLuu.xoa() write
+        ok capNhatDanhSach()
+    end
+end

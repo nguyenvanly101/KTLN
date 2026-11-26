@@ -1,0 +1,44 @@
+# UC09 – Kết bạn
+service: KetBan
+
+== Khách du lịch | :KetBanView | khách du lịch tự túc (người gửi lời mời)
+actor guiLoiMoiKetBan(maKhach)
+req guiLoiMoi(nguoiNhan)
+call KetBan.kiemTraQuanHe(nguoiGui, nguoiNhan)
+alt
+  [đã có quan hệ kết bạn]
+    err thongBaoDaCo() | UC09-E1
+  [hợp lệ]
+    call KetBan.taoLoiMoi(nguoiGui, nguoiNhan) write
+    call ThongBao.taoThongBao(nguoiNhan, "Lời mời kết bạn") write
+    ok thongBaoDaGui()
+end
+
+== Khách du lịch | :KetBanView | khách du lịch tự túc (người nhận lời mời)
+actor xemLoiMoi()
+req layLoiMoiDen()
+call KetBan.layChoChapNhan(nguoiNhan) read
+call KhachDuLich.layThongTinChiaSe(dsNguoiGui) read
+ok hienThiLoiMoi(dsLoiMoi)
+actor chapNhan(maLoiMoi)
+req phanHoi(maLoiMoi, true)
+call KetBan.capNhatTrangThai("Là bạn bè") cwrite
+alt
+  [0 dòng được ghi: không có lời mời đang chờ gửi cho khách]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call ThongBao.taoThongBao(nguoiGui, "Đã chấp nhận kết bạn") write
+    ok capNhatDanhSachBan()
+end
+opt
+  [từ chối]
+    actor tuChoi(maLoiMoi)
+    req phanHoi(maLoiMoi, false)
+    call KetBan.capNhatTrangThai("Đã từ chối") cwrite
+    alt
+      [0 dòng được ghi: không có lời mời đang chờ gửi cho khách]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        ok capNhatDanhSachLoiMoi()
+    end
+end

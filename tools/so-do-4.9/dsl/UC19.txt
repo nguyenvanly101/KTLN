@@ -1,0 +1,78 @@
+# UC19 – Đánh giá dịch vụ
+service: DanhGia
+
+== Khách du lịch | :DanhGiaView | khách du lịch tự túc
+actor moDichVuDaDung()
+req layDichVuChoDanhGia()
+call YeuCauDatDichVu.layDaSuDungChuaDanhGia(maKhach) read
+ok hienThiDanhSach(dsYeuCau)
+actor chonDanhGia(maYeuCau)
+req moDanhGia(maYeuCau)
+call DanhGiaDichVu.kiemTraDaDanhGia(maYeuCau)
+alt
+  [lần sử dụng đã được đánh giá]
+    err thongBaoDaDanhGia() | UC19-E2
+  [hợp lệ]
+    ok hienThiBieuMau()
+end
+actor guiDanhGia(soSao, noiDung)
+req guiDanhGia(maYeuCau, soSao, noiDung, maLuotGui)
+self kiemTraHopLe(soSao, noiDung)
+alt
+  [dữ liệu đánh giá không hợp lệ]
+    err baoLoi(truongSai) | UC19-E1
+  [hợp lệ]
+    call DanhGiaDichVu.timTheoLuotGui(nguoiGui, maLuotGui)
+    alt
+      [đã gửi trước đó]
+        redirect hienThiDanhGia(danhGia)
+      [chưa có]
+        call DanhGiaDichVu.kiemTraDaDanhGia(maYeuCau)
+        alt
+          [lần sử dụng đã được đánh giá]
+            err thongBaoDaDanhGia() | UC19-E2
+          [hợp lệ]
+            call DanhGiaDichVu.taoDanhGia(maYeuCau, soSao, noiDung) write
+            call ThongBao.taoThongBao(maNCC, "Có đánh giá mới") write
+            redirect hienThiDanhGia(danhGia)
+        end
+    end
+end
+
+== Nhà cung cấp | :PhanHoiDanhGiaView | nhà cung cấp dịch vụ
+actor phanHoi(maDanhGia, noiDung)
+req phanHoi(maDanhGia, noiDung)
+call DanhGiaDichVu.kiemTraChuCoSo(maDanhGia, maTaiKhoan)
+alt
+  [đánh giá không thuộc cơ sở của nhà cung cấp]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call NhaCungCapDichVu.kiemTraQuyenHoatDong()
+    alt
+      [trạng thái nhà cung cấp không cho phép]
+        err baoLoi("Không được thực hiện") | C04
+      [hợp lệ]
+        call DanhGiaDichVu.ghiPhanHoi(noiDung) write
+        call ThongBao.taoThongBao(maKhach, "Nhà cung cấp đã phản hồi") write
+        ok hienThiPhanHoi(phanHoi)
+    end
+end
+
+== Quản trị viên | :KiemDuyetDanhGiaView | quản trị viên
+actor anNoiDung(maDanhGia, phan, lyDo)
+req kiemDuyet(maDanhGia, phan, lyDo)
+self kiemTraLyDo(lyDo)
+alt
+  [thiếu lý do]
+    err baoLoi("Cần nhập lý do") | UC19-E3
+  [hợp lệ]
+    call DanhGiaDichVu.capNhatHienThi(phan, "Ẩn", lyDo) cwrite
+    alt
+      [0 dòng được ghi: nội dung đã bị ẩn]
+        err baoLoi("Dữ liệu đã thay đổi") | C05
+      [hợp lệ]
+        call ThongBao.taoThongBao(nguoiViet, lyDo) write
+        call NhatKyAnToan.ghi("Quyết định", maTaiKhoan, doiTuong, "Thành công", lyDo) write
+        ok capNhatDanhSach()
+    end
+end

@@ -1,0 +1,68 @@
+# UC03 – Trao đổi thông tin du lịch
+service: HoiDap
+
+== Khách du lịch | :HoiDapView | khách du lịch tự túc
+actor chonDatCauHoi(maMuc)
+req moDatCauHoi(maMuc)
+render hienThiOCauHoi()
+actor guiCauHoi(noiDung)
+req guiCauHoi(maMuc, noiDung)
+self kiemTraNoiDung(noiDung)
+alt
+  [nội dung không hợp lệ]
+    err baoLoi(noiDung) | UC03-E1
+  [hợp lệ]
+    call CauHoi.taoCauHoi(maKhach, maMuc, noiDung) write
+    ok hienThiCauHoi(cauHoi)
+end
+actor xemTraLoi(maCauHoi)
+req layTraLoi(maCauHoi)
+call TraLoi.layTheoCauHoi(maCauHoi) read
+ok hienThiDanhSachTraLoi(dsTraLoi)
+opt
+  [chia sẻ kinh nghiệm]
+    actor chiaSeKinhNghiem(maMuc, tieuDe, noiDung, ngayDi)
+    req dangKinhNghiem(maMuc, baiViet)
+    call BaiKinhNghiem.taoBai(maKhach, maMuc, baiViet) write
+    ok hienThiKinhNghiem(bai)
+end
+
+== Nhà cung cấp | :TraLoiCauHoiView | nhà cung cấp dịch vụ
+actor moCauHoi(maCauHoi)
+req layCauHoi(maCauHoi)
+call CauHoi.layCauHoi(maCauHoi) read
+alt
+  [câu hỏi không còn hiển thị]
+    err baoLoi("Không trả lời được") | UC03-E2
+  [hợp lệ]
+    ok hienThiCauHoi(cauHoi)
+end
+actor traLoi(maCauHoi, noiDung)
+req traLoi(maCauHoi, noiDung)
+self kiemTraNoiDung(noiDung)
+alt
+  [nội dung không hợp lệ]
+    err baoLoi(noiDung) | UC03-E1
+  [hợp lệ]
+    call CauHoi.layCauHoi(maCauHoi) read
+    alt
+      [câu hỏi không còn hiển thị]
+        err baoLoi("Không trả lời được") | UC03-E2
+      [hợp lệ]
+        call CoSoDichVu.kiemTraChuCoSo(maCoSo, maTaiKhoan)
+        alt
+          [cơ sở không thuộc nhà cung cấp]
+            err baoLoi("Không tìm thấy") | C03
+          [hợp lệ]
+            call NhaCungCapDichVu.kiemTraQuyenHoatDong()
+            alt
+              [trạng thái nhà cung cấp không cho phép]
+                err baoLoi("Không được thực hiện") | C04
+              [hợp lệ]
+                call TraLoi.taoTraLoi(maCauHoi, maNguoiTraLoi, noiDung) write
+                call ThongBao.taoThongBao(nguoiHoi, "Câu hỏi có trả lời mới") write
+                ok hienThiTraLoi(traLoi)
+            end
+        end
+    end
+end

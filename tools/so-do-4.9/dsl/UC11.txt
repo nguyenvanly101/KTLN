@@ -1,0 +1,105 @@
+# UC11 – Báo cáo vi phạm
+service: BaoCaoViPham
+
+== Khách du lịch | :BaoCaoViPhamView | khách du lịch tự túc
+actor chonBaoCao(loai, ma)
+req moBaoCao(loai, ma)
+self layDanhSachLyDo(loai)
+ok hienThiLyDo(dsLyDo)
+actor guiBaoCao(lyDo, ghiChu)
+req guiBaoCao(loai, ma, lyDo, ghiChu, maLuotGui)
+call BaoCaoViPham.timTheoLuotGui(nguoiGui, maLuotGui)
+alt
+  [đã gửi trước đó]
+    redirect thongBaoDaGui()
+  [chưa có]
+    call BaoCaoViPham.demGuiGanDay(nguoiGui)
+    alt
+      [vượt giới hạn tần suất]
+        err baoLoi("Thao tác quá nhanh") | C07
+      [hợp lệ]
+        alt
+          [loai = bài tìm bạn]
+            call NhuCauDongHanh.kiemTraConHienThi()
+            alt
+              [bài không còn hiển thị]
+                err baoLoi("Không báo cáo được") | UC11-E1
+            end
+          [loai = bình luận]
+            call DeNghiKetNoiDongHanh.kiemTraConHienThi()
+            alt
+              [bình luận không còn hiển thị]
+                err baoLoi("Không báo cáo được") | UC11-E1
+            end
+          [loai = tin nhắn]
+            call TinNhan.kiemTraThuocCuoc(maKhach)
+            alt
+              [tin nhắn không thuộc cuộc trò chuyện của khách]
+                err baoLoi("Không báo cáo được") | UC11-E1
+            end
+        end
+        call BaoCaoViPham.kiemTraTrung(maKhach, loai, ma)
+        alt
+          [đã có báo cáo đang chờ xử lý]
+            err thongBaoDaBaoCao() | UC11-E2
+          [hợp lệ]
+            call BaoCaoViPham.taoBaoCao(maKhach, loai, ma, lyDo, ghiChu) write
+            redirect thongBaoDaGui()
+        end
+    end
+end
+
+== Quản trị viên | :XuLyBaoCaoView | quản trị viên
+actor moHangDoiBaoCao()
+req layHangDoi("Chờ xử lý")
+call BaoCaoViPham.layTheoTrangThai("Chờ xử lý") read
+ok hienThiHangDoi(dsBaoCao, noiDung)
+actor xuLy(maBaoCao, viPham, ghiChu)
+req xuLyBaoCao(maBaoCao, viPham, ghiChu)
+opt
+  [viPham = đúng]
+    alt
+      [loai = bài tìm bạn]
+        call NhuCauDongHanh.anNoiDung() write
+      [loai = bình luận]
+        call DeNghiKetNoiDongHanh.anNoiDung() write
+      [loai = tin nhắn]
+        call TinNhan.anNoiDung() write
+    end
+end
+call BaoCaoViPham.capNhatKetQua(ketQua, ghiChu) cwrite
+alt
+  [0 dòng được ghi: báo cáo đã được xử lý]
+    err baoLoi("Dữ liệu đã thay đổi") | C05
+  [hợp lệ]
+    call ThongBao.taoThongBao(nguoiBaoCao, ketQua) write
+    call NhatKyAnToan.ghi("Quyết định", maTaiKhoan, doiTuong, "Thành công", ghiChu) write
+    ok capNhatHangDoi()
+end
+opt
+  [vi phạm nghiêm trọng]
+    actor khoaTaiKhoan(maTaiKhoan, lyDo)
+    req khoaTaiKhoan(maTaiKhoan, lyDo)
+    self kiemTraLyDo(lyDo)
+    alt
+      [thiếu lý do khóa]
+        err baoLoi("Cần nhập lý do") | UC11-E3
+      [hợp lệ]
+        call TaiKhoan.capNhatTrangThai("Đã ngừng", lyDo) write
+        call PhienDangNhap.huyTheoTaiKhoan(maTaiKhoan) write
+        call NhatKyAnToan.ghi("Quyết định", maTaiKhoan, doiTuong, "Thành công", lyDo) write
+        ok thongBaoDaKhoa()
+    end
+end
+opt
+  [không vi phạm]
+    actor dongBaoCao(maBaoCao)
+    req dongBaoCao(maBaoCao)
+    call BaoCaoViPham.capNhatTrangThai("Đã đóng") cwrite
+    alt
+      [0 dòng được ghi: báo cáo đã được xử lý]
+        err baoLoi("Dữ liệu đã thay đổi") | C05
+      [hợp lệ]
+        ok capNhatHangDoi()
+    end
+end

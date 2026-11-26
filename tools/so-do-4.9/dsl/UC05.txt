@@ -1,0 +1,105 @@
+# UC05 – Lập kế hoạch chuyến đi
+service: LapKeHoach
+
+== Khách du lịch | :LapKeHoachView |
+actor chonLapKeHoach()
+req moKeHoachMoi()
+render hienThiBieuMau()
+actor nhapThongTinChung(ten, noiDen, ngayBD, ngayKT, nganSach)
+req taoKeHoach(thongTin)
+self kiemTraHopLe(thongTin)
+alt
+  [thông tin chung không hợp lệ]
+    err baoLoi(truongSai) | UC05-E1
+  [hợp lệ]
+    call KeHoachChuyenDi.taoKeHoach(maKhach, thongTin, "Nháp") write
+    ok hienThiLichTrinhTrong(keHoach)
+end
+actor themHoatDong(ngay, gio, thuTu, noiDung, maLuaChon, chiPhi)
+req themHoatDong(maKeHoach, hoatDong)
+call KeHoachChuyenDi.kiemTraChuChuyen(maKhach)
+alt
+  [kế hoạch không thuộc khách]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    opt
+      [chọn từ lựa chọn đã lưu]
+        call LuaChonDaLuu.layLuaChon(maLuaChon) read
+    end
+    opt
+      [có địa điểm]
+        call DiaDiemDuLich.layViTri(maDiaDiem) read
+    end
+    opt
+      [có dịch vụ]
+        call DichVuDuLich.layGiaThamKhao(maDichVu) read
+    end
+    call KeHoachChuyenDi.kiemTraTrongKhoangNgay(ngay)
+    alt
+      [hoạt động ngoài khoảng ngày]
+        err baoLoi("Ngày hoạt động nằm ngoài chuyến đi") | UC05-E2
+      [hợp lệ]
+        call HoatDongLichTrinh.taoHoatDong(maKeHoach, hoatDong) write
+        call HoatDongLichTrinh.kiemTraTrungGio(maKeHoach, ngay)
+        call KeHoachChuyenDi.kiemTraNganSach()
+        ok hienThiLichTrinh(dsHoatDong, banDo, dsCanhBao)
+    end
+end
+actor themChuanBi(dsDoCanMang, dsGhiChuNgay)
+req luuChuanBi(maKeHoach, dsMuc, dsGhiChu)
+call KeHoachChuyenDi.kiemTraChuChuyen(maKhach)
+alt
+  [kế hoạch không thuộc khách]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call MucChuanBi.taoMuc(maKeHoach, muc) write
+    call GhiChuNgay.luu(maKeHoach, ngay, noiDung) write
+    ok hienThiChuanBi(dsMuc, dsGhiChu)
+end
+actor chapNhanKeHoach()
+req chapNhan(maKeHoach, phienBan)
+call KeHoachChuyenDi.kiemTraChuChuyen(maKhach)
+alt
+  [kế hoạch không thuộc khách]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call KeHoachChuyenDi.capNhatTrangThai("Đã chấp nhận", phienBan) cwrite
+    alt
+      [0 dòng được ghi: phiên bản đã thay đổi]
+        err baoLoi("Dữ liệu đã thay đổi") | C05
+      [hợp lệ]
+        ok thongBaoDaChapNhan()
+    end
+end
+opt
+  [chia sẻ lịch trình]
+    actor chiaSeLichTrinh(hanDung, phamVi)
+    req taoChiaSe(maKeHoach, hanDung, phamVi)
+    call KeHoachChuyenDi.kiemTraChuChuyen(maKhach)
+    alt
+      [kế hoạch không thuộc khách]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call ChiaSeChuyenDi.taoChiaSe(maKeHoach, maTruyCap, hanDung, phamVi) write
+        ok hienThiDuongDan(duongDan)
+    end
+end
+opt
+  [sửa kế hoạch đã chấp nhận]
+    actor suaHoatDong(maHoatDong, thayDoi)
+    req suaHoatDong(maKeHoach, maHoatDong, thayDoi, phienBan)
+    call KeHoachChuyenDi.kiemTraChuChuyen(maKhach)
+    alt
+      [kế hoạch không thuộc khách]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call HoatDongLichTrinh.capNhat(thayDoi, phienBan) cwrite
+        alt
+          [0 dòng được ghi: phiên bản đã thay đổi]
+            err baoLoi("Dữ liệu đã thay đổi") | C05
+          [hợp lệ]
+            call KeHoachChuyenDi.capNhatTrangThai("Nháp") write
+            ok hienThiLichTrinh(dsHoatDong, banDo, dsCanhBao)
+        end
+    end
+end

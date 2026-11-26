@@ -1,0 +1,174 @@
+# UC20 – Quản lý nhà cung cấp
+service: QuanLyNhaCungCap
+
+== Nhà cung cấp | :HoSoXacMinhView | phần 1: xác minh nhà cung cấp – nhà cung cấp dịch vụ
+actor chonNopHoSo()
+req moNopHoSo()
+call HoSoXacMinhNhaCungCap.kiemTraDangCho(maNCC)
+alt
+  [đang có hồ sơ chờ xác minh]
+    err baoLoi("Đã có hồ sơ chờ xác minh") | UC20-E2
+  [hợp lệ]
+    ok hienThiBieuMau()
+end
+actor guiHoSo(thongTinDonVi, nguoiDaiDien, noiDung, dsTep)
+req nopHoSo(hoSo, dsTep, maLuotGui)
+self kiemTraHoSo(hoSo, dsTep)
+alt
+  [hồ sơ không hợp lệ]
+    err baoLoi(truongSai) | UC20-E1
+  [hợp lệ]
+    call HoSoXacMinhNhaCungCap.timTheoLuotGui(nguoiGui, maLuotGui)
+    alt
+      [đã gửi trước đó]
+        redirect thongBaoDaNop()
+      [chưa có]
+        call HoSoXacMinhNhaCungCap.demGuiGanDay(nguoiGui)
+        alt
+          [vượt giới hạn tần suất]
+            err baoLoi("Thao tác quá nhanh") | C07
+          [hợp lệ]
+            call HoSoXacMinhNhaCungCap.kiemTraDangCho(maNCC)
+            alt
+              [đang có hồ sơ chờ xác minh]
+                err baoLoi("Đã có hồ sơ chờ xác minh") | UC20-E2
+              [hợp lệ]
+                self ghiTepVaoKhoTep(dsTep, maHoa)
+                call HoSoXacMinhNhaCungCap.taoHoSo(maNCC, hoSo, "Chờ xác minh") write
+                call TaiLieuXacMinh.luuTep(maHoSo, dsTep, lanNop) write
+                call ThongBao.taoThongBao(quanTriVien, "Có hồ sơ chờ xác minh") write
+                redirect thongBaoDaNop()
+            end
+        end
+    end
+end
+
+== Quản trị viên | :XetHoSoXacMinhView | phần 1: xác minh nhà cung cấp – quản trị viên
+actor chonHoSo(maHoSo)
+req xemHoSo(maHoSo)
+call HoSoXacMinhNhaCungCap.layChiTiet(maHoSo) read
+call TaiLieuXacMinh.layTheoHoSo(maHoSo) read
+ok hienThiHoSo(hoSo, dsTaiLieu)
+actor xacMinh(maHoSo)
+req xuLyHoSo(maHoSo, "Xác minh", lyDo, phienBan)
+call QuyetDinhXacMinh.taoQuyetDinh(maHoSo, "Xác minh", lyDo) write
+call HoSoXacMinhNhaCungCap.capNhatTrangThai("Đã xác minh", phienBan) cwrite
+alt
+  [0 dòng được ghi: phiên bản đã thay đổi]
+    err baoLoi("Dữ liệu đã thay đổi") | C05
+  [hợp lệ]
+    call NhaCungCapDichVu.capNhatTrangThaiXacMinh("Đã xác minh") write
+    call ThongBao.taoThongBao(maNCC, "Đã được xác minh") write
+    call NhatKyAnToan.ghi("Quyết định", maTaiKhoan, doiTuong, "Thành công", lyDo) write
+    ok capNhatDanhSach()
+end
+opt
+  [hồ sơ còn thiếu]
+    actor yeuCauBoSung(maHoSo, lyDo)
+    req xuLyHoSo(maHoSo, "Bổ sung", lyDo, phienBan)
+    self kiemTraLyDo(lyDo)
+    alt
+      [thiếu lý do]
+        err baoLoi("Cần nhập lý do") | UC20-E3
+      [hợp lệ]
+        call QuyetDinhXacMinh.taoQuyetDinh(maHoSo, "Bổ sung", lyDo) write
+        call HoSoXacMinhNhaCungCap.capNhatTrangThai("Cần bổ sung", phienBan) cwrite
+        alt
+          [0 dòng được ghi: phiên bản đã thay đổi]
+            err baoLoi("Dữ liệu đã thay đổi") | C05
+          [hợp lệ]
+            call ThongBao.taoThongBao(maNCC, lyDo) write
+            call NhatKyAnToan.ghi("Quyết định", maTaiKhoan, doiTuong, "Thành công", lyDo) write
+            ok capNhatDanhSach()
+        end
+    end
+end
+opt
+  [hồ sơ không hợp lệ]
+    actor tuChoi(maHoSo, lyDo)
+    req xuLyHoSo(maHoSo, "Từ chối", lyDo, phienBan)
+    self kiemTraLyDo(lyDo)
+    alt
+      [thiếu lý do]
+        err baoLoi("Cần nhập lý do") | UC20-E3
+      [hợp lệ]
+        call QuyetDinhXacMinh.taoQuyetDinh(maHoSo, "Từ chối", lyDo) write
+        call HoSoXacMinhNhaCungCap.capNhatTrangThai("Bị từ chối", phienBan) cwrite
+        alt
+          [0 dòng được ghi: phiên bản đã thay đổi]
+            err baoLoi("Dữ liệu đã thay đổi") | C05
+          [hợp lệ]
+            call NhaCungCapDichVu.capNhatTrangThaiXacMinh("Bị từ chối") write
+            call ThongBao.taoThongBao(maNCC, lyDo) write
+            call NhatKyAnToan.ghi("Quyết định", maTaiKhoan, doiTuong, "Thành công", lyDo) write
+            ok capNhatDanhSach()
+        end
+    end
+end
+
+== Quản trị viên | :QuyenHoatDongView | phần 2: xử lý vi phạm và giải trình – quản trị viên
+actor chonXuLyViPham(maNCC, loai)
+req xemAnhHuong(maNCC, loai)
+call CoSoDichVu.demTheoNhaCungCap(maNCC) read
+call DichVuDuLich.demDangCongBo(maNCC) read
+call YeuCauDatDichVu.demDangMo(maNCC) read
+ok hienThiAnhHuong(anhHuong)
+actor xacNhanQuyetDinh(lyDo, canCu, thoiHan)
+req raQuyetDinh(maNCC, loai, lyDo, canCu, thoiHan, phienBan)
+self kiemTraLyDo(lyDo)
+alt
+  [thiếu lý do]
+    err baoLoi("Cần nhập lý do") | UC20-E3
+  [hợp lệ]
+    call QuyetDinhQuyenHoatDong.taoQuyetDinh(maNCC, loai, lyDo, canCu, thoiHan) write
+    call NhaCungCapDichVu.capNhatQuyenHoatDong(loai, phienBan) cwrite
+    alt
+      [0 dòng được ghi: phiên bản đã thay đổi]
+        err baoLoi("Dữ liệu đã thay đổi") | C05
+      [hợp lệ]
+        call DichVuDuLich.ngungTiepNhan(maNCC) write
+        call ThongBao.taoThongBao(maNCC, quyetDinh) write
+        call NhatKyAnToan.ghi("Quyết định", maTaiKhoan, doiTuong, "Thành công", lyDo) write
+        ok thongBaoDaGhiNhan()
+    end
+end
+opt
+  [có giải trình cần xem xét]
+    actor xemXetGiaiTrinh(maGiaiTrinh, ketQua)
+    req xemXet(maGiaiTrinh, ketQua)
+    call GiaiTrinhNhaCungCap.capNhatKetQua(ketQua) cwrite
+    alt
+      [0 dòng được ghi: giải trình đã được xem xét]
+        err baoLoi("Dữ liệu đã thay đổi") | C05
+      [hợp lệ]
+        opt
+          [ketQua = khôi phục]
+            call NhaCungCapDichVu.khoiPhucQuyenHoatDong() write
+            call DichVuDuLich.moLaiTiepNhan(maNCC) write
+        end
+        call ThongBao.taoThongBao(maNCC, ketQua) write
+        call NhatKyAnToan.ghi("Quyết định", maTaiKhoan, doiTuong, "Thành công", lyDo) write
+        ok capNhatHoSo()
+    end
+end
+
+== Nhà cung cấp | :GiaiTrinhView | phần 2: xử lý vi phạm và giải trình – nhà cung cấp dịch vụ
+actor guiGiaiTrinh(maQuyetDinh, noiDung, dsTaiLieu)
+req guiGiaiTrinh(maQuyetDinh, noiDung, dsTaiLieu, maLuotGui)
+call GiaiTrinhNhaCungCap.timTheoLuotGui(nguoiGui, maLuotGui)
+alt
+  [đã gửi trước đó]
+    redirect thongBaoDaGui()
+  [chưa có]
+    call QuyetDinhQuyenHoatDong.kiemTraChuHoSoXacMinh(maQuyetDinh, maTaiKhoan)
+    alt
+      [quyết định không thuộc nhà cung cấp]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        self ghiTepVaoKhoTep(dsTaiLieu, maHoa)
+        call GiaiTrinhNhaCungCap.taoGiaiTrinh(maQuyetDinh, noiDung, dsTaiLieu) write
+        call TaiLieuGiaiTrinh.luuTep(maGiaiTrinh, dsTaiLieu) write
+        call ThongBao.taoThongBao(quanTriVien, "Có giải trình mới") write
+        redirect thongBaoDaGui()
+    end
+end

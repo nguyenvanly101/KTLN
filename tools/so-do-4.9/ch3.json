@@ -1,0 +1,4368 @@
+{
+"UC01": [
+[
+[
+"1",
+":Khách du lịch tự túc",
+":TraCuuThongTinView",
+"chonTraCuu()"
+],
+[
+"1.1",
+":TraCuuThongTinView",
+":TraCuuThongTinController",
+"moTraCuu()"
+],
+[
+"1.2",
+":TraCuuThongTinController",
+":TraCuuThongTinView",
+"hienThiTieuChi(dsDiemDen, dsLoaiThongTin)"
+],
+[
+"3",
+":Khách du lịch tự túc",
+":TraCuuThongTinView",
+"nhapTieuChi(tuKhoa, diemDen, loai)"
+],
+[
+"3.1",
+":TraCuuThongTinView",
+":TraCuuThongTinController",
+"traCuu(tieuChi)"
+],
+[
+"3.2",
+":TraCuuThongTinController",
+"(tự gọi)",
+"kiemTraTieuChi(tieuChi)"
+],
+[
+"3.3",
+":TraCuuThongTinController",
+":DiaDiemDuLich",
+"timTheoTieuChi(tieuChi)"
+],
+[
+"3.4",
+":TraCuuThongTinController",
+":CoSoDichVu",
+"timDaCongBo(tieuChi)"
+],
+[
+"3.5",
+":TraCuuThongTinController",
+":DichVuDuLich",
+"timDaCongBo(tieuChi)"
+],
+[
+"3.6",
+":TraCuuThongTinController",
+":NhaCungCapDichVu",
+"locDangHoatDong(dsMaNCC)"
+],
+[
+"3.7",
+":TraCuuThongTinController",
+":TraCuuThongTinView",
+"hienThiKetQua(dsKetQua, banDo)"
+],
+[
+"6",
+":Khách du lịch tự túc",
+":TraCuuThongTinView",
+"chonKetQua(loai, ma)"
+],
+[
+"6.1",
+":TraCuuThongTinView",
+":TraCuuThongTinController",
+"xemChiTiet(loai, ma)"
+],
+[
+"6.2",
+":TraCuuThongTinController",
+":DiaDiemDuLich",
+"[địa điểm] layChiTiet(ma)"
+],
+[
+"6.3",
+":TraCuuThongTinController",
+":CoSoDichVu",
+"[cơ sở] layChiTiet(ma)"
+],
+[
+"6.4",
+":TraCuuThongTinController",
+":DichVuDuLich",
+"[dịch vụ] layChiTiet(ma)"
+],
+[
+"6.5",
+":TraCuuThongTinController",
+":DanhGiaDichVu*",
+"layDanhGiaHienThi(ma)"
+],
+[
+"6.6",
+":TraCuuThongTinController",
+":CauHoi*",
+"layTheoMuc(ma)"
+],
+[
+"6.7",
+":TraCuuThongTinController",
+":BaiKinhNghiem*",
+"layTheoMuc(ma)"
+],
+[
+"6.8",
+":TraCuuThongTinController",
+":TraCuuThongTinView",
+"hienThiChiTiet(chiTiet, dsDanhGia, dsCauHoi, dsKinhNghiem)"
+],
+[
+"A1",
+":Khách du lịch tự túc",
+":TraCuuThongTinView",
+"[tìm theo vị trí] chonViTri(viTri)"
+],
+[
+"A1.1",
+":TraCuuThongTinView",
+":TraCuuThongTinController",
+"timGanViTri(viTri)"
+],
+[
+"A1.2",
+":TraCuuThongTinController",
+":DiaDiemDuLich",
+"timGanViTri(viTri)"
+],
+[
+"A1.3",
+":TraCuuThongTinController",
+":CoSoDichVu",
+"timGanViTri(viTri)"
+],
+[
+"A1.4",
+":TraCuuThongTinController",
+":TraCuuThongTinView",
+"hienThiKetQua(dsGanViTri, banDo)"
+],
+[
+"A2",
+":TraCuuThongTinController",
+":TraCuuThongTinView",
+"[không có kết quả] thongBaoKhongCoKetQua()"
+],
+[
+"E1",
+":TraCuuThongTinController",
+":TraCuuThongTinView",
+"[tiêu chí không hợp lệ] baoLoi(tieuChiSai)"
+],
+[
+"E2",
+":TraCuuThongTinController",
+":TraCuuThongTinView",
+"[mục không còn công bố] thongBaoKhongConHienThi()"
+]
+]
+],
+"UC02": [
+[
+[
+"1",
+":Khách du lịch tự túc",
+":LuaChonDaLuuView",
+"chonLuu(loai, ma)"
+],
+[
+"1.1",
+":LuaChonDaLuuView",
+":LuaChonDaLuuController",
+"luuLuaChon(loai, ma)"
+],
+[
+"1.2",
+":LuaChonDaLuuController",
+":LuaChonDaLuu*",
+"kiemTraDaLuu(maKhach, loai, ma)"
+],
+[
+"1.3",
+":LuaChonDaLuuController",
+":LuaChonDaLuu*",
+"taoLuaChon(maKhach, loai, ma, tenMuc)"
+],
+[
+"1.4",
+":LuaChonDaLuuController",
+":LuaChonDaLuuView",
+"thongBaoDaLuu()"
+],
+[
+"4",
+":Khách du lịch tự túc",
+":LuaChonDaLuuView",
+"moDanhSachDaLuu()"
+],
+[
+"4.1",
+":LuaChonDaLuuView",
+":LuaChonDaLuuController",
+"layDanhSach()"
+],
+[
+"4.2",
+":LuaChonDaLuuController",
+":LuaChonDaLuu*",
+"layTheoKhach(maKhach)"
+],
+[
+"4.3",
+":LuaChonDaLuuController",
+":TuyenDuong*",
+"layTheoKhach(maKhach)"
+],
+[
+"4.4",
+":LuaChonDaLuuController",
+":DiaDiemDuLich",
+"layTomTat(dsMaDiaDiem)"
+],
+[
+"4.5",
+":LuaChonDaLuuController",
+":DichVuDuLich",
+"layTomTat(dsMaDichVu)"
+],
+[
+"4.6",
+":LuaChonDaLuuController",
+":LuaChonDaLuuView",
+"hienThiDanhSach(dsLuaChon, dsTuyen)"
+],
+[
+"6",
+":Khách du lịch tự túc",
+":LuaChonDaLuuView",
+"chonSoSanh(dsMaLuaChon)"
+],
+[
+"6.1",
+":LuaChonDaLuuView",
+":LuaChonDaLuuController",
+"soSanh(dsMaLuaChon)"
+],
+[
+"6.2",
+":LuaChonDaLuuController",
+":DiaDiemDuLich",
+"layThongTinSoSanh(dsMaDiaDiem)"
+],
+[
+"6.3",
+":LuaChonDaLuuController",
+":DichVuDuLich",
+"layThongTinSoSanh(dsMaDichVu)"
+],
+[
+"6.4",
+":LuaChonDaLuuController",
+":LuaChonDaLuuView",
+"hienThiBangSoSanh(bangSoSanh)"
+],
+[
+"A1",
+":Khách du lịch tự túc",
+":LuaChonDaLuuView",
+"[lưu tuyến đường] luuTuyenDuong(ten, dsDiem, phuongTien)"
+],
+[
+"A1.1",
+":LuaChonDaLuuView",
+":LuaChonDaLuuController",
+"luuTuyen(ten, dsDiem, phuongTien)"
+],
+[
+"A1.2",
+":LuaChonDaLuuController",
+":TuyenDuong*",
+"taoTuyen(maKhach, ten, dsDiem, phuongTien)"
+],
+[
+"A1.3",
+":LuaChonDaLuuController",
+":LuaChonDaLuuView",
+"hienThiTuyen(tuyen, banDo)"
+],
+[
+"A2",
+":Khách du lịch tự túc",
+":LuaChonDaLuuView",
+"[bỏ lựa chọn] boLuu(maLuaChon)"
+],
+[
+"A2.1",
+":LuaChonDaLuuView",
+":LuaChonDaLuuController",
+"boLuu(maLuaChon)"
+],
+[
+"A2.2",
+":LuaChonDaLuuController",
+":LuaChonDaLuu*",
+"xoa(maLuaChon)"
+],
+[
+"A2.3",
+":LuaChonDaLuuController",
+":LuaChonDaLuuView",
+"capNhatDanhSach()"
+],
+[
+"E1",
+":LuaChonDaLuuController",
+":LuaChonDaLuuView",
+"[mục đã được lưu] thongBaoDaCo()"
+]
+]
+],
+"UC03": [
+[
+[
+"1",
+":Khách du lịch tự túc",
+":HoiDapView",
+"chonDatCauHoi(maMuc)"
+],
+[
+"1.1",
+":HoiDapView",
+":HoiDapController",
+"moDatCauHoi(maMuc)"
+],
+[
+"1.2",
+":HoiDapController",
+":HoiDapView",
+"hienThiOCauHoi()"
+],
+[
+"3",
+":Khách du lịch tự túc",
+":HoiDapView",
+"guiCauHoi(noiDung)"
+],
+[
+"3.1",
+":HoiDapView",
+":HoiDapController",
+"guiCauHoi(maMuc, noiDung)"
+],
+[
+"3.2",
+":HoiDapController",
+"(tự gọi)",
+"kiemTraNoiDung(noiDung)"
+],
+[
+"3.3",
+":HoiDapController",
+":CauHoi*",
+"taoCauHoi(maKhach, maMuc, noiDung)"
+],
+[
+"3.4",
+":HoiDapController",
+":HoiDapView",
+"hienThiCauHoi(cauHoi)"
+],
+[
+"8",
+":Khách du lịch tự túc",
+":HoiDapView",
+"xemTraLoi(maCauHoi)"
+],
+[
+"8.1",
+":HoiDapView",
+":HoiDapController",
+"layTraLoi(maCauHoi)"
+],
+[
+"8.2",
+":HoiDapController",
+":TraLoi*",
+"layTheoCauHoi(maCauHoi)"
+],
+[
+"8.3",
+":HoiDapController",
+":HoiDapView",
+"hienThiDanhSachTraLoi(dsTraLoi)"
+],
+[
+"A1",
+":Khách du lịch tự túc",
+":HoiDapView",
+"[chia sẻ kinh nghiệm] chiaSeKinhNghiem(maMuc, tieuDe, noiDung, ngayDi)"
+],
+[
+"A1.1",
+":HoiDapView",
+":HoiDapController",
+"dangKinhNghiem(maMuc, baiViet)"
+],
+[
+"A1.2",
+":HoiDapController",
+":BaiKinhNghiem*",
+"taoBai(maKhach, maMuc, baiViet)"
+],
+[
+"A1.3",
+":HoiDapController",
+":HoiDapView",
+"hienThiKinhNghiem(bai)"
+],
+[
+"E1",
+":HoiDapController",
+":HoiDapView",
+"[nội dung trống hoặc quá dài] baoLoi(noiDung)"
+]
+],
+[
+[
+"5",
+":Nhà cung cấp dịch vụ",
+":TraLoiCauHoiView",
+"moCauHoi(maCauHoi)"
+],
+[
+"5.1",
+":TraLoiCauHoiView",
+":HoiDapController",
+"layCauHoi(maCauHoi)"
+],
+[
+"5.2",
+":HoiDapController",
+":CauHoi*",
+"layCauHoi(maCauHoi)"
+],
+[
+"5.3",
+":HoiDapController",
+":TraLoiCauHoiView",
+"hienThiCauHoi(cauHoi)"
+],
+[
+"6",
+":Nhà cung cấp dịch vụ",
+":TraLoiCauHoiView",
+"traLoi(maCauHoi, noiDung)"
+],
+[
+"6.1",
+":TraLoiCauHoiView",
+":HoiDapController",
+"traLoi(maCauHoi, noiDung)"
+],
+[
+"6.2",
+":HoiDapController",
+"(tự gọi)",
+"kiemTraNoiDung(noiDung)"
+],
+[
+"6.3",
+":HoiDapController",
+":TraLoi*",
+"taoTraLoi(maCauHoi, maNguoiTraLoi, noiDung)"
+],
+[
+"6.4",
+":HoiDapController",
+":ThongBao*",
+"taoThongBao(nguoiHoi, \"Câu hỏi có trả lời mới\")"
+],
+[
+"6.5",
+":HoiDapController",
+":TraLoiCauHoiView",
+"hienThiTraLoi(traLoi)"
+],
+[
+"E1",
+":HoiDapController",
+":TraLoiCauHoiView",
+"[nội dung trống hoặc quá dài] baoLoi(noiDung)"
+],
+[
+"E2",
+":HoiDapController",
+":TraLoiCauHoiView",
+"[câu hỏi không còn hiển thị] baoLoi(\"Không trả lời được\")"
+]
+]
+],
+"UC04": [
+[
+[
+"1",
+":Khách du lịch tự túc",
+":BaoSaiView",
+"chonBaoSai(loai, ma)"
+],
+[
+"1.1",
+":BaoSaiView",
+":BaoSaiController",
+"moBaoSai(loai, ma)"
+],
+[
+"1.2",
+":BaoSaiController",
+":BaoSaiView",
+"hienThiMucCoTheBao(dsMuc)"
+],
+[
+"3",
+":Khách du lịch tự túc",
+":BaoSaiView",
+"guiBaoSai(muc, moTa)"
+],
+[
+"3.1",
+":BaoSaiView",
+":BaoSaiController",
+"guiBaoSai(loai, ma, muc, moTa)"
+],
+[
+"3.2",
+":BaoSaiController",
+"(tự gọi)",
+"kiemTraMoTa(moTa)"
+],
+[
+"3.3",
+":BaoSaiController",
+":CoSoDichVu",
+"[thông tin cơ sở] kiemTraDangCongBo(maCoSo)"
+],
+[
+"3.4",
+":BaoSaiController",
+":BaoSaiCoSo*",
+"[thông tin cơ sở] kiemTraTrung(maKhach, maCoSo, muc)"
+],
+[
+"3.5",
+":BaoSaiController",
+":BaoSaiCoSo*",
+"[thông tin cơ sở] taoBaoSai(maKhach, maCoSo, muc, moTa)"
+],
+[
+"3.6",
+":BaoSaiController",
+":BaoSaiThongTinChung*",
+"[thông tin chung] taoBaoSai(maKhach, maMuc, muc, moTa)"
+],
+[
+"3.7",
+":BaoSaiController",
+":ThongBao*",
+"taoThongBao(nguoiXuLy, \"Có báo sai mới\")"
+],
+[
+"3.8",
+":BaoSaiController",
+":BaoSaiView",
+"thongBaoDaGui()"
+],
+[
+"E1",
+":BaoSaiController",
+":BaoSaiView",
+"[thiếu mô tả] baoLoi(moTa)"
+],
+[
+"E2",
+":BaoSaiController",
+":BaoSaiView",
+"[đã báo cùng mục, chưa xử lý] thongBaoDaBao()"
+],
+[
+"E3",
+":BaoSaiController",
+":BaoSaiView",
+"[cơ sở không còn công bố] thongBaoKhongBaoDuoc()"
+]
+],
+[
+[
+"6",
+":Nhà cung cấp dịch vụ",
+":XuLyBaoSaiCoSoView",
+"chonBaoSai(maBaoSai)"
+],
+[
+"6.1",
+":XuLyBaoSaiCoSoView",
+":BaoSaiController",
+"xemBaoSaiCoSo(maBaoSai)"
+],
+[
+"6.2",
+":BaoSaiController",
+":BaoSaiCoSo*",
+"layChiTiet(maBaoSai)"
+],
+[
+"6.3",
+":BaoSaiController",
+":CoSoDichVu",
+"layThongTinHienTai(maCoSo)"
+],
+[
+"6.4",
+":BaoSaiController",
+":XuLyBaoSaiCoSoView",
+"hienThiBaoSai(baoSai, thongTinHienTai)"
+],
+[
+"8",
+":Nhà cung cấp dịch vụ",
+":XuLyBaoSaiCoSoView",
+"xuLy(maBaoSai, daSua, giaTriMoi, phanHoi)"
+],
+[
+"8.1",
+":XuLyBaoSaiCoSoView",
+":BaoSaiController",
+"xuLyBaoSaiCoSo(maBaoSai, daSua, giaTriMoi, phanHoi)"
+],
+[
+"8.2",
+":BaoSaiController",
+":CoSoDichVu",
+"[đã sửa] capNhatThongTin(maCoSo, giaTriMoi)"
+],
+[
+"8.3",
+":BaoSaiController",
+":BaoSaiCoSo*",
+"capNhatKetQua(ketQua, phanHoi)"
+],
+[
+"8.4",
+":BaoSaiController",
+":ThongBao*",
+"taoThongBao(maKhach, ketQua)"
+],
+[
+"8.5",
+":BaoSaiController",
+":XuLyBaoSaiCoSoView",
+"capNhatDanhSach()"
+]
+],
+[
+[
+"6",
+":Quản trị viên",
+":XuLyBaoSaiChungView",
+"chonBaoSai(maBaoSai)"
+],
+[
+"6.1",
+":XuLyBaoSaiChungView",
+":BaoSaiController",
+"xemBaoSaiChung(maBaoSai)"
+],
+[
+"6.2",
+":BaoSaiController",
+":BaoSaiThongTinChung*",
+"layChiTiet(maBaoSai)"
+],
+[
+"6.3",
+":BaoSaiController",
+":DiaDiemDuLich",
+"layThongTinHienTai(maMuc)"
+],
+[
+"6.4",
+":BaoSaiController",
+":XuLyBaoSaiChungView",
+"hienThiBaoSai(baoSai, thongTinHienTai)"
+],
+[
+"8",
+":Quản trị viên",
+":XuLyBaoSaiChungView",
+"xuLy(maBaoSai, daSua, giaTriMoi, phanHoi)"
+],
+[
+"8.1",
+":XuLyBaoSaiChungView",
+":BaoSaiController",
+"xuLyBaoSaiChung(maBaoSai, daSua, giaTriMoi, phanHoi)"
+],
+[
+"8.2",
+":BaoSaiController",
+"(tự gọi)",
+"kiemTraPhanHoi(phanHoi)"
+],
+[
+"8.3",
+":BaoSaiController",
+":DiaDiemDuLich",
+"[đã sửa] capNhatThongTin(maMuc, giaTriMoi)"
+],
+[
+"8.4",
+":BaoSaiController",
+":BaoSaiThongTinChung*",
+"capNhatKetQua(ketQua, phanHoi)"
+],
+[
+"8.5",
+":BaoSaiController",
+":ThongBao*",
+"taoThongBao(maKhach, ketQua)"
+],
+[
+"8.6",
+":BaoSaiController",
+":XuLyBaoSaiChungView",
+"capNhatDanhSach()"
+],
+[
+"E4",
+":BaoSaiController",
+":XuLyBaoSaiChungView",
+"[thiếu phản hồi] baoLoi(\"Cần ghi phản hồi\")"
+]
+]
+],
+"UC05": [
+[
+[
+"1",
+":Khách du lịch tự túc",
+":LapKeHoachView",
+"chonLapKeHoach()"
+],
+[
+"1.1",
+":LapKeHoachView",
+":LapKeHoachController",
+"moKeHoachMoi()"
+],
+[
+"1.2",
+":LapKeHoachController",
+":LapKeHoachView",
+"hienThiBieuMau()"
+],
+[
+"3",
+":Khách du lịch tự túc",
+":LapKeHoachView",
+"nhapThongTinChung(ten, noiDen, ngayBD, ngayKT, nganSach)"
+],
+[
+"3.1",
+":LapKeHoachView",
+":LapKeHoachController",
+"taoKeHoach(thongTin)"
+],
+[
+"3.2",
+":LapKeHoachController",
+"(tự gọi)",
+"kiemTraHopLe(thongTin)"
+],
+[
+"3.3",
+":LapKeHoachController",
+":KeHoachChuyenDi",
+"taoKeHoach(maKhach, thongTin, \"Nháp\")"
+],
+[
+"3.4",
+":LapKeHoachController",
+":LapKeHoachView",
+"hienThiLichTrinhTrong(keHoach)"
+],
+[
+"5",
+":Khách du lịch tự túc",
+":LapKeHoachView",
+"themHoatDong(ngay, gio, thuTu, noiDung, maLuaChon, chiPhi)"
+],
+[
+"5.1",
+":LapKeHoachView",
+":LapKeHoachController",
+"themHoatDong(maKeHoach, hoatDong)"
+],
+[
+"5.2",
+":LapKeHoachController",
+":LuaChonDaLuu*",
+"[chọn từ lựa chọn đã lưu] layLuaChon(maLuaChon)"
+],
+[
+"5.3",
+":LapKeHoachController",
+":DiaDiemDuLich",
+"[có địa điểm] layViTri(maDiaDiem)"
+],
+[
+"5.4",
+":LapKeHoachController",
+":DichVuDuLich",
+"[có dịch vụ] layGiaThamKhao(maDichVu)"
+],
+[
+"5.5",
+":LapKeHoachController",
+":KeHoachChuyenDi",
+"kiemTraTrongKhoangNgay(maKeHoach, ngay)"
+],
+[
+"5.6",
+":LapKeHoachController",
+":HoatDongLichTrinh",
+"taoHoatDong(maKeHoach, hoatDong)"
+],
+[
+"5.7",
+":LapKeHoachController",
+":HoatDongLichTrinh",
+"kiemTraTrungGio(maKeHoach, ngay)"
+],
+[
+"5.8",
+":LapKeHoachController",
+":KeHoachChuyenDi",
+"kiemTraNganSach(maKeHoach)"
+],
+[
+"5.9",
+":LapKeHoachController",
+":LapKeHoachView",
+"hienThiLichTrinh(dsHoatDong, banDo, dsCanhBao)"
+],
+[
+"8",
+":Khách du lịch tự túc",
+":LapKeHoachView",
+"themChuanBi(dsDoCanMang, dsGhiChuNgay)"
+],
+[
+"8.1",
+":LapKeHoachView",
+":LapKeHoachController",
+"luuChuanBi(maKeHoach, dsMuc, dsGhiChu)"
+],
+[
+"8.2",
+":LapKeHoachController",
+":MucChuanBi*",
+"taoMuc(maKeHoach, muc)"
+],
+[
+"8.3",
+":LapKeHoachController",
+":GhiChuNgay*",
+"luu(maKeHoach, ngay, noiDung)"
+],
+[
+"8.4",
+":LapKeHoachController",
+":LapKeHoachView",
+"hienThiChuanBi(dsMuc, dsGhiChu)"
+],
+[
+"10",
+":Khách du lịch tự túc",
+":LapKeHoachView",
+"chapNhanKeHoach()"
+],
+[
+"10.1",
+":LapKeHoachView",
+":LapKeHoachController",
+"chapNhan(maKeHoach)"
+],
+[
+"10.2",
+":LapKeHoachController",
+":KeHoachChuyenDi",
+"capNhatTrangThai(\"Đã chấp nhận\")"
+],
+[
+"10.3",
+":LapKeHoachController",
+":LapKeHoachView",
+"thongBaoDaChapNhan()"
+],
+[
+"A1",
+":LapKeHoachController",
+":LapKeHoachView",
+"[còn cảnh báo] hienThiCanhBao(dsCanhBao)"
+],
+[
+"A3",
+":Khách du lịch tự túc",
+":LapKeHoachView",
+"[chia sẻ lịch trình] chiaSeLichTrinh(hanDung, phamVi)"
+],
+[
+"A3.1",
+":LapKeHoachView",
+":LapKeHoachController",
+"taoChiaSe(maKeHoach, hanDung, phamVi)"
+],
+[
+"A3.2",
+":LapKeHoachController",
+":ChiaSeChuyenDi*",
+"taoChiaSe(maKeHoach, maTruyCap, hanDung, phamVi)"
+],
+[
+"A3.3",
+":LapKeHoachController",
+":LapKeHoachView",
+"hienThiDuongDan(duongDan)"
+],
+[
+"A5",
+":Khách du lịch tự túc",
+":LapKeHoachView",
+"[sửa kế hoạch đã chấp nhận] suaHoatDong(maHoatDong, thayDoi)"
+],
+[
+"A5.1",
+":LapKeHoachView",
+":LapKeHoachController",
+"suaHoatDong(maKeHoach, maHoatDong, thayDoi)"
+],
+[
+"A5.2",
+":LapKeHoachController",
+":HoatDongLichTrinh",
+"capNhat(maHoatDong, thayDoi)"
+],
+[
+"A5.3",
+":LapKeHoachController",
+":KeHoachChuyenDi",
+"capNhatTrangThai(\"Nháp\")"
+],
+[
+"A5.4",
+":LapKeHoachController",
+":LapKeHoachView",
+"hienThiLichTrinh(dsHoatDong, banDo, dsCanhBao)"
+],
+[
+"E1",
+":LapKeHoachController",
+":LapKeHoachView",
+"[thông tin chung không hợp lệ] baoLoi(truongSai)"
+],
+[
+"E2",
+":LapKeHoachController",
+":LapKeHoachView",
+"[hoạt động ngoài khoảng ngày] baoLoi(\"Ngày hoạt động nằm ngoài chuyến đi\")"
+]
+]
+],
+"UC06": [
+[
+[
+"1",
+":Khách du lịch tự túc (chủ chuyến đi)",
+":ThanhVienChuyenDiView",
+"chonMoiNguoiDiCung(maKeHoach)"
+],
+[
+"1.1",
+":ThanhVienChuyenDiView",
+":ThanhVienChuyenDiController",
+"moMoi(maKeHoach)"
+],
+[
+"1.2",
+":ThanhVienChuyenDiController",
+":KeHoachChuyenDi",
+"kiemTraChuChuyen(maKeHoach, maKhach)"
+],
+[
+"1.3",
+":ThanhVienChuyenDiController",
+":KetBan*",
+"layDanhSachBan(maKhach)"
+],
+[
+"1.4",
+":ThanhVienChuyenDiController",
+":CuocTroChuyen*",
+"layNguoiDaTroChuyen(maKhach)"
+],
+[
+"1.5",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDiView",
+"hienThiNguoiCoTheMoi(dsNguoi)"
+],
+[
+"3",
+":Khách du lịch tự túc (chủ chuyến đi)",
+":ThanhVienChuyenDiView",
+"moi(maKhachDuocMoi)"
+],
+[
+"3.1",
+":ThanhVienChuyenDiView",
+":ThanhVienChuyenDiController",
+"moiThanhVien(maKeHoach, maKhachDuocMoi)"
+],
+[
+"3.2",
+":ThanhVienChuyenDiController",
+":KeHoachChuyenDi",
+"kiemTraChuaKetThuc(maKeHoach)"
+],
+[
+"3.3",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDi",
+"kiemTraDaMoi(maKeHoach, maKhachDuocMoi)"
+],
+[
+"3.4",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDi",
+"taoLoiMoi(maKeHoach, maKhachDuocMoi, nguoiMoi)"
+],
+[
+"3.5",
+":ThanhVienChuyenDiController",
+":ThongBao*",
+"taoThongBao(maKhachDuocMoi, \"Lời mời tham gia chuyến đi\")"
+],
+[
+"3.6",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDiView",
+"thongBaoDaGuiLoiMoi()"
+],
+[
+"A3",
+":Khách du lịch tự túc (chủ chuyến đi)",
+":ThanhVienChuyenDiView",
+"[gỡ thành viên] goThanhVien(maKhach)"
+],
+[
+"A3.1",
+":ThanhVienChuyenDiView",
+":ThanhVienChuyenDiController",
+"goThanhVien(maKeHoach, maKhach)"
+],
+[
+"A3.2",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDi",
+"xoa(maKeHoach, maKhach)"
+],
+[
+"A3.3",
+":ThanhVienChuyenDiController",
+":CuocTroChuyen*",
+"boKhoiNhomChuyenDi(maKeHoach, maKhach)"
+],
+[
+"A3.4",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDiView",
+"capNhatDanhSachThanhVien()"
+],
+[
+"E1",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDiView",
+"[kế hoạch đã kết thúc, đã là thành viên hoặc đã được mời] thongBaoKhongMoiDuoc()"
+]
+],
+[
+[
+"5",
+":Khách du lịch tự túc (thành viên được mời)",
+":ThanhVienChuyenDiView",
+"chapNhanLoiMoi(maKeHoach)"
+],
+[
+"5.1",
+":ThanhVienChuyenDiView",
+":ThanhVienChuyenDiController",
+"phanHoiLoiMoi(maKeHoach, true)"
+],
+[
+"5.2",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDi",
+"capNhatTrangThai(\"Đã tham gia\")"
+],
+[
+"5.3",
+":ThanhVienChuyenDiController",
+":CuocTroChuyen*",
+"themVaoNhomChuyenDi(maKeHoach, maKhach)"
+],
+[
+"5.4",
+":ThanhVienChuyenDiController",
+":ThongBao*",
+"taoThongBao(chuChuyen, \"Đã nhận lời\")"
+],
+[
+"5.5",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDiView",
+"hienThiChuyenDi(keHoach)"
+],
+[
+"7",
+":Khách du lịch tự túc (thành viên được mời)",
+":ThanhVienChuyenDiView",
+"moKeHoachChung(maKeHoach)"
+],
+[
+"7.1",
+":ThanhVienChuyenDiView",
+":ThanhVienChuyenDiController",
+"layKeHoach(maKeHoach)"
+],
+[
+"7.2",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDi",
+"kiemTraLaThanhVien(maKeHoach, maKhach)"
+],
+[
+"7.3",
+":ThanhVienChuyenDiController",
+":KeHoachChuyenDi",
+"layKeHoach(maKeHoach)"
+],
+[
+"7.4",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDiView",
+"hienThiKeHoach(keHoach)"
+],
+[
+"8",
+":Khách du lịch tự túc (thành viên được mời)",
+":ThanhVienChuyenDiView",
+"ghiKhoanChi(noiDung, soTien, ngayChi, nguoiTra, dsNguoiChia)"
+],
+[
+"8.1",
+":ThanhVienChuyenDiView",
+":ThanhVienChuyenDiController",
+"ghiKhoanChiChung(maKeHoach, khoanChi)"
+],
+[
+"8.2",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDi",
+"kiemTraLaThanhVien(nguoiTra, dsNguoiChia)"
+],
+[
+"8.3",
+":ThanhVienChuyenDiController",
+":KhoanChiChung*",
+"taoKhoanChi(maKeHoach, nguoiTra, noiDung, soTien, ngayChi)"
+],
+[
+"8.4",
+":ThanhVienChuyenDiController",
+":PhanChiaKhoanChi*",
+"taoPhanChia(maKhoanChi, dsNguoiChia, soTienMoiNguoi)"
+],
+[
+"8.5",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDiView",
+"hienThiChiTieu(tongChi, conNo)"
+],
+[
+"A1",
+":Khách du lịch tự túc (thành viên được mời)",
+":ThanhVienChuyenDiView",
+"[từ chối] tuChoiLoiMoi(maKeHoach)"
+],
+[
+"A1.1",
+":ThanhVienChuyenDiView",
+":ThanhVienChuyenDiController",
+"phanHoiLoiMoi(maKeHoach, false)"
+],
+[
+"A1.2",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDi",
+"xoaLoiMoi(maKeHoach, maKhach)"
+],
+[
+"A1.3",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDiView",
+"capNhatDanhSachLoiMoi()"
+],
+[
+"A2",
+":Khách du lịch tự túc (thành viên được mời)",
+":ThanhVienChuyenDiView",
+"[rời chuyến] roiChuyenDi(maKeHoach)"
+],
+[
+"A2.1",
+":ThanhVienChuyenDiView",
+":ThanhVienChuyenDiController",
+"roiChuyenDi(maKeHoach, maKhach)"
+],
+[
+"A2.2",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDi",
+"xoa(maKeHoach, maKhach)"
+],
+[
+"A2.3",
+":ThanhVienChuyenDiController",
+":CuocTroChuyen*",
+"boKhoiNhomChuyenDi(maKeHoach, maKhach)"
+],
+[
+"A2.4",
+":ThanhVienChuyenDiController",
+":ThongBao*",
+"taoThongBao(chuChuyen, \"Thành viên đã rời chuyến đi\")"
+],
+[
+"A2.5",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDiView",
+"hienThiDanhSachChuyenDi()"
+],
+[
+"E2",
+":ThanhVienChuyenDiController",
+":ThanhVienChuyenDiView",
+"[người trả, người cùng chia không phải thành viên] baoLoi(truongSai)"
+]
+]
+],
+"UC07": [
+[
+[
+"1",
+":Khách du lịch tự túc (người tìm bạn)",
+":TimBanDongHanhView",
+"chonTimBanDongHanh()"
+],
+[
+"1.1",
+":TimBanDongHanhView",
+":TimBanDongHanhController",
+"layBaiConHan(nguoiXem)"
+],
+[
+"1.2",
+":TimBanDongHanhController",
+":NhuCauDongHanh",
+"timConHan(homNay)"
+],
+[
+"1.3",
+":TimBanDongHanhController",
+":KetBan*",
+"layDanhSachBan(nguoiXem)"
+],
+[
+"1.4",
+":TimBanDongHanhController",
+":NhuCauDongHanh",
+"locTheoPhamVi(dsBai, dsBan)"
+],
+[
+"1.5",
+":TimBanDongHanhController",
+":TimBanDongHanhView",
+"hienThiDanhSach(dsBai, boLoc)"
+],
+[
+"3",
+":Khách du lịch tự túc (người tìm bạn)",
+":TimBanDongHanhView",
+"locBai(diemDen, thoiGian)"
+],
+[
+"3.1",
+":TimBanDongHanhView",
+":TimBanDongHanhController",
+"locBai(tieuChi, nguoiXem)"
+],
+[
+"3.2",
+":TimBanDongHanhController",
+":NhuCauDongHanh",
+"timConHan(tieuChi, homNay)"
+],
+[
+"3.3",
+":TimBanDongHanhController",
+":KhachDuLich",
+"layThongTinChiaSe(dsNguoiDang)"
+],
+[
+"3.4",
+":TimBanDongHanhController",
+":TimBanDongHanhView",
+"hienThiDanhSach(dsBai)"
+],
+[
+"5",
+":Khách du lịch tự túc (người tìm bạn)",
+":TimBanDongHanhView",
+"binhLuan(maNhuCau, noiDung)"
+],
+[
+"5.1",
+":TimBanDongHanhView",
+":TimBanDongHanhController",
+"guiBinhLuan(maNhuCau, noiDung)"
+],
+[
+"5.2",
+":TimBanDongHanhController",
+":DeNghiKetNoiDongHanh",
+"taoBinhLuan(maNhuCau, nguoiGui, noiDung)"
+],
+[
+"5.3",
+":TimBanDongHanhController",
+":ThongBao*",
+"taoThongBao(nguoiDang, \"Có người muốn đi cùng\")"
+],
+[
+"5.4",
+":TimBanDongHanhController",
+":TimBanDongHanhView",
+"hienThiBinhLuan(binhLuan)"
+],
+[
+"A1",
+":Khách du lịch tự túc (người tìm bạn)",
+":TimBanDongHanhView",
+"[tự đăng bài] dangBai(diemDen, ngayDi, ngayVe, mongMuon, phamVi)"
+],
+[
+"A1.1",
+":TimBanDongHanhView",
+":TimBanDongHanhController",
+"dangNhuCau(nhuCau)"
+],
+[
+"A1.2",
+":TimBanDongHanhController",
+"(tự gọi)",
+"kiemTraHopLe(nhuCau)"
+],
+[
+"A1.3",
+":TimBanDongHanhController",
+":NhuCauDongHanh",
+"taoNhuCau(maKhach, nhuCau)"
+],
+[
+"A1.4",
+":TimBanDongHanhController",
+":TimBanDongHanhView",
+"hienThiBaiDang(nhuCau)"
+],
+[
+"A2",
+":TimBanDongHanhController",
+":TimBanDongHanhView",
+"[không có bài phù hợp] thongBaoKhongCoBai()"
+],
+[
+"E1",
+":TimBanDongHanhController",
+":TimBanDongHanhView",
+"[thiếu thông tin, ngày về trước ngày đi] baoLoi(truongSai)"
+],
+[
+"E2",
+":TimBanDongHanhController",
+":TimBanDongHanhView",
+"[bình luận trống] baoLoi(\"Cần nhập nội dung\")"
+]
+],
+[
+[
+"7",
+":Khách du lịch tự túc (người đăng bài)",
+":TimBanDongHanhView",
+"xemBinhLuan(maNhuCau)"
+],
+[
+"7.1",
+":TimBanDongHanhView",
+":TimBanDongHanhController",
+"layBinhLuan(maNhuCau)"
+],
+[
+"7.2",
+":TimBanDongHanhController",
+":DeNghiKetNoiDongHanh",
+"layTheoNhuCau(maNhuCau)"
+],
+[
+"7.3",
+":TimBanDongHanhController",
+":KhachDuLich",
+"layThongTinChiaSe(dsNguoiBinhLuan)"
+],
+[
+"7.4",
+":TimBanDongHanhController",
+":TimBanDongHanhView",
+"hienThiBinhLuan(dsBinhLuan)"
+]
+]
+],
+"UC08": [
+[
+[
+"1",
+":Khách du lịch tự túc",
+":NhanTinView",
+"moTroChuyen(doiTuong)"
+],
+[
+"1.1",
+":NhanTinView",
+":NhanTinController",
+"moCuocTroChuyen(nguoiGui, doiTuong)"
+],
+[
+"1.2",
+":NhanTinController",
+":CoSoDichVu",
+"[nhắn với cơ sở] layNhaCungCap(maCoSo)"
+],
+[
+"1.3",
+":NhanTinController",
+":CuocTroChuyen*",
+"timHoacTao(nguoiGui, doiTuong)"
+],
+[
+"1.4",
+":NhanTinController",
+":TinNhan*",
+"layTinGanDay(maCuoc)"
+],
+[
+"1.5",
+":NhanTinController",
+":NhanTinView",
+"hienThiCuocTroChuyen(dsTin)"
+],
+[
+"3",
+":Khách du lịch tự túc",
+":NhanTinView",
+"guiTin(noiDung)"
+],
+[
+"3.1",
+":NhanTinView",
+":NhanTinController",
+"guiTin(maCuoc, noiDung)"
+],
+[
+"3.2",
+":NhanTinController",
+":CuocTroChuyen*",
+"kiemTraBiChan(maCuoc)"
+],
+[
+"3.3",
+":NhanTinController",
+":TinNhan*",
+"taoTin(maCuoc, nguoiGui, noiDung)"
+],
+[
+"3.4",
+":NhanTinController",
+":CuocTroChuyen*",
+"capNhatTinCuoi(maCuoc)"
+],
+[
+"3.5",
+":NhanTinController",
+":ThongBao*",
+"taoThongBao(nguoiNhan, \"Tin nhắn mới\")"
+],
+[
+"3.6",
+":NhanTinController",
+":NhanTinView",
+"hienThiTin(tin)"
+],
+[
+"A3",
+":Khách du lịch tự túc",
+":NhanTinView",
+"[người nhận là khách, cuộc trò chuyện hai người] chan(maCuoc)"
+],
+[
+"A3.1",
+":NhanTinView",
+":NhanTinController",
+"chan(maCuoc, nguoiChan)"
+],
+[
+"A3.2",
+":NhanTinController",
+":CuocTroChuyen*",
+"kiemTraLaNhom(maCuoc)"
+],
+[
+"A3.3",
+":NhanTinController",
+":CuocTroChuyen*",
+"ganNguoiChan(maCuoc, nguoiChan)"
+],
+[
+"A3.4",
+":NhanTinController",
+":NhanTinView",
+"thongBaoDaChan()"
+],
+[
+"E1",
+":NhanTinController",
+":NhanTinView",
+"[đang bị chặn] thongBaoKhongGuiDuoc()"
+],
+[
+"E2",
+":NhanTinController",
+":NhanTinView",
+"[nội dung trống] baoLoi(\"Cần nhập nội dung\")"
+],
+[
+"E3",
+":NhanTinController",
+":NhanTinView",
+"[cuộc trò chuyện nhóm] baoLoi(\"Không chặn được trong nhóm\")"
+]
+],
+[
+[
+"5",
+":Nhà cung cấp dịch vụ",
+":NhanTinView",
+"moCuocTroChuyen(maCuoc)"
+],
+[
+"5.1",
+":NhanTinView",
+":NhanTinController",
+"docTin(maCuoc, nguoiDoc)"
+],
+[
+"5.2",
+":NhanTinController",
+":TinNhan*",
+"layTinGanDay(maCuoc)"
+],
+[
+"5.3",
+":NhanTinController",
+":CuocTroChuyen*",
+"danhDauDaXem(maCuoc, nguoiDoc)"
+],
+[
+"5.4",
+":NhanTinController",
+":NhanTinView",
+"hienThiCuocTroChuyen(dsTin)"
+],
+[
+"7",
+":Nhà cung cấp dịch vụ",
+":NhanTinView",
+"traLoi(noiDung)"
+],
+[
+"7.1",
+":NhanTinView",
+":NhanTinController",
+"guiTin(maCuoc, noiDung)"
+],
+[
+"7.2",
+":NhanTinController",
+":TinNhan*",
+"taoTin(maCuoc, nguoiGui, noiDung)"
+],
+[
+"7.3",
+":NhanTinController",
+":ThongBao*",
+"taoThongBao(nguoiNhan, \"Tin nhắn mới\")"
+],
+[
+"7.4",
+":NhanTinController",
+":NhanTinView",
+"hienThiTin(tin)"
+]
+]
+],
+"UC09": [
+[
+[
+"1",
+":Khách du lịch tự túc (người gửi lời mời)",
+":KetBanView",
+"guiLoiMoiKetBan(maKhach)"
+],
+[
+"1.1",
+":KetBanView",
+":KetBanController",
+"guiLoiMoi(nguoiGui, nguoiNhan)"
+],
+[
+"1.2",
+":KetBanController",
+":KetBan*",
+"kiemTraQuanHe(nguoiGui, nguoiNhan)"
+],
+[
+"1.3",
+":KetBanController",
+":KetBan*",
+"taoLoiMoi(nguoiGui, nguoiNhan)"
+],
+[
+"1.4",
+":KetBanController",
+":ThongBao*",
+"taoThongBao(nguoiNhan, \"Lời mời kết bạn\")"
+],
+[
+"1.5",
+":KetBanController",
+":KetBanView",
+"thongBaoDaGui()"
+],
+[
+"E1",
+":KetBanController",
+":KetBanView",
+"[đã là bạn hoặc đã có lời mời] thongBaoDaCo()"
+]
+],
+[
+[
+"4",
+":Khách du lịch tự túc (người nhận lời mời)",
+":KetBanView",
+"xemLoiMoi()"
+],
+[
+"4.1",
+":KetBanView",
+":KetBanController",
+"layLoiMoiDen(nguoiNhan)"
+],
+[
+"4.2",
+":KetBanController",
+":KetBan*",
+"layChoChapNhan(nguoiNhan)"
+],
+[
+"4.3",
+":KetBanController",
+":KhachDuLich",
+"layThongTinChiaSe(dsNguoiGui)"
+],
+[
+"4.4",
+":KetBanController",
+":KetBanView",
+"hienThiLoiMoi(dsLoiMoi)"
+],
+[
+"6",
+":Khách du lịch tự túc (người nhận lời mời)",
+":KetBanView",
+"chapNhan(maLoiMoi)"
+],
+[
+"6.1",
+":KetBanView",
+":KetBanController",
+"phanHoi(maLoiMoi, true)"
+],
+[
+"6.2",
+":KetBanController",
+":KetBan*",
+"capNhatTrangThai(\"Là bạn bè\")"
+],
+[
+"6.3",
+":KetBanController",
+":ThongBao*",
+"taoThongBao(nguoiGui, \"Đã chấp nhận kết bạn\")"
+],
+[
+"6.4",
+":KetBanController",
+":KetBanView",
+"capNhatDanhSachBan()"
+],
+[
+"A1",
+":Khách du lịch tự túc (người nhận lời mời)",
+":KetBanView",
+"[từ chối] tuChoi(maLoiMoi)"
+],
+[
+"A1.1",
+":KetBanView",
+":KetBanController",
+"phanHoi(maLoiMoi, false)"
+],
+[
+"A1.2",
+":KetBanController",
+":KetBan*",
+"capNhatTrangThai(\"Đã từ chối\")"
+],
+[
+"A1.3",
+":KetBanController",
+":KetBanView",
+"capNhatDanhSachLoiMoi()"
+]
+]
+],
+"UC10": [
+[
+[
+"1",
+":Khách du lịch tự túc",
+":HoSoCaNhanView",
+"moHoSo()"
+],
+[
+"1.1",
+":HoSoCaNhanView",
+":HoSoCaNhanController",
+"layHoSo(maTaiKhoan)"
+],
+[
+"1.2",
+":HoSoCaNhanController",
+":TaiKhoan",
+"layThongTinDangNhap(maTaiKhoan)"
+],
+[
+"1.3",
+":HoSoCaNhanController",
+":KhachDuLich",
+"layHoSo(maTaiKhoan)"
+],
+[
+"1.4",
+":HoSoCaNhanController",
+":HoSoCaNhanView",
+"hienThiHoSo(taiKhoan, hoSo)"
+],
+[
+"3",
+":Khách du lịch tự túc",
+":HoSoCaNhanView",
+"suaThongTin(tenHienThi, gioiThieu, noiSinhSong, soThich, soDienThoai, phamViChiaSe)"
+],
+[
+"4",
+":Khách du lịch tự túc",
+":HoSoCaNhanView",
+"luu()"
+],
+[
+"4.1",
+":HoSoCaNhanView",
+":HoSoCaNhanController",
+"capNhatHoSo(hoSo)"
+],
+[
+"4.2",
+":HoSoCaNhanController",
+"(tự gọi)",
+"kiemTraHopLe(hoSo)"
+],
+[
+"4.3",
+":HoSoCaNhanController",
+":KhachDuLich",
+"capNhat(hoSo)"
+],
+[
+"4.4",
+":HoSoCaNhanController",
+":TaiKhoan",
+"[đổi số điện thoại] capNhatSoDienThoai(soDienThoai)"
+],
+[
+"4.5",
+":HoSoCaNhanController",
+":HoSoCaNhanView",
+"thongBaoDaLuu()"
+],
+[
+"A1",
+":Khách du lịch tự túc",
+":HoSoCaNhanView",
+"[đổi ảnh] doiAnh(loaiAnh, tep)"
+],
+[
+"A1.1",
+":HoSoCaNhanView",
+":HoSoCaNhanController",
+"taiAnh(loaiAnh, tep)"
+],
+[
+"A1.2",
+":HoSoCaNhanController",
+"(tự gọi)",
+"kiemTraTep(tep)"
+],
+[
+"A1.3",
+":HoSoCaNhanController",
+":KhachDuLich",
+"capNhatAnh(loaiAnh, duongDan)"
+],
+[
+"A1.4",
+":HoSoCaNhanController",
+":HoSoCaNhanView",
+"hienThiAnhMoi(duongDan)"
+],
+[
+"E1",
+":HoSoCaNhanController",
+":HoSoCaNhanView",
+"[dữ liệu không hợp lệ] baoLoi(truongSai)"
+],
+[
+"E2",
+":HoSoCaNhanController",
+":HoSoCaNhanView",
+"[tệp ảnh không hợp lệ] baoLoi(\"Tệp ảnh không hợp lệ\")"
+]
+]
+],
+"UC11": [
+[
+[
+"1",
+":Khách du lịch tự túc",
+":BaoCaoViPhamView",
+"chonBaoCao(loaiNoiDung, maNoiDung)"
+],
+[
+"1.1",
+":BaoCaoViPhamView",
+":BaoCaoViPhamController",
+"moBaoCao(loai, ma)"
+],
+[
+"1.2",
+":BaoCaoViPhamController",
+":BaoCaoViPhamView",
+"hienThiLyDo(dsLyDo)"
+],
+[
+"3",
+":Khách du lịch tự túc",
+":BaoCaoViPhamView",
+"guiBaoCao(lyDo, ghiChu)"
+],
+[
+"3.1",
+":BaoCaoViPhamView",
+":BaoCaoViPhamController",
+"guiBaoCao(loai, ma, lyDo, ghiChu)"
+],
+[
+"3.2",
+":BaoCaoViPhamController",
+":NhuCauDongHanh",
+"[bài tìm bạn] kiemTraConHienThi(ma)"
+],
+[
+"3.3",
+":BaoCaoViPhamController",
+":DeNghiKetNoiDongHanh",
+"[bình luận] kiemTraConHienThi(ma)"
+],
+[
+"3.4",
+":BaoCaoViPhamController",
+":TinNhan*",
+"[tin nhắn] kiemTraThuocCuoc(ma, maKhach)"
+],
+[
+"3.5",
+":BaoCaoViPhamController",
+":BaoCaoViPham*",
+"kiemTraTrung(maKhach, loai, ma)"
+],
+[
+"3.6",
+":BaoCaoViPhamController",
+":BaoCaoViPham*",
+"taoBaoCao(maKhach, loai, ma, lyDo, ghiChu)"
+],
+[
+"3.7",
+":BaoCaoViPhamController",
+":BaoCaoViPhamView",
+"thongBaoDaGui()"
+],
+[
+"E1",
+":BaoCaoViPhamController",
+":BaoCaoViPhamView",
+"[nội dung không còn hoặc của chính khách] baoLoi(\"Không báo cáo được\")"
+],
+[
+"E2",
+":BaoCaoViPhamController",
+":BaoCaoViPhamView",
+"[đã báo cáo, đang chờ xử lý] thongBaoDaBaoCao()"
+]
+],
+[
+[
+"5",
+":Quản trị viên",
+":XuLyBaoCaoView",
+"moHangDoiBaoCao()"
+],
+[
+"5.1",
+":XuLyBaoCaoView",
+":BaoCaoViPhamController",
+"layHangDoi(\"Chờ xử lý\")"
+],
+[
+"5.2",
+":BaoCaoViPhamController",
+":BaoCaoViPham*",
+"layTheoTrangThai(\"Chờ xử lý\")"
+],
+[
+"5.3",
+":BaoCaoViPhamController",
+":XuLyBaoCaoView",
+"hienThiHangDoi(dsBaoCao, noiDung)"
+],
+[
+"7",
+":Quản trị viên",
+":XuLyBaoCaoView",
+"xuLy(maBaoCao, viPham, ghiChu)"
+],
+[
+"7.1",
+":XuLyBaoCaoView",
+":BaoCaoViPhamController",
+"xuLyBaoCao(maBaoCao, viPham, ghiChu)"
+],
+[
+"7.2",
+":BaoCaoViPhamController",
+":NhuCauDongHanh",
+"[vi phạm, bài tìm bạn] anNoiDung(ma)"
+],
+[
+"7.3",
+":BaoCaoViPhamController",
+":DeNghiKetNoiDongHanh",
+"[vi phạm, bình luận] anNoiDung(ma)"
+],
+[
+"7.4",
+":BaoCaoViPhamController",
+":TinNhan*",
+"[vi phạm, tin nhắn] anNoiDung(ma)"
+],
+[
+"7.5",
+":BaoCaoViPhamController",
+":BaoCaoViPham*",
+"capNhatKetQua(ketQua, ghiChu)"
+],
+[
+"7.6",
+":BaoCaoViPhamController",
+":ThongBao*",
+"taoThongBao(nguoiBaoCao, ketQua)"
+],
+[
+"7.7",
+":BaoCaoViPhamController",
+":XuLyBaoCaoView",
+"capNhatHangDoi()"
+],
+[
+"A1",
+":Quản trị viên",
+":XuLyBaoCaoView",
+"[vi phạm nghiêm trọng] khoaTaiKhoan(maTaiKhoan, lyDo)"
+],
+[
+"A1.1",
+":XuLyBaoCaoView",
+":BaoCaoViPhamController",
+"khoaTaiKhoan(maTaiKhoan, lyDo)"
+],
+[
+"A1.2",
+":BaoCaoViPhamController",
+"(tự gọi)",
+"kiemTraLyDo(lyDo)"
+],
+[
+"A1.3",
+":BaoCaoViPhamController",
+":TaiKhoan",
+"capNhatTrangThai(\"Đã ngừng\", lyDo)"
+],
+[
+"A1.4",
+":BaoCaoViPhamController",
+":XuLyBaoCaoView",
+"thongBaoDaKhoa()"
+],
+[
+"A2",
+":Quản trị viên",
+":XuLyBaoCaoView",
+"[không vi phạm] dongBaoCao(maBaoCao)"
+],
+[
+"A2.1",
+":XuLyBaoCaoView",
+":BaoCaoViPhamController",
+"dongBaoCao(maBaoCao)"
+],
+[
+"A2.2",
+":BaoCaoViPhamController",
+":BaoCaoViPham*",
+"capNhatTrangThai(\"Đã đóng\")"
+],
+[
+"A2.3",
+":BaoCaoViPhamController",
+":XuLyBaoCaoView",
+"capNhatHangDoi()"
+],
+[
+"E3",
+":BaoCaoViPhamController",
+":XuLyBaoCaoView",
+"[thiếu lý do khóa] baoLoi(\"Cần nhập lý do\")"
+]
+]
+],
+"UC12": [
+[
+[
+"1",
+":Khách du lịch tự túc",
+":ChuyenDiHomNayView",
+"khoiHanh(maKeHoach)"
+],
+[
+"1.1",
+":ChuyenDiHomNayView",
+":ChuyenDiHomNayController",
+"khoiHanh(maKeHoach)"
+],
+[
+"1.2",
+":ChuyenDiHomNayController",
+":KeHoachChuyenDi",
+"kiemTraChuChuyenVaNgay(maKeHoach, homNay)"
+],
+[
+"1.3",
+":ChuyenDiHomNayController",
+":TienDoChuyenDi*",
+"ghiKhoiHanh(maKeHoach, thoiDiem)"
+],
+[
+"1.4",
+":ChuyenDiHomNayController",
+":HoatDongLichTrinh",
+"layTheoNgay(maKeHoach, homNay)"
+],
+[
+"1.5",
+":ChuyenDiHomNayController",
+":ChuyenDiHomNayView",
+"hienThiLichTrinhHomNay(dsHoatDong, tienDo)"
+],
+[
+"4",
+":Khách du lịch tự túc",
+":ChuyenDiHomNayView",
+"danhDau(maHoatDong, ketQua)"
+],
+[
+"4.1",
+":ChuyenDiHomNayView",
+":ChuyenDiHomNayController",
+"danhDau(maHoatDong, ketQua)"
+],
+[
+"4.2",
+":ChuyenDiHomNayController",
+"(tự gọi)",
+"kiemTraNgayHoatDong(maHoatDong)"
+],
+[
+"4.3",
+":ChuyenDiHomNayController",
+":HoatDongLichTrinh",
+"capNhatTrangThai(ketQua)"
+],
+[
+"4.4",
+":ChuyenDiHomNayController",
+":ChuyenDiHomNayView",
+"capNhatTienDo(tienDo)"
+],
+[
+"6",
+":Khách du lịch tự túc",
+":ChuyenDiHomNayView",
+"ghiKhoanChiThucTe(noiDung, loaiChi, soTien, ngayChi)"
+],
+[
+"6.1",
+":ChuyenDiHomNayView",
+":ChuyenDiHomNayController",
+"ghiKhoanChi(maKeHoach, khoanChi)"
+],
+[
+"6.2",
+":ChuyenDiHomNayController",
+"(tự gọi)",
+"kiemTraNgayChi(ngayChi)"
+],
+[
+"6.3",
+":ChuyenDiHomNayController",
+":KhoanChiChuyenDi",
+"taoKhoanChi(maKeHoach, khoanChi)"
+],
+[
+"6.4",
+":ChuyenDiHomNayController",
+":ChuyenDiHomNayView",
+"capNhatTongChi(tongChi)"
+],
+[
+"8",
+":Khách du lịch tự túc",
+":ChuyenDiHomNayView",
+"ketThucChuyenDi(maKeHoach)"
+],
+[
+"8.1",
+":ChuyenDiHomNayView",
+":ChuyenDiHomNayController",
+"ketThuc(maKeHoach)"
+],
+[
+"8.2",
+":ChuyenDiHomNayController",
+":TienDoChuyenDi*",
+"ghiKetThuc(maKeHoach, thoiDiem)"
+],
+[
+"8.3",
+":ChuyenDiHomNayController",
+":ChuyenDiHomNayView",
+"thongBaoDaKetThuc()"
+],
+[
+"A1",
+":Khách du lịch tự túc",
+":ChuyenDiHomNayView",
+"[xem ngày khác] xemNgay(ngay)"
+],
+[
+"A1.1",
+":ChuyenDiHomNayView",
+":ChuyenDiHomNayController",
+"layLichTrinhNgay(maKeHoach, ngay)"
+],
+[
+"A1.2",
+":ChuyenDiHomNayController",
+":HoatDongLichTrinh",
+"layTheoNgay(maKeHoach, ngay)"
+],
+[
+"A1.3",
+":ChuyenDiHomNayController",
+":ChuyenDiHomNayView",
+"hienThiLichTrinh(dsHoatDong)"
+],
+[
+"A2",
+":Khách du lịch tự túc",
+":ChuyenDiHomNayView",
+"[hoàn tác] hoanTac(maHoatDong)"
+],
+[
+"A2.1",
+":ChuyenDiHomNayView",
+":ChuyenDiHomNayController",
+"danhDau(maHoatDong, \"Hoàn tác\")"
+],
+[
+"A2.2",
+":ChuyenDiHomNayController",
+":HoatDongLichTrinh",
+"capNhatTrangThai(\"Chưa thực hiện\")"
+],
+[
+"A2.3",
+":ChuyenDiHomNayController",
+":ChuyenDiHomNayView",
+"capNhatTienDo(tienDo)"
+],
+[
+"E1",
+":ChuyenDiHomNayController",
+":ChuyenDiHomNayView",
+"[chưa tới hoặc đã qua thời gian chuyến đi] baoLoi(\"Chưa khởi hành được\")"
+],
+[
+"E2",
+":ChuyenDiHomNayController",
+":ChuyenDiHomNayView",
+"[hoạt động của ngày sau hôm nay] baoLoi(\"Chỉ đánh dấu hoạt động hôm nay hoặc đã qua\")"
+],
+[
+"E3",
+":ChuyenDiHomNayController",
+":ChuyenDiHomNayView",
+"[ngày chi sau hôm nay] baoLoi(\"Ngày chi không được sau hôm nay\")"
+]
+]
+],
+"UC13": [
+[
+[
+"1",
+":Khách du lịch tự túc",
+":TinhHuongView",
+"chonGhiNhanTinhHuong(maKeHoach)"
+],
+[
+"1.1",
+":TinhHuongView",
+":TinhHuongController",
+"moGhiNhan(maKeHoach)"
+],
+[
+"1.2",
+":TinhHuongController",
+":ThanhVienChuyenDi",
+"kiemTraThuocChuyenDi(maKeHoach, maKhach)"
+],
+[
+"1.3",
+":TinhHuongController",
+":HoatDongLichTrinh",
+"layTheoKeHoach(maKeHoach)"
+],
+[
+"1.4",
+":TinhHuongController",
+":TinhHuongView",
+"hienThiBieuMau(dsLoaiTinhHuong, dsHoatDong)"
+],
+[
+"3",
+":Khách du lịch tự túc",
+":TinhHuongView",
+"nhapTinhHuong(loai, moTa, viTri, rangBuoc, dsHoatDongAnhHuong)"
+],
+[
+"3.1",
+":TinhHuongView",
+":TinhHuongController",
+"ghiNhan(maKeHoach, tinhHuong)"
+],
+[
+"3.2",
+":TinhHuongController",
+":HoatDongLichTrinh",
+"kiemTraThuocKeHoach(dsHoatDong, maKeHoach)"
+],
+[
+"3.3",
+":TinhHuongController",
+":TinhHuongPhatSinh",
+"taoTinhHuong(maKeHoach, tinhHuong, dsHoatDong)"
+],
+[
+"3.4",
+":TinhHuongController",
+":TinhHuongView",
+"hienThiTinhHuong(tinhHuong)"
+],
+[
+"5",
+":Khách du lịch tự túc",
+":TinhHuongView",
+"timPhuongAn(maTinhHuong)"
+],
+[
+"5.1",
+":TinhHuongView",
+":TinhHuongController",
+"goiYPhuongAn(maTinhHuong)"
+],
+[
+"5.2",
+":TinhHuongController",
+":DiaDiemDuLich",
+"timGanViTri(viTri, loaiCanTim)"
+],
+[
+"5.3",
+":TinhHuongController",
+":HoatDongLichTrinh",
+"layAnhHuong(maTinhHuong)"
+],
+[
+"5.4",
+":TinhHuongController",
+":YeuCauDatDichVu",
+"layDaDatLienQuan(maKeHoach)"
+],
+[
+"5.5",
+":TinhHuongController",
+":TinhHuongView",
+"hienThiPhuongAn(dsNoiThayThe, dsHoatDong, dsDichVuDaDat)"
+],
+[
+"7",
+":Khách du lịch tự túc",
+":TinhHuongView",
+"chonPhuongAn(noiDung)"
+],
+[
+"7.1",
+":TinhHuongView",
+":TinhHuongController",
+"luuPhuongAn(maTinhHuong, noiDung)"
+],
+[
+"7.2",
+":TinhHuongController",
+":PhuongAnXuLy*",
+"boHienHanh(maTinhHuong)"
+],
+[
+"7.3",
+":TinhHuongController",
+":PhuongAnXuLy*",
+"taoPhuongAn(maTinhHuong, noiDung, laHienHanh)"
+],
+[
+"7.4",
+":TinhHuongController",
+":TinhHuongView",
+"hienThiPhuongAn(phuongAn)"
+],
+[
+"9",
+":Khách du lịch tự túc",
+":TinhHuongView",
+"ghiKetQua(ketQua)"
+],
+[
+"10",
+":Khách du lịch tự túc",
+":TinhHuongView",
+"dieuChinhHoatDong(dsThayDoi)"
+],
+[
+"10.1",
+":TinhHuongView",
+":TinhHuongController",
+"capNhatKetQua(maTinhHuong, ketQua, dsThayDoi)"
+],
+[
+"10.2",
+":TinhHuongController",
+":TinhHuongPhatSinh",
+"capNhatKetQua(ketQua)"
+],
+[
+"10.3",
+":TinhHuongController",
+":HoatDongLichTrinh",
+"capNhat(dsThayDoi)"
+],
+[
+"10.4",
+":TinhHuongController",
+":KeHoachChuyenDi",
+"capNhatTrangThai(\"Nháp\")"
+],
+[
+"10.5",
+":TinhHuongController",
+":TinhHuongView",
+"hienThiKetQua(tinhHuong, lichTrinh)"
+],
+[
+"A1",
+":Khách du lịch tự túc",
+":TinhHuongView",
+"[khẩn cấp] troGiupKhanCap(viTri)"
+],
+[
+"A1.1",
+":TinhHuongView",
+":TinhHuongController",
+"timTroGiupGan(viTri)"
+],
+[
+"A1.2",
+":TinhHuongController",
+":DiaDiemDuLich",
+"timNoiGiupGan(viTri, dsLoai)"
+],
+[
+"A1.3",
+":TinhHuongController",
+":TinhHuongView",
+"hienThiSoKhanCapVaNoiGiup(dsSo, dsNoi)"
+],
+[
+"A3",
+":Khách du lịch tự túc",
+":TinhHuongView",
+"[đổi phương án] doiPhuongAn(noiDung)"
+],
+[
+"A3.1",
+":TinhHuongView",
+":TinhHuongController",
+"luuPhuongAn(maTinhHuong, noiDung)"
+],
+[
+"A3.2",
+":TinhHuongController",
+":PhuongAnXuLy*",
+"boHienHanh(maTinhHuong)"
+],
+[
+"A3.3",
+":TinhHuongController",
+":PhuongAnXuLy*",
+"taoPhuongAn(maTinhHuong, noiDung, laHienHanh)"
+],
+[
+"A3.4",
+":TinhHuongController",
+":TinhHuongView",
+"hienThiPhuongAn(phuongAn)"
+],
+[
+"E1",
+":TinhHuongController",
+":TinhHuongView",
+"[khách không thuộc chuyến đi] baoLoi(\"Không có quyền\")"
+],
+[
+"E2",
+":TinhHuongController",
+":TinhHuongView",
+"[hoạt động không thuộc kế hoạch] baoLoi(truongSai)"
+]
+]
+],
+"UC14": [
+[
+[
+"1",
+":Nhà cung cấp dịch vụ",
+":QuanLyCoSoView",
+"chonThemCoSo()"
+],
+[
+"1.1",
+":QuanLyCoSoView",
+":QuanLyCoSoController",
+"moThemCoSo()"
+],
+[
+"1.2",
+":QuanLyCoSoController",
+":NhaCungCapDichVu",
+"kiemTraQuyenHoatDong(maNCC)"
+],
+[
+"1.3",
+":QuanLyCoSoController",
+":QuanLyCoSoView",
+"hienThiBieuMau(dsLoaiHinh)"
+],
+[
+"3",
+":Nhà cung cấp dịch vụ",
+":QuanLyCoSoView",
+"nhapCoSo(ten, loaiHinh, diaChi, viTri, gioMoCua, anh, lienHe, bangChung)"
+],
+[
+"4",
+":Nhà cung cấp dịch vụ",
+":QuanLyCoSoView",
+"guiDuyet()"
+],
+[
+"4.1",
+":QuanLyCoSoView",
+":QuanLyCoSoController",
+"guiCoSo(coSo)"
+],
+[
+"4.2",
+":QuanLyCoSoController",
+"(tự gọi)",
+"kiemTraBatBuoc(coSo)"
+],
+[
+"4.3",
+":QuanLyCoSoController",
+":CoSoDichVu",
+"taoCoSo(maNCC, coSo, \"Chờ duyệt\")"
+],
+[
+"4.4",
+":QuanLyCoSoController",
+":BanCapNhat*",
+"taoBan(maCoSo, noiDung, bangChung)"
+],
+[
+"4.5",
+":QuanLyCoSoController",
+":QuanLyCoSoView",
+"thongBaoDaGui(coSo)"
+],
+[
+"7",
+":Nhà cung cấp dịch vụ",
+":QuanLyCoSoView",
+"xemKetQuaDuyet(maCoSo)"
+],
+[
+"7.1",
+":QuanLyCoSoView",
+":QuanLyCoSoController",
+"layKetQua(maCoSo)"
+],
+[
+"7.2",
+":QuanLyCoSoController",
+":BanCapNhat*",
+"layKetQua(maCoSo)"
+],
+[
+"7.3",
+":QuanLyCoSoController",
+":QuanLyCoSoView",
+"hienThiKetQua(ketQua, lyDo)"
+],
+[
+"8",
+":Nhà cung cấp dịch vụ",
+":QuanLyCoSoView",
+"dangTin(maCoSo, loai, noiDung, anh)"
+],
+[
+"8.1",
+":QuanLyCoSoView",
+":QuanLyCoSoController",
+"dangTin(maCoSo, baiDang)"
+],
+[
+"8.2",
+":QuanLyCoSoController",
+":BaiDangCoSo*",
+"taoBaiDang(maCoSo, baiDang)"
+],
+[
+"8.3",
+":QuanLyCoSoController",
+":QuanLyCoSoView",
+"hienThiTin(baiDang)"
+],
+[
+"A1",
+":Nhà cung cấp dịch vụ",
+":QuanLyCoSoView",
+"[nhận địa điểm có sẵn] chonDiaDiemCoSan(maDiaDiem)"
+],
+[
+"A1.1",
+":QuanLyCoSoView",
+":QuanLyCoSoController",
+"nhanDiaDiem(maDiaDiem)"
+],
+[
+"A1.2",
+":QuanLyCoSoController",
+":DiaDiemDuLich",
+"layThongTin(maDiaDiem)"
+],
+[
+"A1.3",
+":QuanLyCoSoController",
+":QuanLyCoSoView",
+"dienThongTin(ten, diaChi, viTri)"
+],
+[
+"A2",
+":Nhà cung cấp dịch vụ",
+":QuanLyCoSoView",
+"[sửa và gửi lại] guiLai(maCoSo, noiDungSua)"
+],
+[
+"A2.1",
+":QuanLyCoSoView",
+":QuanLyCoSoController",
+"guiLai(maCoSo, noiDungSua)"
+],
+[
+"A2.2",
+":QuanLyCoSoController",
+":BanCapNhat*",
+"taoBan(maCoSo, noiDungSua)"
+],
+[
+"A2.3",
+":QuanLyCoSoController",
+":QuanLyCoSoView",
+"thongBaoDaGui(coSo)"
+],
+[
+"A3",
+":Nhà cung cấp dịch vụ",
+":QuanLyCoSoView",
+"[cập nhật vận hành] capNhatVanHanh(maCoSo, gioMoCua, lienHe, tamNgung)"
+],
+[
+"A3.1",
+":QuanLyCoSoView",
+":QuanLyCoSoController",
+"capNhatVanHanh(maCoSo, thongTin)"
+],
+[
+"A3.2",
+":QuanLyCoSoController",
+":CoSoDichVu",
+"capNhatVanHanh(maCoSo, thongTin)"
+],
+[
+"A3.3",
+":QuanLyCoSoController",
+":QuanLyCoSoView",
+"thongBaoDaCapNhat()"
+],
+[
+"A4",
+":Nhà cung cấp dịch vụ",
+":QuanLyCoSoView",
+"[đổi nội dung chính] doiNoiDungChinh(maCoSo, noiDungMoi)"
+],
+[
+"A4.1",
+":QuanLyCoSoView",
+":QuanLyCoSoController",
+"doiNoiDungChinh(maCoSo, noiDungMoi)"
+],
+[
+"A4.2",
+":QuanLyCoSoController",
+":BanCapNhat*",
+"taoBan(maCoSo, noiDungMoi)"
+],
+[
+"A4.3",
+":QuanLyCoSoController",
+":QuanLyCoSoView",
+"thongBaoChoDuyet()"
+],
+[
+"E1",
+":QuanLyCoSoController",
+":QuanLyCoSoView",
+"[thông tin thiếu hoặc sai] baoLoi(truongSai)"
+],
+[
+"E2",
+":QuanLyCoSoController",
+":QuanLyCoSoView",
+"[bị đình chỉ hoặc thu hồi quyền hoạt động] baoLoi(\"Không có quyền hoạt động\")"
+]
+]
+],
+"UC15": [
+[
+[
+"1",
+":Nhà cung cấp dịch vụ",
+":QuanLyDichVuView",
+"chonThemDichVu()"
+],
+[
+"1.1",
+":QuanLyDichVuView",
+":QuanLyDichVuController",
+"moThemDichVu()"
+],
+[
+"1.2",
+":QuanLyDichVuController",
+":NhaCungCapDichVu",
+"kiemTraDangHoatDong(maNCC)"
+],
+[
+"1.3",
+":QuanLyDichVuController",
+":CoSoDichVu",
+"layTheoNhaCungCap(maNCC)"
+],
+[
+"1.4",
+":QuanLyDichVuController",
+":QuanLyDichVuView",
+"hienThiBieuMau(dsLoaiDichVu, dsCoSo)"
+],
+[
+"3",
+":Nhà cung cấp dịch vụ",
+":QuanLyDichVuView",
+"nhapDichVu(ten, loai, moTa, gia, donVi, thoiGian, dieuKien, chinhSachHuy, dsCoSo)"
+],
+[
+"4",
+":Nhà cung cấp dịch vụ",
+":QuanLyDichVuView",
+"guiDuyet()"
+],
+[
+"4.1",
+":QuanLyDichVuView",
+":QuanLyDichVuController",
+"guiDichVu(dichVu)"
+],
+[
+"4.2",
+":QuanLyDichVuController",
+"(tự gọi)",
+"kiemTraBatBuoc(dichVu)"
+],
+[
+"4.3",
+":QuanLyDichVuController",
+":DichVuDuLich",
+"taoDichVu(maNCC, dsCoSo, \"Chờ duyệt\")"
+],
+[
+"4.4",
+":QuanLyDichVuController",
+":BanCapNhat*",
+"taoBan(maDichVu, noiDung)"
+],
+[
+"4.5",
+":QuanLyDichVuController",
+":QuanLyDichVuView",
+"thongBaoDaGui(dichVu)"
+],
+[
+"7",
+":Nhà cung cấp dịch vụ",
+":QuanLyDichVuView",
+"xemKetQuaDuyet(maDichVu)"
+],
+[
+"7.1",
+":QuanLyDichVuView",
+":QuanLyDichVuController",
+"layKetQua(maDichVu)"
+],
+[
+"7.2",
+":QuanLyDichVuController",
+":BanCapNhat*",
+"layKetQua(maDichVu)"
+],
+[
+"7.3",
+":QuanLyDichVuController",
+":QuanLyDichVuView",
+"hienThiKetQua(ketQua, lyDo)"
+],
+[
+"A1",
+":Nhà cung cấp dịch vụ",
+":QuanLyDichVuView",
+"[sửa và gửi lại] guiLai(maDichVu, noiDungSua)"
+],
+[
+"A1.1",
+":QuanLyDichVuView",
+":QuanLyDichVuController",
+"guiLai(maDichVu, noiDungSua)"
+],
+[
+"A1.2",
+":QuanLyDichVuController",
+":BanCapNhat*",
+"taoBan(maDichVu, noiDungSua)"
+],
+[
+"A1.3",
+":QuanLyDichVuController",
+":QuanLyDichVuView",
+"thongBaoDaGui(dichVu)"
+],
+[
+"A2",
+":Nhà cung cấp dịch vụ",
+":QuanLyDichVuView",
+"[cập nhật vận hành] capNhatVanHanh(maDichVu, gia, thoiGian, dieuKien, chinhSachHuy, tamNgung)"
+],
+[
+"A2.1",
+":QuanLyDichVuView",
+":QuanLyDichVuController",
+"capNhatVanHanh(maDichVu, thongTin)"
+],
+[
+"A2.2",
+":QuanLyDichVuController",
+":DichVuDuLich",
+"capNhatVanHanh(maDichVu, thongTin)"
+],
+[
+"A2.3",
+":QuanLyDichVuController",
+":QuanLyDichVuView",
+"thongBaoDaCapNhat()"
+],
+[
+"A3",
+":Nhà cung cấp dịch vụ",
+":QuanLyDichVuView",
+"[đổi nội dung chính] doiNoiDungChinh(maDichVu, noiDungMoi)"
+],
+[
+"A3.1",
+":QuanLyDichVuView",
+":QuanLyDichVuController",
+"doiNoiDungChinh(maDichVu, noiDungMoi)"
+],
+[
+"A3.2",
+":QuanLyDichVuController",
+":BanCapNhat*",
+"taoBan(maDichVu, noiDungMoi)"
+],
+[
+"A3.3",
+":QuanLyDichVuController",
+":QuanLyDichVuView",
+"thongBaoChoDuyet()"
+],
+[
+"E1",
+":QuanLyDichVuController",
+":QuanLyDichVuView",
+"[nhà cung cấp không hoạt động] baoLoi(\"Nhà cung cấp chưa được hoạt động\")"
+],
+[
+"E2",
+":QuanLyDichVuController",
+":QuanLyDichVuView",
+"[thông tin thiếu hoặc sai] baoLoi(truongSai)"
+]
+]
+],
+"UC16": [
+[
+[
+"1",
+":Quản trị viên",
+":XetDuyetView",
+"moDanhSachChoDuyet()"
+],
+[
+"1.1",
+":XetDuyetView",
+":XetDuyetController",
+"layChoDuyet()"
+],
+[
+"1.2",
+":XetDuyetController",
+":BanCapNhat*",
+"layChoDuyet()"
+],
+[
+"1.3",
+":XetDuyetController",
+":XetDuyetView",
+"hienThiDanhSach(dsNoiDung)"
+],
+[
+"3",
+":Quản trị viên",
+":XetDuyetView",
+"chonNoiDung(maBan)"
+],
+[
+"3.1",
+":XetDuyetView",
+":XetDuyetController",
+"xemChiTiet(maBan)"
+],
+[
+"3.2",
+":XetDuyetController",
+":BanCapNhat*",
+"layChiTiet(maBan)"
+],
+[
+"3.3",
+":XetDuyetController",
+":CoSoDichVu",
+"[cơ sở] layBanDangCongBo(maCoSo)"
+],
+[
+"3.4",
+":XetDuyetController",
+":DichVuDuLich",
+"[dịch vụ] layBanDangCongBo(maDichVu)"
+],
+[
+"3.5",
+":XetDuyetController",
+":XetDuyetView",
+"hienThiSoSanh(banMoi, banCu, bangChung)"
+],
+[
+"5",
+":Quản trị viên",
+":XetDuyetView",
+"duyet(maBan)"
+],
+[
+"5.1",
+":XetDuyetView",
+":XetDuyetController",
+"duyet(maBan)"
+],
+[
+"5.2",
+":XetDuyetController",
+":BanCapNhat*",
+"capNhatKetQua(\"Đã duyệt\")"
+],
+[
+"5.3",
+":XetDuyetController",
+":CoSoDichVu",
+"[cơ sở] apDungBan(maCoSo, noiDung)"
+],
+[
+"5.4",
+":XetDuyetController",
+":DichVuDuLich",
+"[dịch vụ] apDungBan(maDichVu, noiDung)"
+],
+[
+"5.5",
+":XetDuyetController",
+":ThongBao*",
+"taoThongBao(maNCC, \"Nội dung đã được duyệt\")"
+],
+[
+"5.6",
+":XetDuyetController",
+":XetDuyetView",
+"capNhatDanhSach()"
+],
+[
+"A1",
+":Quản trị viên",
+":XetDuyetView",
+"[yêu cầu sửa hoặc từ chối] tuChoi(maBan, ketQua, lyDo)"
+],
+[
+"A1.1",
+":XetDuyetView",
+":XetDuyetController",
+"tuChoi(maBan, ketQua, lyDo)"
+],
+[
+"A1.2",
+":XetDuyetController",
+"(tự gọi)",
+"kiemTraLyDo(lyDo)"
+],
+[
+"A1.3",
+":XetDuyetController",
+":BanCapNhat*",
+"capNhatKetQua(ketQua, lyDo)"
+],
+[
+"A1.4",
+":XetDuyetController",
+":ThongBao*",
+"taoThongBao(maNCC, lyDo)"
+],
+[
+"A1.5",
+":XetDuyetController",
+":XetDuyetView",
+"capNhatDanhSach()"
+],
+[
+"A2",
+":XetDuyetController",
+":NhaCungCapDichVu",
+"[cơ sở đầu tiên, nhà cung cấp chờ xác minh] capNhatTrangThaiXacMinh(\"Đã xác minh\")"
+],
+[
+"E1",
+":XetDuyetController",
+":XetDuyetView",
+"[thiếu lý do] baoLoi(\"Cần nhập lý do\")"
+]
+]
+],
+"UC17": [
+[
+[
+"1",
+":Khách du lịch tự túc",
+":YeuCauDichVuView",
+"chonDatDichVu(maDichVu)"
+],
+[
+"1.1",
+":YeuCauDichVuView",
+":YeuCauDichVuController",
+"moDat(maDichVu)"
+],
+[
+"1.2",
+":YeuCauDichVuController",
+":DichVuDuLich",
+"kiemTraDangTiepNhan(maDichVu)"
+],
+[
+"1.3",
+":YeuCauDichVuController",
+":CoSoDichVu",
+"layCoSoPhucVu(maDichVu)"
+],
+[
+"1.4",
+":YeuCauDichVuController",
+":YeuCauDichVuView",
+"hienThiBieuMau(dsCoSo)"
+],
+[
+"3",
+":Khách du lịch tự túc",
+":YeuCauDichVuView",
+"nhapYeuCau(maCoSo, ngayBD, ngayKT, gioDen, gioDi, soNguoi, soLuong, ghiChu)"
+],
+[
+"3.1",
+":YeuCauDichVuView",
+":YeuCauDichVuController",
+"tinhChiPhi(yeuCau)"
+],
+[
+"3.2",
+":YeuCauDichVuController",
+":DichVuDuLich",
+"layGiaThamKhao(maDichVu)"
+],
+[
+"3.3",
+":YeuCauDichVuController",
+":YeuCauDichVuView",
+"hienThiChiPhiTamTinh(chiPhi)"
+],
+[
+"5",
+":Khách du lịch tự túc",
+":YeuCauDichVuView",
+"guiYeuCau()"
+],
+[
+"5.1",
+":YeuCauDichVuView",
+":YeuCauDichVuController",
+"guiYeuCau(yeuCau, maLuotGui)"
+],
+[
+"5.2",
+":YeuCauDichVuController",
+"(tự gọi)",
+"kiemTraHopLe(yeuCau)"
+],
+[
+"5.3",
+":YeuCauDichVuController",
+":YeuCauDatDichVu",
+"taoYeuCau(maKhach, yeuCau, \"Chờ phản hồi\")"
+],
+[
+"5.4",
+":YeuCauDichVuController",
+":ThongBao*",
+"taoThongBao(maNCC, \"Có yêu cầu mới\")"
+],
+[
+"5.5",
+":YeuCauDichVuController",
+":YeuCauDichVuView",
+"hienThiYeuCau(yeuCau)"
+],
+[
+"8",
+":Khách du lịch tự túc",
+":YeuCauDichVuView",
+"ganVaoKeHoach(maYeuCau, maKeHoach)"
+],
+[
+"8.1",
+":YeuCauDichVuView",
+":YeuCauDichVuController",
+"ganKeHoach(maYeuCau, maKeHoach)"
+],
+[
+"8.2",
+":YeuCauDichVuController",
+":KeHoachChuyenDi",
+"kiemTraCuaKhach(maKeHoach, maKhach)"
+],
+[
+"8.3",
+":YeuCauDichVuController",
+":YeuCauDatDichVu",
+"ganKeHoach(maYeuCau, maKeHoach)"
+],
+[
+"8.4",
+":YeuCauDichVuController",
+":HoatDongLichTrinh",
+"taoHoatDong(maKeHoach, dichVu)"
+],
+[
+"8.5",
+":YeuCauDichVuController",
+":YeuCauDichVuView",
+"thongBaoDaGan()"
+],
+[
+"A2",
+":Khách du lịch tự túc",
+":YeuCauDichVuView",
+"[đang chờ, sửa hoặc rút] suaHoacRut(maYeuCau, thayDoi)"
+],
+[
+"A2.1",
+":YeuCauDichVuView",
+":YeuCauDichVuController",
+"capNhatYeuCau(maYeuCau, thayDoi)"
+],
+[
+"A2.2",
+":YeuCauDichVuController",
+":YeuCauDatDichVu",
+"kiemTraChoPhanHoi(maYeuCau)"
+],
+[
+"A2.3",
+":YeuCauDichVuController",
+":YeuCauDatDichVu",
+"capNhat(thayDoi)"
+],
+[
+"A2.4",
+":YeuCauDichVuController",
+":ThongBao*",
+"taoThongBao(maNCC, \"Yêu cầu đã thay đổi\")"
+],
+[
+"A2.5",
+":YeuCauDichVuController",
+":YeuCauDichVuView",
+"hienThiYeuCau(yeuCau)"
+],
+[
+"A3",
+":Khách du lịch tự túc",
+":YeuCauDichVuView",
+"[có đề xuất khác] phanHoiDeXuat(maYeuCau, dongY, phienBan)"
+],
+[
+"A3.1",
+":YeuCauDichVuView",
+":YeuCauDichVuController",
+"phanHoiDeXuat(maYeuCau, dongY, phienBan)"
+],
+[
+"A3.2",
+":YeuCauDichVuController",
+":YeuCauDatDichVu",
+"kiemTraPhienBan(maYeuCau, phienBan)"
+],
+[
+"A3.3",
+":YeuCauDichVuController",
+":YeuCauDatDichVu",
+"apDungDeXuat(dongY)"
+],
+[
+"A3.4",
+":YeuCauDichVuController",
+":ThongBao*",
+"taoThongBao(maNCC, ketQua)"
+],
+[
+"A3.5",
+":YeuCauDichVuController",
+":YeuCauDichVuView",
+"hienThiYeuCau(yeuCau)"
+],
+[
+"A5",
+":Khách du lịch tự túc",
+":YeuCauDichVuView",
+"[sửa yêu cầu đã xác nhận] guiDeNghiDieuChinh(maYeuCau, dieuKienMoi)"
+],
+[
+"A5.1",
+":YeuCauDichVuView",
+":YeuCauDichVuController",
+"deNghiDieuChinh(maYeuCau, dieuKienMoi)"
+],
+[
+"A5.2",
+":YeuCauDichVuController",
+":YeuCauDatDichVu",
+"kiemTraTruocNgaySuDung(maYeuCau)"
+],
+[
+"A5.3",
+":YeuCauDichVuController",
+":DeNghiDieuChinhDichVu",
+"taoDeNghi(maYeuCau, dieuKienMoi)"
+],
+[
+"A5.4",
+":YeuCauDichVuController",
+":YeuCauDatDichVu",
+"capNhatTrangThai(\"Chờ phản hồi\")"
+],
+[
+"A5.5",
+":YeuCauDichVuController",
+":ThongBao*",
+"taoThongBao(maNCC, \"Có đề nghị điều chỉnh\")"
+],
+[
+"A5.6",
+":YeuCauDichVuController",
+":YeuCauDichVuView",
+"hienThiYeuCau(yeuCau)"
+],
+[
+"A6",
+":Khách du lịch tự túc",
+":YeuCauDichVuView",
+"[hủy] huyYeuCau(maYeuCau, lyDo)"
+],
+[
+"A6.1",
+":YeuCauDichVuView",
+":YeuCauDichVuController",
+"huy(maYeuCau, lyDo)"
+],
+[
+"A6.2",
+":YeuCauDichVuController",
+":YeuCauDatDichVu",
+"kiemTraTruocNgaySuDung(maYeuCau)"
+],
+[
+"A6.3",
+":YeuCauDichVuController",
+":YeuCauDatDichVu",
+"capNhatTrangThai(\"Đã hủy\", lyDo)"
+],
+[
+"A6.4",
+":YeuCauDichVuController",
+":ThongBao*",
+"taoThongBao(maNCC, \"Yêu cầu đã bị hủy\")"
+],
+[
+"A6.5",
+":YeuCauDichVuController",
+":YeuCauDichVuView",
+"hienThiYeuCau(yeuCau)"
+],
+[
+"E1",
+":YeuCauDichVuController",
+":YeuCauDichVuView",
+"[dịch vụ không còn công bố, cơ sở không nhận yêu cầu] thongBaoKhongDatDuoc()"
+],
+[
+"E2",
+":YeuCauDichVuController",
+":YeuCauDichVuView",
+"[thông tin không hợp lệ, thời gian đã qua] baoLoi(truongSai)"
+],
+[
+"E3",
+":YeuCauDichVuController",
+":YeuCauDichVuView",
+"[đề xuất đã thay đổi] thongBaoDeXuatDaThayDoi(deXuatMoi)"
+],
+[
+"E4",
+":YeuCauDichVuController",
+":YeuCauDichVuView",
+"[đã tới ngày sử dụng] baoLoi(\"Không sửa, hủy được nữa\")"
+],
+[
+"E5",
+":YeuCauDichVuController",
+":YeuCauDichVuView",
+"[kế hoạch không phải của khách] baoLoi(\"Không có quyền\")"
+]
+]
+],
+"UC18": [
+[
+[
+"1",
+":Nhà cung cấp dịch vụ",
+":XuLyYeuCauView",
+"moDanhSachYeuCau(trangThai)"
+],
+[
+"1.1",
+":XuLyYeuCauView",
+":XuLyYeuCauController",
+"layYeuCau(maNCC, trangThai)"
+],
+[
+"1.2",
+":XuLyYeuCauController",
+":CoSoDichVu",
+"layTheoNhaCungCap(maNCC)"
+],
+[
+"1.3",
+":XuLyYeuCauController",
+":YeuCauDatDichVu",
+"layTheoCoSo(dsCoSo, trangThai)"
+],
+[
+"1.4",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"hienThiDanhSach(dsYeuCau)"
+],
+[
+"2",
+":Nhà cung cấp dịch vụ",
+":XuLyYeuCauView",
+"chonYeuCau(maYeuCau)"
+],
+[
+"2.1",
+":XuLyYeuCauView",
+":XuLyYeuCauController",
+"xemYeuCau(maYeuCau)"
+],
+[
+"2.2",
+":XuLyYeuCauController",
+":YeuCauDatDichVu",
+"layChiTiet(maYeuCau)"
+],
+[
+"2.3",
+":XuLyYeuCauController",
+":DichVuDuLich",
+"layThongTin(maDichVu)"
+],
+[
+"2.4",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"hienThiChiTiet(yeuCau, chiPhiTamTinh)"
+],
+[
+"4",
+":Nhà cung cấp dịch vụ",
+":XuLyYeuCauView",
+"xacNhan(maYeuCau, phienBan)"
+],
+[
+"4.1",
+":XuLyYeuCauView",
+":XuLyYeuCauController",
+"xacNhan(maYeuCau, phienBan)"
+],
+[
+"4.2",
+":XuLyYeuCauController",
+":YeuCauDatDichVu",
+"kiemTraPhienBan(maYeuCau, phienBan)"
+],
+[
+"4.3",
+":XuLyYeuCauController",
+":YeuCauDatDichVu",
+"capNhatTrangThai(\"Đã xác nhận\")"
+],
+[
+"4.4",
+":XuLyYeuCauController",
+":ThongBao*",
+"taoThongBao(maKhach, \"Yêu cầu đã được xác nhận\")"
+],
+[
+"4.5",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"capNhatYeuCau()"
+],
+[
+"6",
+":Nhà cung cấp dịch vụ",
+":XuLyYeuCauView",
+"ghiNhanDaDung(maYeuCau)"
+],
+[
+"6.1",
+":XuLyYeuCauView",
+":XuLyYeuCauController",
+"ghiNhanSuDung(maYeuCau, \"Đã dùng\")"
+],
+[
+"6.2",
+":XuLyYeuCauController",
+":YeuCauDatDichVu",
+"kiemTraDenNgaySuDung(maYeuCau)"
+],
+[
+"6.3",
+":XuLyYeuCauController",
+":KetQuaCungCapDichVu*",
+"ghiKetQua(maYeuCau, \"Đã dùng\")"
+],
+[
+"6.4",
+":XuLyYeuCauController",
+":YeuCauDatDichVu",
+"capNhatTrangThai(\"Đã sử dụng\")"
+],
+[
+"6.5",
+":XuLyYeuCauController",
+":ThongBao*",
+"taoThongBao(maKhach, \"Mời đánh giá dịch vụ\")"
+],
+[
+"6.6",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"capNhatYeuCau()"
+],
+[
+"A1",
+":Nhà cung cấp dịch vụ",
+":XuLyYeuCauView",
+"[từ chối] tuChoi(maYeuCau, lyDo)"
+],
+[
+"A1.1",
+":XuLyYeuCauView",
+":XuLyYeuCauController",
+"tuChoi(maYeuCau, lyDo)"
+],
+[
+"A1.2",
+":XuLyYeuCauController",
+"(tự gọi)",
+"kiemTraLyDo(lyDo)"
+],
+[
+"A1.3",
+":XuLyYeuCauController",
+":YeuCauDatDichVu",
+"capNhatTrangThai(\"Bị từ chối\", lyDo)"
+],
+[
+"A1.4",
+":XuLyYeuCauController",
+":ThongBao*",
+"taoThongBao(maKhach, lyDo)"
+],
+[
+"A1.5",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"capNhatYeuCau()"
+],
+[
+"A2",
+":Nhà cung cấp dịch vụ",
+":XuLyYeuCauView",
+"[đề xuất điều kiện khác] deXuat(maYeuCau, dieuKien)"
+],
+[
+"A2.1",
+":XuLyYeuCauView",
+":XuLyYeuCauController",
+"deXuat(maYeuCau, dieuKien)"
+],
+[
+"A2.2",
+":XuLyYeuCauController",
+":YeuCauDatDichVu",
+"ghiDeXuat(dieuKien, phienBanMoi)"
+],
+[
+"A2.3",
+":XuLyYeuCauController",
+":ThongBao*",
+"taoThongBao(maKhach, \"Có đề xuất điều kiện khác\")"
+],
+[
+"A2.4",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"capNhatYeuCau()"
+],
+[
+"A3",
+":Nhà cung cấp dịch vụ",
+":XuLyYeuCauView",
+"[khoản cọc] ghiNhanCoc(maYeuCau, soTien, daNhan)"
+],
+[
+"A3.1",
+":XuLyYeuCauView",
+":XuLyYeuCauController",
+"ghiNhanCoc(maYeuCau, soTien, daNhan)"
+],
+[
+"A3.2",
+":XuLyYeuCauController",
+":KhoanCoc*",
+"taoHoacCapNhat(maYeuCau, soTien, trangThai)"
+],
+[
+"A3.3",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"hienThiCoc(khoanCoc)"
+],
+[
+"A4",
+":Nhà cung cấp dịch vụ",
+":XuLyYeuCauView",
+"[khách sửa yêu cầu đã xác nhận] xuLyDeNghiDieuChinh(maDeNghi, dongY)"
+],
+[
+"A4.1",
+":XuLyYeuCauView",
+":XuLyYeuCauController",
+"xuLyDeNghi(maDeNghi, dongY)"
+],
+[
+"A4.2",
+":XuLyYeuCauController",
+":DeNghiDieuChinhDichVu",
+"capNhatTrangThai(ketQua)"
+],
+[
+"A4.3",
+":XuLyYeuCauController",
+":YeuCauDatDichVu",
+"[đồng ý] apDungThayDoi(dieuKienMoi)"
+],
+[
+"A4.4",
+":XuLyYeuCauController",
+":ThongBao*",
+"taoThongBao(maKhach, ketQua)"
+],
+[
+"A4.5",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"capNhatYeuCau()"
+],
+[
+"A5",
+":Nhà cung cấp dịch vụ",
+":XuLyYeuCauView",
+"[hủy trước ngày sử dụng] huy(maYeuCau, lyDo)"
+],
+[
+"A5.1",
+":XuLyYeuCauView",
+":XuLyYeuCauController",
+"huy(maYeuCau, lyDo)"
+],
+[
+"A5.2",
+":XuLyYeuCauController",
+":YeuCauDatDichVu",
+"kiemTraTruocNgaySuDung(maYeuCau)"
+],
+[
+"A5.3",
+":XuLyYeuCauController",
+":YeuCauDatDichVu",
+"capNhatTrangThai(\"Đã hủy\", lyDo)"
+],
+[
+"A5.4",
+":XuLyYeuCauController",
+":ThongBao*",
+"taoThongBao(maKhach, \"Yêu cầu đã bị hủy\")"
+],
+[
+"A5.5",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"capNhatYeuCau()"
+],
+[
+"A6",
+":Nhà cung cấp dịch vụ",
+":XuLyYeuCauView",
+"[khách không đến] ghiNhanKhongDen(maYeuCau)"
+],
+[
+"A6.1",
+":XuLyYeuCauView",
+":XuLyYeuCauController",
+"ghiNhanSuDung(maYeuCau, \"Không đến\")"
+],
+[
+"A6.2",
+":XuLyYeuCauController",
+":KetQuaCungCapDichVu*",
+"ghiKetQua(maYeuCau, \"Không đến\")"
+],
+[
+"A6.3",
+":XuLyYeuCauController",
+":YeuCauDatDichVu",
+"capNhatTrangThai(\"Khách không đến\")"
+],
+[
+"A6.4",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"capNhatYeuCau()"
+],
+[
+"E1",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"[thiếu lý do] baoLoi(\"Cần nhập lý do\")"
+],
+[
+"E2",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"[yêu cầu đã thay đổi] thongBaoYeuCauDaThayDoi()"
+],
+[
+"E3",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"[chưa tới ngày sử dụng] baoLoi(\"Chưa tới ngày sử dụng\")"
+],
+[
+"E4",
+":XuLyYeuCauController",
+":XuLyYeuCauView",
+"[đã tới ngày sử dụng] baoLoi(\"Không hủy được nữa\")"
+]
+]
+],
+"UC19": [
+[
+[
+"1",
+":Khách du lịch tự túc",
+":DanhGiaView",
+"moDichVuDaDung()"
+],
+[
+"1.1",
+":DanhGiaView",
+":DanhGiaController",
+"layDichVuChoDanhGia(maKhach)"
+],
+[
+"1.2",
+":DanhGiaController",
+":YeuCauDatDichVu",
+"layDaSuDungChuaDanhGia(maKhach)"
+],
+[
+"1.3",
+":DanhGiaController",
+":DanhGiaView",
+"hienThiDanhSach(dsYeuCau)"
+],
+[
+"3",
+":Khách du lịch tự túc",
+":DanhGiaView",
+"chonDanhGia(maYeuCau)"
+],
+[
+"3.1",
+":DanhGiaView",
+":DanhGiaController",
+"moDanhGia(maYeuCau)"
+],
+[
+"3.2",
+":DanhGiaController",
+":DanhGiaDichVu*",
+"kiemTraDaDanhGia(maYeuCau)"
+],
+[
+"3.3",
+":DanhGiaController",
+":DanhGiaView",
+"hienThiBieuMau()"
+],
+[
+"4",
+":Khách du lịch tự túc",
+":DanhGiaView",
+"guiDanhGia(soSao, noiDung)"
+],
+[
+"4.1",
+":DanhGiaView",
+":DanhGiaController",
+"guiDanhGia(maYeuCau, soSao, noiDung)"
+],
+[
+"4.2",
+":DanhGiaController",
+"(tự gọi)",
+"kiemTraHopLe(soSao, noiDung)"
+],
+[
+"4.3",
+":DanhGiaController",
+":DanhGiaDichVu*",
+"taoDanhGia(maYeuCau, soSao, noiDung)"
+],
+[
+"4.4",
+":DanhGiaController",
+":ThongBao*",
+"taoThongBao(maNCC, \"Có đánh giá mới\")"
+],
+[
+"4.5",
+":DanhGiaController",
+":DanhGiaView",
+"hienThiDanhGia(danhGia)"
+],
+[
+"E1",
+":DanhGiaController",
+":DanhGiaView",
+"[thiếu số sao hoặc nội dung] baoLoi(truongSai)"
+],
+[
+"E2",
+":DanhGiaController",
+":DanhGiaView",
+"[lần sử dụng đã được đánh giá] thongBaoDaDanhGia()"
+]
+],
+[
+[
+"6",
+":Nhà cung cấp dịch vụ",
+":PhanHoiDanhGiaView",
+"phanHoi(maDanhGia, noiDung)"
+],
+[
+"6.1",
+":PhanHoiDanhGiaView",
+":DanhGiaController",
+"phanHoi(maDanhGia, noiDung)"
+],
+[
+"6.2",
+":DanhGiaController",
+":DanhGiaDichVu*",
+"ghiPhanHoi(maDanhGia, noiDung)"
+],
+[
+"6.3",
+":DanhGiaController",
+":ThongBao*",
+"taoThongBao(maKhach, \"Nhà cung cấp đã phản hồi\")"
+],
+[
+"6.4",
+":DanhGiaController",
+":PhanHoiDanhGiaView",
+"hienThiPhanHoi(phanHoi)"
+]
+],
+[
+[
+"A1",
+":Quản trị viên",
+":KiemDuyetDanhGiaView",
+"[nội dung không phù hợp] anNoiDung(maDanhGia, phan, lyDo)"
+],
+[
+"A1.1",
+":KiemDuyetDanhGiaView",
+":DanhGiaController",
+"kiemDuyet(maDanhGia, phan, lyDo)"
+],
+[
+"A1.2",
+":DanhGiaController",
+"(tự gọi)",
+"kiemTraLyDo(lyDo)"
+],
+[
+"A1.3",
+":DanhGiaController",
+":DanhGiaDichVu*",
+"capNhatHienThi(phan, \"Ẩn\", lyDo)"
+],
+[
+"A1.4",
+":DanhGiaController",
+":ThongBao*",
+"taoThongBao(nguoiViet, lyDo)"
+],
+[
+"A1.5",
+":DanhGiaController",
+":KiemDuyetDanhGiaView",
+"capNhatDanhSach()"
+],
+[
+"E3",
+":DanhGiaController",
+":KiemDuyetDanhGiaView",
+"[thiếu lý do] baoLoi(\"Cần nhập lý do\")"
+]
+]
+],
+"UC20": [
+[
+[
+"1",
+":Nhà cung cấp dịch vụ",
+":HoSoXacMinhView",
+"chonNopHoSo()"
+],
+[
+"1.1",
+":HoSoXacMinhView",
+":QuanLyNhaCungCapController",
+"moNopHoSo()"
+],
+[
+"1.2",
+":QuanLyNhaCungCapController",
+":HoSoXacMinhNhaCungCap",
+"kiemTraDangCho(maNCC)"
+],
+[
+"1.3",
+":QuanLyNhaCungCapController",
+":HoSoXacMinhView",
+"hienThiBieuMau()"
+],
+[
+"3",
+":Nhà cung cấp dịch vụ",
+":HoSoXacMinhView",
+"guiHoSo(thongTinDonVi, nguoiDaiDien, noiDung, dsTep)"
+],
+[
+"3.1",
+":HoSoXacMinhView",
+":QuanLyNhaCungCapController",
+"nopHoSo(hoSo, dsTep)"
+],
+[
+"3.2",
+":QuanLyNhaCungCapController",
+"(tự gọi)",
+"kiemTraHoSo(hoSo, dsTep)"
+],
+[
+"3.3",
+":QuanLyNhaCungCapController",
+":HoSoXacMinhNhaCungCap",
+"taoHoSo(maNCC, hoSo, \"Chờ xác minh\")"
+],
+[
+"3.4",
+":QuanLyNhaCungCapController",
+":TaiLieuXacMinh",
+"luuTep(maHoSo, dsTep, lanNop)"
+],
+[
+"3.5",
+":QuanLyNhaCungCapController",
+":ThongBao*",
+"taoThongBao(quanTriVien, \"Có hồ sơ chờ xác minh\")"
+],
+[
+"3.6",
+":QuanLyNhaCungCapController",
+":HoSoXacMinhView",
+"thongBaoDaNop()"
+],
+[
+"E1",
+":QuanLyNhaCungCapController",
+":HoSoXacMinhView",
+"[thiếu thông tin hoặc giấy tờ] baoLoi(truongSai)"
+],
+[
+"E2",
+":QuanLyNhaCungCapController",
+":HoSoXacMinhView",
+"[đang có hồ sơ chờ xác minh] baoLoi(\"Đã có hồ sơ chờ xác minh\")"
+]
+],
+[
+[
+"5",
+":Quản trị viên",
+":XetHoSoXacMinhView",
+"chonHoSo(maHoSo)"
+],
+[
+"5.1",
+":XetHoSoXacMinhView",
+":QuanLyNhaCungCapController",
+"xemHoSo(maHoSo)"
+],
+[
+"5.2",
+":QuanLyNhaCungCapController",
+":HoSoXacMinhNhaCungCap",
+"layChiTiet(maHoSo)"
+],
+[
+"5.3",
+":QuanLyNhaCungCapController",
+":TaiLieuXacMinh",
+"layTheoHoSo(maHoSo)"
+],
+[
+"5.4",
+":QuanLyNhaCungCapController",
+":XetHoSoXacMinhView",
+"hienThiHoSo(hoSo, dsTaiLieu)"
+],
+[
+"7",
+":Quản trị viên",
+":XetHoSoXacMinhView",
+"xacMinh(maHoSo)"
+],
+[
+"7.1",
+":XetHoSoXacMinhView",
+":QuanLyNhaCungCapController",
+"xuLyHoSo(maHoSo, \"Xác minh\")"
+],
+[
+"7.2",
+":QuanLyNhaCungCapController",
+":QuyetDinhXacMinh",
+"taoQuyetDinh(maHoSo, \"Xác minh\")"
+],
+[
+"7.3",
+":QuanLyNhaCungCapController",
+":HoSoXacMinhNhaCungCap",
+"capNhatTrangThai(\"Đã xác minh\")"
+],
+[
+"7.4",
+":QuanLyNhaCungCapController",
+":NhaCungCapDichVu",
+"capNhatTrangThaiXacMinh(\"Đã xác minh\")"
+],
+[
+"7.5",
+":QuanLyNhaCungCapController",
+":ThongBao*",
+"taoThongBao(maNCC, \"Đã được xác minh\")"
+],
+[
+"7.6",
+":QuanLyNhaCungCapController",
+":XetHoSoXacMinhView",
+"capNhatDanhSach()"
+],
+[
+"A1",
+":Quản trị viên",
+":XetHoSoXacMinhView",
+"[hồ sơ còn thiếu] yeuCauBoSung(maHoSo, lyDo)"
+],
+[
+"A1.1",
+":XetHoSoXacMinhView",
+":QuanLyNhaCungCapController",
+"xuLyHoSo(maHoSo, \"Bổ sung\", lyDo)"
+],
+[
+"A1.2",
+":QuanLyNhaCungCapController",
+"(tự gọi)",
+"kiemTraLyDo(lyDo)"
+],
+[
+"A1.3",
+":QuanLyNhaCungCapController",
+":QuyetDinhXacMinh",
+"taoQuyetDinh(maHoSo, \"Bổ sung\", lyDo)"
+],
+[
+"A1.4",
+":QuanLyNhaCungCapController",
+":HoSoXacMinhNhaCungCap",
+"capNhatTrangThai(\"Cần bổ sung\")"
+],
+[
+"A1.5",
+":QuanLyNhaCungCapController",
+":ThongBao*",
+"taoThongBao(maNCC, lyDo)"
+],
+[
+"A1.6",
+":QuanLyNhaCungCapController",
+":XetHoSoXacMinhView",
+"capNhatDanhSach()"
+],
+[
+"A2",
+":Quản trị viên",
+":XetHoSoXacMinhView",
+"[hồ sơ không hợp lệ] tuChoi(maHoSo, lyDo)"
+],
+[
+"A2.1",
+":XetHoSoXacMinhView",
+":QuanLyNhaCungCapController",
+"xuLyHoSo(maHoSo, \"Từ chối\", lyDo)"
+],
+[
+"A2.2",
+":QuanLyNhaCungCapController",
+":QuyetDinhXacMinh",
+"taoQuyetDinh(maHoSo, \"Từ chối\", lyDo)"
+],
+[
+"A2.3",
+":QuanLyNhaCungCapController",
+":HoSoXacMinhNhaCungCap",
+"capNhatTrangThai(\"Bị từ chối\")"
+],
+[
+"A2.4",
+":QuanLyNhaCungCapController",
+":ThongBao*",
+"taoThongBao(maNCC, lyDo)"
+],
+[
+"A2.5",
+":QuanLyNhaCungCapController",
+":XetHoSoXacMinhView",
+"capNhatDanhSach()"
+],
+[
+"E3",
+":QuanLyNhaCungCapController",
+":XetHoSoXacMinhView",
+"[thiếu lý do] baoLoi(\"Cần nhập lý do\")"
+]
+],
+[
+[
+"9",
+":Quản trị viên",
+":QuyenHoatDongView",
+"chonXuLyViPham(maNCC, loai, lyDo, canCu, thoiHan)"
+],
+[
+"9.1",
+":QuyenHoatDongView",
+":QuanLyNhaCungCapController",
+"xemAnhHuong(maNCC, loai)"
+],
+[
+"9.2",
+":QuanLyNhaCungCapController",
+":CoSoDichVu",
+"demTheoNhaCungCap(maNCC)"
+],
+[
+"9.3",
+":QuanLyNhaCungCapController",
+":DichVuDuLich",
+"demDangCongBo(maNCC)"
+],
+[
+"9.4",
+":QuanLyNhaCungCapController",
+":YeuCauDatDichVu",
+"demDangMo(maNCC)"
+],
+[
+"9.5",
+":QuanLyNhaCungCapController",
+":QuyenHoatDongView",
+"hienThiAnhHuong(anhHuong)"
+],
+[
+"11",
+":Quản trị viên",
+":QuyenHoatDongView",
+"xacNhanQuyetDinh()"
+],
+[
+"11.1",
+":QuyenHoatDongView",
+":QuanLyNhaCungCapController",
+"raQuyetDinh(maNCC, loai, lyDo, canCu, thoiHan)"
+],
+[
+"11.2",
+":QuanLyNhaCungCapController",
+"(tự gọi)",
+"kiemTraLyDo(lyDo)"
+],
+[
+"11.3",
+":QuanLyNhaCungCapController",
+":QuyetDinhQuyenHoatDong*",
+"taoQuyetDinh(maNCC, loai, lyDo, canCu, thoiHan)"
+],
+[
+"11.4",
+":QuanLyNhaCungCapController",
+":NhaCungCapDichVu",
+"capNhatQuyenHoatDong(trangThaiMoi)"
+],
+[
+"11.5",
+":QuanLyNhaCungCapController",
+":DichVuDuLich",
+"ngungTiepNhan(maNCC)"
+],
+[
+"11.6",
+":QuanLyNhaCungCapController",
+":ThongBao*",
+"taoThongBao(maNCC, quyetDinh)"
+],
+[
+"11.7",
+":QuanLyNhaCungCapController",
+":QuyenHoatDongView",
+"thongBaoDaGhiNhan()"
+],
+[
+"E3",
+":QuanLyNhaCungCapController",
+":QuyenHoatDongView",
+"[thiếu lý do] baoLoi(\"Cần nhập lý do\")"
+],
+[
+"14",
+":Quản trị viên",
+":QuyenHoatDongView",
+"xemXetGiaiTrinh(maGiaiTrinh, ketQua)"
+],
+[
+"14.1",
+":QuyenHoatDongView",
+":QuanLyNhaCungCapController",
+"xemXet(maGiaiTrinh, ketQua)"
+],
+[
+"14.2",
+":QuanLyNhaCungCapController",
+":GiaiTrinhNhaCungCap*",
+"capNhatKetQua(ketQua)"
+],
+[
+"14.3",
+":QuanLyNhaCungCapController",
+":NhaCungCapDichVu",
+"[khôi phục] khoiPhucQuyenHoatDong()"
+],
+[
+"14.4",
+":QuanLyNhaCungCapController",
+":DichVuDuLich",
+"[khôi phục] moLaiTiepNhan(maNCC)"
+],
+[
+"14.5",
+":QuanLyNhaCungCapController",
+":ThongBao*",
+"taoThongBao(maNCC, ketQua)"
+],
+[
+"14.6",
+":QuanLyNhaCungCapController",
+":QuyenHoatDongView",
+"capNhatHoSo()"
+]
+],
+[
+[
+"13",
+":Nhà cung cấp dịch vụ",
+":GiaiTrinhView",
+"guiGiaiTrinh(maQuyetDinh, noiDung, dsTaiLieu)"
+],
+[
+"13.1",
+":GiaiTrinhView",
+":QuanLyNhaCungCapController",
+"guiGiaiTrinh(maQuyetDinh, noiDung, dsTaiLieu)"
+],
+[
+"13.2",
+":QuanLyNhaCungCapController",
+":QuyetDinhQuyenHoatDong*",
+"layQuyetDinh(maQuyetDinh)"
+],
+[
+"13.3",
+":QuanLyNhaCungCapController",
+":GiaiTrinhNhaCungCap*",
+"taoGiaiTrinh(maQuyetDinh, noiDung, dsTaiLieu)"
+],
+[
+"13.4",
+":QuanLyNhaCungCapController",
+":ThongBao*",
+"taoThongBao(quanTriVien, \"Có giải trình mới\")"
+],
+[
+"13.5",
+":QuanLyNhaCungCapController",
+":GiaiTrinhView",
+"thongBaoDaGui()"
+]
+]
+]
+}

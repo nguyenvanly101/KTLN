@@ -1,0 +1,117 @@
+# UC08 – Nhắn tin
+service: NhanTin
+
+== Khách du lịch | :NhanTinView | khách du lịch tự túc
+actor moTroChuyen(doiTuong)
+req moCuocTroChuyen(doiTuong)
+opt
+  [nhắn với cơ sở]
+    call CoSoDichVu.layNhaCungCap(maCoSo) read
+end
+call CuocTroChuyen.timHoacTao(nguoiGui, doiTuong) write
+call TinNhan.layTinGanDay(maCuoc) read
+ok hienThiCuocTroChuyen(dsTin)
+actor guiTin(noiDung)
+req guiTin(maCuoc, noiDung, maLuotGui)
+self kiemTraNoiDung(noiDung)
+alt
+  [nội dung trống]
+    err baoLoi("Cần nhập nội dung") | UC08-E2
+  [hợp lệ]
+    call TinNhan.timTheoLuotGui(nguoiGui, maLuotGui)
+    alt
+      [đã gửi trước đó]
+        redirect hienThiTin(tin)
+      [chưa có]
+        call TinNhan.demGuiGanDay(nguoiGui)
+        alt
+          [vượt giới hạn tần suất]
+            err baoLoi("Thao tác quá nhanh") | C07
+          [hợp lệ]
+            call CuocTroChuyen.kiemTraThanhVien(nguoiGui)
+            alt
+              [không thuộc cuộc trò chuyện]
+                err baoLoi("Không tìm thấy") | C03
+              [hợp lệ]
+                call CuocTroChuyen.kiemTraBiChan()
+                alt
+                  [đang bị chặn]
+                    err thongBaoKhongGuiDuoc() | UC08-E1
+                  [hợp lệ]
+                    call TinNhan.taoTin(maCuoc, nguoiGui, noiDung) write
+                    call CuocTroChuyen.capNhatTinCuoi() write
+                    call ThongBao.taoThongBao(nguoiNhan, "Tin nhắn mới") write
+                    redirect hienThiTin(tin)
+                end
+            end
+        end
+    end
+end
+opt
+  [chặn người nhận trong cuộc trò chuyện hai người]
+    actor chan(maCuoc)
+    req chan(maCuoc)
+    call CuocTroChuyen.kiemTraThanhVien(nguoiChan)
+    alt
+      [không thuộc cuộc trò chuyện]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call CuocTroChuyen.kiemTraLaNhom()
+        alt
+          [cuộc trò chuyện nhóm]
+            err baoLoi("Không chặn được trong nhóm") | UC08-E3
+          [hợp lệ]
+            call CuocTroChuyen.ganNguoiChan(nguoiChan) write
+            ok thongBaoDaChan()
+        end
+    end
+end
+
+== Nhà cung cấp | :NhanTinView | nhà cung cấp dịch vụ
+actor moCuocTroChuyen(maCuoc)
+req docTin(maCuoc)
+call CuocTroChuyen.kiemTraThanhVien(nguoiDoc)
+alt
+  [không thuộc cuộc trò chuyện]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call TinNhan.layTinGanDay(maCuoc) read
+    call CuocTroChuyen.danhDauDaXem(nguoiDoc) write
+    ok hienThiCuocTroChuyen(dsTin)
+end
+actor traLoi(noiDung)
+req guiTin(maCuoc, noiDung, maLuotGui)
+self kiemTraNoiDung(noiDung)
+alt
+  [nội dung trống]
+    err baoLoi("Cần nhập nội dung") | UC08-E2
+  [hợp lệ]
+    call TinNhan.timTheoLuotGui(nguoiGui, maLuotGui)
+    alt
+      [đã gửi trước đó]
+        redirect hienThiTin(tin)
+      [chưa có]
+        call TinNhan.demGuiGanDay(nguoiGui)
+        alt
+          [vượt giới hạn tần suất]
+            err baoLoi("Thao tác quá nhanh") | C07
+          [hợp lệ]
+            call CuocTroChuyen.kiemTraThanhVien(nguoiGui)
+            alt
+              [không thuộc cuộc trò chuyện]
+                err baoLoi("Không tìm thấy") | C03
+              [hợp lệ]
+                call CuocTroChuyen.kiemTraBiChan()
+                alt
+                  [đang bị chặn]
+                    err thongBaoKhongGuiDuoc() | UC08-E1
+                  [hợp lệ]
+                    call TinNhan.taoTin(maCuoc, nguoiGui, noiDung) write
+                    call CuocTroChuyen.capNhatTinCuoi() write
+                    call ThongBao.taoThongBao(nguoiNhan, "Tin nhắn mới") write
+                    redirect hienThiTin(tin)
+                end
+            end
+        end
+    end
+end

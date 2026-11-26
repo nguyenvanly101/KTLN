@@ -1,0 +1,198 @@
+# UC18 – Xử lý yêu cầu sử dụng dịch vụ
+service: XuLyYeuCau
+
+== Nhà cung cấp | :XuLyYeuCauView |
+actor moDanhSachYeuCau(trangThai)
+req layYeuCau(trangThai)
+call CoSoDichVu.layTheoNhaCungCap(maNCC) read
+call YeuCauDatDichVu.layTheoCoSo(dsCoSo, trangThai) read
+ok hienThiDanhSach(dsYeuCau)
+actor chonYeuCau(maYeuCau)
+req xemYeuCau(maYeuCau)
+call YeuCauDatDichVu.kiemTraThuocCoSo(maYeuCau, maTaiKhoan)
+alt
+  [yêu cầu không thuộc cơ sở của nhà cung cấp]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call YeuCauDatDichVu.layChiTiet(maYeuCau) read
+    call DichVuDuLich.layThongTin(maDichVu) read
+    ok hienThiChiTiet(yeuCau, chiPhiTamTinh)
+end
+actor xacNhan(maYeuCau)
+req xacNhan(maYeuCau, phienBan)
+call YeuCauDatDichVu.kiemTraThuocCoSo(maYeuCau, maTaiKhoan)
+alt
+  [yêu cầu không thuộc cơ sở của nhà cung cấp]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call YeuCauDatDichVu.capNhatTrangThai("Đã xác nhận", null, phienBan) cwrite
+    alt
+      [0 dòng được ghi: yêu cầu đã thay đổi]
+        err thongBaoYeuCauDaThayDoi() | UC18-E2
+      [hợp lệ]
+        call ThongBao.taoThongBao(maKhach, "Yêu cầu đã được xác nhận") write
+        ok capNhatYeuCau()
+    end
+end
+actor ghiNhanDaDung(maYeuCau)
+req ghiNhanSuDung(maYeuCau, "Đã dùng")
+call YeuCauDatDichVu.kiemTraThuocCoSo(maYeuCau, maTaiKhoan)
+alt
+  [yêu cầu không thuộc cơ sở của nhà cung cấp]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call YeuCauDatDichVu.kiemTraDenNgaySuDung()
+    alt
+      [chưa tới ngày sử dụng]
+        err baoLoi("Chưa tới ngày sử dụng") | UC18-E3
+      [hợp lệ]
+        call KetQuaCungCapDichVu.ghiKetQua(maYeuCau, "Đã dùng") write
+        call YeuCauDatDichVu.capNhatTrangThai("Đã sử dụng", null) cwrite
+        alt
+          [0 dòng được ghi: yêu cầu không còn ở trạng thái đã xác nhận]
+            err baoLoi("Dữ liệu đã thay đổi") | C05
+          [hợp lệ]
+            call ThongBao.taoThongBao(maKhach, "Mời đánh giá dịch vụ") write
+            ok capNhatYeuCau()
+        end
+    end
+end
+opt
+  [từ chối]
+    actor tuChoi(maYeuCau, lyDo)
+    req tuChoi(maYeuCau, lyDo)
+    self kiemTraLyDo(lyDo)
+    alt
+      [thiếu lý do]
+        err baoLoi("Cần nhập lý do") | UC18-E1
+      [hợp lệ]
+        call YeuCauDatDichVu.kiemTraThuocCoSo(maYeuCau, maTaiKhoan)
+        alt
+          [yêu cầu không thuộc cơ sở của nhà cung cấp]
+            err baoLoi("Không tìm thấy") | C03
+          [hợp lệ]
+            call YeuCauDatDichVu.capNhatTrangThai("Bị từ chối", lyDo) cwrite
+            alt
+              [0 dòng được ghi: yêu cầu không còn chờ phản hồi]
+                err baoLoi("Dữ liệu đã thay đổi") | C05
+              [hợp lệ]
+                call ThongBao.taoThongBao(maKhach, lyDo) write
+                call NhatKyAnToan.ghi("Quyết định", maTaiKhoan, doiTuong, "Thành công", lyDo) write
+                ok capNhatYeuCau()
+            end
+        end
+    end
+end
+opt
+  [đề xuất điều kiện khác]
+    actor deXuat(maYeuCau, dieuKien)
+    req deXuat(maYeuCau, dieuKien, phienBan)
+    call YeuCauDatDichVu.kiemTraThuocCoSo(maYeuCau, maTaiKhoan)
+    alt
+      [yêu cầu không thuộc cơ sở của nhà cung cấp]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call YeuCauDatDichVu.ghiDeXuat(dieuKien, phienBan) cwrite
+        alt
+          [0 dòng được ghi: yêu cầu đã thay đổi]
+            err thongBaoYeuCauDaThayDoi() | UC18-E2
+          [hợp lệ]
+            call ThongBao.taoThongBao(maKhach, "Có đề xuất điều kiện khác") write
+            ok capNhatYeuCau()
+        end
+    end
+end
+opt
+  [ghi nhận khoản cọc]
+    actor ghiNhanCoc(maYeuCau, soTien, daNhan)
+    req ghiNhanCoc(maYeuCau, soTien, daNhan)
+    call YeuCauDatDichVu.kiemTraThuocCoSo(maYeuCau, maTaiKhoan)
+    alt
+      [yêu cầu không thuộc cơ sở của nhà cung cấp]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call KhoanCoc.taoHoacCapNhat(maYeuCau, soTien, trangThai) write
+        ok hienThiCoc(khoanCoc)
+    end
+end
+opt
+  [khách đề nghị điều chỉnh yêu cầu đã xác nhận]
+    actor xuLyDeNghiDieuChinh(maDeNghi, dongY)
+    req xuLyDeNghi(maDeNghi, dongY)
+    call DeNghiDieuChinhDichVu.layDeNghi(maDeNghi) read
+    call YeuCauDatDichVu.kiemTraThuocCoSo(maYeuCau, maTaiKhoan)
+    alt
+      [yêu cầu không thuộc cơ sở của nhà cung cấp]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call DeNghiDieuChinhDichVu.capNhatTrangThai(ketQua) cwrite
+        alt
+          [0 dòng được ghi: đề nghị đã được xử lý]
+            err baoLoi("Dữ liệu đã thay đổi") | C05
+          [hợp lệ]
+            opt
+              [dongY = đúng]
+                call YeuCauDatDichVu.apDungThayDoi(dieuKienMoi) write
+            end
+            call ThongBao.taoThongBao(maKhach, ketQua) write
+            ok capNhatYeuCau()
+        end
+    end
+end
+opt
+  [hủy trước ngày sử dụng]
+    actor huy(maYeuCau, lyDo)
+    req huy(maYeuCau, lyDo)
+    self kiemTraLyDo(lyDo)
+    alt
+      [thiếu lý do]
+        err baoLoi("Cần nhập lý do") | UC18-E1
+      [hợp lệ]
+        call YeuCauDatDichVu.kiemTraThuocCoSo(maYeuCau, maTaiKhoan)
+        alt
+          [yêu cầu không thuộc cơ sở của nhà cung cấp]
+            err baoLoi("Không tìm thấy") | C03
+          [hợp lệ]
+            call YeuCauDatDichVu.kiemTraTruocNgaySuDung()
+            alt
+              [đã tới ngày sử dụng]
+                err baoLoi("Không hủy được nữa") | UC18-E4
+              [hợp lệ]
+                call YeuCauDatDichVu.capNhatTrangThai("Đã hủy", lyDo) cwrite
+                alt
+                  [0 dòng được ghi: yêu cầu đã thay đổi]
+                    err baoLoi("Dữ liệu đã thay đổi") | C05
+                  [hợp lệ]
+                    call ThongBao.taoThongBao(maKhach, "Yêu cầu đã bị hủy") write
+                    call NhatKyAnToan.ghi("Quyết định", maTaiKhoan, doiTuong, "Thành công", lyDo) write
+                    ok capNhatYeuCau()
+                end
+            end
+        end
+    end
+end
+opt
+  [khách không đến]
+    actor ghiNhanKhongDen(maYeuCau)
+    req ghiNhanSuDung(maYeuCau, "Không đến")
+    call YeuCauDatDichVu.kiemTraThuocCoSo(maYeuCau, maTaiKhoan)
+    alt
+      [yêu cầu không thuộc cơ sở của nhà cung cấp]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call YeuCauDatDichVu.kiemTraDenNgaySuDung()
+        alt
+          [chưa tới ngày sử dụng]
+            err baoLoi("Chưa tới ngày sử dụng") | UC18-E3
+          [hợp lệ]
+            call KetQuaCungCapDichVu.ghiKetQua(maYeuCau, "Không đến") write
+            call YeuCauDatDichVu.capNhatTrangThai("Khách không đến", null) cwrite
+            alt
+              [0 dòng được ghi: yêu cầu không còn ở trạng thái đã xác nhận]
+                err baoLoi("Dữ liệu đã thay đổi") | C05
+              [hợp lệ]
+                ok capNhatYeuCau()
+            end
+        end
+    end
+end
