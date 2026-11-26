@@ -1,0 +1,50 @@
+# UC10 – Quản lý hồ sơ cá nhân
+service: HoSoCaNhan
+
+== Khách du lịch | :HoSoCaNhanView |
+actor moHoSo()
+req layHoSo()
+call TaiKhoan.layThongTinDangNhap(maTaiKhoan) read
+call KhachDuLich.layHoSo(maTaiKhoan) read
+ok hienThiHoSo(taiKhoan, hoSo)
+actor suaThongTin(tenHienThi, gioiThieu, noiSinhSong, soThich, soDienThoai, phamViChiaSe)
+actor luu()
+req capNhatHoSo(hoSo)
+self kiemTraHopLe(hoSo)
+alt
+  [dữ liệu không hợp lệ]
+    err baoLoi(truongSai) | UC10-E1
+  [hợp lệ]
+    call HoSoNguoiDung.kiemTraChuHoSo(maHoSo, maTaiKhoan)
+    alt
+      [hồ sơ không thuộc người dùng]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call KhachDuLich.capNhat(hoSo) write
+        opt
+          [đổi số điện thoại]
+            call TaiKhoan.capNhatSoDienThoai(soDienThoai) write
+        end
+        ok thongBaoDaLuu()
+    end
+end
+opt
+  [đổi ảnh]
+    actor doiAnh(loaiAnh, tep)
+    req taiAnh(loaiAnh, tep)
+    self kiemTraTep(tep)
+    alt
+      [tệp ảnh không hợp lệ]
+        err baoLoi("Tệp ảnh không hợp lệ") | UC10-E2
+      [hợp lệ]
+        call HoSoNguoiDung.kiemTraChuHoSo(maHoSo, maTaiKhoan)
+        alt
+          [hồ sơ không thuộc người dùng]
+            err baoLoi("Không tìm thấy") | C03
+          [hợp lệ]
+            self ghiTepVaoKhoTep(dsTep, maHoa)
+            call KhachDuLich.capNhatAnh(loaiAnh, duongDan) write
+            ok hienThiAnhMoi(duongDan)
+        end
+    end
+end

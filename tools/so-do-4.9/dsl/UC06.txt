@@ -1,0 +1,157 @@
+# UC06 – Quản lý thành viên chuyến đi
+service: ThanhVienChuyenDi
+
+== Khách du lịch | :ThanhVienChuyenDiView | khách du lịch tự túc (chủ chuyến đi)
+actor chonMoiNguoiDiCung(maKeHoach)
+req moMoi(maKeHoach)
+call KeHoachChuyenDi.kiemTraChuChuyen(maKhach)
+alt
+  [kế hoạch không thuộc khách]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call KetBan.layDanhSachBan(maKhach) read
+    call CuocTroChuyen.layNguoiDaTroChuyen(maKhach) read
+    ok hienThiNguoiCoTheMoi(dsNguoi)
+end
+actor moi(maKhachDuocMoi)
+req moiThanhVien(maKeHoach, maKhachDuocMoi)
+call KeHoachChuyenDi.kiemTraChuChuyen(maKhach)
+alt
+  [kế hoạch không thuộc khách]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call KeHoachChuyenDi.kiemTraChuaKetThuc()
+    alt
+      [kế hoạch đã kết thúc]
+        err thongBaoKhongMoiDuoc() | UC06-E1
+      [hợp lệ]
+        call ThanhVienChuyenDi.kiemTraDaMoi(maKeHoach, maKhachDuocMoi)
+        alt
+          [khách đã có trong chuyến đi]
+            err thongBaoKhongMoiDuoc() | UC06-E1
+          [hợp lệ]
+            call ThanhVienChuyenDi.taoLoiMoi(maKeHoach, maKhachDuocMoi, nguoiMoi) write
+            call ThongBao.taoThongBao(maKhachDuocMoi, "Lời mời tham gia chuyến đi") write
+            ok thongBaoDaGuiLoiMoi()
+        end
+    end
+end
+opt
+  [gỡ thành viên]
+    actor goThanhVien(maKhach)
+    req goThanhVien(maKeHoach, maKhach)
+    call KeHoachChuyenDi.kiemTraChuChuyen(maKhach)
+    alt
+      [kế hoạch không thuộc khách]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call KeHoachChuyenDi.kiemTraChuaKetThuc()
+        alt
+          [kế hoạch đã kết thúc]
+            err baoLoi("Kế hoạch đã kết thúc") | UC06-E1
+          [hợp lệ]
+            call ThanhVienChuyenDi.xoa(maKeHoach, maKhach) write
+            call CuocTroChuyen.boKhoiNhomChuyenDi(maKeHoach, maKhach) write
+            ok capNhatDanhSachThanhVien()
+        end
+    end
+end
+
+== Khách du lịch | :ThanhVienChuyenDiView | khách du lịch tự túc (thành viên được mời)
+actor chapNhanLoiMoi(maKeHoach)
+req phanHoiLoiMoi(maKeHoach, true)
+call KeHoachChuyenDi.kiemTraChuaKetThuc()
+alt
+  [kế hoạch đã kết thúc]
+    err baoLoi("Kế hoạch đã kết thúc") | UC06-E1
+  [hợp lệ]
+    call ThanhVienChuyenDi.capNhatTrangThai("Đã tham gia") cwrite
+    alt
+      [0 dòng được ghi: không có lời mời đang chờ]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call CuocTroChuyen.themVaoNhomChuyenDi(maKeHoach, maKhach) write
+        call ThongBao.taoThongBao(chuChuyen, "Đã nhận lời") write
+        ok hienThiChuyenDi(keHoach)
+    end
+end
+actor moKeHoachChung(maKeHoach)
+req layKeHoach(maKeHoach)
+call ThanhVienChuyenDi.kiemTraLaThanhVien(maKeHoach, maKhach)
+alt
+  [không phải thành viên]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call KeHoachChuyenDi.layKeHoach(maKeHoach) read
+    ok hienThiKeHoach(keHoach)
+end
+actor ghiKhoanChi(noiDung, soTien, ngayChi, nguoiTra, dsNguoiChia)
+req ghiKhoanChiChung(maKeHoach, khoanChi, maLuotGui)
+call KhoanChiChung.timTheoLuotGui(nguoiGui, maLuotGui)
+alt
+  [đã gửi trước đó]
+    redirect hienThiChiTieu(tongChi, conNo)
+  [chưa có]
+    call ThanhVienChuyenDi.kiemTraLaThanhVien(maKeHoach, maKhach)
+    alt
+      [không phải thành viên]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call KeHoachChuyenDi.kiemTraChuaKetThuc()
+        alt
+          [kế hoạch đã kết thúc]
+            err baoLoi("Kế hoạch đã kết thúc") | UC06-E1
+          [hợp lệ]
+            call ThanhVienChuyenDi.kiemTraLaThanhVien(maKeHoach, nguoiTra)
+            alt
+              [người trả không phải thành viên]
+                err baoLoi(truongSai) | UC06-E2
+              [hợp lệ]
+                loop
+                  [mỗi người trong dsNguoiChia]
+                    call ThanhVienChuyenDi.kiemTraLaThanhVien(maKeHoach, nguoiChia)
+                    alt
+                      [người cùng chia không phải thành viên]
+                        err baoLoi(truongSai) | UC06-E2
+                    end
+                end
+                call KhoanChiChung.taoKhoanChi(maKeHoach, nguoiTra, noiDung, soTien, ngayChi) write
+                call PhanChiaKhoanChi.taoPhanChia(maKhoanChi, dsNguoiChia, soTienMoiNguoi) write
+                redirect hienThiChiTieu(tongChi, conNo)
+            end
+        end
+    end
+end
+opt
+  [từ chối lời mời]
+    actor tuChoiLoiMoi(maKeHoach)
+    req phanHoiLoiMoi(maKeHoach, false)
+    call ThanhVienChuyenDi.xoaLoiMoi(maKeHoach, maKhach) cwrite
+    alt
+      [0 dòng được ghi: không có lời mời đang chờ]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        ok capNhatDanhSachLoiMoi()
+    end
+end
+opt
+  [rời chuyến đi]
+    actor roiChuyenDi(maKeHoach)
+    req roiChuyenDi(maKeHoach)
+    call ThanhVienChuyenDi.kiemTraLaThanhVien(maKeHoach, maKhach)
+    alt
+      [không phải thành viên]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call KeHoachChuyenDi.kiemTraChuaKetThuc()
+        alt
+          [kế hoạch đã kết thúc]
+            err baoLoi("Kế hoạch đã kết thúc") | UC06-E1
+          [hợp lệ]
+            call ThanhVienChuyenDi.xoa(maKeHoach, maKhach) write
+            call CuocTroChuyen.boKhoiNhomChuyenDi(maKeHoach, maKhach) write
+            call ThongBao.taoThongBao(chuChuyen, "Thành viên đã rời chuyến đi") write
+            ok hienThiDanhSachChuyenDi()
+        end
+    end
+end

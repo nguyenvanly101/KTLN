@@ -1,0 +1,77 @@
+# UC12 – Theo dõi chuyến đi trong ngày
+service: ChuyenDiHomNay
+
+== Khách du lịch | :ChuyenDiHomNayView |
+actor khoiHanh(maKeHoach)
+req khoiHanh(maKeHoach)
+call KeHoachChuyenDi.kiemTraChuChuyen(maKhach)
+alt
+  [kế hoạch không thuộc khách]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call KeHoachChuyenDi.kiemTraTrongKhoangNgay(homNay)
+    alt
+      [hôm nay ngoài thời gian chuyến đi]
+        err baoLoi("Chưa khởi hành được") | UC12-E1
+      [hợp lệ]
+        call TienDoChuyenDi.ghiKhoiHanh(maKeHoach, thoiDiem) write
+        call HoatDongLichTrinh.layTheoNgay(maKeHoach, homNay) read
+        ok hienThiLichTrinhHomNay(dsHoatDong, tienDo)
+    end
+end
+actor danhDau(maHoatDong, ketQua)
+req danhDau(maHoatDong, ketQua)
+self kiemTraNgayHoatDong(maHoatDong)
+alt
+  [hoạt động thuộc ngày sau hôm nay]
+    err baoLoi("Chỉ đánh dấu hoạt động đến hôm nay") | UC12-E2
+  [hợp lệ]
+    call HoatDongLichTrinh.capNhatTrangThai(ketQua) write
+    ok capNhatTienDo(tienDo)
+end
+actor ghiKhoanChiThucTe(noiDung, loaiChi, soTien, ngayChi)
+req ghiKhoanChi(maKeHoach, khoanChi, maLuotGui)
+self kiemTraNgayChi(ngayChi)
+alt
+  [ngày chi sau hôm nay]
+    err baoLoi("Ngày chi không được sau hôm nay") | UC12-E3
+  [hợp lệ]
+    call KhoanChiChuyenDi.timTheoLuotGui(nguoiGui, maLuotGui)
+    alt
+      [đã gửi trước đó]
+        redirect capNhatTongChi(tongChi)
+      [chưa có]
+        call KhoanChiChuyenDi.taoKhoanChi(maKeHoach, khoanChi) write
+        redirect capNhatTongChi(tongChi)
+    end
+end
+actor ketThucChuyenDi(maKeHoach)
+req ketThuc(maKeHoach)
+call KeHoachChuyenDi.kiemTraChuChuyen(maKhach)
+alt
+  [kế hoạch không thuộc khách]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call TienDoChuyenDi.ghiKetThuc(maKeHoach, thoiDiem) write
+    ok thongBaoDaKetThuc()
+end
+opt
+  [xem ngày khác]
+    actor xemNgay(ngay)
+    req layLichTrinhNgay(maKeHoach, ngay)
+    call HoatDongLichTrinh.layTheoNgay(maKeHoach, ngay) read
+    ok hienThiLichTrinh(dsHoatDong)
+end
+opt
+  [hoàn tác đánh dấu]
+    actor hoanTac(maHoatDong)
+    req danhDau(maHoatDong, "Chưa thực hiện")
+    self kiemTraNgayHoatDong(maHoatDong)
+    alt
+      [hoạt động thuộc ngày sau hôm nay]
+        err baoLoi("Chỉ đánh dấu hoạt động đến hôm nay") | UC12-E2
+      [hợp lệ]
+        call HoatDongLichTrinh.capNhatTrangThai("Chưa thực hiện") write
+        ok capNhatTienDo(tienDo)
+    end
+end

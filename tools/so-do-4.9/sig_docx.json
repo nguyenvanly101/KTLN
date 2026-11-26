@@ -1,0 +1,842 @@
+{
+"DiaDiemDuLich.layDanhSachDiemDen": [
+"",
+"DiaDiemDuLich[0..*]"
+],
+"TraCuuThongTinService.layLoaiThongTin": [
+"",
+"LoaiThongTin[1..*]"
+],
+"TraCuuThongTinService.kiemTraTieuChi": [
+"tieuChi",
+"void"
+],
+"DiaDiemDuLich.timTheoTieuChi": [
+"tieuChi: TieuChiTraCuu",
+"DiaDiemDuLich"
+],
+"CoSoDichVu.timDaCongBo": [
+"tieuChi: TieuChiTraCuu",
+"CoSoDichVu[0..*]"
+],
+"DichVuDuLich.timDaCongBo": [
+"tieuChi: TieuChiTraCuu",
+"DichVuDuLich[0..*]"
+],
+"NhaCungCapDichVu.locDangHoatDong": [
+"dsMaNCC: Ma[0..*]",
+"NhaCungCapDichVu[0..*]"
+],
+"DiaDiemDuLich.layChiTiet": [
+"ma: Ma",
+"DiaDiemDuLich"
+],
+"DanhGiaDichVu.layDanhGiaHienThi": [
+"ma: Ma",
+"DanhGiaDichVu[0..*]"
+],
+"CauHoi.layTheoMuc": [
+"ma: Ma",
+"CauHoi[0..*]"
+],
+"BaiKinhNghiem.layTheoMuc": [
+"ma: Ma",
+"BaiKinhNghiem[0..*]"
+],
+"CoSoDichVu.layChiTiet": [
+"ma: Ma",
+"CoSoDichVu"
+],
+"DichVuDuLich.layChiTiet": [
+"ma: Ma",
+"DichVuDuLich"
+],
+"DiaDiemDuLich.timGanViTri": [
+"viTri: ToaDo, loaiCanTim: String",
+"DiaDiemDuLich[0..*]"
+],
+"CoSoDichVu.timGanViTri": [
+"viTri: ToaDo",
+"CoSoDichVu[0..*]"
+],
+"LuaChonDaLuu.kiemTraDaLuu": [
+"maKhach: Ma, loai: LoaiMucDaLuu, ma: Ma",
+"Boolean"
+],
+"LuaChonDaLuu.taoLuaChon": [
+"maKhach: Ma, loai: LoaiMucDaLuu, ma: Ma, tenMuc: String",
+"LuaChonDaLuu"
+],
+"LuaChonDaLuu.layTheoKhach": [
+"maKhach: Ma",
+"LuaChonDaLuu[0..*]"
+],
+"DiaDiemDuLich.layTomTat": [
+"dsMaDiaDiem: Ma[0..*]",
+"DiaDiemDuLich[0..*]"
+],
+"DichVuDuLich.layTomTat": [
+"dsMaDichVu: Ma[0..*]",
+"DichVuDuLich[0..*]"
+],
+"DiaDiemDuLich.layThongTinSoSanh": [
+"dsMaDiaDiem: Ma[0..*]",
+"DiaDiemDuLich[0..*]"
+],
+"DichVuDuLich.layThongTinSoSanh": [
+"dsMaDichVu: Ma[0..*]",
+"DichVuDuLich[0..*]"
+],
+"TuyenDuong.taoTuyen": [
+"maKhach: Ma, ten: String, dsDiem: Ma[0..*], phuongTien: String",
+"TuyenDuong"
+],
+"LuaChonDaLuu.xoa": [
+"",
+"void"
+],
+"HoiDapService.kiemTraNoiDung": [
+"noiDung",
+"void"
+],
+"CauHoi.taoCauHoi": [
+"maKhach: Ma, maMuc: Ma, noiDung: String",
+"CauHoi"
+],
+"TraLoi.layTheoCauHoi": [
+"maCauHoi: Ma",
+"TraLoi[0..*]"
+],
+"BaiKinhNghiem.taoBai": [
+"maKhach: Ma, maMuc: Ma, baiViet: String",
+"BaiKinhNghiem"
+],
+"CauHoi.layCauHoi": [
+"maCauHoi: Ma",
+"CauHoi"
+],
+"CoSoDichVu.kiemTraChuCoSo": [
+"maCoSo: Ma, maTaiKhoan: Ma",
+"Boolean"
+],
+"NhaCungCapDichVu.kiemTraQuyenHoatDong": [
+"",
+"Boolean"
+],
+"TraLoi.taoTraLoi": [
+"maCauHoi: Ma, maNguoiTraLoi: Ma, noiDung: String",
+"TraLoi"
+],
+"BaoSaiService.layDanhSachMuc": [
+"loai: LoaiThongTin",
+"MucBaoSai[1..*]"
+],
+"BaoSaiService.kiemTraMoTa": [
+"moTa",
+"void"
+],
+"BaoSaiCoSo.timTheoLuotGui": [
+"nguoiGui: Ma, maLuotGui: String",
+"BaoSaiCoSo"
+],
+"BaoSaiCoSo.demGuiGanDay": [
+"maNguoiGui: Ma",
+"Integer"
+],
+"CoSoDichVu.kiemTraDangCongBo": [
+"",
+"Boolean"
+],
+"BaoSaiCoSo.kiemTraTrung": [
+"maKhach: Ma, maCoSo: Ma, muc: String",
+"Boolean"
+],
+"BaoSaiCoSo.taoBaoSai": [
+"maKhach: Ma, maCoSo: Ma, muc: String, moTa: String",
+"BaoSaiCoSo"
+],
+"BaoSaiThongTinChung.taoBaoSai": [
+"maKhach: Ma, maMuc: Ma, muc: String, moTa: String",
+"BaoSaiThongTinChung"
+],
+"BaoSaiCoSo.layChiTiet": [
+"maBaoSai: Ma",
+"BaoSaiCoSo"
+],
+"CoSoDichVu.layThongTinHienTai": [
+"maCoSo: Ma",
+"CoSoDichVu"
+],
+"CoSoDichVu.capNhatThongTin": [
+"giaTriMoi: String",
+"void"
+],
+"BaoSaiCoSo.capNhatKetQua": [
+"ketQua: TrangThaiXuLy, phanHoi: String",
+"void"
+],
+"BaoSaiThongTinChung.layChiTiet": [
+"maBaoSai: Ma",
+"BaoSaiThongTinChung"
+],
+"BaoSaiService.kiemTraPhanHoi": [
+"phanHoi",
+"void"
+],
+"DiaDiemDuLich.capNhatThongTin": [
+"maMuc: Ma, giaTriMoi: String",
+"void"
+],
+"BaoSaiThongTinChung.capNhatKetQua": [
+"ketQua: TrangThaiXuLy, phanHoi: String",
+"void"
+],
+"LapKeHoachService.kiemTraHopLe": [
+"thongTin",
+"void"
+],
+"KeHoachChuyenDi.taoKeHoach": [
+"maKhach: Ma, thongTin: KeHoachChuyenDi, trangThaiMoi: TrangThaiKeHoach",
+"KeHoachChuyenDi"
+],
+"LuaChonDaLuu.layLuaChon": [
+"maLuaChon: Ma",
+"LuaChonDaLuu"
+],
+"DiaDiemDuLich.layViTri": [
+"maDiaDiem: Ma",
+"ToaDo"
+],
+"KeHoachChuyenDi.kiemTraTrongKhoangNgay": [
+"ngay: Date",
+"Boolean"
+],
+"HoatDongLichTrinh.kiemTraTrungGio": [
+"maKeHoach: Ma, ngay: Date",
+"Boolean"
+],
+"KeHoachChuyenDi.kiemTraNganSach": [
+"",
+"Boolean"
+],
+"MucChuanBi.taoMuc": [
+"maKeHoach: Ma, muc: MucChuanBi",
+"MucChuanBi"
+],
+"GhiChuNgay.luu": [
+"maKeHoach: Ma, ngay: Date, noiDung: String",
+"void"
+],
+"KeHoachChuyenDi.capNhatTrangThai": [
+"trangThai: TrangThaiKeHoach",
+"void"
+],
+"ChiaSeChuyenDi.taoChiaSe": [
+"maKeHoach: Ma, maTruyCap: String, hanDung: Date, phamVi: String",
+"ChiaSeChuyenDi"
+],
+"HoatDongLichTrinh.capNhat": [
+"dsThayDoi: Ma[0..*]",
+"void"
+],
+"KeHoachChuyenDi.kiemTraChuChuyen": [
+"maKhach: Ma",
+"Boolean"
+],
+"KetBan.layDanhSachBan": [
+"maKhach: Ma",
+"KetBan[0..*]"
+],
+"CuocTroChuyen.layNguoiDaTroChuyen": [
+"maKhach: Ma",
+"CuocTroChuyen[0..*]"
+],
+"KeHoachChuyenDi.kiemTraChuaKetThuc": [
+"",
+"Boolean"
+],
+"ThanhVienChuyenDi.kiemTraDaMoi": [
+"maKeHoach: Ma, maKhachDuocMoi: Ma",
+"Boolean"
+],
+"ThanhVienChuyenDi.taoLoiMoi": [
+"maKeHoach: Ma, maKhachDuocMoi: Ma, nguoiMoi: Ma",
+"ThanhVienChuyenDi"
+],
+"ThanhVienChuyenDi.xoa": [
+"maKeHoach: Ma, maKhach: Ma",
+"void"
+],
+"CuocTroChuyen.boKhoiNhomChuyenDi": [
+"maKeHoach: Ma, maKhach: Ma",
+"void"
+],
+"ThanhVienChuyenDi.capNhatTrangThai": [
+"trangThaiMoi: TrangThaiThamGia",
+"void"
+],
+"CuocTroChuyen.themVaoNhomChuyenDi": [
+"maKeHoach: Ma, maKhach: Ma",
+"void"
+],
+"ThanhVienChuyenDi.kiemTraLaThanhVien": [
+"maKeHoach: Ma, maKhach: Ma",
+"Boolean"
+],
+"ThanhVienChuyenDi.xoaLoiMoi": [
+"maKeHoach: Ma, maKhach: Ma",
+"void"
+],
+"KeHoachChuyenDi.layKeHoach": [
+"maKeHoach: Ma",
+"KeHoachChuyenDi"
+],
+"KhoanChiChung.timTheoLuotGui": [
+"nguoiGui: Ma, maLuotGui: String",
+"KhoanChiChung"
+],
+"KhoanChiChung.taoKhoanChi": [
+"maKeHoach: Ma, nguoiTra: Ma, noiDung: String, soTien: Tien, ngayChi: Date",
+"KhoanChiChung"
+],
+"PhanChiaKhoanChi.taoPhanChia": [
+"maKhoanChi: Ma, dsNguoiChia: Ma[0..*], soTienMoiNguoi: Tien",
+"PhanChiaKhoanChi"
+],
+"NhuCauDongHanh.timConHan": [
+"tieuChi: TieuChiTraCuu, homNay: Date",
+"NhuCauDongHanh[0..*]"
+],
+"NhuCauDongHanh.locTheoPhamVi": [
+"dsBai: Ma[0..*], dsBan: Ma[0..*]",
+"NhuCauDongHanh[0..*]"
+],
+"KhachDuLich.layThongTinChiaSe": [
+"dsNguoiDang: Ma[0..*]",
+"KhachDuLich[0..*]"
+],
+"TimBanDongHanhService.kiemTraNoiDung": [
+"noiDung",
+"void"
+],
+"DeNghiKetNoiDongHanh.taoBinhLuan": [
+"maNhuCau: Ma, nguoiGui: Ma, noiDung: String",
+"DeNghiKetNoiDongHanh"
+],
+"TimBanDongHanhService.kiemTraHopLe": [
+"nhuCau",
+"void"
+],
+"NhuCauDongHanh.taoNhuCau": [
+"maKhach: Ma, nhuCau: String",
+"NhuCauDongHanh"
+],
+"DeNghiKetNoiDongHanh.layTheoNhuCau": [
+"maNhuCau: Ma",
+"DeNghiKetNoiDongHanh[0..*]"
+],
+"CoSoDichVu.layNhaCungCap": [
+"maCoSo: Ma",
+"Ma"
+],
+"CuocTroChuyen.timHoacTao": [
+"nguoiGui: Ma, doiTuong: Ma",
+"CuocTroChuyen"
+],
+"TinNhan.layTinGanDay": [
+"maCuoc: Ma",
+"TinNhan[0..*]"
+],
+"NhanTinService.kiemTraNoiDung": [
+"noiDung",
+"void"
+],
+"TinNhan.timTheoLuotGui": [
+"nguoiGui: Ma, maLuotGui: String",
+"TinNhan"
+],
+"TinNhan.demGuiGanDay": [
+"maNguoiGui: Ma",
+"Integer"
+],
+"CuocTroChuyen.kiemTraBiChan": [
+"",
+"Boolean"
+],
+"TinNhan.taoTin": [
+"maCuoc: Ma, nguoiGui: Ma, noiDung: String",
+"TinNhan"
+],
+"CuocTroChuyen.capNhatTinCuoi": [
+"",
+"void"
+],
+"CuocTroChuyen.kiemTraLaNhom": [
+"",
+"Boolean"
+],
+"CuocTroChuyen.ganNguoiChan": [
+"nguoiChan: Ma",
+"void"
+],
+"CuocTroChuyen.danhDauDaXem": [
+"nguoiDoc: Ma",
+"void"
+],
+"KetBan.kiemTraQuanHe": [
+"nguoiGui: Ma, nguoiNhan: Ma",
+"Boolean"
+],
+"KetBan.taoLoiMoi": [
+"nguoiGui: Ma, nguoiNhan: Ma",
+"KetBan"
+],
+"KetBan.layChoChapNhan": [
+"nguoiNhan: Ma",
+"KetBan[0..*]"
+],
+"KetBan.capNhatTrangThai": [
+"trangThaiMoi: TrangThaiKetBan",
+"void"
+],
+"TaiKhoan.layThongTinDangNhap": [
+"maTaiKhoan: Ma",
+"TaiKhoan"
+],
+"KhachDuLich.layHoSo": [
+"maTaiKhoan: Ma",
+"KhachDuLich"
+],
+"HoSoCaNhanService.kiemTraHopLe": [
+"hoSo",
+"void"
+],
+"HoSoNguoiDung.kiemTraChuHoSo": [
+"maHoSo: Ma, maTaiKhoan: Ma",
+"Boolean"
+],
+"KhachDuLich.capNhat": [
+"hoSo: KhachDuLich",
+"void"
+],
+"TaiKhoan.capNhatSoDienThoai": [
+"soDienThoai: String",
+"void"
+],
+"HoSoCaNhanService.kiemTraTep": [
+"tep",
+"void"
+],
+"HoSoCaNhanService.ghiTepVaoKhoTep": [
+"dsTep: Tep[1..*], maHoa: Boolean",
+"KhoaTep[1..*]"
+],
+"KhachDuLich.capNhatAnh": [
+"loaiAnh: String, duongDan: String",
+"void"
+],
+"BaoCaoViPhamService.layDanhSachLyDo": [
+"loai: LoaiNoiDung",
+"LyDoBaoCao[1..*]"
+],
+"BaoCaoViPham.timTheoLuotGui": [
+"nguoiGui: Ma, maLuotGui: String",
+"BaoCaoViPham"
+],
+"BaoCaoViPham.demGuiGanDay": [
+"maNguoiGui: Ma",
+"Integer"
+],
+"NhuCauDongHanh.kiemTraConHienThi": [
+"",
+"Boolean"
+],
+"BaoCaoViPham.kiemTraTrung": [
+"maKhach: Ma, loai: LoaiNoiDungViPham, ma: Ma",
+"Boolean"
+],
+"BaoCaoViPham.taoBaoCao": [
+"maKhach: Ma, loai: LoaiNoiDungViPham, ma: Ma, lyDo: String, ghiChu: String",
+"BaoCaoViPham"
+],
+"DeNghiKetNoiDongHanh.kiemTraConHienThi": [
+"",
+"Boolean"
+],
+"TinNhan.kiemTraThuocCuoc": [
+"maKhach: Ma",
+"Boolean"
+],
+"BaoCaoViPham.layTheoTrangThai": [
+"trangThai: TrangThaiXuLy",
+"BaoCaoViPham[0..*]"
+],
+"NhuCauDongHanh.anNoiDung": [
+"",
+"void"
+],
+"DeNghiKetNoiDongHanh.anNoiDung": [
+"",
+"void"
+],
+"TinNhan.anNoiDung": [
+"",
+"void"
+],
+"BaoCaoViPham.capNhatKetQua": [
+"ketQua: TrangThaiXuLy, ghiChu: String",
+"void"
+],
+"BaoCaoViPhamService.kiemTraLyDo": [
+"lyDo",
+"void"
+],
+"TaiKhoan.capNhatTrangThai": [
+"trangThaiMoi: TrangThaiTaiKhoan, lyDo: String",
+"void"
+],
+"PhienDangNhap.huyTheoTaiKhoan": [
+"maTaiKhoan: Ma",
+"void"
+],
+"BaoCaoViPham.capNhatTrangThai": [
+"trangThaiMoi: TrangThaiXuLy",
+"void"
+],
+"TienDoChuyenDi.ghiKhoiHanh": [
+"maKeHoach: Ma, thoiDiem: DateTime",
+"void"
+],
+"HoatDongLichTrinh.layTheoNgay": [
+"maKeHoach: Ma, ngay: Date",
+"HoatDongLichTrinh[0..*]"
+],
+"ChuyenDiHomNayService.kiemTraNgayHoatDong": [
+"maHoatDong",
+"void"
+],
+"HoatDongLichTrinh.capNhatTrangThai": [
+"trangThai: TrangThaiHoatDong",
+"void"
+],
+"ChuyenDiHomNayService.kiemTraNgayChi": [
+"ngayChi",
+"void"
+],
+"KhoanChiChuyenDi.timTheoLuotGui": [
+"nguoiGui: Ma, maLuotGui: String",
+"KhoanChiChuyenDi"
+],
+"KhoanChiChuyenDi.taoKhoanChi": [
+"maKeHoach: Ma, khoanChi: String",
+"KhoanChiChuyenDi"
+],
+"TienDoChuyenDi.ghiKetThuc": [
+"maKeHoach: Ma, thoiDiem: DateTime",
+"void"
+],
+"HoatDongLichTrinh.layTheoKeHoach": [
+"maKeHoach: Ma",
+"HoatDongLichTrinh[0..*]"
+],
+"HoatDongLichTrinh.kiemTraThuocKeHoach": [
+"dsHoatDong: Ma[0..*], maKeHoach: Ma",
+"Boolean"
+],
+"TinhHuongPhatSinh.taoTinhHuong": [
+"maKeHoach: Ma, tinhHuong: String, dsHoatDong: Ma[0..*]",
+"TinhHuongPhatSinh"
+],
+"HoatDongLichTrinh.layAnhHuong": [
+"maTinhHuong: Ma",
+"HoatDongLichTrinh[0..*]"
+],
+"YeuCauDatDichVu.layDaDatLienQuan": [
+"maKeHoach: Ma",
+"YeuCauDatDichVu[0..*]"
+],
+"TinhHuongPhatSinh.layDeGhi": [
+"maTinhHuong: Ma",
+"TinhHuongPhatSinh"
+],
+"PhuongAnXuLy.boHienHanh": [
+"maTinhHuong: Ma",
+"void"
+],
+"PhuongAnXuLy.taoPhuongAn": [
+"maTinhHuong: Ma, noiDung: String, laHienHanh: Boolean",
+"PhuongAnXuLy"
+],
+"TinhHuongPhatSinh.capNhatKetQua": [
+"ketQua: TrangThaiTinhHuong",
+"void"
+],
+"DiaDiemDuLich.timNoiGiupGan": [
+"viTri: ToaDo, dsLoai: String[0..*]",
+"DiaDiemDuLich[0..*]"
+],
+"QuanLyCoSoService.kiemTraBatBuoc": [
+"coSo",
+"void"
+],
+"CoSoDichVu.taoCoSo": [
+"maNCC: Ma, coSo: CoSoDichVu, trangThaiMoi: TrangThaiCongBo",
+"CoSoDichVu"
+],
+"BanCapNhat.taoBan": [
+"maCoSo: Ma, noiDung: String, bangChung: Tep",
+"BanCapNhat"
+],
+"BanCapNhat.layKetQua": [
+"maCoSo: Ma",
+"BanCapNhat[0..*]"
+],
+"BaiDangCoSo.taoBaiDang": [
+"maCoSo: Ma, baiDang: String",
+"BaiDangCoSo"
+],
+"DiaDiemDuLich.layThongTin": [
+"maDiaDiem: Ma",
+"DiaDiemDuLich"
+],
+"BanCapNhat.capNhatKetQua": [
+"ketQua: TrangThaiDuyet, lyDo: String",
+"void"
+],
+"CoSoDichVu.capNhatVanHanh": [
+"thongTin: CoSoDichVu",
+"void"
+],
+"NhaCungCapDichVu.kiemTraDangHoatDong": [
+"",
+"Boolean"
+],
+"CoSoDichVu.layTheoNhaCungCap": [
+"maNCC: Ma",
+"CoSoDichVu[0..*]"
+],
+"QuanLyDichVuService.kiemTraBatBuoc": [
+"dichVu",
+"void"
+],
+"DichVuDuLich.taoDichVu": [
+"maNCC: Ma, dsCoSo: Ma[0..*], trangThaiMoi: TrangThaiCongBo",
+"DichVuDuLich"
+],
+"DichVuDuLich.kiemTraChuCoSo": [
+"maDichVu: Ma, maTaiKhoan: Ma",
+"Boolean"
+],
+"DichVuDuLich.capNhatVanHanh": [
+"thongTin: DichVuDuLich",
+"void"
+],
+"BanCapNhat.layChoDuyet": [
+"",
+"BanCapNhat[0..*]"
+],
+"BanCapNhat.layChiTiet": [
+"maBan: Ma",
+"BanCapNhat"
+],
+"CoSoDichVu.layBanDangCongBo": [
+"maCoSo: Ma",
+"CoSoDichVu"
+],
+"DichVuDuLich.layBanDangCongBo": [
+"maDichVu: Ma",
+"DichVuDuLich"
+],
+"CoSoDichVu.apDungBan": [
+"noiDung: String",
+"void"
+],
+"DichVuDuLich.apDungBan": [
+"noiDung: String",
+"void"
+],
+"NhaCungCapDichVu.capNhatTrangThaiXacMinh": [
+"trangThai: TrangThaiXacMinh",
+"void"
+],
+"HoSoXacMinhNhaCungCap.kiemTraDangCho": [
+"maNCC: Ma",
+"Boolean"
+],
+"QuyetDinhXacMinh.taoQuyetDinh": [
+"maHoSo: Ma, ketQua: KetQuaXacMinh, lyDo: String",
+"QuyetDinhXacMinh"
+],
+"HoSoXacMinhNhaCungCap.capNhatTrangThai": [
+"trangThaiMoi: TrangThaiHoSo",
+"void"
+],
+"XetDuyetService.kiemTraLyDo": [
+"lyDo",
+"void"
+],
+"YeuCauDatDichVu.layTheoCoSo": [
+"dsCoSo: Ma[0..*], trangThai: TrangThaiYeuCau",
+"YeuCauDatDichVu[0..*]"
+],
+"YeuCauDatDichVu.kiemTraThuocCoSo": [
+"maYeuCau: Ma, maTaiKhoan: Ma",
+"Boolean"
+],
+"DichVuDuLich.layThongTin": [
+"maDichVu: Ma",
+"DichVuDuLich"
+],
+"YeuCauDatDichVu.kiemTraDenNgaySuDung": [
+"",
+"Boolean"
+],
+"KetQuaCungCapDichVu.ghiKetQua": [
+"maYeuCau: Ma, ketQua: KetQuaThucHien",
+"void"
+],
+"XuLyYeuCauService.kiemTraLyDo": [
+"lyDo",
+"void"
+],
+"YeuCauDatDichVu.ghiDeXuat": [
+"dieuKien: YeuCauDatDichVu, phienBanMoi: Integer",
+"void"
+],
+"KhoanCoc.taoHoacCapNhat": [
+"maYeuCau: Ma, soTien: Tien, trangThai: TrangThaiKhoanCoc",
+"KhoanCoc"
+],
+"DeNghiDieuChinhDichVu.capNhatTrangThai": [
+"ketQua: TrangThaiDeNghi",
+"void"
+],
+"YeuCauDatDichVu.apDungThayDoi": [
+"dieuKienMoi: YeuCauDatDichVu",
+"void"
+],
+"YeuCauDatDichVu.layDaSuDungChuaDanhGia": [
+"maKhach: Ma",
+"YeuCauDatDichVu[0..*]"
+],
+"DanhGiaDichVu.kiemTraDaDanhGia": [
+"maYeuCau: Ma",
+"Boolean"
+],
+"DanhGiaService.kiemTraHopLe": [
+"soSao, noiDung",
+"void"
+],
+"DanhGiaDichVu.timTheoLuotGui": [
+"nguoiGui: Ma, maLuotGui: String",
+"DanhGiaDichVu"
+],
+"DanhGiaDichVu.taoDanhGia": [
+"maYeuCau: Ma, soSao: Integer, noiDung: String",
+"DanhGiaDichVu"
+],
+"DanhGiaDichVu.ghiPhanHoi": [
+"noiDung: String",
+"void"
+],
+"DanhGiaService.kiemTraLyDo": [
+"lyDo",
+"void"
+],
+"DanhGiaDichVu.capNhatHienThi": [
+"phan: String, hienThi: TrangThaiHienThi, lyDo: String",
+"void"
+],
+"QuanLyNhaCungCapService.kiemTraHoSo": [
+"hoSo, dsTep",
+"void"
+],
+"HoSoXacMinhNhaCungCap.timTheoLuotGui": [
+"nguoiGui: Ma, maLuotGui: String",
+"HoSoXacMinhNhaCungCap"
+],
+"HoSoXacMinhNhaCungCap.demGuiGanDay": [
+"maNguoiGui: Ma",
+"Integer"
+],
+"QuanLyNhaCungCapService.ghiTepVaoKhoTep": [
+"dsTep: Tep[1..*], maHoa: Boolean",
+"KhoaTep[1..*]"
+],
+"HoSoXacMinhNhaCungCap.taoHoSo": [
+"maNCC: Ma, hoSo: HoSoXacMinhNhaCungCap, trangThaiMoi: TrangThaiHoSo",
+"HoSoXacMinhNhaCungCap"
+],
+"TaiLieuXacMinh.luuTep": [
+"maHoSo: Ma, dsTep: Tep[1..*], lanNop: Integer",
+"void"
+],
+"HoSoXacMinhNhaCungCap.layChiTiet": [
+"maHoSo: Ma",
+"HoSoXacMinhNhaCungCap"
+],
+"TaiLieuXacMinh.layTheoHoSo": [
+"maHoSo: Ma",
+"TaiLieuXacMinh[0..*]"
+],
+"QuanLyNhaCungCapService.kiemTraLyDo": [
+"lyDo",
+"void"
+],
+"CoSoDichVu.demTheoNhaCungCap": [
+"maNCC: Ma",
+"Integer"
+],
+"DichVuDuLich.demDangCongBo": [
+"maNCC: Ma",
+"Integer"
+],
+"YeuCauDatDichVu.demDangMo": [
+"maNCC: Ma",
+"Integer"
+],
+"QuyetDinhQuyenHoatDong.taoQuyetDinh": [
+"maNCC: Ma, loai: TrangThaiQuyenHoatDong, lyDo: String, canCu: String, thoiHan: Date",
+"QuyetDinhQuyenHoatDong"
+],
+"NhaCungCapDichVu.capNhatQuyenHoatDong": [
+"trangThaiMoi: TrangThaiQuyenHoatDong",
+"void"
+],
+"DichVuDuLich.ngungTiepNhan": [
+"maNCC: Ma",
+"void"
+],
+"GiaiTrinhNhaCungCap.capNhatKetQua": [
+"ketQua: KetQuaXemXet",
+"void"
+],
+"NhaCungCapDichVu.khoiPhucQuyenHoatDong": [
+"",
+"void"
+],
+"DichVuDuLich.moLaiTiepNhan": [
+"maNCC: Ma",
+"void"
+],
+"GiaiTrinhNhaCungCap.timTheoLuotGui": [
+"nguoiGui: Ma, maLuotGui: String",
+"GiaiTrinhNhaCungCap"
+],
+"QuyetDinhQuyenHoatDong.kiemTraChuHoSoXacMinh": [
+"maQuyetDinh: Ma, maTaiKhoan: Ma",
+"Boolean"
+],
+"QuyetDinhQuyenHoatDong.layQuyetDinh": [
+"maQuyetDinh: Ma",
+"QuyetDinhQuyenHoatDong"
+],
+"GiaiTrinhNhaCungCap.taoGiaiTrinh": [
+"maQuyetDinh: Ma, noiDung: String, dsTaiLieu: Tep[0..*]",
+"GiaiTrinhNhaCungCap"
+],
+"TaiLieuGiaiTrinh.luuTep": [
+"maGiaiTrinh: Ma, dsTep: Tep[1..*]",
+"void"
+]
+}

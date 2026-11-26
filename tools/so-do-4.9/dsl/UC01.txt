@@ -1,0 +1,58 @@
+# UC01 – Tra cứu thông tin du lịch
+service: TraCuuThongTin
+
+== Khách du lịch | :TraCuuThongTinView |
+actor chonTraCuu()
+req moTraCuu()
+call DiaDiemDuLich.layDanhSachDiemDen() read
+self layLoaiThongTin()
+ok hienThiTieuChi(dsDiemDen, dsLoaiThongTin)
+actor nhapTieuChi(tuKhoa, diemDen, loai)
+req traCuu(tieuChi)
+self kiemTraTieuChi(tieuChi)
+alt
+  [tiêu chí không hợp lệ]
+    err baoLoi(tieuChiSai) | UC01-E1
+  [hợp lệ]
+    call DiaDiemDuLich.timTheoTieuChi(tieuChi) read
+    call CoSoDichVu.timDaCongBo(tieuChi) read
+    call DichVuDuLich.timDaCongBo(tieuChi) read
+    call NhaCungCapDichVu.locDangHoatDong(dsMaNCC) read
+    ret
+    alt
+      [không có kết quả]
+        render thongBaoKhongCoKetQua()
+      [có kết quả]
+        render hienThiKetQua(dsKetQua, banDo)
+    end
+end
+actor chonKetQua(loai, ma)
+req xemChiTiet(loai, ma)
+alt
+  [loai = địa điểm]
+    call DiaDiemDuLich.layChiTiet(ma) read
+  [loai = cơ sở]
+    call CoSoDichVu.layChiTiet(ma) read
+  [loai = dịch vụ]
+    call DichVuDuLich.layChiTiet(ma) read
+end
+alt
+  [mục không còn công bố]
+    err thongBaoKhongConHienThi() | UC01-E2
+  [hợp lệ]
+    opt
+      [loai = dịch vụ]
+        call DanhGiaDichVu.layDanhGiaHienThi(ma) read
+    end
+    call CauHoi.layTheoMuc(ma) read
+    call BaiKinhNghiem.layTheoMuc(ma) read
+    ok hienThiChiTiet(chiTiet, dsDanhGia, dsCauHoi, dsKinhNghiem)
+end
+opt
+  [tìm theo vị trí]
+    actor chonViTri(viTri)
+    req timGanViTri(viTri)
+    call DiaDiemDuLich.timGanViTri(viTri, loaiCanTim) read
+    call CoSoDichVu.timGanViTri(viTri) read
+    ok hienThiKetQua(dsGanViTri, banDo)
+end

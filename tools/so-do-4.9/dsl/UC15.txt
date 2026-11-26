@@ -1,0 +1,110 @@
+# UC15 – Quản lý dịch vụ
+service: QuanLyDichVu
+
+== Nhà cung cấp | :QuanLyDichVuView |
+actor chonThemDichVu()
+req moThemDichVu()
+call NhaCungCapDichVu.kiemTraDangHoatDong()
+alt
+  [nhà cung cấp không ở trạng thái hoạt động]
+    err baoLoi("Nhà cung cấp chưa được hoạt động") | UC15-E1
+  [hợp lệ]
+    call CoSoDichVu.layTheoNhaCungCap(maNCC) read
+    ok hienThiBieuMau(dsLoaiDichVu, dsCoSo)
+end
+actor nhapDichVu(ten, loai, moTa, gia, donVi, thoiGian, dieuKien, chinhSachHuy, dsCoSo)
+actor guiDuyet()
+req guiDichVu(dichVu)
+self kiemTraBatBuoc(dichVu)
+alt
+  [thông tin không hợp lệ]
+    err baoLoi(truongSai) | UC15-E2
+  [hợp lệ]
+    call NhaCungCapDichVu.kiemTraDangHoatDong()
+    alt
+      [nhà cung cấp không ở trạng thái hoạt động]
+        err baoLoi("Nhà cung cấp chưa được hoạt động") | UC15-E1
+      [hợp lệ]
+        loop
+          [mỗi maCoSo trong dsCoSo]
+            call CoSoDichVu.kiemTraChuCoSo(maCoSo, maTaiKhoan)
+        end
+        alt
+          [có cơ sở không thuộc nhà cung cấp]
+            err baoLoi("Không tìm thấy") | C03
+          [hợp lệ]
+            call DichVuDuLich.taoDichVu(maNCC, dsCoSo, "Chờ duyệt") write
+            call BanCapNhat.taoBan(maDichVu, noiDung, bangChung) write
+            ok thongBaoDaGui(dichVu)
+        end
+    end
+end
+actor xemKetQuaDuyet(maDichVu)
+req layKetQua(maDichVu)
+call DichVuDuLich.kiemTraChuCoSo(maDichVu, maTaiKhoan)
+alt
+  [dịch vụ không thuộc nhà cung cấp]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call BanCapNhat.layKetQua(maDichVu) read
+    ok hienThiKetQua(ketQua, lyDo)
+end
+opt
+  [gửi lại bản đã sửa]
+    actor guiLai(maDichVu, noiDungSua, bangChung)
+    req guiLai(maDichVu, noiDungSua, bangChung)
+    call DichVuDuLich.kiemTraChuCoSo(maDichVu, maTaiKhoan)
+    alt
+      [dịch vụ không thuộc nhà cung cấp]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call NhaCungCapDichVu.kiemTraDangHoatDong()
+        alt
+          [nhà cung cấp không ở trạng thái hoạt động]
+            err baoLoi("Nhà cung cấp chưa được hoạt động") | UC15-E1
+          [hợp lệ]
+            call BanCapNhat.capNhatKetQua("Đã thay thế", null) write
+            call BanCapNhat.taoBan(maDichVu, noiDungSua, bangChung) write
+            ok thongBaoDaGui(dichVu)
+        end
+    end
+end
+opt
+  [cập nhật vận hành]
+    actor capNhatVanHanh(maDichVu, gia, thoiGian, dieuKien, chinhSachHuy, tamNgung)
+    req capNhatVanHanh(maDichVu, thongTin)
+    call DichVuDuLich.kiemTraChuCoSo(maDichVu, maTaiKhoan)
+    alt
+      [dịch vụ không thuộc nhà cung cấp]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call NhaCungCapDichVu.kiemTraDangHoatDong()
+        alt
+          [nhà cung cấp không ở trạng thái hoạt động]
+            err baoLoi("Nhà cung cấp chưa được hoạt động") | UC15-E1
+          [hợp lệ]
+            call DichVuDuLich.capNhatVanHanh(thongTin) write
+            ok thongBaoDaCapNhat()
+        end
+    end
+end
+opt
+  [đổi nội dung chính]
+    actor doiNoiDungChinh(maDichVu, noiDungMoi, bangChung)
+    req doiNoiDungChinh(maDichVu, noiDungMoi, bangChung)
+    call DichVuDuLich.kiemTraChuCoSo(maDichVu, maTaiKhoan)
+    alt
+      [dịch vụ không thuộc nhà cung cấp]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        call NhaCungCapDichVu.kiemTraDangHoatDong()
+        alt
+          [nhà cung cấp không ở trạng thái hoạt động]
+            err baoLoi("Nhà cung cấp chưa được hoạt động") | UC15-E1
+          [hợp lệ]
+            call BanCapNhat.capNhatKetQua("Đã thay thế", null) write
+            call BanCapNhat.taoBan(maDichVu, noiDungMoi, bangChung) write
+            ok thongBaoChoDuyet()
+        end
+    end
+end

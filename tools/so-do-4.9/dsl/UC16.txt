@@ -1,0 +1,62 @@
+# UC16 – Xét duyệt nội dung công bố
+service: XetDuyet
+
+== Quản trị viên | :XetDuyetView |
+actor moDanhSachChoDuyet()
+req layChoDuyet()
+call BanCapNhat.layChoDuyet() read
+ok hienThiDanhSach(dsNoiDung)
+actor chonNoiDung(maBan)
+req xemChiTiet(maBan)
+call BanCapNhat.layChiTiet(maBan) read
+alt
+  [bản của cơ sở]
+    call CoSoDichVu.layBanDangCongBo(maCoSo) read
+  [bản của dịch vụ]
+    call DichVuDuLich.layBanDangCongBo(maDichVu) read
+end
+ok hienThiSoSanh(banMoi, banCu, bangChung)
+actor duyet(maBan)
+req duyet(maBan)
+call BanCapNhat.capNhatKetQua("Đã duyệt", null) cwrite
+alt
+  [0 dòng được ghi: bản đã được xử lý]
+    err baoLoi("Dữ liệu đã thay đổi") | C05
+  [hợp lệ]
+    alt
+      [bản của cơ sở]
+        call CoSoDichVu.apDungBan(noiDung) write
+      [bản của dịch vụ]
+        call DichVuDuLich.apDungBan(noiDung) write
+    end
+    call ThongBao.taoThongBao(maNCC, "Nội dung đã được duyệt") write
+    call NhatKyAnToan.ghi("Quyết định", maTaiKhoan, doiTuong, "Thành công", lyDo) write
+    call HoSoXacMinhNhaCungCap.kiemTraDangCho(maNCC)
+    opt
+      [hồ sơ xác minh của nhà cung cấp đang chờ]
+        call QuyetDinhXacMinh.taoQuyetDinh(maHoSo, "Xác minh", lyDo) write
+        call HoSoXacMinhNhaCungCap.capNhatTrangThai("Đã xác minh") write
+        call NhaCungCapDichVu.capNhatTrangThaiXacMinh("Đã xác minh") write
+    end
+    ok capNhatDanhSach()
+end
+opt
+  [không duyệt nội dung]
+    actor tuChoi(maBan, ketQua, lyDo)
+    req tuChoi(maBan, ketQua, lyDo)
+    self kiemTraLyDo(lyDo)
+    alt
+      [thiếu lý do]
+        err baoLoi("Cần nhập lý do") | UC16-E1
+      [hợp lệ]
+        call BanCapNhat.capNhatKetQua(ketQua, lyDo) cwrite
+        alt
+          [0 dòng được ghi: bản đã được xử lý]
+            err baoLoi("Dữ liệu đã thay đổi") | C05
+          [hợp lệ]
+            call ThongBao.taoThongBao(maNCC, lyDo) write
+            call NhatKyAnToan.ghi("Quyết định", maTaiKhoan, doiTuong, "Thành công", lyDo) write
+            ok capNhatDanhSach()
+        end
+    end
+end

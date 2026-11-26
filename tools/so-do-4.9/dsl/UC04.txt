@@ -1,0 +1,121 @@
+# UC04 – Phản ánh thông tin sai
+service: BaoSai
+
+== Khách du lịch | :BaoSaiView | khách du lịch tự túc
+actor chonBaoSai(loai, ma)
+req moBaoSai(loai, ma)
+self layDanhSachMuc(loai)
+ok hienThiMucCoTheBao(dsMuc)
+actor guiBaoSai(muc, moTa)
+req guiBaoSai(loai, ma, muc, moTa, maLuotGui)
+self kiemTraMoTa(moTa)
+alt
+  [thiếu mô tả]
+    err baoLoi(moTa) | UC04-E1
+  [hợp lệ]
+    call BaoSaiCoSo.timTheoLuotGui(nguoiGui, maLuotGui)
+    alt
+      [đã gửi trước đó]
+        redirect thongBaoDaGui()
+      [chưa có]
+        call BaoSaiCoSo.demGuiGanDay(nguoiGui)
+        alt
+          [vượt giới hạn tần suất]
+            err baoLoi("Thao tác quá nhanh") | C07
+          [hợp lệ]
+            alt
+              [loai = thông tin cơ sở]
+                call CoSoDichVu.kiemTraDangCongBo()
+                alt
+                  [cơ sở không còn công bố]
+                    err thongBaoKhongBaoDuoc() | UC04-E3
+                  [hợp lệ]
+                    call BaoSaiCoSo.kiemTraTrung(maKhach, maCoSo, muc)
+                    alt
+                      [đã có báo sai cùng mục đang chờ xử lý]
+                        err thongBaoDaBao() | UC04-E2
+                      [hợp lệ]
+                        call BaoSaiCoSo.taoBaoSai(maKhach, maCoSo, muc, moTa) write
+                        call ThongBao.taoThongBao(nguoiXuLy, "Có báo sai mới") write
+                        redirect thongBaoDaGui()
+                    end
+                end
+              [loai = thông tin chung]
+                call BaoSaiThongTinChung.taoBaoSai(maKhach, maMuc, muc, moTa) write
+                call ThongBao.taoThongBao(nguoiXuLy, "Có báo sai mới") write
+                redirect thongBaoDaGui()
+            end
+        end
+    end
+end
+
+== Nhà cung cấp | :XuLyBaoSaiCoSoView | nhà cung cấp dịch vụ
+actor chonBaoSai(maBaoSai)
+req xemBaoSaiCoSo(maBaoSai)
+call BaoSaiCoSo.layChiTiet(maBaoSai) read
+call CoSoDichVu.kiemTraChuCoSo(maCoSo, maTaiKhoan)
+alt
+  [cơ sở không thuộc nhà cung cấp]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call CoSoDichVu.layThongTinHienTai(maCoSo) read
+    ok hienThiBaoSai(baoSai, thongTinHienTai)
+end
+actor xuLy(maBaoSai, daSua, giaTriMoi, phanHoi)
+req xuLyBaoSaiCoSo(maBaoSai, daSua, giaTriMoi, phanHoi, phienBan)
+call BaoSaiCoSo.layChiTiet(maBaoSai) read
+call CoSoDichVu.kiemTraChuCoSo(maCoSo, maTaiKhoan)
+alt
+  [cơ sở không thuộc nhà cung cấp]
+    err baoLoi("Không tìm thấy") | C03
+  [hợp lệ]
+    call NhaCungCapDichVu.kiemTraQuyenHoatDong()
+    alt
+      [trạng thái nhà cung cấp không cho phép]
+        err baoLoi("Không được thực hiện") | C04
+      [hợp lệ]
+        opt
+          [daSua = đúng]
+            call CoSoDichVu.capNhatThongTin(giaTriMoi, phienBan) cwrite
+            alt
+              [0 dòng được ghi: nội dung cơ sở đã thay đổi]
+                err baoLoi("Dữ liệu đã thay đổi") | C05
+            end
+        end
+        call BaoSaiCoSo.capNhatKetQua(ketQua, phanHoi) cwrite
+        alt
+          [0 dòng được ghi: báo sai đã được xử lý]
+            err baoLoi("Dữ liệu đã thay đổi") | C05
+          [hợp lệ]
+            call ThongBao.taoThongBao(maKhach, ketQua) write
+            ok capNhatDanhSach()
+        end
+    end
+end
+
+== Quản trị viên | :XuLyBaoSaiChungView | quản trị viên
+actor chonBaoSai(maBaoSai)
+req xemBaoSaiChung(maBaoSai)
+call BaoSaiThongTinChung.layChiTiet(maBaoSai) read
+call DiaDiemDuLich.layThongTinHienTai(maMuc) read
+ok hienThiBaoSai(baoSai, thongTinHienTai)
+actor xuLy(maBaoSai, daSua, giaTriMoi, phanHoi)
+req xuLyBaoSaiChung(maBaoSai, daSua, giaTriMoi, phanHoi)
+self kiemTraPhanHoi(phanHoi)
+alt
+  [thiếu phản hồi]
+    err baoLoi("Cần ghi phản hồi") | UC04-E4
+  [hợp lệ]
+    opt
+      [daSua = đúng]
+        call DiaDiemDuLich.capNhatThongTin(maMuc, giaTriMoi) write
+    end
+    call BaoSaiThongTinChung.capNhatKetQua(ketQua, phanHoi) cwrite
+    alt
+      [0 dòng được ghi: báo sai đã được xử lý]
+        err baoLoi("Dữ liệu đã thay đổi") | C05
+      [hợp lệ]
+        call ThongBao.taoThongBao(maKhach, ketQua) write
+        ok capNhatDanhSach()
+    end
+end

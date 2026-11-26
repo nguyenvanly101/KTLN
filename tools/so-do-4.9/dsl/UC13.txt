@@ -1,0 +1,61 @@
+# UC13 – Xử lý tình huống phát sinh
+service: TinhHuong
+
+== Khách du lịch | :TinhHuongView |
+actor chonGhiNhanTinhHuong(maKeHoach)
+req moGhiNhan(maKeHoach)
+call ThanhVienChuyenDi.kiemTraThuocChuyenDi(maKeHoach, maKhach)
+alt
+  [khách không thuộc chuyến đi]
+    err baoLoi("Không có quyền") | UC13-E1
+  [hợp lệ]
+    call HoatDongLichTrinh.layTheoKeHoach(maKeHoach) read
+    ok hienThiBieuMau(dsLoaiTinhHuong, dsHoatDong)
+end
+actor nhapTinhHuong(loai, moTa, viTri, rangBuoc, dsHoatDongAnhHuong)
+req ghiNhan(maKeHoach, tinhHuong)
+call ThanhVienChuyenDi.kiemTraThuocChuyenDi(maKeHoach, maKhach)
+alt
+  [khách không thuộc chuyến đi]
+    err baoLoi("Không có quyền") | UC13-E1
+  [hợp lệ]
+    call HoatDongLichTrinh.kiemTraThuocKeHoach(dsHoatDong, maKeHoach)
+    alt
+      [hoạt động không thuộc kế hoạch]
+        err baoLoi(truongSai) | UC13-E2
+      [hợp lệ]
+        call TinhHuongPhatSinh.taoTinhHuong(maKeHoach, tinhHuong, dsHoatDong) write
+        ok hienThiTinhHuong(tinhHuong)
+    end
+end
+actor timPhuongAn(maTinhHuong)
+req goiYPhuongAn(maTinhHuong)
+call DiaDiemDuLich.timGanViTri(viTri, loaiCanTim) read
+call HoatDongLichTrinh.layAnhHuong(maTinhHuong) read
+call YeuCauDatDichVu.layDaDatLienQuan(maKeHoach) read
+ok hienThiPhuongAn(dsNoiThayThe, dsHoatDong, dsDichVuDaDat)
+actor chonPhuongAn(noiDung)
+req luuPhuongAn(maTinhHuong, noiDung)
+call TinhHuongPhatSinh.layDeGhi(maTinhHuong) lockread
+call PhuongAnXuLy.boHienHanh(maTinhHuong) write
+call PhuongAnXuLy.taoPhuongAn(maTinhHuong, noiDung, laHienHanh) write
+ok hienThiPhuongAn(phuongAn)
+actor ghiKetQua(ketQua)
+actor dieuChinhHoatDong(dsThayDoi)
+req capNhatKetQua(maTinhHuong, ketQua, dsThayDoi)
+call TinhHuongPhatSinh.capNhatKetQua(ketQua) cwrite
+alt
+  [0 dòng được ghi: tình huống đã thay đổi]
+    err baoLoi("Dữ liệu đã thay đổi") | C05
+  [hợp lệ]
+    call HoatDongLichTrinh.capNhat(dsThayDoi) write
+    call KeHoachChuyenDi.capNhatTrangThai("Nháp") write
+    ok hienThiKetQua(tinhHuong, lichTrinh)
+end
+opt
+  [khẩn cấp]
+    actor troGiupKhanCap(viTri)
+    req timTroGiupGan(viTri)
+    call DiaDiemDuLich.timNoiGiupGan(viTri, dsLoai) read
+    ok hienThiSoKhanCapVaNoiGiup(dsSo, dsNoi)
+end

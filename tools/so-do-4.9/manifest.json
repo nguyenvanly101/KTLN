@@ -1,0 +1,3410 @@
+[
+ {
+  "num": 39,
+  "uc": "UC01",
+  "kind": "seq",
+  "caption": "Hình 4.39. Sequence diagram UC01",
+  "file": "Hinh_4.39.png",
+  "size": [
+   2549,
+   4832
+  ],
+  "calls": [
+   [
+    "moTraCuu",
+    "DiaDiemDuLich",
+    "layDanhSachDiemDen",
+    "1.1.2"
+   ],
+   [
+    "moTraCuu",
+    "TraCuuThongTinService",
+    "layLoaiThongTin",
+    "1.1.3"
+   ],
+   [
+    "traCuu",
+    "TraCuuThongTinService",
+    "kiemTraTieuChi",
+    "3.2"
+   ],
+   [
+    "traCuu",
+    "DiaDiemDuLich",
+    "timTheoTieuChi",
+    "3.3"
+   ],
+   [
+    "traCuu",
+    "CoSoDichVu",
+    "timDaCongBo",
+    "3.4"
+   ],
+   [
+    "traCuu",
+    "DichVuDuLich",
+    "timDaCongBo",
+    "3.5"
+   ],
+   [
+    "traCuu",
+    "NhaCungCapDichVu",
+    "locDangHoatDong",
+    "3.6"
+   ],
+   [
+    "xemChiTiet",
+    "DiaDiemDuLich",
+    "layChiTiet",
+    "6.2"
+   ],
+   [
+    "xemChiTiet",
+    "CoSoDichVu",
+    "layChiTiet",
+    "6.3"
+   ],
+   [
+    "xemChiTiet",
+    "DichVuDuLich",
+    "layChiTiet",
+    "6.4"
+   ],
+   [
+    "xemChiTiet",
+    "DanhGiaDichVu",
+    "layDanhGiaHienThi",
+    "6.5"
+   ],
+   [
+    "xemChiTiet",
+    "CauHoi",
+    "layTheoMuc",
+    "6.6"
+   ],
+   [
+    "xemChiTiet",
+    "BaiKinhNghiem",
+    "layTheoMuc",
+    "6.7"
+   ],
+   [
+    "timGanViTri",
+    "DiaDiemDuLich",
+    "timGanViTri",
+    "A1.2"
+   ],
+   [
+    "timGanViTri",
+    "CoSoDichVu",
+    "timGanViTri",
+    "A1.3"
+   ]
+  ],
+  "nmsg": 66,
+  "actor": "Khách du lịch",
+  "part": ""
+ },
+ {
+  "num": 40,
+  "uc": "UC01",
+  "kind": "flow",
+  "caption": "Hình 4.40. Lưu đồ logic UC01",
+  "file": "Hinh_4.40.png",
+  "size": [
+   2088,
+   4189
+  ],
+  "part": ""
+ },
+ {
+  "num": 41,
+  "uc": "UC02",
+  "kind": "seq",
+  "caption": "Hình 4.41. Sequence diagram UC02",
+  "file": "Hinh_4.41.png",
+  "size": [
+   2681,
+   4192
+  ],
+  "calls": [
+   [
+    "luuLuaChon",
+    "LuaChonDaLuu",
+    "kiemTraDaLuu",
+    "1.2"
+   ],
+   [
+    "luuLuaChon",
+    "LuaChonDaLuu",
+    "taoLuaChon",
+    "1.3"
+   ],
+   [
+    "layDanhSach",
+    "LuaChonDaLuu",
+    "layTheoKhach",
+    "4.2"
+   ],
+   [
+    "layDanhSach",
+    "TuyenDuong",
+    "layTheoKhach",
+    "4.3"
+   ],
+   [
+    "layDanhSach",
+    "DiaDiemDuLich",
+    "layTomTat",
+    "4.4"
+   ],
+   [
+    "layDanhSach",
+    "DichVuDuLich",
+    "layTomTat",
+    "4.5"
+   ],
+   [
+    "soSanh",
+    "DiaDiemDuLich",
+    "layThongTinSoSanh",
+    "6.2"
+   ],
+   [
+    "soSanh",
+    "DichVuDuLich",
+    "layThongTinSoSanh",
+    "6.3"
+   ],
+   [
+    "luuTuyen",
+    "TuyenDuong",
+    "taoTuyen",
+    "A1.2"
+   ],
+   [
+    "boLuu",
+    "LuaChonDaLuu",
+    "layLuaChon",
+    "A2.1.2"
+   ],
+   [
+    "boLuu",
+    "LuaChonDaLuu",
+    "xoa",
+    "A2.2"
+   ]
+  ],
+  "nmsg": 62,
+  "actor": "Khách du lịch",
+  "part": ""
+ },
+ {
+  "num": 42,
+  "uc": "UC02",
+  "kind": "flow",
+  "caption": "Hình 4.42. Lưu đồ logic UC02",
+  "file": "Hinh_4.42.png",
+  "size": [
+   1220,
+   3635
+  ],
+  "part": ""
+ },
+ {
+  "num": 43,
+  "uc": "UC03",
+  "kind": "seq",
+  "caption": "Hình 4.43. Sequence diagram UC03 – khách du lịch tự túc",
+  "file": "Hinh_4.43.png",
+  "size": [
+   2623,
+   2276
+  ],
+  "calls": [
+   [
+    "guiCauHoi",
+    "HoiDapService",
+    "kiemTraNoiDung",
+    "3.2"
+   ],
+   [
+    "guiCauHoi",
+    "CauHoi",
+    "taoCauHoi",
+    "3.3"
+   ],
+   [
+    "layTraLoi",
+    "TraLoi",
+    "layTheoCauHoi",
+    "8.2"
+   ],
+   [
+    "dangKinhNghiem",
+    "BaiKinhNghiem",
+    "taoBai",
+    "A1.2"
+   ]
+  ],
+  "nmsg": 32,
+  "actor": "Khách du lịch",
+  "part": "khách du lịch tự túc"
+ },
+ {
+  "num": 44,
+  "uc": "UC03",
+  "kind": "seq",
+  "caption": "Hình 4.44. Sequence diagram UC03 – nhà cung cấp dịch vụ",
+  "file": "Hinh_4.44.png",
+  "size": [
+   2285,
+   2956
+  ],
+  "calls": [
+   [
+    "layCauHoi",
+    "CauHoi",
+    "layCauHoi",
+    "5.2"
+   ],
+   [
+    "traLoi",
+    "HoiDapService",
+    "kiemTraNoiDung",
+    "6.2"
+   ],
+   [
+    "traLoi",
+    "CauHoi",
+    "layCauHoi",
+    "6.2.1"
+   ],
+   [
+    "traLoi",
+    "CoSoDichVu",
+    "kiemTraChuCoSo",
+    "6.2.2"
+   ],
+   [
+    "traLoi",
+    "NhaCungCapDichVu",
+    "kiemTraQuyenHoatDong",
+    "6.2.3"
+   ],
+   [
+    "traLoi",
+    "TraLoi",
+    "taoTraLoi",
+    "6.3"
+   ],
+   [
+    "traLoi",
+    "ThongBao",
+    "taoThongBao",
+    "6.4"
+   ]
+  ],
+  "nmsg": 39,
+  "actor": "Nhà cung cấp",
+  "part": "nhà cung cấp dịch vụ"
+ },
+ {
+  "num": 45,
+  "uc": "UC03",
+  "kind": "flow",
+  "caption": "Hình 4.45. Lưu đồ logic UC03 – khách du lịch tự túc",
+  "file": "Hinh_4.45.png",
+  "size": [
+   1158,
+   2253
+  ],
+  "part": "khách du lịch tự túc"
+ },
+ {
+  "num": 46,
+  "uc": "UC03",
+  "kind": "flow",
+  "caption": "Hình 4.46. Lưu đồ logic UC03 – nhà cung cấp dịch vụ",
+  "file": "Hinh_4.46.png",
+  "size": [
+   1566,
+   2264
+  ],
+  "part": "nhà cung cấp dịch vụ"
+ },
+ {
+  "num": 47,
+  "uc": "UC04",
+  "kind": "seq",
+  "caption": "Hình 4.47. Sequence diagram UC04 – khách du lịch tự túc",
+  "file": "Hinh_4.47.png",
+  "size": [
+   2602,
+   3248
+  ],
+  "calls": [
+   [
+    "moBaoSai",
+    "BaoSaiService",
+    "layDanhSachMuc",
+    "1.1.2"
+   ],
+   [
+    "guiBaoSai",
+    "BaoSaiService",
+    "kiemTraMoTa",
+    "3.2"
+   ],
+   [
+    "guiBaoSai",
+    "BaoSaiCoSo",
+    "timTheoLuotGui",
+    "3.2.1"
+   ],
+   [
+    "guiBaoSai",
+    "BaoSaiCoSo",
+    "demGuiGanDay",
+    "3.2.2"
+   ],
+   [
+    "guiBaoSai",
+    "CoSoDichVu",
+    "kiemTraDangCongBo",
+    "3.3"
+   ],
+   [
+    "guiBaoSai",
+    "BaoSaiCoSo",
+    "kiemTraTrung",
+    "3.4"
+   ],
+   [
+    "guiBaoSai",
+    "BaoSaiCoSo",
+    "taoBaoSai",
+    "3.5"
+   ],
+   [
+    "guiBaoSai",
+    "BaoSaiThongTinChung",
+    "taoBaoSai",
+    "3.6"
+   ],
+   [
+    "guiBaoSai",
+    "ThongBao",
+    "taoThongBao",
+    "3.7"
+   ]
+  ],
+  "nmsg": 41,
+  "actor": "Khách du lịch",
+  "part": "khách du lịch tự túc"
+ },
+ {
+  "num": 48,
+  "uc": "UC04",
+  "kind": "seq",
+  "caption": "Hình 4.48. Sequence diagram UC04 – nhà cung cấp dịch vụ",
+  "file": "Hinh_4.48.png",
+  "size": [
+   3276,
+   3496
+  ],
+  "calls": [
+   [
+    "xemBaoSaiCoSo",
+    "BaoSaiCoSo",
+    "layChiTiet",
+    "6.2"
+   ],
+   [
+    "xemBaoSaiCoSo",
+    "CoSoDichVu",
+    "kiemTraChuCoSo",
+    "6.2.2"
+   ],
+   [
+    "xemBaoSaiCoSo",
+    "CoSoDichVu",
+    "layThongTinHienTai",
+    "6.3"
+   ],
+   [
+    "xuLyBaoSaiCoSo",
+    "BaoSaiCoSo",
+    "layChiTiet",
+    "8.1.2"
+   ],
+   [
+    "xuLyBaoSaiCoSo",
+    "CoSoDichVu",
+    "kiemTraChuCoSo",
+    "8.1.3"
+   ],
+   [
+    "xuLyBaoSaiCoSo",
+    "NhaCungCapDichVu",
+    "kiemTraQuyenHoatDong",
+    "8.1.4"
+   ],
+   [
+    "xuLyBaoSaiCoSo",
+    "CoSoDichVu",
+    "capNhatThongTin",
+    "8.2"
+   ],
+   [
+    "xuLyBaoSaiCoSo",
+    "BaoSaiCoSo",
+    "capNhatKetQua",
+    "8.3"
+   ],
+   [
+    "xuLyBaoSaiCoSo",
+    "ThongBao",
+    "taoThongBao",
+    "8.4"
+   ]
+  ],
+  "nmsg": 47,
+  "actor": "Nhà cung cấp",
+  "part": "nhà cung cấp dịch vụ"
+ },
+ {
+  "num": 49,
+  "uc": "UC04",
+  "kind": "seq",
+  "caption": "Hình 4.49. Sequence diagram UC04 – quản trị viên",
+  "file": "Hinh_4.49.png",
+  "size": [
+   3075,
+   2272
+  ],
+  "calls": [
+   [
+    "xemBaoSaiChung",
+    "BaoSaiThongTinChung",
+    "layChiTiet",
+    "6.2"
+   ],
+   [
+    "xemBaoSaiChung",
+    "DiaDiemDuLich",
+    "layThongTinHienTai",
+    "6.3"
+   ],
+   [
+    "xuLyBaoSaiChung",
+    "BaoSaiService",
+    "kiemTraPhanHoi",
+    "8.2"
+   ],
+   [
+    "xuLyBaoSaiChung",
+    "DiaDiemDuLich",
+    "capNhatThongTin",
+    "8.3"
+   ],
+   [
+    "xuLyBaoSaiChung",
+    "BaoSaiThongTinChung",
+    "capNhatKetQua",
+    "8.4"
+   ],
+   [
+    "xuLyBaoSaiChung",
+    "ThongBao",
+    "taoThongBao",
+    "8.5"
+   ]
+  ],
+  "nmsg": 30,
+  "actor": "Quản trị viên",
+  "part": "quản trị viên"
+ },
+ {
+  "num": 50,
+  "uc": "UC04",
+  "kind": "flow",
+  "caption": "Hình 4.50. Lưu đồ logic UC04 – khách du lịch tự túc",
+  "file": "Hinh_4.50.png",
+  "size": [
+   2211,
+   2704
+  ],
+  "part": "khách du lịch tự túc"
+ },
+ {
+  "num": 51,
+  "uc": "UC04",
+  "kind": "flow",
+  "caption": "Hình 4.51. Lưu đồ logic UC04 – nhà cung cấp dịch vụ",
+  "file": "Hinh_4.51.png",
+  "size": [
+   1400,
+   2687
+  ],
+  "part": "nhà cung cấp dịch vụ"
+ },
+ {
+  "num": 52,
+  "uc": "UC04",
+  "kind": "flow",
+  "caption": "Hình 4.52. Lưu đồ logic UC04 – quản trị viên",
+  "file": "Hinh_4.52.png",
+  "size": [
+   1656,
+   1993
+  ],
+  "part": "quản trị viên"
+ },
+ {
+  "num": 53,
+  "uc": "UC05",
+  "kind": "seq",
+  "caption": "Hình 4.53. Sequence diagram UC05",
+  "file": "Hinh_4.53.png",
+  "size": [
+   3582,
+   8136
+  ],
+  "calls": [
+   [
+    "taoKeHoach",
+    "LapKeHoachService",
+    "kiemTraHopLe",
+    "3.2"
+   ],
+   [
+    "taoKeHoach",
+    "KeHoachChuyenDi",
+    "taoKeHoach",
+    "3.3"
+   ],
+   [
+    "themHoatDong",
+    "KeHoachChuyenDi",
+    "kiemTraChuChuyen",
+    "5.1.2"
+   ],
+   [
+    "themHoatDong",
+    "LuaChonDaLuu",
+    "layLuaChon",
+    "5.2"
+   ],
+   [
+    "themHoatDong",
+    "DiaDiemDuLich",
+    "layViTri",
+    "5.3"
+   ],
+   [
+    "themHoatDong",
+    "DichVuDuLich",
+    "layGiaThamKhao",
+    "5.4"
+   ],
+   [
+    "themHoatDong",
+    "KeHoachChuyenDi",
+    "kiemTraTrongKhoangNgay",
+    "5.5"
+   ],
+   [
+    "themHoatDong",
+    "HoatDongLichTrinh",
+    "taoHoatDong",
+    "5.6"
+   ],
+   [
+    "themHoatDong",
+    "HoatDongLichTrinh",
+    "kiemTraTrungGio",
+    "5.7"
+   ],
+   [
+    "themHoatDong",
+    "KeHoachChuyenDi",
+    "kiemTraNganSach",
+    "5.8"
+   ],
+   [
+    "luuChuanBi",
+    "KeHoachChuyenDi",
+    "kiemTraChuChuyen",
+    "8.1.2"
+   ],
+   [
+    "luuChuanBi",
+    "MucChuanBi",
+    "taoMuc",
+    "8.2"
+   ],
+   [
+    "luuChuanBi",
+    "GhiChuNgay",
+    "luu",
+    "8.3"
+   ],
+   [
+    "chapNhan",
+    "KeHoachChuyenDi",
+    "kiemTraChuChuyen",
+    "10.1.2"
+   ],
+   [
+    "chapNhan",
+    "KeHoachChuyenDi",
+    "capNhatTrangThai",
+    "10.2"
+   ],
+   [
+    "taoChiaSe",
+    "KeHoachChuyenDi",
+    "kiemTraChuChuyen",
+    "A3.1.2"
+   ],
+   [
+    "taoChiaSe",
+    "ChiaSeChuyenDi",
+    "taoChiaSe",
+    "A3.2"
+   ],
+   [
+    "suaHoatDong",
+    "KeHoachChuyenDi",
+    "kiemTraChuChuyen",
+    "A5.1.2"
+   ],
+   [
+    "suaHoatDong",
+    "HoatDongLichTrinh",
+    "capNhat",
+    "A5.2"
+   ],
+   [
+    "suaHoatDong",
+    "KeHoachChuyenDi",
+    "capNhatTrangThai",
+    "A5.3"
+   ]
+  ],
+  "nmsg": 113,
+  "actor": "Khách du lịch",
+  "part": ""
+ },
+ {
+  "num": 54,
+  "uc": "UC05",
+  "kind": "flow",
+  "caption": "Hình 4.54. Lưu đồ logic UC05",
+  "file": "Hinh_4.54.png",
+  "size": [
+   1716,
+   6951
+  ],
+  "part": ""
+ },
+ {
+  "num": 55,
+  "uc": "UC06",
+  "kind": "seq",
+  "caption": "Hình 4.55. Sequence diagram UC06 – khách du lịch tự túc (chủ chuyến đi)",
+  "file": "Hinh_4.55.png",
+  "size": [
+   2943,
+   4320
+  ],
+  "calls": [
+   [
+    "moMoi",
+    "KeHoachChuyenDi",
+    "kiemTraChuChuyen",
+    "1.2"
+   ],
+   [
+    "moMoi",
+    "KetBan",
+    "layDanhSachBan",
+    "1.3"
+   ],
+   [
+    "moMoi",
+    "CuocTroChuyen",
+    "layNguoiDaTroChuyen",
+    "1.4"
+   ],
+   [
+    "moiThanhVien",
+    "KeHoachChuyenDi",
+    "kiemTraChuChuyen",
+    "3.1.2"
+   ],
+   [
+    "moiThanhVien",
+    "KeHoachChuyenDi",
+    "kiemTraChuaKetThuc",
+    "3.2"
+   ],
+   [
+    "moiThanhVien",
+    "ThanhVienChuyenDi",
+    "kiemTraDaMoi",
+    "3.3"
+   ],
+   [
+    "moiThanhVien",
+    "ThanhVienChuyenDi",
+    "taoLoiMoi",
+    "3.4"
+   ],
+   [
+    "moiThanhVien",
+    "ThongBao",
+    "taoThongBao",
+    "3.5"
+   ],
+   [
+    "goThanhVien",
+    "KeHoachChuyenDi",
+    "kiemTraChuChuyen",
+    "A3.1.2"
+   ],
+   [
+    "goThanhVien",
+    "KeHoachChuyenDi",
+    "kiemTraChuaKetThuc",
+    "A3.1.3"
+   ],
+   [
+    "goThanhVien",
+    "ThanhVienChuyenDi",
+    "xoa",
+    "A3.2"
+   ],
+   [
+    "goThanhVien",
+    "CuocTroChuyen",
+    "boKhoiNhomChuyenDi",
+    "A3.3"
+   ]
+  ],
+  "nmsg": 59,
+  "actor": "Khách du lịch",
+  "part": "khách du lịch tự túc (chủ chuyến đi)"
+ },
+ {
+  "num": 56,
+  "uc": "UC06",
+  "kind": "seq",
+  "caption": "Hình 4.56. Sequence diagram UC06 – khách du lịch tự túc (thành viên được mời)",
+  "file": "Hinh_4.56.png",
+  "size": [
+   3513,
+   7368
+  ],
+  "calls": [
+   [
+    "phanHoiLoiMoi",
+    "KeHoachChuyenDi",
+    "kiemTraChuaKetThuc",
+    "5.1.2"
+   ],
+   [
+    "phanHoiLoiMoi",
+    "ThanhVienChuyenDi",
+    "capNhatTrangThai",
+    "5.2"
+   ],
+   [
+    "phanHoiLoiMoi",
+    "CuocTroChuyen",
+    "themVaoNhomChuyenDi",
+    "5.3"
+   ],
+   [
+    "phanHoiLoiMoi",
+    "ThongBao",
+    "taoThongBao",
+    "5.4"
+   ],
+   [
+    "layKeHoach",
+    "ThanhVienChuyenDi",
+    "kiemTraLaThanhVien",
+    "7.2"
+   ],
+   [
+    "layKeHoach",
+    "KeHoachChuyenDi",
+    "layKeHoach",
+    "7.3"
+   ],
+   [
+    "ghiKhoanChiChung",
+    "KhoanChiChung",
+    "timTheoLuotGui",
+    "8.1.2"
+   ],
+   [
+    "ghiKhoanChiChung",
+    "ThanhVienChuyenDi",
+    "kiemTraLaThanhVien",
+    "8.1.3"
+   ],
+   [
+    "ghiKhoanChiChung",
+    "KeHoachChuyenDi",
+    "kiemTraChuaKetThuc",
+    "8.1.4"
+   ],
+   [
+    "ghiKhoanChiChung",
+    "ThanhVienChuyenDi",
+    "kiemTraLaThanhVien",
+    "8.2"
+   ],
+   [
+    "ghiKhoanChiChung",
+    "ThanhVienChuyenDi",
+    "kiemTraLaThanhVien",
+    "8.2.2"
+   ],
+   [
+    "ghiKhoanChiChung",
+    "KhoanChiChung",
+    "taoKhoanChi",
+    "8.3"
+   ],
+   [
+    "ghiKhoanChiChung",
+    "PhanChiaKhoanChi",
+    "taoPhanChia",
+    "8.4"
+   ],
+   [
+    "phanHoiLoiMoi",
+    "ThanhVienChuyenDi",
+    "xoaLoiMoi",
+    "A1.2"
+   ],
+   [
+    "roiChuyenDi",
+    "ThanhVienChuyenDi",
+    "kiemTraLaThanhVien",
+    "A2.1.2"
+   ],
+   [
+    "roiChuyenDi",
+    "KeHoachChuyenDi",
+    "kiemTraChuaKetThuc",
+    "A2.1.3"
+   ],
+   [
+    "roiChuyenDi",
+    "ThanhVienChuyenDi",
+    "xoa",
+    "A2.2"
+   ],
+   [
+    "roiChuyenDi",
+    "CuocTroChuyen",
+    "boKhoiNhomChuyenDi",
+    "A2.3"
+   ],
+   [
+    "roiChuyenDi",
+    "ThongBao",
+    "taoThongBao",
+    "A2.4"
+   ]
+  ],
+  "nmsg": 102,
+  "actor": "Khách du lịch",
+  "part": "khách du lịch tự túc (thành viên được mời)"
+ },
+ {
+  "num": 57,
+  "uc": "UC06",
+  "kind": "flow",
+  "caption": "Hình 4.57. Lưu đồ logic UC06 – khách du lịch tự túc (chủ chuyến đi)",
+  "file": "Hinh_4.57.png",
+  "size": [
+   1288,
+   3589
+  ],
+  "part": "khách du lịch tự túc (chủ chuyến đi)"
+ },
+ {
+  "num": 58,
+  "uc": "UC06",
+  "kind": "flow",
+  "caption": "Hình 4.58. Lưu đồ logic UC06 – khách du lịch tự túc (thành viên được mời)",
+  "file": "Hinh_4.58.png",
+  "size": [
+   1485,
+   6268
+  ],
+  "part": "khách du lịch tự túc (thành viên được mời)"
+ },
+ {
+  "num": 59,
+  "uc": "UC07",
+  "kind": "seq",
+  "caption": "Hình 4.59. Sequence diagram UC07 – khách du lịch tự túc (người tìm bạn)",
+  "file": "Hinh_4.59.png",
+  "size": [
+   2873,
+   4568
+  ],
+  "calls": [
+   [
+    "layBaiConHan",
+    "NhuCauDongHanh",
+    "timConHan",
+    "1.2"
+   ],
+   [
+    "layBaiConHan",
+    "KetBan",
+    "layDanhSachBan",
+    "1.3"
+   ],
+   [
+    "layBaiConHan",
+    "NhuCauDongHanh",
+    "locTheoPhamVi",
+    "1.4"
+   ],
+   [
+    "layBaiConHan",
+    "KhachDuLich",
+    "layThongTinChiaSe",
+    "1.4.2"
+   ],
+   [
+    "locBai",
+    "NhuCauDongHanh",
+    "timConHan",
+    "3.2"
+   ],
+   [
+    "locBai",
+    "KetBan",
+    "layDanhSachBan",
+    "3.2.2"
+   ],
+   [
+    "locBai",
+    "NhuCauDongHanh",
+    "locTheoPhamVi",
+    "3.2.3"
+   ],
+   [
+    "locBai",
+    "KhachDuLich",
+    "layThongTinChiaSe",
+    "3.3"
+   ],
+   [
+    "guiBinhLuan",
+    "TimBanDongHanhService",
+    "kiemTraNoiDung",
+    "5.1.2"
+   ],
+   [
+    "guiBinhLuan",
+    "NhuCauDongHanh",
+    "kiemTraConHienThi",
+    "5.1.3"
+   ],
+   [
+    "guiBinhLuan",
+    "DeNghiKetNoiDongHanh",
+    "taoBinhLuan",
+    "5.2"
+   ],
+   [
+    "guiBinhLuan",
+    "ThongBao",
+    "taoThongBao",
+    "5.3"
+   ],
+   [
+    "dangNhuCau",
+    "TimBanDongHanhService",
+    "kiemTraHopLe",
+    "A1.2"
+   ],
+   [
+    "dangNhuCau",
+    "NhuCauDongHanh",
+    "taoNhuCau",
+    "A1.3"
+   ]
+  ],
+  "nmsg": 65,
+  "actor": "Khách du lịch",
+  "part": "khách du lịch tự túc (người tìm bạn)"
+ },
+ {
+  "num": 60,
+  "uc": "UC07",
+  "kind": "seq",
+  "caption": "Hình 4.60. Sequence diagram UC07 – khách du lịch tự túc (người đăng bài)",
+  "file": "Hinh_4.60.png",
+  "size": [
+   2154,
+   892
+  ],
+  "calls": [
+   [
+    "layBinhLuan",
+    "DeNghiKetNoiDongHanh",
+    "layTheoNhuCau",
+    "7.2"
+   ],
+   [
+    "layBinhLuan",
+    "KhachDuLich",
+    "layThongTinChiaSe",
+    "7.3"
+   ]
+  ],
+  "nmsg": 11,
+  "actor": "Khách du lịch",
+  "part": "khách du lịch tự túc (người đăng bài)"
+ },
+ {
+  "num": 61,
+  "uc": "UC07",
+  "kind": "flow",
+  "caption": "Hình 4.61. Lưu đồ logic UC07 – khách du lịch tự túc (người tìm bạn)",
+  "file": "Hinh_4.61.png",
+  "size": [
+   1984,
+   3896
+  ],
+  "part": "khách du lịch tự túc (người tìm bạn)"
+ },
+ {
+  "num": 62,
+  "uc": "UC07",
+  "kind": "flow",
+  "caption": "Hình 4.62. Lưu đồ logic UC07 – khách du lịch tự túc (người đăng bài)",
+  "file": "Hinh_4.62.png",
+  "size": [
+   714,
+   788
+  ],
+  "part": "khách du lịch tự túc (người đăng bài)"
+ },
+ {
+  "num": 63,
+  "uc": "UC08",
+  "kind": "seq",
+  "caption": "Hình 4.63. Sequence diagram UC08 – khách du lịch tự túc",
+  "file": "Hinh_4.63.png",
+  "size": [
+   2369,
+   4932
+  ],
+  "calls": [
+   [
+    "moCuocTroChuyen",
+    "CoSoDichVu",
+    "layNhaCungCap",
+    "1.2"
+   ],
+   [
+    "moCuocTroChuyen",
+    "CuocTroChuyen",
+    "timHoacTao",
+    "1.3"
+   ],
+   [
+    "moCuocTroChuyen",
+    "TinNhan",
+    "layTinGanDay",
+    "1.4"
+   ],
+   [
+    "guiTin",
+    "NhanTinService",
+    "kiemTraNoiDung",
+    "3.1.2"
+   ],
+   [
+    "guiTin",
+    "TinNhan",
+    "timTheoLuotGui",
+    "3.1.3"
+   ],
+   [
+    "guiTin",
+    "TinNhan",
+    "demGuiGanDay",
+    "3.1.4"
+   ],
+   [
+    "guiTin",
+    "CuocTroChuyen",
+    "kiemTraThanhVien",
+    "3.1.5"
+   ],
+   [
+    "guiTin",
+    "CuocTroChuyen",
+    "kiemTraBiChan",
+    "3.2"
+   ],
+   [
+    "guiTin",
+    "TinNhan",
+    "taoTin",
+    "3.3"
+   ],
+   [
+    "guiTin",
+    "CuocTroChuyen",
+    "capNhatTinCuoi",
+    "3.4"
+   ],
+   [
+    "guiTin",
+    "ThongBao",
+    "taoThongBao",
+    "3.5"
+   ],
+   [
+    "chan",
+    "CuocTroChuyen",
+    "kiemTraThanhVien",
+    "A3.1.2"
+   ],
+   [
+    "chan",
+    "CuocTroChuyen",
+    "kiemTraLaNhom",
+    "A3.2"
+   ],
+   [
+    "chan",
+    "CuocTroChuyen",
+    "ganNguoiChan",
+    "A3.3"
+   ]
+  ],
+  "nmsg": 65,
+  "actor": "Khách du lịch",
+  "part": "khách du lịch tự túc"
+ },
+ {
+  "num": 64,
+  "uc": "UC08",
+  "kind": "seq",
+  "caption": "Hình 4.64. Sequence diagram UC08 – nhà cung cấp dịch vụ",
+  "file": "Hinh_4.64.png",
+  "size": [
+   2399,
+   3664
+  ],
+  "calls": [
+   [
+    "docTin",
+    "CuocTroChuyen",
+    "kiemTraThanhVien",
+    "5.1.2"
+   ],
+   [
+    "docTin",
+    "TinNhan",
+    "layTinGanDay",
+    "5.2"
+   ],
+   [
+    "docTin",
+    "CuocTroChuyen",
+    "danhDauDaXem",
+    "5.3"
+   ],
+   [
+    "guiTin",
+    "NhanTinService",
+    "kiemTraNoiDung",
+    "7.1.2"
+   ],
+   [
+    "guiTin",
+    "TinNhan",
+    "timTheoLuotGui",
+    "7.1.3"
+   ],
+   [
+    "guiTin",
+    "TinNhan",
+    "demGuiGanDay",
+    "7.1.4"
+   ],
+   [
+    "guiTin",
+    "CuocTroChuyen",
+    "kiemTraThanhVien",
+    "7.1.5"
+   ],
+   [
+    "guiTin",
+    "CuocTroChuyen",
+    "kiemTraBiChan",
+    "7.1.6"
+   ],
+   [
+    "guiTin",
+    "TinNhan",
+    "taoTin",
+    "7.2"
+   ],
+   [
+    "guiTin",
+    "CuocTroChuyen",
+    "capNhatTinCuoi",
+    "7.2.2"
+   ],
+   [
+    "guiTin",
+    "ThongBao",
+    "taoThongBao",
+    "7.3"
+   ]
+  ],
+  "nmsg": 49,
+  "actor": "Nhà cung cấp",
+  "part": "nhà cung cấp dịch vụ"
+ },
+ {
+  "num": 65,
+  "uc": "UC08",
+  "kind": "flow",
+  "caption": "Hình 4.65. Lưu đồ logic UC08 – khách du lịch tự túc",
+  "file": "Hinh_4.65.png",
+  "size": [
+   1889,
+   3832
+  ],
+  "part": "khách du lịch tự túc"
+ },
+ {
+  "num": 66,
+  "uc": "UC08",
+  "kind": "flow",
+  "caption": "Hình 4.66. Lưu đồ logic UC08 – nhà cung cấp dịch vụ",
+  "file": "Hinh_4.66.png",
+  "size": [
+   1889,
+   2772
+  ],
+  "part": "nhà cung cấp dịch vụ"
+ },
+ {
+  "num": 67,
+  "uc": "UC09",
+  "kind": "seq",
+  "caption": "Hình 4.67. Sequence diagram UC09 – khách du lịch tự túc (người gửi lời mời)",
+  "file": "Hinh_4.67.png",
+  "size": [
+   2075,
+   1268
+  ],
+  "calls": [
+   [
+    "guiLoiMoi",
+    "KetBan",
+    "kiemTraQuanHe",
+    "1.2"
+   ],
+   [
+    "guiLoiMoi",
+    "KetBan",
+    "taoLoiMoi",
+    "1.3"
+   ],
+   [
+    "guiLoiMoi",
+    "ThongBao",
+    "taoThongBao",
+    "1.4"
+   ]
+  ],
+  "nmsg": 16,
+  "actor": "Khách du lịch",
+  "part": "khách du lịch tự túc (người gửi lời mời)"
+ },
+ {
+  "num": 68,
+  "uc": "UC09",
+  "kind": "seq",
+  "caption": "Hình 4.68. Sequence diagram UC09 – khách du lịch tự túc (người nhận lời mời)",
+  "file": "Hinh_4.68.png",
+  "size": [
+   2173,
+   2468
+  ],
+  "calls": [
+   [
+    "layLoiMoiDen",
+    "KetBan",
+    "layChoChapNhan",
+    "4.2"
+   ],
+   [
+    "layLoiMoiDen",
+    "KhachDuLich",
+    "layThongTinChiaSe",
+    "4.3"
+   ],
+   [
+    "phanHoi",
+    "KetBan",
+    "capNhatTrangThai",
+    "6.2"
+   ],
+   [
+    "phanHoi",
+    "ThongBao",
+    "taoThongBao",
+    "6.3"
+   ],
+   [
+    "phanHoi",
+    "KetBan",
+    "capNhatTrangThai",
+    "A1.2"
+   ]
+  ],
+  "nmsg": 34,
+  "actor": "Khách du lịch",
+  "part": "khách du lịch tự túc (người nhận lời mời)"
+ },
+ {
+  "num": 69,
+  "uc": "UC09",
+  "kind": "flow",
+  "caption": "Hình 4.69. Lưu đồ logic UC09 – khách du lịch tự túc (người gửi lời mời)",
+  "file": "Hinh_4.69.png",
+  "size": [
+   965,
+   991
+  ],
+  "part": "khách du lịch tự túc (người gửi lời mời)"
+ },
+ {
+  "num": 70,
+  "uc": "UC09",
+  "kind": "flow",
+  "caption": "Hình 4.70. Lưu đồ logic UC09 – khách du lịch tự túc (người nhận lời mời)",
+  "file": "Hinh_4.70.png",
+  "size": [
+   1346,
+   2122
+  ],
+  "part": "khách du lịch tự túc (người nhận lời mời)"
+ },
+ {
+  "num": 71,
+  "uc": "UC10",
+  "kind": "seq",
+  "caption": "Hình 4.71. Sequence diagram UC10",
+  "file": "Hinh_4.71.png",
+  "size": [
+   2912,
+   3612
+  ],
+  "calls": [
+   [
+    "layHoSo",
+    "TaiKhoan",
+    "layThongTinDangNhap",
+    "1.2"
+   ],
+   [
+    "layHoSo",
+    "KhachDuLich",
+    "layHoSo",
+    "1.3"
+   ],
+   [
+    "capNhatHoSo",
+    "HoSoCaNhanService",
+    "kiemTraHopLe",
+    "4.2"
+   ],
+   [
+    "capNhatHoSo",
+    "HoSoNguoiDung",
+    "kiemTraChuHoSo",
+    "4.2.1"
+   ],
+   [
+    "capNhatHoSo",
+    "KhachDuLich",
+    "capNhat",
+    "4.3"
+   ],
+   [
+    "capNhatHoSo",
+    "TaiKhoan",
+    "capNhatSoDienThoai",
+    "4.4"
+   ],
+   [
+    "taiAnh",
+    "HoSoCaNhanService",
+    "kiemTraTep",
+    "A1.2"
+   ],
+   [
+    "taiAnh",
+    "HoSoNguoiDung",
+    "kiemTraChuHoSo",
+    "A1.2.1"
+   ],
+   [
+    "taiAnh",
+    "HoSoCaNhanService",
+    "ghiTepVaoKhoTep",
+    "A1.2.2"
+   ],
+   [
+    "taiAnh",
+    "KhachDuLich",
+    "capNhatAnh",
+    "A1.3"
+   ]
+  ],
+  "nmsg": 48,
+  "actor": "Khách du lịch",
+  "part": ""
+ },
+ {
+  "num": 72,
+  "uc": "UC10",
+  "kind": "flow",
+  "caption": "Hình 4.72. Lưu đồ logic UC10",
+  "file": "Hinh_4.72.png",
+  "size": [
+   1770,
+   3144
+  ],
+  "part": ""
+ },
+ {
+  "num": 73,
+  "uc": "UC11",
+  "kind": "seq",
+  "caption": "Hình 4.73. Sequence diagram UC11 – khách du lịch tự túc",
+  "file": "Hinh_4.73.png",
+  "size": [
+   2655,
+   3416
+  ],
+  "calls": [
+   [
+    "moBaoCao",
+    "BaoCaoViPhamService",
+    "layDanhSachLyDo",
+    "1.1.2"
+   ],
+   [
+    "guiBaoCao",
+    "BaoCaoViPham",
+    "timTheoLuotGui",
+    "3.1.2"
+   ],
+   [
+    "guiBaoCao",
+    "BaoCaoViPham",
+    "demGuiGanDay",
+    "3.1.3"
+   ],
+   [
+    "guiBaoCao",
+    "NhuCauDongHanh",
+    "kiemTraConHienThi",
+    "3.2"
+   ],
+   [
+    "guiBaoCao",
+    "DeNghiKetNoiDongHanh",
+    "kiemTraConHienThi",
+    "3.3"
+   ],
+   [
+    "guiBaoCao",
+    "TinNhan",
+    "kiemTraThuocCuoc",
+    "3.4"
+   ],
+   [
+    "guiBaoCao",
+    "BaoCaoViPham",
+    "kiemTraTrung",
+    "3.5"
+   ],
+   [
+    "guiBaoCao",
+    "BaoCaoViPham",
+    "taoBaoCao",
+    "3.6"
+   ]
+  ],
+  "nmsg": 42,
+  "actor": "Khách du lịch",
+  "part": "khách du lịch tự túc"
+ },
+ {
+  "num": 74,
+  "uc": "UC11",
+  "kind": "seq",
+  "caption": "Hình 4.74. Sequence diagram UC11 – quản trị viên",
+  "file": "Hinh_4.74.png",
+  "size": [
+   2894,
+   4472
+  ],
+  "calls": [
+   [
+    "layHangDoi",
+    "BaoCaoViPham",
+    "layTheoTrangThai",
+    "5.2"
+   ],
+   [
+    "xuLyBaoCao",
+    "NhuCauDongHanh",
+    "anNoiDung",
+    "7.2"
+   ],
+   [
+    "xuLyBaoCao",
+    "DeNghiKetNoiDongHanh",
+    "anNoiDung",
+    "7.3"
+   ],
+   [
+    "xuLyBaoCao",
+    "TinNhan",
+    "anNoiDung",
+    "7.4"
+   ],
+   [
+    "xuLyBaoCao",
+    "BaoCaoViPham",
+    "capNhatKetQua",
+    "7.5"
+   ],
+   [
+    "xuLyBaoCao",
+    "ThongBao",
+    "taoThongBao",
+    "7.6"
+   ],
+   [
+    "xuLyBaoCao",
+    "NhatKyAnToan",
+    "ghi",
+    "7.6.2"
+   ],
+   [
+    "khoaTaiKhoan",
+    "BaoCaoViPhamService",
+    "kiemTraLyDo",
+    "A1.2"
+   ],
+   [
+    "khoaTaiKhoan",
+    "TaiKhoan",
+    "capNhatTrangThai",
+    "A1.3"
+   ],
+   [
+    "khoaTaiKhoan",
+    "PhienDangNhap",
+    "huyTheoTaiKhoan",
+    "A1.3.2"
+   ],
+   [
+    "khoaTaiKhoan",
+    "NhatKyAnToan",
+    "ghi",
+    "A1.3.3"
+   ],
+   [
+    "dongBaoCao",
+    "BaoCaoViPham",
+    "capNhatTrangThai",
+    "A2.2"
+   ]
+  ],
+  "nmsg": 60,
+  "actor": "Quản trị viên",
+  "part": "quản trị viên"
+ },
+ {
+  "num": 75,
+  "uc": "UC11",
+  "kind": "flow",
+  "caption": "Hình 4.75. Lưu đồ logic UC11 – khách du lịch tự túc",
+  "file": "Hinh_4.75.png",
+  "size": [
+   3746,
+   2799
+  ],
+  "part": "khách du lịch tự túc"
+ },
+ {
+  "num": 76,
+  "uc": "UC11",
+  "kind": "flow",
+  "caption": "Hình 4.76. Lưu đồ logic UC11 – quản trị viên",
+  "file": "Hinh_4.76.png",
+  "size": [
+   2242,
+   3936
+  ],
+  "part": "quản trị viên"
+ },
+ {
+  "num": 77,
+  "uc": "UC12",
+  "kind": "seq",
+  "caption": "Hình 4.77. Sequence diagram UC12",
+  "file": "Hinh_4.77.png",
+  "size": [
+   3046,
+   5592
+  ],
+  "calls": [
+   [
+    "khoiHanh",
+    "KeHoachChuyenDi",
+    "kiemTraChuChuyen",
+    "1.1.2"
+   ],
+   [
+    "khoiHanh",
+    "KeHoachChuyenDi",
+    "kiemTraTrongKhoangNgay",
+    "1.1.3"
+   ],
+   [
+    "khoiHanh",
+    "TienDoChuyenDi",
+    "ghiKhoiHanh",
+    "1.3"
+   ],
+   [
+    "khoiHanh",
+    "HoatDongLichTrinh",
+    "layTheoNgay",
+    "1.4"
+   ],
+   [
+    "danhDau",
+    "ChuyenDiHomNayService",
+    "kiemTraNgayHoatDong",
+    "4.2"
+   ],
+   [
+    "danhDau",
+    "HoatDongLichTrinh",
+    "capNhatTrangThai",
+    "4.3"
+   ],
+   [
+    "ghiKhoanChi",
+    "ChuyenDiHomNayService",
+    "kiemTraNgayChi",
+    "6.2"
+   ],
+   [
+    "ghiKhoanChi",
+    "KhoanChiChuyenDi",
+    "timTheoLuotGui",
+    "6.2.1"
+   ],
+   [
+    "ghiKhoanChi",
+    "KhoanChiChuyenDi",
+    "taoKhoanChi",
+    "6.3"
+   ],
+   [
+    "ketThuc",
+    "KeHoachChuyenDi",
+    "kiemTraChuChuyen",
+    "8.1.2"
+   ],
+   [
+    "ketThuc",
+    "TienDoChuyenDi",
+    "ghiKetThuc",
+    "8.2"
+   ],
+   [
+    "layLichTrinhNgay",
+    "HoatDongLichTrinh",
+    "layTheoNgay",
+    "A1.2"
+   ],
+   [
+    "danhDau",
+    "ChuyenDiHomNayService",
+    "kiemTraNgayHoatDong",
+    "A2.1.2"
+   ],
+   [
+    "danhDau",
+    "HoatDongLichTrinh",
+    "capNhatTrangThai",
+    "A2.2"
+   ]
+  ],
+  "nmsg": 78,
+  "actor": "Khách du lịch",
+  "part": ""
+ },
+ {
+  "num": 78,
+  "uc": "UC12",
+  "kind": "flow",
+  "caption": "Hình 4.78. Lưu đồ logic UC12",
+  "file": "Hinh_4.78.png",
+  "size": [
+   2007,
+   5127
+  ],
+  "part": ""
+ },
+ {
+  "num": 79,
+  "uc": "UC13",
+  "kind": "seq",
+  "caption": "Hình 4.79. Sequence diagram UC13",
+  "file": "Hinh_4.79.png",
+  "size": [
+   3526,
+   5556
+  ],
+  "calls": [
+   [
+    "moGhiNhan",
+    "ThanhVienChuyenDi",
+    "kiemTraThuocChuyenDi",
+    "1.2"
+   ],
+   [
+    "moGhiNhan",
+    "HoatDongLichTrinh",
+    "layTheoKeHoach",
+    "1.3"
+   ],
+   [
+    "ghiNhan",
+    "ThanhVienChuyenDi",
+    "kiemTraThuocChuyenDi",
+    "3.1.2"
+   ],
+   [
+    "ghiNhan",
+    "HoatDongLichTrinh",
+    "kiemTraThuocKeHoach",
+    "3.2"
+   ],
+   [
+    "ghiNhan",
+    "TinhHuongPhatSinh",
+    "taoTinhHuong",
+    "3.3"
+   ],
+   [
+    "goiYPhuongAn",
+    "DiaDiemDuLich",
+    "timGanViTri",
+    "5.2"
+   ],
+   [
+    "goiYPhuongAn",
+    "HoatDongLichTrinh",
+    "layAnhHuong",
+    "5.3"
+   ],
+   [
+    "goiYPhuongAn",
+    "YeuCauDatDichVu",
+    "layDaDatLienQuan",
+    "5.4"
+   ],
+   [
+    "luuPhuongAn",
+    "TinhHuongPhatSinh",
+    "layDeGhi",
+    "7.1.2"
+   ],
+   [
+    "luuPhuongAn",
+    "PhuongAnXuLy",
+    "boHienHanh",
+    "7.2"
+   ],
+   [
+    "luuPhuongAn",
+    "PhuongAnXuLy",
+    "taoPhuongAn",
+    "7.3"
+   ],
+   [
+    "capNhatKetQua",
+    "TinhHuongPhatSinh",
+    "capNhatKetQua",
+    "10.2"
+   ],
+   [
+    "capNhatKetQua",
+    "HoatDongLichTrinh",
+    "capNhat",
+    "10.3"
+   ],
+   [
+    "capNhatKetQua",
+    "KeHoachChuyenDi",
+    "capNhatTrangThai",
+    "10.4"
+   ],
+   [
+    "timTroGiupGan",
+    "DiaDiemDuLich",
+    "timNoiGiupGan",
+    "A1.2"
+   ]
+  ],
+  "nmsg": 84,
+  "actor": "Khách du lịch",
+  "part": ""
+ },
+ {
+  "num": 80,
+  "uc": "UC13",
+  "kind": "flow",
+  "caption": "Hình 4.80. Lưu đồ logic UC13",
+  "file": "Hinh_4.80.png",
+  "size": [
+   1246,
+   4888
+  ],
+  "part": ""
+ },
+ {
+  "num": 81,
+  "uc": "UC14",
+  "kind": "seq",
+  "caption": "Hình 4.81. Sequence diagram UC14",
+  "file": "Hinh_4.81.png",
+  "size": [
+   3365,
+   9184
+  ],
+  "calls": [
+   [
+    "moThemCoSo",
+    "NhaCungCapDichVu",
+    "kiemTraQuyenHoatDong",
+    "1.2"
+   ],
+   [
+    "guiCoSo",
+    "QuanLyCoSoService",
+    "kiemTraBatBuoc",
+    "4.2"
+   ],
+   [
+    "guiCoSo",
+    "NhaCungCapDichVu",
+    "kiemTraQuyenHoatDong",
+    "4.2.1"
+   ],
+   [
+    "guiCoSo",
+    "CoSoDichVu",
+    "taoCoSo",
+    "4.3"
+   ],
+   [
+    "guiCoSo",
+    "BanCapNhat",
+    "taoBan",
+    "4.4"
+   ],
+   [
+    "layKetQua",
+    "CoSoDichVu",
+    "kiemTraChuCoSo",
+    "7.1.2"
+   ],
+   [
+    "layKetQua",
+    "BanCapNhat",
+    "layKetQua",
+    "7.2"
+   ],
+   [
+    "dangTin",
+    "CoSoDichVu",
+    "kiemTraChuCoSo",
+    "8.1.2"
+   ],
+   [
+    "dangTin",
+    "NhaCungCapDichVu",
+    "kiemTraQuyenHoatDong",
+    "8.1.3"
+   ],
+   [
+    "dangTin",
+    "BaiDangCoSo",
+    "taoBaiDang",
+    "8.2"
+   ],
+   [
+    "nhanDiaDiem",
+    "DiaDiemDuLich",
+    "layThongTin",
+    "A1.2"
+   ],
+   [
+    "guiLai",
+    "CoSoDichVu",
+    "kiemTraChuCoSo",
+    "A2.1.2"
+   ],
+   [
+    "guiLai",
+    "NhaCungCapDichVu",
+    "kiemTraQuyenHoatDong",
+    "A2.1.3"
+   ],
+   [
+    "guiLai",
+    "BanCapNhat",
+    "capNhatKetQua",
+    "A2.1.4"
+   ],
+   [
+    "guiLai",
+    "BanCapNhat",
+    "taoBan",
+    "A2.2"
+   ],
+   [
+    "capNhatVanHanh",
+    "CoSoDichVu",
+    "kiemTraChuCoSo",
+    "A3.1.2"
+   ],
+   [
+    "capNhatVanHanh",
+    "NhaCungCapDichVu",
+    "kiemTraQuyenHoatDong",
+    "A3.1.3"
+   ],
+   [
+    "capNhatVanHanh",
+    "CoSoDichVu",
+    "capNhatVanHanh",
+    "A3.2"
+   ],
+   [
+    "doiNoiDungChinh",
+    "CoSoDichVu",
+    "kiemTraChuCoSo",
+    "A4.1.2"
+   ],
+   [
+    "doiNoiDungChinh",
+    "NhaCungCapDichVu",
+    "kiemTraQuyenHoatDong",
+    "A4.1.3"
+   ],
+   [
+    "doiNoiDungChinh",
+    "BanCapNhat",
+    "capNhatKetQua",
+    "A4.1.4"
+   ],
+   [
+    "doiNoiDungChinh",
+    "BanCapNhat",
+    "taoBan",
+    "A4.2"
+   ]
+  ],
+  "nmsg": 129,
+  "actor": "Nhà cung cấp",
+  "part": ""
+ },
+ {
+  "num": 82,
+  "uc": "UC14",
+  "kind": "flow",
+  "caption": "Hình 4.82. Lưu đồ logic UC14",
+  "file": "Hinh_4.82.png",
+  "size": [
+   1689,
+   7910
+  ],
+  "part": ""
+ },
+ {
+  "num": 83,
+  "uc": "UC15",
+  "kind": "seq",
+  "caption": "Hình 4.83. Sequence diagram UC15",
+  "file": "Hinh_4.83.png",
+  "size": [
+   3532,
+   7984
+  ],
+  "calls": [
+   [
+    "moThemDichVu",
+    "NhaCungCapDichVu",
+    "kiemTraDangHoatDong",
+    "1.2"
+   ],
+   [
+    "moThemDichVu",
+    "CoSoDichVu",
+    "layTheoNhaCungCap",
+    "1.3"
+   ],
+   [
+    "guiDichVu",
+    "QuanLyDichVuService",
+    "kiemTraBatBuoc",
+    "4.2"
+   ],
+   [
+    "guiDichVu",
+    "NhaCungCapDichVu",
+    "kiemTraDangHoatDong",
+    "4.2.1"
+   ],
+   [
+    "guiDichVu",
+    "CoSoDichVu",
+    "kiemTraChuCoSo",
+    "4.2.2"
+   ],
+   [
+    "guiDichVu",
+    "DichVuDuLich",
+    "taoDichVu",
+    "4.3"
+   ],
+   [
+    "guiDichVu",
+    "BanCapNhat",
+    "taoBan",
+    "4.4"
+   ],
+   [
+    "layKetQua",
+    "DichVuDuLich",
+    "kiemTraChuCoSo",
+    "7.1.2"
+   ],
+   [
+    "layKetQua",
+    "BanCapNhat",
+    "layKetQua",
+    "7.2"
+   ],
+   [
+    "guiLai",
+    "DichVuDuLich",
+    "kiemTraChuCoSo",
+    "A1.1.2"
+   ],
+   [
+    "guiLai",
+    "NhaCungCapDichVu",
+    "kiemTraDangHoatDong",
+    "A1.1.3"
+   ],
+   [
+    "guiLai",
+    "BanCapNhat",
+    "capNhatKetQua",
+    "A1.1.4"
+   ],
+   [
+    "guiLai",
+    "BanCapNhat",
+    "taoBan",
+    "A1.2"
+   ],
+   [
+    "capNhatVanHanh",
+    "DichVuDuLich",
+    "kiemTraChuCoSo",
+    "A2.1.2"
+   ],
+   [
+    "capNhatVanHanh",
+    "NhaCungCapDichVu",
+    "kiemTraDangHoatDong",
+    "A2.1.3"
+   ],
+   [
+    "capNhatVanHanh",
+    "DichVuDuLich",
+    "capNhatVanHanh",
+    "A2.2"
+   ],
+   [
+    "doiNoiDungChinh",
+    "DichVuDuLich",
+    "kiemTraChuCoSo",
+    "A3.1.2"
+   ],
+   [
+    "doiNoiDungChinh",
+    "NhaCungCapDichVu",
+    "kiemTraDangHoatDong",
+    "A3.1.3"
+   ],
+   [
+    "doiNoiDungChinh",
+    "BanCapNhat",
+    "capNhatKetQua",
+    "A3.1.4"
+   ],
+   [
+    "doiNoiDungChinh",
+    "BanCapNhat",
+    "taoBan",
+    "A3.2"
+   ]
+  ],
+  "nmsg": 111,
+  "actor": "Nhà cung cấp",
+  "part": ""
+ },
+ {
+  "num": 84,
+  "uc": "UC15",
+  "kind": "flow",
+  "caption": "Hình 4.84. Lưu đồ logic UC15",
+  "file": "Hinh_4.84.png",
+  "size": [
+   1732,
+   6818
+  ],
+  "part": ""
+ },
+ {
+  "num": 85,
+  "uc": "UC16",
+  "kind": "seq",
+  "caption": "Hình 4.85. Sequence diagram UC16",
+  "file": "Hinh_4.85.png",
+  "size": [
+   2714,
+   5372
+  ],
+  "calls": [
+   [
+    "layChoDuyet",
+    "BanCapNhat",
+    "layChoDuyet",
+    "1.2"
+   ],
+   [
+    "xemChiTiet",
+    "BanCapNhat",
+    "layChiTiet",
+    "3.2"
+   ],
+   [
+    "xemChiTiet",
+    "CoSoDichVu",
+    "layBanDangCongBo",
+    "3.3"
+   ],
+   [
+    "xemChiTiet",
+    "DichVuDuLich",
+    "layBanDangCongBo",
+    "3.4"
+   ],
+   [
+    "duyet",
+    "BanCapNhat",
+    "capNhatKetQua",
+    "5.2"
+   ],
+   [
+    "duyet",
+    "CoSoDichVu",
+    "apDungBan",
+    "5.3"
+   ],
+   [
+    "duyet",
+    "DichVuDuLich",
+    "apDungBan",
+    "5.4"
+   ],
+   [
+    "duyet",
+    "ThongBao",
+    "taoThongBao",
+    "5.5"
+   ],
+   [
+    "duyet",
+    "NhatKyAnToan",
+    "ghi",
+    "5.5.2"
+   ],
+   [
+    "duyet",
+    "HoSoXacMinhNhaCungCap",
+    "kiemTraDangCho",
+    "5.5.3"
+   ],
+   [
+    "duyet",
+    "QuyetDinhXacMinh",
+    "taoQuyetDinh",
+    "5.5.4"
+   ],
+   [
+    "duyet",
+    "HoSoXacMinhNhaCungCap",
+    "capNhatTrangThai",
+    "5.5.5"
+   ],
+   [
+    "duyet",
+    "NhaCungCapDichVu",
+    "capNhatTrangThaiXacMinh",
+    "A2"
+   ],
+   [
+    "tuChoi",
+    "XetDuyetService",
+    "kiemTraLyDo",
+    "A1.2"
+   ],
+   [
+    "tuChoi",
+    "BanCapNhat",
+    "capNhatKetQua",
+    "A1.3"
+   ],
+   [
+    "tuChoi",
+    "ThongBao",
+    "taoThongBao",
+    "A1.4"
+   ],
+   [
+    "tuChoi",
+    "NhatKyAnToan",
+    "ghi",
+    "A1.4.2"
+   ]
+  ],
+  "nmsg": 75,
+  "actor": "Quản trị viên",
+  "part": ""
+ },
+ {
+  "num": 86,
+  "uc": "UC16",
+  "kind": "flow",
+  "caption": "Hình 4.86. Lưu đồ logic UC16",
+  "file": "Hinh_4.86.png",
+  "size": [
+   1928,
+   4456
+  ],
+  "part": ""
+ },
+ {
+  "num": 87,
+  "uc": "UC17",
+  "kind": "seq",
+  "caption": "Hình 4.87. Sequence diagram UC17",
+  "file": "Hinh_4.87.png",
+  "size": [
+   3742,
+   11496
+  ],
+  "calls": [
+   [
+    "moDat",
+    "DichVuDuLich",
+    "kiemTraDangTiepNhan",
+    "1.2"
+   ],
+   [
+    "moDat",
+    "CoSoDichVu",
+    "layCoSoPhucVu",
+    "1.3"
+   ],
+   [
+    "tinhChiPhi",
+    "DichVuDuLich",
+    "layGiaThamKhao",
+    "3.2"
+   ],
+   [
+    "tinhChiPhi",
+    "YeuCauDichVuService",
+    "tinhThanhTien",
+    "3.2.2"
+   ],
+   [
+    "guiYeuCau",
+    "YeuCauDichVuService",
+    "kiemTraHopLe",
+    "5.2"
+   ],
+   [
+    "guiYeuCau",
+    "YeuCauDatDichVu",
+    "timTheoLuotGui",
+    "5.2.1"
+   ],
+   [
+    "guiYeuCau",
+    "DichVuDuLich",
+    "kiemTraDangTiepNhan",
+    "5.2.2"
+   ],
+   [
+    "guiYeuCau",
+    "YeuCauDatDichVu",
+    "taoYeuCau",
+    "5.3"
+   ],
+   [
+    "guiYeuCau",
+    "ThongBao",
+    "taoThongBao",
+    "5.4"
+   ],
+   [
+    "ganKeHoach",
+    "YeuCauDatDichVu",
+    "layChiTiet",
+    "8.1.2"
+   ],
+   [
+    "ganKeHoach",
+    "KeHoachChuyenDi",
+    "kiemTraCuaKhach",
+    "8.2"
+   ],
+   [
+    "ganKeHoach",
+    "YeuCauDatDichVu",
+    "ganKeHoach",
+    "8.3"
+   ],
+   [
+    "ganKeHoach",
+    "HoatDongLichTrinh",
+    "taoHoatDong",
+    "8.4"
+   ],
+   [
+    "ganKeHoach",
+    "KeHoachChuyenDi",
+    "capNhatTrangThai",
+    "8.4.2"
+   ],
+   [
+    "capNhatYeuCau",
+    "YeuCauDatDichVu",
+    "layChiTiet",
+    "A2.1.2"
+   ],
+   [
+    "capNhatYeuCau",
+    "YeuCauDatDichVu",
+    "kiemTraChoPhanHoi",
+    "A2.2"
+   ],
+   [
+    "capNhatYeuCau",
+    "YeuCauDatDichVu",
+    "capNhat",
+    "A2.3"
+   ],
+   [
+    "capNhatYeuCau",
+    "ThongBao",
+    "taoThongBao",
+    "A2.4"
+   ],
+   [
+    "phanHoiDeXuat",
+    "YeuCauDatDichVu",
+    "layChiTiet",
+    "A3.1.2"
+   ],
+   [
+    "phanHoiDeXuat",
+    "YeuCauDatDichVu",
+    "apDungDeXuat",
+    "A3.3"
+   ],
+   [
+    "phanHoiDeXuat",
+    "ThongBao",
+    "taoThongBao",
+    "A3.4"
+   ],
+   [
+    "deNghiDieuChinh",
+    "DeNghiDieuChinhDichVu",
+    "timTheoLuotGui",
+    "A5.1.2"
+   ],
+   [
+    "deNghiDieuChinh",
+    "YeuCauDatDichVu",
+    "layChiTiet",
+    "A5.1.3"
+   ],
+   [
+    "deNghiDieuChinh",
+    "YeuCauDatDichVu",
+    "kiemTraTruocNgaySuDung",
+    "A5.2"
+   ],
+   [
+    "deNghiDieuChinh",
+    "DeNghiDieuChinhDichVu",
+    "taoDeNghi",
+    "A5.3"
+   ],
+   [
+    "deNghiDieuChinh",
+    "YeuCauDatDichVu",
+    "capNhatTrangThai",
+    "A5.4"
+   ],
+   [
+    "deNghiDieuChinh",
+    "ThongBao",
+    "taoThongBao",
+    "A5.5"
+   ],
+   [
+    "huy",
+    "YeuCauDichVuService",
+    "kiemTraLyDo",
+    "A6.1.2"
+   ],
+   [
+    "huy",
+    "YeuCauDatDichVu",
+    "layChiTiet",
+    "A6.1.3"
+   ],
+   [
+    "huy",
+    "YeuCauDatDichVu",
+    "kiemTraTruocNgaySuDung",
+    "A6.2"
+   ],
+   [
+    "huy",
+    "YeuCauDatDichVu",
+    "capNhatTrangThai",
+    "A6.3"
+   ],
+   [
+    "huy",
+    "ThongBao",
+    "taoThongBao",
+    "A6.4"
+   ],
+   [
+    "huy",
+    "NhatKyAnToan",
+    "ghi",
+    "A6.4.2"
+   ]
+  ],
+  "nmsg": 159,
+  "actor": "Khách du lịch",
+  "part": ""
+ },
+ {
+  "num": 88,
+  "uc": "UC17",
+  "kind": "flow",
+  "caption": "Hình 4.88. Lưu đồ logic UC17",
+  "file": "Hinh_4.88.png",
+  "size": [
+   1883,
+   9746
+  ],
+  "part": ""
+ },
+ {
+  "num": 89,
+  "uc": "UC17",
+  "kind": "flow",
+  "caption": "Hình 4.89. Lưu đồ logic tác vụ định kỳ YeuCauDichVuService.tuKetThucQuaHan",
+  "file": "Hinh_4.89.png",
+  "size": [
+   1074,
+   1600
+  ],
+  "part": "tác vụ định kỳ YeuCauDichVuService.tuKetThucQuaHan @flow"
+ },
+ {
+  "num": 90,
+  "uc": "UC18",
+  "kind": "seq",
+  "caption": "Hình 4.90. Sequence diagram UC18",
+  "file": "Hinh_4.90.png",
+  "size": [
+   3014,
+   14448
+  ],
+  "calls": [
+   [
+    "layYeuCau",
+    "CoSoDichVu",
+    "layTheoNhaCungCap",
+    "1.2"
+   ],
+   [
+    "layYeuCau",
+    "YeuCauDatDichVu",
+    "layTheoCoSo",
+    "1.3"
+   ],
+   [
+    "xemYeuCau",
+    "YeuCauDatDichVu",
+    "kiemTraThuocCoSo",
+    "2.1.2"
+   ],
+   [
+    "xemYeuCau",
+    "YeuCauDatDichVu",
+    "layChiTiet",
+    "2.2"
+   ],
+   [
+    "xemYeuCau",
+    "DichVuDuLich",
+    "layThongTin",
+    "2.3"
+   ],
+   [
+    "xacNhan",
+    "YeuCauDatDichVu",
+    "kiemTraThuocCoSo",
+    "4.1.2"
+   ],
+   [
+    "xacNhan",
+    "YeuCauDatDichVu",
+    "capNhatTrangThai",
+    "4.3"
+   ],
+   [
+    "xacNhan",
+    "ThongBao",
+    "taoThongBao",
+    "4.4"
+   ],
+   [
+    "ghiNhanSuDung",
+    "YeuCauDatDichVu",
+    "kiemTraThuocCoSo",
+    "6.1.2"
+   ],
+   [
+    "ghiNhanSuDung",
+    "YeuCauDatDichVu",
+    "kiemTraDenNgaySuDung",
+    "6.2"
+   ],
+   [
+    "ghiNhanSuDung",
+    "KetQuaCungCapDichVu",
+    "ghiKetQua",
+    "6.3"
+   ],
+   [
+    "ghiNhanSuDung",
+    "YeuCauDatDichVu",
+    "capNhatTrangThai",
+    "6.4"
+   ],
+   [
+    "ghiNhanSuDung",
+    "ThongBao",
+    "taoThongBao",
+    "6.5"
+   ],
+   [
+    "tuChoi",
+    "XuLyYeuCauService",
+    "kiemTraLyDo",
+    "A1.2"
+   ],
+   [
+    "tuChoi",
+    "YeuCauDatDichVu",
+    "kiemTraThuocCoSo",
+    "A1.2.1"
+   ],
+   [
+    "tuChoi",
+    "YeuCauDatDichVu",
+    "capNhatTrangThai",
+    "A1.3"
+   ],
+   [
+    "tuChoi",
+    "ThongBao",
+    "taoThongBao",
+    "A1.4"
+   ],
+   [
+    "tuChoi",
+    "NhatKyAnToan",
+    "ghi",
+    "A1.4.2"
+   ],
+   [
+    "deXuat",
+    "YeuCauDatDichVu",
+    "kiemTraThuocCoSo",
+    "A2.1.2"
+   ],
+   [
+    "deXuat",
+    "YeuCauDatDichVu",
+    "ghiDeXuat",
+    "A2.2"
+   ],
+   [
+    "deXuat",
+    "ThongBao",
+    "taoThongBao",
+    "A2.3"
+   ],
+   [
+    "ghiNhanCoc",
+    "YeuCauDatDichVu",
+    "kiemTraThuocCoSo",
+    "A3.1.2"
+   ],
+   [
+    "ghiNhanCoc",
+    "KhoanCoc",
+    "taoHoacCapNhat",
+    "A3.2"
+   ],
+   [
+    "xuLyDeNghi",
+    "DeNghiDieuChinhDichVu",
+    "layDeNghi",
+    "A4.1.2"
+   ],
+   [
+    "xuLyDeNghi",
+    "YeuCauDatDichVu",
+    "kiemTraThuocCoSo",
+    "A4.1.3"
+   ],
+   [
+    "xuLyDeNghi",
+    "DeNghiDieuChinhDichVu",
+    "capNhatTrangThai",
+    "A4.2"
+   ],
+   [
+    "xuLyDeNghi",
+    "YeuCauDatDichVu",
+    "apDungThayDoi",
+    "A4.3"
+   ],
+   [
+    "xuLyDeNghi",
+    "ThongBao",
+    "taoThongBao",
+    "A4.4"
+   ],
+   [
+    "huy",
+    "XuLyYeuCauService",
+    "kiemTraLyDo",
+    "A5.1.2"
+   ],
+   [
+    "huy",
+    "YeuCauDatDichVu",
+    "kiemTraThuocCoSo",
+    "A5.1.3"
+   ],
+   [
+    "huy",
+    "YeuCauDatDichVu",
+    "kiemTraTruocNgaySuDung",
+    "A5.2"
+   ],
+   [
+    "huy",
+    "YeuCauDatDichVu",
+    "capNhatTrangThai",
+    "A5.3"
+   ],
+   [
+    "huy",
+    "ThongBao",
+    "taoThongBao",
+    "A5.4"
+   ],
+   [
+    "huy",
+    "NhatKyAnToan",
+    "ghi",
+    "A5.4.2"
+   ],
+   [
+    "ghiNhanSuDung",
+    "YeuCauDatDichVu",
+    "kiemTraThuocCoSo",
+    "A6.1.2"
+   ],
+   [
+    "ghiNhanSuDung",
+    "YeuCauDatDichVu",
+    "kiemTraDenNgaySuDung",
+    "A6.1.3"
+   ],
+   [
+    "ghiNhanSuDung",
+    "KetQuaCungCapDichVu",
+    "ghiKetQua",
+    "A6.2"
+   ],
+   [
+    "ghiNhanSuDung",
+    "YeuCauDatDichVu",
+    "capNhatTrangThai",
+    "A6.3"
+   ]
+  ],
+  "nmsg": 200,
+  "actor": "Nhà cung cấp",
+  "part": ""
+ },
+ {
+  "num": 91,
+  "uc": "UC18",
+  "kind": "flow",
+  "caption": "Hình 4.91. Lưu đồ logic UC18",
+  "file": "Hinh_4.91.png",
+  "size": [
+   1770,
+   11986
+  ],
+  "part": ""
+ },
+ {
+  "num": 92,
+  "uc": "UC19",
+  "kind": "seq",
+  "caption": "Hình 4.92. Sequence diagram UC19 – khách du lịch tự túc",
+  "file": "Hinh_4.92.png",
+  "size": [
+   2824,
+   2928
+  ],
+  "calls": [
+   [
+    "layDichVuChoDanhGia",
+    "YeuCauDatDichVu",
+    "layDaSuDungChuaDanhGia",
+    "1.2"
+   ],
+   [
+    "moDanhGia",
+    "DanhGiaDichVu",
+    "kiemTraDaDanhGia",
+    "3.2"
+   ],
+   [
+    "guiDanhGia",
+    "DanhGiaService",
+    "kiemTraHopLe",
+    "4.2"
+   ],
+   [
+    "guiDanhGia",
+    "DanhGiaDichVu",
+    "timTheoLuotGui",
+    "4.2.1"
+   ],
+   [
+    "guiDanhGia",
+    "DanhGiaDichVu",
+    "kiemTraDaDanhGia",
+    "4.2.2"
+   ],
+   [
+    "guiDanhGia",
+    "DanhGiaDichVu",
+    "taoDanhGia",
+    "4.3"
+   ],
+   [
+    "guiDanhGia",
+    "ThongBao",
+    "taoThongBao",
+    "4.4"
+   ]
+  ],
+  "nmsg": 40,
+  "actor": "Khách du lịch",
+  "part": "khách du lịch tự túc"
+ },
+ {
+  "num": 93,
+  "uc": "UC19",
+  "kind": "seq",
+  "caption": "Hình 4.93. Sequence diagram UC19 – nhà cung cấp dịch vụ",
+  "file": "Hinh_4.93.png",
+  "size": [
+   2435,
+   1644
+  ],
+  "calls": [
+   [
+    "phanHoi",
+    "DanhGiaDichVu",
+    "kiemTraChuCoSo",
+    "6.1.2"
+   ],
+   [
+    "phanHoi",
+    "NhaCungCapDichVu",
+    "kiemTraQuyenHoatDong",
+    "6.1.3"
+   ],
+   [
+    "phanHoi",
+    "DanhGiaDichVu",
+    "ghiPhanHoi",
+    "6.2"
+   ],
+   [
+    "phanHoi",
+    "ThongBao",
+    "taoThongBao",
+    "6.3"
+   ]
+  ],
+  "nmsg": 21,
+  "actor": "Nhà cung cấp",
+  "part": "nhà cung cấp dịch vụ"
+ },
+ {
+  "num": 94,
+  "uc": "UC19",
+  "kind": "seq",
+  "caption": "Hình 4.94. Sequence diagram UC19 – quản trị viên",
+  "file": "Hinh_4.94.png",
+  "size": [
+   2790,
+   1548
+  ],
+  "calls": [
+   [
+    "kiemDuyet",
+    "DanhGiaService",
+    "kiemTraLyDo",
+    "A1.2"
+   ],
+   [
+    "kiemDuyet",
+    "DanhGiaDichVu",
+    "capNhatHienThi",
+    "A1.3"
+   ],
+   [
+    "kiemDuyet",
+    "ThongBao",
+    "taoThongBao",
+    "A1.4"
+   ],
+   [
+    "kiemDuyet",
+    "NhatKyAnToan",
+    "ghi",
+    "A1.4.2"
+   ]
+  ],
+  "nmsg": 19,
+  "actor": "Quản trị viên",
+  "part": "quản trị viên"
+ },
+ {
+  "num": 95,
+  "uc": "UC19",
+  "kind": "flow",
+  "caption": "Hình 4.95. Lưu đồ logic UC19 – khách du lịch tự túc",
+  "file": "Hinh_4.95.png",
+  "size": [
+   1492,
+   2594
+  ],
+  "part": "khách du lịch tự túc"
+ },
+ {
+  "num": 96,
+  "uc": "UC19",
+  "kind": "flow",
+  "caption": "Hình 4.96. Lưu đồ logic UC19 – nhà cung cấp dịch vụ",
+  "file": "Hinh_4.96.png",
+  "size": [
+   1382,
+   1236
+  ],
+  "part": "nhà cung cấp dịch vụ"
+ },
+ {
+  "num": 97,
+  "uc": "UC19",
+  "kind": "flow",
+  "caption": "Hình 4.97. Lưu đồ logic UC19 – quản trị viên",
+  "file": "Hinh_4.97.png",
+  "size": [
+   1627,
+   1258
+  ],
+  "part": "quản trị viên"
+ },
+ {
+  "num": 98,
+  "uc": "UC20",
+  "kind": "seq",
+  "caption": "Hình 4.98. Sequence diagram UC20 – phần 1: xác minh nhà cung cấp – nhà cung cấp dịch vụ",
+  "file": "Hinh_4.98.png",
+  "size": [
+   2842,
+   3108
+  ],
+  "calls": [
+   [
+    "moNopHoSo",
+    "HoSoXacMinhNhaCungCap",
+    "kiemTraDangCho",
+    "1.2"
+   ],
+   [
+    "nopHoSo",
+    "QuanLyNhaCungCapService",
+    "kiemTraHoSo",
+    "3.2"
+   ],
+   [
+    "nopHoSo",
+    "HoSoXacMinhNhaCungCap",
+    "timTheoLuotGui",
+    "3.2.1"
+   ],
+   [
+    "nopHoSo",
+    "HoSoXacMinhNhaCungCap",
+    "demGuiGanDay",
+    "3.2.2"
+   ],
+   [
+    "nopHoSo",
+    "HoSoXacMinhNhaCungCap",
+    "kiemTraDangCho",
+    "3.2.3"
+   ],
+   [
+    "nopHoSo",
+    "QuanLyNhaCungCapService",
+    "ghiTepVaoKhoTep",
+    "3.2.4"
+   ],
+   [
+    "nopHoSo",
+    "HoSoXacMinhNhaCungCap",
+    "taoHoSo",
+    "3.3"
+   ],
+   [
+    "nopHoSo",
+    "TaiLieuXacMinh",
+    "luuTep",
+    "3.4"
+   ],
+   [
+    "nopHoSo",
+    "ThongBao",
+    "taoThongBao",
+    "3.5"
+   ]
+  ],
+  "nmsg": 41,
+  "actor": "Nhà cung cấp",
+  "part": "phần 1: xác minh nhà cung cấp – nhà cung cấp dịch vụ"
+ },
+ {
+  "num": 99,
+  "uc": "UC20",
+  "kind": "seq",
+  "caption": "Hình 4.99. Sequence diagram UC20 – phần 1: xác minh nhà cung cấp – quản trị viên",
+  "file": "Hinh_4.99.png",
+  "size": [
+   2994,
+   5568
+  ],
+  "calls": [
+   [
+    "xemHoSo",
+    "HoSoXacMinhNhaCungCap",
+    "layChiTiet",
+    "5.2"
+   ],
+   [
+    "xemHoSo",
+    "TaiLieuXacMinh",
+    "layTheoHoSo",
+    "5.3"
+   ],
+   [
+    "xuLyHoSo",
+    "QuyetDinhXacMinh",
+    "taoQuyetDinh",
+    "7.2"
+   ],
+   [
+    "xuLyHoSo",
+    "HoSoXacMinhNhaCungCap",
+    "capNhatTrangThai",
+    "7.3"
+   ],
+   [
+    "xuLyHoSo",
+    "NhaCungCapDichVu",
+    "capNhatTrangThaiXacMinh",
+    "7.4"
+   ],
+   [
+    "xuLyHoSo",
+    "ThongBao",
+    "taoThongBao",
+    "7.5"
+   ],
+   [
+    "xuLyHoSo",
+    "NhatKyAnToan",
+    "ghi",
+    "7.5.2"
+   ],
+   [
+    "xuLyHoSo",
+    "QuanLyNhaCungCapService",
+    "kiemTraLyDo",
+    "A1.2"
+   ],
+   [
+    "xuLyHoSo",
+    "QuyetDinhXacMinh",
+    "taoQuyetDinh",
+    "A1.3"
+   ],
+   [
+    "xuLyHoSo",
+    "HoSoXacMinhNhaCungCap",
+    "capNhatTrangThai",
+    "A1.4"
+   ],
+   [
+    "xuLyHoSo",
+    "ThongBao",
+    "taoThongBao",
+    "A1.5"
+   ],
+   [
+    "xuLyHoSo",
+    "NhatKyAnToan",
+    "ghi",
+    "A1.5.2"
+   ],
+   [
+    "xuLyHoSo",
+    "QuanLyNhaCungCapService",
+    "kiemTraLyDo",
+    "A2.1.2"
+   ],
+   [
+    "xuLyHoSo",
+    "QuyetDinhXacMinh",
+    "taoQuyetDinh",
+    "A2.2"
+   ],
+   [
+    "xuLyHoSo",
+    "HoSoXacMinhNhaCungCap",
+    "capNhatTrangThai",
+    "A2.3"
+   ],
+   [
+    "xuLyHoSo",
+    "NhaCungCapDichVu",
+    "capNhatTrangThaiXacMinh",
+    "A2.3.2"
+   ],
+   [
+    "xuLyHoSo",
+    "ThongBao",
+    "taoThongBao",
+    "A2.4"
+   ],
+   [
+    "xuLyHoSo",
+    "NhatKyAnToan",
+    "ghi",
+    "A2.4.2"
+   ]
+  ],
+  "nmsg": 80,
+  "actor": "Quản trị viên",
+  "part": "phần 1: xác minh nhà cung cấp – quản trị viên"
+ },
+ {
+  "num": 100,
+  "uc": "UC20",
+  "kind": "seq",
+  "caption": "Hình 4.100. Sequence diagram UC20 – phần 2: xử lý vi phạm và giải trình – quản trị viên",
+  "file": "Hinh_4.100.png",
+  "size": [
+   3364,
+   4272
+  ],
+  "calls": [
+   [
+    "xemAnhHuong",
+    "CoSoDichVu",
+    "demTheoNhaCungCap",
+    "9.2"
+   ],
+   [
+    "xemAnhHuong",
+    "DichVuDuLich",
+    "demDangCongBo",
+    "9.3"
+   ],
+   [
+    "xemAnhHuong",
+    "YeuCauDatDichVu",
+    "demDangMo",
+    "9.4"
+   ],
+   [
+    "raQuyetDinh",
+    "QuanLyNhaCungCapService",
+    "kiemTraLyDo",
+    "11.2"
+   ],
+   [
+    "raQuyetDinh",
+    "QuyetDinhQuyenHoatDong",
+    "taoQuyetDinh",
+    "11.3"
+   ],
+   [
+    "raQuyetDinh",
+    "NhaCungCapDichVu",
+    "capNhatQuyenHoatDong",
+    "11.4"
+   ],
+   [
+    "raQuyetDinh",
+    "DichVuDuLich",
+    "ngungTiepNhan",
+    "11.5"
+   ],
+   [
+    "raQuyetDinh",
+    "ThongBao",
+    "taoThongBao",
+    "11.6"
+   ],
+   [
+    "raQuyetDinh",
+    "NhatKyAnToan",
+    "ghi",
+    "11.6.2"
+   ],
+   [
+    "xemXet",
+    "GiaiTrinhNhaCungCap",
+    "capNhatKetQua",
+    "14.2"
+   ],
+   [
+    "xemXet",
+    "NhaCungCapDichVu",
+    "khoiPhucQuyenHoatDong",
+    "14.3"
+   ],
+   [
+    "xemXet",
+    "DichVuDuLich",
+    "moLaiTiepNhan",
+    "14.4"
+   ],
+   [
+    "xemXet",
+    "ThongBao",
+    "taoThongBao",
+    "14.5"
+   ],
+   [
+    "xemXet",
+    "NhatKyAnToan",
+    "ghi",
+    "14.5.2"
+   ]
+  ],
+  "nmsg": 61,
+  "actor": "Quản trị viên",
+  "part": "phần 2: xử lý vi phạm và giải trình – quản trị viên"
+ },
+ {
+  "num": 101,
+  "uc": "UC20",
+  "kind": "seq",
+  "caption": "Hình 4.101. Sequence diagram UC20 – phần 2: xử lý vi phạm và giải trình – nhà cung cấp dịch vụ",
+  "file": "Hinh_4.101.png",
+  "size": [
+   3504,
+   1796
+  ],
+  "calls": [
+   [
+    "guiGiaiTrinh",
+    "GiaiTrinhNhaCungCap",
+    "timTheoLuotGui",
+    "13.1.2"
+   ],
+   [
+    "guiGiaiTrinh",
+    "QuyetDinhQuyenHoatDong",
+    "kiemTraChuHoSoXacMinh",
+    "13.1.3"
+   ],
+   [
+    "guiGiaiTrinh",
+    "QuanLyNhaCungCapService",
+    "ghiTepVaoKhoTep",
+    "13.1.4"
+   ],
+   [
+    "guiGiaiTrinh",
+    "GiaiTrinhNhaCungCap",
+    "taoGiaiTrinh",
+    "13.3"
+   ],
+   [
+    "guiGiaiTrinh",
+    "TaiLieuGiaiTrinh",
+    "luuTep",
+    "13.3.2"
+   ],
+   [
+    "guiGiaiTrinh",
+    "ThongBao",
+    "taoThongBao",
+    "13.4"
+   ]
+  ],
+  "nmsg": 23,
+  "actor": "Nhà cung cấp",
+  "part": "phần 2: xử lý vi phạm và giải trình – nhà cung cấp dịch vụ"
+ },
+ {
+  "num": 102,
+  "uc": "UC20",
+  "kind": "flow",
+  "caption": "Hình 4.102. Lưu đồ logic UC20 – phần 1: xác minh nhà cung cấp – nhà cung cấp dịch vụ",
+  "file": "Hinh_4.102.png",
+  "size": [
+   1676,
+   2603
+  ],
+  "part": "phần 1: xác minh nhà cung cấp – nhà cung cấp dịch vụ"
+ },
+ {
+  "num": 103,
+  "uc": "UC20",
+  "kind": "flow",
+  "caption": "Hình 4.103. Lưu đồ logic UC20 – phần 1: xác minh nhà cung cấp – quản trị viên",
+  "file": "Hinh_4.103.png",
+  "size": [
+   1731,
+   4772
+  ],
+  "part": "phần 1: xác minh nhà cung cấp – quản trị viên"
+ },
+ {
+  "num": 104,
+  "uc": "UC20",
+  "kind": "flow",
+  "caption": "Hình 4.104. Lưu đồ logic UC20 – phần 2: xử lý vi phạm và giải trình – quản trị viên",
+  "file": "Hinh_4.104.png",
+  "size": [
+   1695,
+   3537
+  ],
+  "part": "phần 2: xử lý vi phạm và giải trình – quản trị viên"
+ },
+ {
+  "num": 105,
+  "uc": "UC20",
+  "kind": "flow",
+  "caption": "Hình 4.105. Lưu đồ logic UC20 – phần 2: xử lý vi phạm và giải trình – nhà cung cấp dịch vụ",
+  "file": "Hinh_4.105.png",
+  "size": [
+   1308,
+   1691
+  ],
+  "part": "phần 2: xử lý vi phạm và giải trình – nhà cung cấp dịch vụ"
+ }
+]
