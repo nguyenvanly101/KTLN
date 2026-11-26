@@ -6,7 +6,7 @@
 }
 <partial name="/Views/Shared/_ExploreTabs.cshtml" model='"templates"'/>
 <div class="container-wide">
- <div class="page-head"><div><span class="eyebrow">KHÁM PHÁ / LỊCH TRÌNH MẪU</span><h1>Lịch trình mẫu</h1><p>Chọn một lịch có sẵn, chép về kế hoạch của mình rồi chỉnh theo ý.</p></div></div>
+ <div class="page-head"><div><span class="eyebrow">Khám phá / lịch trình mẫu</span><h1>Lịch trình mẫu</h1><p>Chọn một lịch có sẵn, chép về kế hoạch của mình rồi chỉnh theo ý.</p></div></div>
  <form action="/lich-mau" method="get" class="list-filters panel">
   <div class="field"><label for="tpl-dest">Điểm đến</label><select class="form-select" id="tpl-dest" name="diemDen"><option value="">Tất cả</option>@foreach(dynamic u in units){<option value="@u.Id" selected="@(f.Dest==(long)u.Id)">@u.Name</option>}</select></div>
   <div class="field"><label for="tpl-style">Phong cách</label><select class="form-select" id="tpl-style" name="phongCach"><option value="">Tất cả</option>@foreach(var s in GuideService.Styles){<option value="@s.Key" selected="@(f.Style==s.Key)">@s.Label</option>}</select></div>

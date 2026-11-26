@@ -53,11 +53,11 @@ public sealed class PlaceSearchService(AppDbContext db,BranchService branches,Tr
     var b=await branches.PublicBranches().AsNoTracking().SingleOrDefaultAsync(x=>x.Id==f.AnchorId,ct)??throw new BusinessException("Cơ sở làm mốc không còn được công bố.",404);
     var bp=await branches.Position(b.Latitude,b.Longitude,b.LocationSource,b.LocationExpiresAt,b.GooglePlaceId,ct)??throw new BusinessException("Cơ sở chưa có vị trí sử dụng được.",422);
     return new("Branch",b.Id,b.GooglePlaceId,b.Name,b.Address,bp);
-   case "Pin" or "OpenStreetMap":
+   case "Pin" or "Goong" or "OpenStreetMap":
     if(f.Lat==null||f.Lng==null)throw new BusinessException("Chọn vị trí mốc trên bản đồ hoặc dùng vị trí của bạn.",400);
     GoogleMapsClient.CheckPosition(f.Lat.Value,f.Lng.Value);
     return new(f.AnchorKind,null,null,string.IsNullOrWhiteSpace(f.AnchorName)?"Ghim đã chọn":f.AnchorName.Trim(),
-     f.AnchorKind=="OpenStreetMap"?"OpenStreetMap":"Mốc do bạn chọn",new(f.Lat.Value,f.Lng.Value));
+     f.AnchorKind is "Goong" or "OpenStreetMap"?"Goong":"Mốc do bạn chọn",new(f.Lat.Value,f.Lng.Value));
    default:throw new BusinessException("Loại mốc tìm kiếm không hợp lệ.",400);
   }
  }
@@ -151,12 +151,12 @@ public sealed class PlaceSearchService(AppDbContext db,BranchService branches,Tr
     {
      var distance=Distance(anchor.Position,place.Position);
      if(distance<0.025&&PlaceText.Normalize(place.Name)==anchorName)continue;
-     hits.Add(new("osm:"+place.Id,place.Name,place.Address,place.Category,place.Position,distance,null,[],null,place.Url));
+     hits.Add(new("goong:"+place.Id,place.Name,place.Address,place.Category,place.Position,distance,null,[],null,place.Url));
     }
     if(f.RadiusKm>OpenMapPlaces.MaxRadiusKm)
-     notices.Add($"Gợi ý OpenStreetMap được tra trong {OpenMapPlaces.MaxRadiusKm} km. Các cơ sở đã công bố vẫn dùng phạm vi bạn chọn.");
+     notices.Add($"Gợi ý Goong được tra trong {OpenMapPlaces.MaxRadiusKm} km. Các cơ sở đã công bố vẫn dùng phạm vi bạn chọn.");
    }
-   catch(BusinessException){notices.Add("Chưa tải được địa điểm OpenStreetMap quanh mốc. Các cơ sở đã công bố vẫn hiển thị.");}
+   catch(BusinessException){notices.Add("Chưa tải được địa điểm Goong quanh mốc. Các cơ sở đã công bố vẫn hiển thị.");}
   }
   if(missing>0)notices.Add(anchor==null?"Một số cơ sở đang cần xác nhận lại vị trí bản đồ.":"Cơ sở chưa có vị trí sử dụng được chưa được tính vào kết quả quanh mốc.");
   var ordered=f.Sort=="distance"&&anchor!=null?hits.OrderBy(x=>x.DistanceKm).ThenBy(x=>x.Name).ToList():hits.OrderBy(x=>x.Name).ToList();

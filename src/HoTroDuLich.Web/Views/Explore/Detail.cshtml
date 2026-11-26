@@ -20,7 +20,7 @@
   </div>
  <a class="btn btn-outline" href="@("/Availability?serviceId="+Model.MaDichVu+(trip!=null?"&planId="+trip.MaKeHoach:""))">@Ui.Icon("calendar") Xem lịch phục vụ</a><partial name="/Views/Shared/_ServiceReviewSummary.cshtml" model="Model"/>
  <div class="service-more"><partial name="/Views/Places/_ServiceBranches.cshtml" model="Model"/><partial name="/Views/Discovery/_LegacyLink.cshtml" model="Model"/></div>
- </article><aside class="sticky-panel"><div class="panel"><span class="eyebrow">GIÁ THAM KHẢO</span><h2>@Labels.Money(Model.GiaThamKhao)</h2><p class="price-unit">/ @(Model.DonViGia??"đơn vị giá chưa được công bố")</p><p class="help">Nhà cung cấp sẽ xác nhận giá và khả năng phục vụ khi phản hồi yêu cầu.</p>
+ </article><aside class="sticky-panel"><div class="panel"><span class="eyebrow">Giá tham khảo</span><h2>@Labels.Money(Model.GiaThamKhao)</h2><p class="price-unit">/ @(Model.DonViGia??"đơn vị giá chưa được công bố")</p><p class="help">Nhà cung cấp sẽ xác nhận giá và khả năng phục vụ khi phản hồi yêu cầu.</p>
   <partial name="_SaveChoice" model="@(new SavedInput{ServiceId=Model.MaDichVu,ReturnUrl=Context.Request.Path+Context.Request.QueryString})"/>
   @if(canPlan){
    @if(!(ServiceKinds.Get(Model.LoaiDichVu)?.Bookable ?? true)){<div class="notice">Dịch vụ này chỉ cung cấp thông tin. Liên hệ nhà cung cấp theo thông tin bên dưới.</div>}
@@ -31,6 +31,6 @@
    @if(existingActivities.Count > 0){<p class="help mt-3">Dịch vụ đã có trong lịch trình. Bạn vẫn có thể thêm vào ngày khác.</p>}
    
   }
- </div><div class="panel"><span class="eyebrow">NHÀ CUNG CẤP</span><h3>@provider.TenDonVi</h3><span class="badge @Labels.Badge(provider.TrangThaiXacMinh.ToString())">@Labels.Status(provider.TrangThaiXacMinh.ToString())</span><p class="help mt-3">Địa chỉ đăng ký đối tác: @provider.DiaChi</p><p class="help">@provider.SoDienThoai · @provider.EmailLienHe</p></div></aside></div>
+ </div><div class="panel"><span class="eyebrow">Nhà cung cấp</span><h3>@provider.TenDonVi</h3><span class="badge @Labels.Badge(provider.TrangThaiXacMinh.ToString())">@Labels.Status(provider.TrangThaiXacMinh.ToString())</span><p class="help mt-3">Địa chỉ đăng ký đối tác: @provider.DiaChi</p><p class="help">@provider.SoDienThoai · @provider.EmailLienHe</p></div></aside></div>
 </div>
 @section Scripts{<script src="~/js/booking-sheet.js" asp-append-version="true"></script>}

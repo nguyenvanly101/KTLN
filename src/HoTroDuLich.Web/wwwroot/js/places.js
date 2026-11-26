@@ -38,7 +38,7 @@
      items=data.items||[];list.replaceChildren();
      items.forEach((item,i)=>{const b=document.createElement('button');b.type='button';b.id=list.id+'-'+i;b.setAttribute('role','option');b.setAttribute('aria-selected','false');b.tabIndex=-1;const name=document.createElement('strong'),address=document.createElement('span'),source=document.createElement('small');name.textContent=item.name;address.textContent=item.address;source.textContent=item.source;b.append(name,address,source);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('click',()=>choose(i));list.append(b);});
      if(items.some(x=>x.source==='Google')){const attribution=document.createElement('div');attribution.className='pl-google-attribution';attribution.textContent='Google Maps';attribution.translate=false;list.append(attribution);}
-     if(items.some(x=>x.source==='OpenStreetMap')){const credit=document.createElement('div');credit.className='pl-map-credit';credit.append(externalLink('https://www.openstreetmap.org/copyright','© OpenStreetMap'));list.append(credit);}
+     if(items.some(x=>x.source==='Goong')){const credit=document.createElement('div');credit.className='pl-map-credit';credit.append('Gợi ý địa điểm: Goong');list.append(credit);}
      list.hidden=items.length===0;input.setAttribute('aria-expanded',String(items.length>0));message(status,data.notice||(!items.length?'Chưa có kết quả. Thử thêm địa chỉ hoặc chọn ghim trên bản đồ.':''));
     }catch(e){if(e.name!=='AbortError')message(status,e.message);}
    },650);
@@ -80,7 +80,7 @@
    lat.value=position.lat.toFixed(6);lng.value=position.lng.toFixed(6);mark(position);confirmation.checked=false;
    const strong=document.createElement('strong'),p=document.createElement('p');
    strong.textContent=data.name;p.textContent=data.address;
-   box.replaceChildren(strong,p,externalLink(data.mapsUrl||data.mapUrl,isGoogle?'Đối chiếu trên Google Maps':'Đối chiếu trên OpenStreetMap'));
+   box.replaceChildren(strong,p,externalLink(data.mapsUrl||data.mapUrl,isGoogle?'Đối chiếu trên Google Maps':'Xem quanh nơi này trên bản đồ Goong'));
    message(status,'Đã đặt ghim. Kiểm tra đúng cơ sở, điền tên và địa chỉ của bạn rồi xác nhận vị trí.');
   });
   [lat,lng].forEach(input=>input.addEventListener('change',()=>{
@@ -112,8 +112,8 @@
    const r=await fetch('/api/maps/place?'+new URLSearchParams({id:item.id,session}),{cache:'no-store'});const detail=await r.json();if(!r.ok)throw new Error(detail.message||'Chưa xác định được địa điểm Google.');
    item={...item,name:detail.name,address:detail.address};
   }
-  const openPosition=item.source==='OpenStreetMap'?pos(item.position):null;
-  const kind=openPosition?'OpenStreetMap':item.source==='Google'?'Google':item.source==='Cơ sở dịch vụ'?'Branch':'Landmark';
+  const openPosition=item.source==='Goong'?pos(item.position):null;
+  const kind=openPosition?'Goong':item.source==='Google'?'Google':item.source==='Cơ sở dịch vụ'?'Branch':'Landmark';
   set(form,'AnchorKind',kind);set(form,'AnchorId',item.localId);set(form,'GooglePlaceId',kind==='Google'?item.id:'');set(form,'AnchorName',item.name);
   set(form,'Lat',openPosition?.lat.toFixed(6));set(form,'Lng',openPosition?.lng.toFixed(6));selectedAnchorName=item.name;
   message(locationStatus,'Đã chọn mốc '+item.name+'. Chọn thứ cần tìm rồi bấm Tìm quanh mốc.');
@@ -177,7 +177,7 @@
    routePanel.replaceChildren();const strong=document.createElement('strong'),p=document.createElement('p');strong.textContent=anchor.name+' → '+h.name;p.textContent=(data.distanceMeters/1000).toFixed(1)+' km đường đi · khoảng '+Math.ceil(data.durationSeconds/60)+' phút';routePanel.append(strong,p);(data.warnings||[]).forEach(w=>{const note=document.createElement('small');note.textContent=w;routePanel.append(note);});
    if(data.provider){
     const credit=document.createElement('small');
-    credit.append(data.provider+' · ',externalLink('https://www.openstreetmap.org/fixthemap','Góp ý bản đồ'));
+    credit.append('Bản đồ: '+data.provider);
     routePanel.append(credit);
    }
   }catch(e){message(routePanel,e.message);}finally{b.disabled=false;routing=false;}
@@ -190,7 +190,7 @@
    if(anchor&&pos(anchor.position))removeSelectedPin=map.marker(pos(anchor.position),anchor.name,'anchor');
    hits.forEach(h=>{
     const position=pos(h.position);if(!position)return;
-    const kind=h.source==='Google Maps'?'google':h.source==='OpenStreetMap'?'open':'branch';
+    const kind=h.source==='Google Maps'?'google':h.source==='Goong'?'open':'branch';
     map.marker(position,h.name,kind,()=>select(h.key,true));
    });
    refreshMap();

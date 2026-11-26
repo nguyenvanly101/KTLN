@@ -27,7 +27,7 @@
   var undoBar = function (msg, fn) { var t = document.createElement('div'); t.className = 'pe-toast'; t.innerHTML = esc(msg) + ' <button type="button">Hoàn tác</button>'; document.body.appendChild(t); t.querySelector('button').onclick = function () { fn(); t.remove(); }; setTimeout(function () { t.remove(); }, 6500); };
   var VN_BOUNDS = L.latLngBounds(window.htVnBounds || [[7.5, 101.5], [24.0, 110.5]]);
   var limitToVn = function (m) { try { m.setMinZoom(Math.max(window.htMapMinZoom || 0, 5, Math.min(7, m.getBoundsZoom(VN_BOUNDS, false)))); } catch (e) { } };
-  var addTiles = function (m) { if (window.htBaseMap) return window.htBaseMap(m); var url = (document.querySelector('meta[name="ds-tile-url"]') || {}).content || 'https://tile.openstreetmap.de/{z}/{x}/{y}.png'; return L.tileLayer(url, { maxZoom: 19, maxNativeZoom: 16, referrerPolicy: 'strict-origin-when-cross-origin' }).addTo(m); };
+  var addTiles = function (m) { return window.htBaseMap ? window.htBaseMap(m) : null; };
 
   // ---------- gio
   var timeOptions = function (sel, value) {
@@ -208,7 +208,7 @@
   // ---------- them dich vu: day du bo loc cua Kham pha, tren ban do
   var nightsFrom = function (day) { return Math.max(days() - day, 1); };
   var pmap = null, pLayer = null, pMarkers = [], pickData = [];
-  var COL_SAVED = '#e67e22', COL_EXPLORE = '#2447e8', COL_GOONG = '#2b8a3e', COL_SEL = '#c0392b';
+  var COL_SAVED = '#e67e22', COL_EXPLORE = '#0b5fd1', COL_GOONG = '#2b8a3e', COL_SEL = '#c0392b';
   var fillPickDest = function () {
     var sel = $('pe-pick-dest'), cur0 = sel.value;
     sel.innerHTML = st.dests.length ? st.dests.map(function (d, i) { return '<option value="' + i + '">' + esc(d.name) + '</option>'; }).join('') : '<option value="">Chưa chọn điểm đến (tìm toàn quốc)</option>';

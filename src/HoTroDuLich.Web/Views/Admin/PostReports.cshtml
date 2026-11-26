@@ -1,7 +1,7 @@
 @model (string Status,List<PostReportDto> Items)
 @{ViewData["Title"]="Báo cáo bài viết";}
 <div class="container-wide pl-manage">
- <div class="page-head"><div><span class="eyebrow">KIỂM DUYỆT</span><h1>Báo cáo bài viết</h1><p>Bài viết và bình luận trên bảng tin bị người dùng báo cáo.</p></div>
+ <div class="page-head"><div><span class="eyebrow">Kiểm duyệt</span><h1>Báo cáo bài viết</h1><p>Bài viết và bình luận trên bảng tin bị người dùng báo cáo.</p></div>
   <div class="soc-tabs"><a class="btn @(Model.Status=="Open"?"btn-dark":"btn-outline")" href="/quan-tri/bao-cao-bai-viet">Đang chờ</a> <a class="btn @(Model.Status=="Done"?"btn-dark":"btn-outline")" href="/quan-tri/bao-cao-bai-viet?status=Done">Đã xử lý</a></div></div>
  @if(Model.Items.Count==0){<div class="empty"><h3>Không có báo cáo nào</h3></div>}
  @foreach(var r in Model.Items)

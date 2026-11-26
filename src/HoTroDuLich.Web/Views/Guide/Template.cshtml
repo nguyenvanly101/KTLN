@@ -5,7 +5,7 @@
 }
 <div class="container-narrow">
  <a class="back" href="/lich-mau">← Lịch trình mẫu</a>
- <div class="page-head"><div><span class="eyebrow">@Model.Unit.Name · @t.Days NGÀY · @(GuideService.Styles.First(x=>x.Key==t.Style).Label.ToUpperInvariant())</span><h1>@t.Title</h1><p>@t.Summary</p></div></div>
+ <div class="page-head"><div><span class="eyebrow">@Model.Unit.Name · @t.Days ngày · @(GuideService.Styles.First(x=>x.Key==t.Style).Label)</span><h1>@t.Title</h1><p>@t.Summary</p></div></div>
  <div class="panel tpl-use">
   <div><strong>Dự trù khoảng @Labels.Money(Model.Total)</strong><small class="help">Tổng chi phí các hạng mục có ghi giá. Bạn chỉnh được sau khi chép.</small></div>
   @if(traveler)

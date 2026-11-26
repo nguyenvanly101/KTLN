@@ -1,4 +1,4 @@
-/* Use the configured Google map or the default OpenStreetMap tiles. */
+/* Use the configured Google map or the Goong base map (map-base.js). */
 (() => {
  'use strict';
  let configPromise, loadPromise;
@@ -45,17 +45,7 @@
   if (window.htMapMinZoom) map.setMinZoom(window.htMapMinZoom);
   const fit = points => map.fitBounds(points, {padding:[40,40],maxZoom:17});
   if (base) base.whenReady(ok => element.dispatchEvent(new Event(ok ? 'ht-tiles-ready' : 'ht-tiles-unavailable')));
-  else {
-    const url = document.querySelector('meta[name="ds-tile-url"]')?.content || 'https://tile.openstreetmap.de/{z}/{x}/{y}.png';
-    const attribution = document.querySelector('meta[name="ds-tile-attribution"]')?.content;
-    const maxNativeZoom = new URL(url, location.href).hostname === 'tile.openstreetmap.de' ? 16 : 19;
-    const tiles = L.tileLayer(url, {maxZoom:19, maxNativeZoom, updateWhenZooming:false, referrerPolicy:'strict-origin-when-cross-origin',
-     attribution}).addTo(map);
-      tiles.on('load', () => {
-     const hasImage = [...element.querySelectorAll('img.leaflet-tile-loaded')].some(tile => tile.naturalWidth > 0);
-     element.dispatchEvent(new Event(hasImage ? 'ht-tiles-ready' : 'ht-tiles-unavailable'));
-    });
-  }
+  else element.dispatchEvent(new Event('ht-tiles-unavailable'));
   return {
    focus: (point, level) => map.setView(point, level),
    fit,
@@ -73,7 +63,7 @@
     return () => marker.remove();
    },
    drawRoute(data) {
-    const line = L.polyline(data.coordinates, {color:'#2447e8',opacity:.9,weight:5,interactive:false}).addTo(map);
+    const line = L.polyline(data.coordinates, {color:'#0b5fd1',opacity:.9,weight:5,interactive:false}).addTo(map);
     fit(data.coordinates);
     return () => line.remove();
    }
@@ -103,7 +93,7 @@
    },
    drawRoute(data) {
     const path = maps.geometry.encoding.decodePath(data.encodedPolyline);
-    const line = new maps.Polyline({path,strokeColor:'#2447e8',strokeOpacity:.9,strokeWeight:5,map});
+    const line = new maps.Polyline({path,strokeColor:'#0b5fd1',strokeOpacity:.9,strokeWeight:5,map});
     fit(path);
     return () => line.setMap(null);
    }

@@ -49,7 +49,7 @@ public sealed class MapsApiController(GoogleMapsClient maps,PlaceSearchService s
 {
  [HttpGet("config")]
  public IActionResult Config()=>Json(new{browserKey=maps.BrowserKey,mapId=maps.MapId,mapsReady=maps.MapsReady,placesReady=maps.PlacesReady,
-  mapProvider=maps.MapsReady?"Google Maps":"OpenStreetMap"});
+  mapProvider=maps.MapsReady?"Google Maps":"Goong"});
  [HttpGet("suggest"),EnableRateLimiting("maps-lookup")]
  public async Task<IActionResult> Suggest(string? q=null,string? session=null,bool googleOnly=false,bool mapOnly=false,CancellationToken ct=default)
  {

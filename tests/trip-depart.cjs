@@ -61,7 +61,7 @@ const api = async (c, token, path, method = 'GET', body) => {
   let a1 = act()[0];
   check(r.status === 302 && a1.B && !a1.H, 'Bo qua: ghi BoQuaLuc, khong tinh la hoan thanh');
   page = await today('/Journey/Today?planId=' + id); h = decode(page.html);
-  check(h.includes('Đã bỏ qua') && /ĐIỂM DỪNG TIẾP THEO[\s\S]{0,80}Diem hai/.test(h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')) , 'Hang muc bo qua duoc danh dau va diem tiep theo chuyen sang hang muc sau');
+  check(h.includes('Đã bỏ qua') && /ĐIỂM DỪNG TIẾP THEO[\s\S]{0,80}Diem hai/iu.test(h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')) , 'Hang muc bo qua duoc danh dau va diem tiep theo chuyen sang hang muc sau');
   check(/0 \/ 3/.test(h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')) && h.includes('1 bỏ qua'), 'Tien do dem 0/3 xong va 1 bo qua');
   r = await t.post('/Journey/Complete', page, { planId: id, Id: second.Id, Version: ver(), Decision: 'Done' });
   check(act()[1].H && !act()[1].B, 'Danh dau xong hang muc hai');

@@ -20,7 +20,7 @@
  var open=tasks.Where(t=>t.Count>0).ToList();var done=tasks.Where(t=>t.Count==0).ToList();
 }
 <div class="container-wide admin-home">
- <header class="admin-home-head"><div><span class="eyebrow">QUẢN TRỊ</span><h1>Tổng quan</h1><p>@(open.Count==0?"Không có việc nào đang chờ.":"Có "+open.Sum(t=>t.Count)+" việc đang chờ ở "+open.Count+" mục.")</p></div><a class="btn btn-outline" href="/Admin/Audit">@Ui.Icon("clock") Nhật ký hoạt động</a></header>
+ <header class="admin-home-head"><div><span class="eyebrow">Quản trị</span><h1>Tổng quan</h1><p>@(open.Count==0?"Không có việc nào đang chờ.":"Có "+open.Sum(t=>t.Count)+" việc đang chờ ở "+open.Count+" mục.")</p></div><a class="btn btn-outline" href="/Admin/Audit">@Ui.Icon("clock") Nhật ký hoạt động</a></header>
  @if(open.Count>0)
  {
   <h2 class="admin-home-title">Cần xử lý</h2>

@@ -309,7 +309,7 @@
     if (m.kind === 'Auto') b.appendChild(h('small', 'chat-auto-tag', 'Trả lời tự động'));
     if (m.image) { var a = h('a'); a.href = '/chat/' + st.openId + '/anh/' + m.id; a.target = '_blank'; a.rel = 'noopener'; a.addEventListener('click', function (ev) { ev.preventDefault(); lightbox(a.href); }); var img = h('img'); img.src = a.href; img.alt = 'Ảnh đã gửi'; img.loading = 'lazy'; img.width = 220; a.appendChild(img); b.appendChild(a); }
     if (m.body) b.appendChild(h('p', null, m.body));
-    if (m.kind === 'Location' && m.lat != null) { var geo = h('a', 'chat-geo', '📍 Vị trí được chia sẻ · mở bản đồ'); geo.href = 'https://www.openstreetmap.org/?mlat=' + m.lat + '&mlon=' + m.lng + '#map=17/' + m.lat + '/' + m.lng; geo.target = '_blank'; geo.rel = 'noopener'; b.appendChild(geo); }
+    if (m.kind === 'Location' && m.lat != null) { var geo = h('a', 'chat-geo', '📍 Vị trí được chia sẻ · mở bản đồ'); geo.href = '/kham-pha?AnchorKind=Goong&AnchorName=' + encodeURIComponent('Vị trí được chia sẻ') + '&Lat=' + encodeURIComponent(m.lat) + '&Lng=' + encodeURIComponent(m.lng); geo.target = '_blank'; geo.rel = 'noopener'; b.appendChild(geo); }
     if (m.file) { var pdf = h('a', 'chat-pdf', '📄 ' + (m.fileName || 'Tệp PDF')); pdf.href = '/chat/' + st.openId + '/tep/' + m.id; pdf.target = '_blank'; pdf.rel = 'noopener'; b.appendChild(pdf); }
     w.appendChild(b);
     if (m.reactions && m.reactions.length) {

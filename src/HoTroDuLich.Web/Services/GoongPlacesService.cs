@@ -97,6 +97,28 @@ public sealed class GoongPlacesService(HttpClient http,IConfiguration configurat
   return list;
  }
 
+ /// <summary>Goi y theo tu khoa quanh mot toa do (ban kinh km), kem co bao Goong co tra loi hay khong.</summary>
+ public async Task<(List<GoongHit> Hits,bool Ok)> AutocompleteNear(string q,double lat,double lng,double radiusKm,CancellationToken ct)
+ {
+  var term=(q??"").Trim();if(term.Length<2)return ([],true);if(!Enabled)return ([],false);if(term.Length>100)term=term[..100];
+  var inv=System.Globalization.CultureInfo.InvariantCulture;
+  var loc=lat.ToString("0.#####",inv)+","+lng.ToString("0.#####",inv);var r=Math.Clamp(radiusKm,1,50).ToString("0",inv);
+  var cacheKey=$"goong.near.{term.ToLowerInvariant()}.{loc}.{r}";
+  if(cache.TryGetValue(cacheKey,out List<GoongHit>? hit)&&hit!=null)return (hit,true);
+  using var doc=await Get("v2/place/autocomplete?input="+Uri.EscapeDataString(term)+"&location="+loc+"&radius="+r+"&limit=10",ct);
+  var list=new List<GoongHit>();
+  if(doc!=null&&doc.RootElement.TryGetProperty("predictions",out var arr)&&arr.ValueKind==JsonValueKind.Array)
+   foreach(var p in arr.EnumerateArray().Take(10))
+   {
+    var sf=p.TryGetProperty("structured_formatting",out var s)?s:default;
+    string Str(JsonElement e,string n)=>e.ValueKind==JsonValueKind.Object&&e.TryGetProperty(n,out var v)&&v.ValueKind==JsonValueKind.String?v.GetString()??"":"";
+    var name=Str(sf,"main_text");if(name.Length==0)name=Str(p,"description");
+    list.Add(new(name,Str(sf,"secondary_text"),Str(p,"description"),Str(p,"place_id")));
+   }
+  if(doc!=null)cache.Set(cacheKey,list,TimeSpan.FromMinutes(15));
+  return (list,doc!=null);
+ }
+
  /// <summary>Dia diem theo loai quanh mot toa do (trong 10 km), xep theo khoang cach; dung khi khach can giup ngay.</summary>
  public async Task<List<GoongPoi>> Around(string? kind,double lat,double lng,CancellationToken ct)
  {

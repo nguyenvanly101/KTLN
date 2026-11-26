@@ -4,13 +4,7 @@
  var route=ViewData["UiController"]?.ToString()??ViewContext.RouteData.Values["controller"]?.ToString()??"Explore";
  var action=ViewData["UiAction"]?.ToString()??ViewContext.RouteData.Values["action"]?.ToString()??"Index";
  var placeMap=(route=="Places"&&action is "Index" or "Branch" or "Landmark" or "LandmarkEdit")||(route=="Branches"&&action=="Edit");
- var tileUrl=Context.RequestServices.GetRequiredService<IConfiguration>()["Discovery:Map:TileUrl"]??"https://tile.openstreetmap.de/{z}/{x}/{y}.png";
- var tileAttribution="&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap</a>";
  var mapSettings=Context.RequestServices.GetRequiredService<MapSettings>();var mapStyleUrl=mapSettings.StyleUrl;
- var tileAttributionOverride=Context.RequestServices.GetRequiredService<IConfiguration>()["Discovery:Map:Attribution"];
- if(Uri.TryCreate(tileUrl,UriKind.Absolute,out var tileUri)&&tileUri.Host=="tile.openstreetmap.de")
-  tileAttribution+=" · <a href=\"https://tile.openstreetmap.de/\">FOSSGIS</a> · <a href=\"https://creativecommons.org/licenses/by-sa/2.0/\">CC BY-SA</a>";
- if(!string.IsNullOrWhiteSpace(tileAttributionOverride))tileAttribution=tileAttributionOverride;
  var signed=User.Identity?.IsAuthenticated==true;
  var unread=signed?await Travel.UnreadCount():0;
  var friendRequests=signed&&role==TravelService.Traveler?await Context.RequestServices.GetRequiredService<FriendService>().IncomingCount():0;
@@ -40,7 +34,7 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
- <meta name="ds-auth" content="@(signed?"true":"false")"/><meta name="ds-tile-url" content="@tileUrl"/>@if(!string.IsNullOrWhiteSpace(mapStyleUrl)){<meta name="ds-map-style-url" content="@mapStyleUrl"/><meta name="ds-map-minzoom" content="@mapSettings.MinZoom"/><meta name="ds-map-bounds" content="@mapSettings.Bounds"/>}<meta name="ds-tile-attribution" content="@tileAttribution"/><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#2447e8"/>
+ <meta name="ds-auth" content="@(signed?"true":"false")"/>@if(!string.IsNullOrWhiteSpace(mapStyleUrl)){<meta name="ds-map-style-url" content="@mapStyleUrl"/><meta name="ds-map-minzoom" content="@mapSettings.MinZoom"/><meta name="ds-map-bounds" content="@mapSettings.Bounds"/>}<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><meta name="theme-color" content="#0b5fd1"/>
  <title>@ViewData["Title"] · Hành Trình</title>
  <meta name="maps-nonce" content="@Context.Items["MapsNonce"]"/><style nonce="@Context.Items["MapsNonce"]"></style>
  <link rel="stylesheet" href="~/css/places.css" asp-append-version="true"/>
@@ -56,6 +50,7 @@
  <link rel="stylesheet" href="~/css/dia-gioi.css" asp-append-version="true"/>
  <link rel="stylesheet" href="~/css/chat.css" asp-append-version="true"/>
  <link rel="stylesheet" href="~/css/social.css" asp-append-version="true"/>
+ <link rel="stylesheet" href="~/css/taste.css" asp-append-version="true"/>
  @if(route=="Discovery"||placeMap){<link rel="stylesheet" href="~/lib/leaflet/leaflet.css" asp-append-version="true"/>}
 </head>
 <body class="@(workspace?"is-workspace":"is-public") experience-refresh">
@@ -125,16 +120,17 @@
  @if(workspace){<div class="workspace-topline"><nav aria-label="Vị trí hiện tại"><a href="@workspaceHome">@roleName</a>@if(provBranch!=null){<span class="crumb-separator">›</span><b>@provBranch.Name</b>}<span class="crumb-separator">›</span><span>@pageSection</span>@if(ViewData["Title"]?.ToString()!=pageSection){<span class="crumb-separator">›</span><b>@ViewData["Title"]</b>}</nav><span class="workspace-date">@Ui.Icon("calendar") @TravelService.Today.ToString("dd.MM.yyyy")</span></div>}
  <main id="main-content">@if(TempData["Success"] is string success){<div class="toast-message" role="status">@Ui.Icon("check")<span>@success</span><button type="button" class="dismiss" aria-label="Đóng thông báo">×</button></div>}@RenderBody()<partial name="_SimplePager"/></main>
  @if(!workspace){
-  <footer class="site-footer">@if(!signed){<div class="footer-invitation"><span class="eyebrow">CÓ MỘT VIỆT NAM ĐANG CHỜ BẠN</span><h2>Chuyến đi hay bắt đầu<br/>từ một ý tưởng.</h2><a class="btn btn-lime" href="@(canPlan?"/Plans/Edit":"/")">@(canPlan?"Lên kế hoạch của bạn":"Khám phá Việt Nam") @Ui.Icon("arrow")</a></div>}<div class="footer-main"><div><a class="brand" href="/">@Ui.Icon("compass") Hành Trình</a><p>Đi theo cách của bạn.<br/>Kết nối những trải nghiệm mới.</p></div><div><h3>Khám phá</h3><a href="/?type=DiaDiem">Điểm đến</a><a href="/">Dịch vụ du lịch</a><a href="/bang-tin?tab=dong-hanh">Tìm bạn đồng hành</a></div><div><h3>Hành trình của bạn</h3>@if(canPlan){<a href="/Plans">Chuyến đi của tôi</a><a href="/Bookings">Đặt dịch vụ</a><a href="/Support">Hỗ trợ chuyến đi</a>}@if(!signed){<a href="/Account/Register?accountType=provider">Trở thành đối tác</a>}</div></div><div class="footer-bottom"><span>© @DateTime.Now.Year Hành Trình</span><span><a href="/dieu-khoan-su-dung">Điều khoản sử dụng</a> · <a href="/chinh-sach-bao-mat">Quyền riêng tư</a></span><span>Ảnh điểm đến và dịch vụ mang tính minh họa.</span><span>KHÁM PHÁ · KẾ HOẠCH · ĐỒNG HÀNH</span></div></footer>
+  <footer class="site-footer">@if(!signed){<div class="footer-invitation"><span class="eyebrow">Có một Việt Nam đang chờ bạn</span><h2>Chuyến đi hay bắt đầu<br/>từ một ý tưởng.</h2><a class="btn btn-lime" href="@(canPlan?"/Plans/Edit":"/")">@(canPlan?"Lên kế hoạch của bạn":"Khám phá Việt Nam") @Ui.Icon("arrow")</a></div>}<div class="footer-main"><div><a class="brand" href="/">@Ui.Icon("compass") Hành Trình</a><p>Đi theo cách của bạn.<br/>Kết nối những trải nghiệm mới.</p></div><div><h3>Khám phá</h3><a href="/?type=DiaDiem">Điểm đến</a><a href="/">Dịch vụ du lịch</a><a href="/bang-tin?tab=dong-hanh">Tìm bạn đồng hành</a></div><div><h3>Hành trình của bạn</h3>@if(canPlan){<a href="/Plans">Chuyến đi của tôi</a><a href="/Bookings">Đặt dịch vụ</a><a href="/Support">Hỗ trợ chuyến đi</a>}@if(!signed){<a href="/Account/Register?accountType=provider">Trở thành đối tác</a>}</div></div><div class="footer-bottom"><span>© @DateTime.Now.Year Hành Trình</span><span><a href="/dieu-khoan-su-dung">Điều khoản sử dụng</a> · <a href="/chinh-sach-bao-mat">Quyền riêng tư</a></span><span>Ảnh điểm đến và dịch vụ mang tính minh họa.</span><span>KHÁM PHÁ · KẾ HOẠCH · ĐỒNG HÀNH</span></div></footer>
  }
 </div></div><div class="nav-scrim" hidden></div>
 @if(ViewData["RejectedForm"] is string rejected){<script id="rejected-input" type="application/json">@Html.Raw(rejected)</script>}
+<script src="~/js/map-base.js" asp-append-version="true"></script>
 @if(placeMap){
  <script src="~/lib/leaflet/leaflet.js" asp-append-version="true"></script>
  <script src="~/js/google-maps.js" asp-append-version="true"></script>
  <script src="~/js/places.js" asp-append-version="true"></script>
 }
 <script src="~/js/site.js" asp-append-version="true"></script><script src="~/js/dia-gioi.js" asp-append-version="true"></script>@if(signed&&(traveler||provider)){<script src="~/js/chat-badge.js" asp-append-version="true"></script><script src="~/js/chat-dock.js" asp-append-version="true"></script>}
-<script src="~/js/journey-features.js" asp-append-version="true"></script><script src="~/js/companion-features.js" asp-append-version="true"></script><script src="~/js/map-base.js" asp-append-version="true"></script>@await RenderSectionAsync("Scripts",required:false)
+<script src="~/js/journey-features.js" asp-append-version="true"></script><script src="~/js/companion-features.js" asp-append-version="true"></script>@await RenderSectionAsync("Scripts",required:false)
 </body></html>
 

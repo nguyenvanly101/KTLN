@@ -113,6 +113,12 @@ def build_functions(uc, fig, fignum):
                     rows.append([depth, 'Ngược lại:', '—', '', None])
                     rows_of(e.no, rows, depth + 1)
                 last_call = False
+            elif isinstance(e, flow.Switch):
+                var = e.cond.rstrip('?')
+                for val, el in e.branches:
+                    rows.append([depth, f'Nếu {var} = {val}:', '—', '', None])
+                    rows_of(el, rows, depth + 1)
+                last_call = False
 
     def top(elems):
         cur = None

@@ -7,7 +7,7 @@
 }
 <div class="container-wide pl-manage chat-settings">
  <a class="back" href="/nha-cung-cap/tin-nhan">← Hộp thư</a>
- <div class="page-head"><div><span class="eyebrow">TIN NHẮN</span><h1>Cài đặt tin nhắn</h1><p>Khách thấy cơ sở thường trả lời trong bao lâu. Tin tự động và tin mẫu giúp bạn trả lời nhanh hơn.</p></div></div>
+ <div class="page-head"><div><span class="eyebrow">Tin nhắn</span><h1>Cài đặt tin nhắn</h1><p>Khách thấy cơ sở thường trả lời trong bao lâu. Tin tự động và tin mẫu giúp bạn trả lời nhanh hơn.</p></div></div>
  @if(mine.Count>1){<form method="get" class="panel chat-pick"><label for="chat-branch">Cơ sở</label><select class="form-select" id="chat-branch" name="coSo">@foreach(var b in mine){<option value="@b.Id" selected="@(b.Id==Model.BranchId)">@b.Name</option>}</select><button class="btn btn-outline">Chọn</button></form>}
  <section class="panel pv-section"><h2>Hiệu quả 30 ngày gần nhất</h2><p>@Model.Requests yêu cầu đặt qua tin nhắn · @Model.Confirmed đã chốt@(Model.Requests>0?" ("+(Model.Confirmed*100/Model.Requests)+"%)":"")@(Model.Actual!=null?" · "+Model.Actual:"")</p></section>
  <div asp-validation-summary="All"></div>

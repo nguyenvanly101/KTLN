@@ -14,7 +14,7 @@
  };
 }
 <div class="container-wide pl-manage pv-home">
- <div class="page-head"><div><span class="eyebrow">ĐĂNG THÔNG TIN CHO KHÁCH</span><h1>Cơ sở của tôi</h1><p>Mỗi cơ sở là một trang khách có thể tìm thấy: ảnh, giờ mở cửa, giá và vị trí. Đăng một lần, một lần duyệt.</p></div><a class="btn btn-dark" href="/nha-cung-cap/co-so/them">@Ui.Icon("plus") @(hasBranch?"Đăng ký thêm cơ sở":"Đăng ký cơ sở đầu tiên")</a></div>
+ <div class="page-head"><div><span class="eyebrow">Đăng thông tin cho khách</span><h1>Cơ sở của tôi</h1><p>Mỗi cơ sở là một trang khách có thể tìm thấy: ảnh, giờ mở cửa, giá và vị trí. Đăng một lần, một lần duyệt.</p></div><a class="btn btn-dark" href="/nha-cung-cap/co-so/them">@Ui.Icon("plus") @(hasBranch?"Đăng ký thêm cơ sở":"Đăng ký cơ sở đầu tiên")</a></div>
  <div asp-validation-summary="All"></div>
  @if(!Model.CanSubmit){<div class="notice warning">Hoàn tất xác minh và quyền hoạt động trước khi gửi cơ sở. <a href="/Provider/Verification">Xem hồ sơ đối tác</a></div>}
 
