@@ -32,11 +32,11 @@ public sealed class JourneyService(AppDbContext db,TravelService travel,TripWork
     }
     public async Task<TripDayPage> Day(long planId,DateOnly? date=null)
     {
-        var trip=await trips.Open(planId);var day=date??clock.HomNay;
+        var trip=await trips.Open(planId).HoacLoi(MaLoi.TatCa["0201-02"].Message,"0201-02");var day=date??clock.HomNay;
         travel.Require(day==clock.HomNay||day>=trip.Plan.NgayBatDau&&day<=trip.Plan.NgayKetThuc,"Chọn ngày trong chuyến đi.",400);
         var progress=await db.Set<TripProgress>().AsNoTracking().FirstOrDefaultAsync(p=>p.PlanId==planId);
         var origin=await db.Set<TripRoutePoints>().AsNoTracking().Where(p=>p.PlanId==planId).Select(p=>p.StartName).FirstOrDefaultAsync();
-        return new(trip,day,trip.Activities.Where(x=>x.Ngay==day).ToList(),Warnings(trip.Activities).Where(x=>trip.Activities.Any(a=>a.MaHoatDong==x.ActivityId&&a.Ngay==day)).ToList(),progress,trip.Plan.MaTaiKhoan==travel.UserId,origin);
+        return new(trip,day,trip.Activities.Where(x=>x.Ngay==day).OrderBy(x=>x.Gio==null).ThenBy(x=>x.Gio).ThenBy(x=>x.ThuTu).ToList() /* đặc tả 4.313: sắp theo Gio, ThuTu */,Warnings(trip.Activities).Where(x=>trip.Activities.Any(a=>a.MaHoatDong==x.ActivityId&&a.Ngay==day)).ToList(),progress,trip.Plan.MaTaiKhoan==travel.UserId,origin);
     }
     public async Task Complete(long planId,CommandInput input)
     {
@@ -88,7 +88,7 @@ public sealed class JourneyService(AppDbContext db,TravelService travel,TripWork
     }
     public async Task<SharedTrip> Snapshot(long planId,bool budget,bool services)
     {
-        var trip=await trips.Open(planId);var p=trip.Plan;
+        var trip=await trips.Open(planId).HoacLoi(MaLoi.TatCa["0201-02"].Message,"0201-02");var p=trip.Plan;
         return new(p.TenKeHoach,p.NoiDen,p.NgayBatDau,p.NgayKetThuc,
             trip.Activities.Select(x=>new SharedActivity(x.Ngay,x.Gio?.ToString("HH:mm"),x.NoiDung,x.ThoiLuongPhut,x.DiChuyenTruocPhut)).ToList(),budget,budget?p.NganSachDuKien:null,services,
             services?trip.Bookings.Select(x=>new SharedBooking(trip.ServiceNames[x.MaDichVu],x.NgayBatDau,x.NgayKetThuc,Labels.Status(x.TrangThai.ToString()))).ToList():[],clock.BayGioUtc);

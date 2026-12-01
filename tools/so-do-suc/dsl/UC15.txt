@@ -1,0 +1,28 @@
+# UC15 – Quản lý dịch vụ
+lanes: P=Nhà cung cấp dịch vụ | S=Hệ thống
+s0 P s
+d0 P d Nhà cung cấp chọn? > n1 [thêm dịch vụ]; d0b [dịch vụ đã công bố]
+~d0b P1 d Thay đổi gì? > a2 [A2: thông tin vận hành]; a3 [A3: nội dung chính]
+n1 P a 1. Nhà cung cấp chọn thêm dịch vụ
+~a2 P1 a A2: Nhà cung cấp đổi giá, thời gian phục vụ, điều kiện, chính sách hủy hoặc tạm ngừng > a2s
+~a3 P2 a A3: Nhà cung cấp đổi tên, loại hoặc mô tả > a3s
+d2 S d 2. Nhà cung cấp đang hoạt động? (BR15-1) > n2 [có]; e1 [E1: không]
+~a2s S1 a A2: Hệ thống áp dụng ngay, không chờ duyệt (BR15-2) > fa2
+~a3s S2 a A3: Hệ thống tạo bản gửi duyệt mới; bản đang công bố vẫn hiển thị > m7
++e1 S1 a E1: Hệ thống không cho gửi dịch vụ > fe1
+~fa2 S2 e
+n2 S a 2. Hệ thống hiển thị các thông tin cần khai báo: tên, loại dịch vụ, mô tả, giá tham khảo và đơn vị tính, thời gian phục vụ, điều kiện, chính sách hủy, các cơ sở phục vụ
+~fe1 S1 e
+m3 P m
+n3 P a 3. Nhà cung cấp nhập thông tin và chọn các cơ sở phục vụ dịch vụ
+m4 P m
+n4 P a 4. Nhà cung cấp chọn gửi duyệt
+d5 S d 5. Đủ thông tin bắt buộc? > n5 [đủ]; e2 [E2: thiếu hoặc sai]
+~e2 S1 a E2: Hệ thống báo lỗi, yêu cầu bổ sung; quay lại bước 3 > m3
+n5 S a 5. Hệ thống lưu bản gửi duyệt và chuyển quản trị viên xét duyệt (UC16)
+n6 S a 6. Hệ thống thông báo đã gửi; dịch vụ hiển thị trong danh sách với trạng thái chờ duyệt
+m7 P m
+n7 P a 7. Khi có kết quả duyệt, nhà cung cấp xem kết quả và lý do (nếu có)
+da1 P d Kết quả duyệt? > f [được duyệt]; a1 [A1: yêu cầu sửa hoặc từ chối]
+~a1 P1 a A1: Nhà cung cấp sửa theo lý do và gửi lại; quay lại bước 4 > m4
+f P e

@@ -1,7 +1,7 @@
 (() => {
  const toggle=document.querySelector('.menu-toggle');
  const workspace=document.body.classList.contains('is-workspace');
- const navigation=document.querySelector(workspace?'.workspace-sidebar':'.mainnav');
+ const navigation=(workspace&&document.querySelector('.workspace-sidebar'))||document.querySelector('.mainnav');
  const content=document.querySelector('.app-content');
  const scrim=document.querySelector('.nav-scrim');
  const breakpoint=matchMedia('(max-width:1000px)');

@@ -1,0 +1,23 @@
+@model (long ServiceId,bool Open)
+@*
+ Form báo cáo dịch vụ trên trang chi tiết dịch vụ. Chỉ khách du lịch và nhà cung cấp (không phải chủ dịch vụ) thấy form;
+ khi đã có báo cáo đang chờ thì chỉ hiện trạng thái.
+*@
+@if(Model.Open)
+{
+ <div class="panel service-report"><p class="help mb-0">@Ui.Icon("bell") Bạn đã báo cáo dịch vụ này, quản trị viên đang xem xét. <a class="text-link" href="/bao-cao-dich-vu/cua-toi">Xem báo cáo của tôi</a></p></div>
+}
+else
+{
+ <details class="panel service-report wrong-info"><summary>⚑ Báo cáo dịch vụ vi phạm</summary>
+  <p class="help mt-3">Dùng khi dịch vụ có dấu hiệu lừa đảo, không có thật, sai sự thật, thu thêm phí hoặc không an toàn. Báo cáo được gửi tới quản trị viên; nhà cung cấp không biết ai đã báo cáo. Nếu chỉ là thông tin sai (giờ, giá, địa chỉ), hãy dùng mục “Thông tin chưa đúng” của cơ sở.</p>
+  <form action="/dich-vu/@Model.ServiceId/bao-cao" method="post" enctype="multipart/form-data">@Html.AntiForgeryToken()
+   <input type="hidden" name="SubmissionId" value="@Guid.NewGuid()"/>
+   <div class="field"><label for="sr-reason">Lý do</label><select class="form-select" id="sr-reason" name="LyDo" required><option value="">Chọn lý do</option>@foreach(var r in ServiceReportService.Reasons){<option value="@r.Key">@r.Label</option>}</select></div>
+   <div class="field"><label for="sr-detail">Mô tả cụ thể</label><textarea class="form-control" id="sr-detail" name="MoTa" rows="4" minlength="10" maxlength="2000" required placeholder="Chuyện gì đã xảy ra, khi nào, số tiền (nếu có)…"></textarea></div>
+   <div class="field"><label for="sr-files">Ảnh bằng chứng (tùy chọn, tối đa 3 ảnh JPG/PNG, mỗi ảnh ≤ 5 MB)</label><input class="form-control" type="file" id="sr-files" name="BangChung" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple/></div>
+   <label class="check"><input type="checkbox" name="DaSuDung" value="true"/> Tôi đã sử dụng dịch vụ này</label>
+   <div class="actions mt-3"><button class="btn btn-dark" type="submit">Gửi báo cáo</button><a class="text-link" href="/bao-cao-dich-vu/cua-toi">Báo cáo của tôi</a></div>
+  </form>
+ </details>
+}

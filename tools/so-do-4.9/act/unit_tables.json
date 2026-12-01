@@ -1,0 +1,1472 @@
+{
+ "UC01": [
+  [
+   "DiaDiemDuLich.layDanhSachDiemDen",
+   "moTraCuu",
+   "tại mục này"
+  ],
+  [
+   "TraCuuThongTinService.layLoaiThongTin",
+   "moTraCuu",
+   "tại mục này"
+  ],
+  [
+   "TraCuuThongTinService.kiemTraTieuChi",
+   "traCuu",
+   "tại mục này"
+  ],
+  [
+   "DiaDiemDuLich.timTheoTieuChi",
+   "traCuu",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.timDaCongBo",
+   "traCuu",
+   "tại mục này"
+  ],
+  [
+   "NhaCungCapDichVu.locDangHoatDong",
+   "traCuu, timGanViTri",
+   "tại mục này"
+  ],
+  [
+   "DichVuDuLich.timDaCongBo",
+   "traCuu",
+   "tại mục này"
+  ],
+  [
+   "DiaDiemDuLich.layChiTiet",
+   "xemChiTiet",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.layChiTiet",
+   "xemChiTiet",
+   "tại mục này"
+  ],
+  [
+   "DichVuDuLich.layChiTiet",
+   "xemChiTiet",
+   "tại mục này"
+  ],
+  [
+   "DanhGiaDichVu.layDanhGiaHienThi",
+   "xemChiTiet",
+   "tại mục này"
+  ],
+  [
+   "CauHoi.layTheoMuc",
+   "xemChiTiet",
+   "tại mục này"
+  ],
+  [
+   "BaiKinhNghiem.layTheoMuc",
+   "xemChiTiet",
+   "tại mục này"
+  ],
+  [
+   "DiaDiemDuLich.timGanViTri",
+   "timGanViTri",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.timGanViTri",
+   "timGanViTri",
+   "tại mục này"
+  ]
+ ],
+ "UC02": [
+  [
+   "LuaChonDaLuu.kiemTraDaLuu",
+   "luuLuaChon",
+   "tại mục này"
+  ],
+  [
+   "LuaChonDaLuu.taoLuaChon",
+   "luuLuaChon",
+   "tại mục này"
+  ],
+  [
+   "LuaChonDaLuu.layTheoKhach",
+   "layDanhSach",
+   "tại mục này"
+  ],
+  [
+   "TuyenDuong.layTheoKhach",
+   "layDanhSach",
+   "tại mục này"
+  ],
+  [
+   "DiaDiemDuLich.layTomTat",
+   "layDanhSach",
+   "tại mục này"
+  ],
+  [
+   "DichVuDuLich.layTomTat",
+   "layDanhSach",
+   "tại mục này"
+  ],
+  [
+   "DiaDiemDuLich.layThongTinSoSanh",
+   "soSanh",
+   "tại mục này"
+  ],
+  [
+   "DichVuDuLich.layThongTinSoSanh",
+   "soSanh",
+   "tại mục này"
+  ],
+  [
+   "TuyenDuong.taoTuyen",
+   "luuTuyen",
+   "tại mục này"
+  ],
+  [
+   "LuaChonDaLuu.layLuaChon",
+   "boLuu",
+   "tại mục này"
+  ],
+  [
+   "LuaChonDaLuu.xoa",
+   "boLuu",
+   "tại mục này"
+  ]
+ ],
+ "UC03": [
+  [
+   "HoiDapService.kiemTraNoiDung",
+   "guiCauHoi, traLoi",
+   "tại mục này"
+  ],
+  [
+   "CauHoi.taoCauHoi",
+   "guiCauHoi",
+   "tại mục này"
+  ],
+  [
+   "TraLoi.layTheoCauHoi",
+   "layTraLoi",
+   "tại mục này"
+  ],
+  [
+   "BaiKinhNghiem.taoBai",
+   "dangKinhNghiem",
+   "tại mục này"
+  ],
+  [
+   "CauHoi.layCauHoi",
+   "layCauHoi, traLoi",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.kiemTraChuCoSo",
+   "layCauHoi, traLoi",
+   "tại mục này"
+  ],
+  [
+   "NhaCungCapDichVu.kiemTraQuyenHoatDong",
+   "traLoi",
+   "tại mục này"
+  ],
+  [
+   "TraLoi.taoTraLoi",
+   "traLoi",
+   "tại mục này"
+  ],
+  [
+   "ThongBao.taoThongBao",
+   "traLoi",
+   "tại mục này"
+  ]
+ ],
+ "UC04": [
+  [
+   "BaoSaiService.layDanhSachMuc",
+   "moBaoSai",
+   "tại mục này"
+  ],
+  [
+   "BaoSaiService.kiemTraMoTa",
+   "guiBaoSai",
+   "tại mục này"
+  ],
+  [
+   "BaoSaiCoSo.timTheoLuotGui",
+   "guiBaoSai",
+   "tại mục này"
+  ],
+  [
+   "BaoSaiCoSo.demGuiGanDay",
+   "guiBaoSai",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.kiemTraDangCongBo",
+   "guiBaoSai",
+   "tại mục này"
+  ],
+  [
+   "BaoSaiCoSo.kiemTraTrung",
+   "guiBaoSai",
+   "tại mục này"
+  ],
+  [
+   "BaoSaiCoSo.taoBaoSai",
+   "guiBaoSai",
+   "tại mục này"
+  ],
+  [
+   "ThongBao.taoThongBao",
+   "guiBaoSai, xuLyBaoSaiCoSo, xuLyBaoSaiChung",
+   "Bảng 4.193 (UC03)"
+  ],
+  [
+   "BaoSaiThongTinChung.timTheoLuotGui",
+   "guiBaoSai",
+   "tại mục này"
+  ],
+  [
+   "BaoSaiThongTinChung.demGuiGanDay",
+   "guiBaoSai",
+   "tại mục này"
+  ],
+  [
+   "BaoSaiThongTinChung.taoBaoSai",
+   "guiBaoSai",
+   "tại mục này"
+  ],
+  [
+   "BaoSaiCoSo.layChiTiet",
+   "xemBaoSaiCoSo, xuLyBaoSaiCoSo",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.kiemTraChuCoSo",
+   "xemBaoSaiCoSo, xuLyBaoSaiCoSo",
+   "Bảng 4.190 (UC03)"
+  ],
+  [
+   "CoSoDichVu.layThongTinHienTai",
+   "xemBaoSaiCoSo",
+   "tại mục này"
+  ],
+  [
+   "NhaCungCapDichVu.kiemTraQuyenHoatDong",
+   "xuLyBaoSaiCoSo",
+   "Bảng 4.191 (UC03)"
+  ],
+  [
+   "CoSoDichVu.capNhatThongTin",
+   "xuLyBaoSaiCoSo",
+   "tại mục này"
+  ],
+  [
+   "BaoSaiCoSo.capNhatKetQua",
+   "xuLyBaoSaiCoSo",
+   "tại mục này"
+  ],
+  [
+   "BaoSaiThongTinChung.layChiTiet",
+   "xemBaoSaiChung",
+   "tại mục này"
+  ],
+  [
+   "DiaDiemDuLich.layThongTinHienTai",
+   "xemBaoSaiChung",
+   "tại mục này"
+  ],
+  [
+   "BaoSaiService.kiemTraPhanHoi",
+   "xuLyBaoSaiChung",
+   "tại mục này"
+  ],
+  [
+   "DiaDiemDuLich.capNhatThongTin",
+   "xuLyBaoSaiChung",
+   "tại mục này"
+  ],
+  [
+   "BaoSaiThongTinChung.capNhatKetQua",
+   "xuLyBaoSaiChung",
+   "tại mục này"
+  ]
+ ],
+ "UC05": [
+  [
+   "LapKeHoachService.kiemTraHopLe",
+   "taoKeHoach",
+   "tại mục này"
+  ],
+  [
+   "KeHoachChuyenDi.taoKeHoach",
+   "taoKeHoach",
+   "tại mục này"
+  ],
+  [
+   "KeHoachChuyenDi.kiemTraChuChuyen",
+   "themHoatDong, luuChuanBi, chapNhan, taoChiaSe, suaHoatDong",
+   "tại mục này"
+  ],
+  [
+   "LuaChonDaLuu.layLuaChon",
+   "themHoatDong",
+   "Bảng 4.181 (UC02)"
+  ],
+  [
+   "DiaDiemDuLich.layViTri",
+   "themHoatDong",
+   "tại mục này"
+  ],
+  [
+   "DichVuDuLich.layGiaThamKhao",
+   "themHoatDong",
+   "tại mục này"
+  ],
+  [
+   "KeHoachChuyenDi.kiemTraTrongKhoangNgay",
+   "themHoatDong, suaHoatDong",
+   "tại mục này"
+  ],
+  [
+   "HoatDongLichTrinh.taoHoatDong",
+   "themHoatDong",
+   "tại mục này"
+  ],
+  [
+   "HoatDongLichTrinh.kiemTraTrungGio",
+   "themHoatDong",
+   "tại mục này"
+  ],
+  [
+   "KeHoachChuyenDi.kiemTraNganSach",
+   "themHoatDong",
+   "tại mục này"
+  ],
+  [
+   "MucChuanBi.taoMuc",
+   "luuChuanBi",
+   "tại mục này"
+  ],
+  [
+   "GhiChuNgay.luu",
+   "luuChuanBi",
+   "tại mục này"
+  ],
+  [
+   "KeHoachChuyenDi.capNhatTrangThai",
+   "chapNhan, suaHoatDong",
+   "tại mục này"
+  ],
+  [
+   "ChiaSeChuyenDi.taoChiaSe",
+   "taoChiaSe",
+   "tại mục này"
+  ],
+  [
+   "HoatDongLichTrinh.capNhat",
+   "suaHoatDong",
+   "tại mục này"
+  ]
+ ],
+ "UC06": [
+  [
+   "KeHoachChuyenDi.kiemTraChuChuyen",
+   "moMoi, moiThanhVien, goThanhVien",
+   "Bảng 4.219 (UC05)"
+  ],
+  [
+   "KetBan.layDanhSachBan",
+   "moMoi",
+   "tại mục này"
+  ],
+  [
+   "CuocTroChuyen.layNguoiDaTroChuyen",
+   "moMoi",
+   "tại mục này"
+  ],
+  [
+   "KeHoachChuyenDi.kiemTraChuaKetThuc",
+   "moiThanhVien, goThanhVien, phanHoiLoiMoi, ghiKhoanChiChung, roiChuyenDi",
+   "tại mục này"
+  ],
+  [
+   "ThanhVienChuyenDi.kiemTraDaMoi",
+   "moiThanhVien",
+   "tại mục này"
+  ],
+  [
+   "ThanhVienChuyenDi.taoLoiMoi",
+   "moiThanhVien",
+   "tại mục này"
+  ],
+  [
+   "ThongBao.taoThongBao",
+   "moiThanhVien, phanHoiLoiMoi, roiChuyenDi",
+   "Bảng 4.193 (UC03)"
+  ],
+  [
+   "ThanhVienChuyenDi.xoa",
+   "goThanhVien, roiChuyenDi",
+   "tại mục này"
+  ],
+  [
+   "CuocTroChuyen.boKhoiNhomChuyenDi",
+   "goThanhVien, roiChuyenDi",
+   "tại mục này"
+  ],
+  [
+   "ThanhVienChuyenDi.capNhatTrangThai",
+   "phanHoiLoiMoi",
+   "tại mục này"
+  ],
+  [
+   "CuocTroChuyen.themVaoNhomChuyenDi",
+   "phanHoiLoiMoi",
+   "tại mục này"
+  ],
+  [
+   "ThanhVienChuyenDi.kiemTraLaThanhVien",
+   "layKeHoach, ghiKhoanChiChung, roiChuyenDi",
+   "tại mục này"
+  ],
+  [
+   "KeHoachChuyenDi.layKeHoach",
+   "layKeHoach",
+   "tại mục này"
+  ],
+  [
+   "KhoanChiChung.timTheoLuotGui",
+   "ghiKhoanChiChung",
+   "tại mục này"
+  ],
+  [
+   "KhoanChiChung.taoKhoanChi",
+   "ghiKhoanChiChung",
+   "tại mục này"
+  ],
+  [
+   "PhanChiaKhoanChi.taoPhanChia",
+   "ghiKhoanChiChung",
+   "tại mục này"
+  ],
+  [
+   "ThanhVienChuyenDi.xoaLoiMoi",
+   "phanHoiLoiMoi",
+   "tại mục này"
+  ]
+ ],
+ "UC07": [
+  [
+   "NhuCauDongHanh.timConHan",
+   "layBaiConHan, locBai",
+   "tại mục này"
+  ],
+  [
+   "KetBan.layDanhSachBan",
+   "layBaiConHan, locBai",
+   "Bảng 4.233 (UC06)"
+  ],
+  [
+   "NhuCauDongHanh.locTheoPhamVi",
+   "layBaiConHan, locBai",
+   "tại mục này"
+  ],
+  [
+   "KhachDuLich.layThongTinChiaSe",
+   "layBaiConHan, locBai, layBinhLuan",
+   "tại mục này"
+  ],
+  [
+   "TimBanDongHanhService.kiemTraNoiDung",
+   "guiBinhLuan",
+   "tại mục này"
+  ],
+  [
+   "NhuCauDongHanh.kiemTraConHienThi",
+   "guiBinhLuan",
+   "tại mục này"
+  ],
+  [
+   "DeNghiKetNoiDongHanh.taoBinhLuan",
+   "guiBinhLuan",
+   "tại mục này"
+  ],
+  [
+   "ThongBao.taoThongBao",
+   "guiBinhLuan",
+   "Bảng 4.193 (UC03)"
+  ],
+  [
+   "TimBanDongHanhService.kiemTraHopLe",
+   "dangNhuCau",
+   "tại mục này"
+  ],
+  [
+   "NhuCauDongHanh.taoNhuCau",
+   "dangNhuCau",
+   "tại mục này"
+  ],
+  [
+   "DeNghiKetNoiDongHanh.layTheoNhuCau",
+   "layBinhLuan",
+   "tại mục này"
+  ]
+ ],
+ "UC08": [
+  [
+   "CoSoDichVu.layNhaCungCap",
+   "moCuocTroChuyen",
+   "tại mục này"
+  ],
+  [
+   "CuocTroChuyen.timHoacTao",
+   "moCuocTroChuyen",
+   "tại mục này"
+  ],
+  [
+   "TinNhan.layTinGanDay",
+   "moCuocTroChuyen, docTin",
+   "tại mục này"
+  ],
+  [
+   "NhanTinService.kiemTraNoiDung",
+   "guiTin",
+   "tại mục này"
+  ],
+  [
+   "TinNhan.timTheoLuotGui",
+   "guiTin",
+   "tại mục này"
+  ],
+  [
+   "TinNhan.demGuiGanDay",
+   "guiTin",
+   "tại mục này"
+  ],
+  [
+   "CuocTroChuyen.kiemTraThanhVien",
+   "guiTin, chan, docTin",
+   "tại mục này"
+  ],
+  [
+   "CuocTroChuyen.kiemTraBiChan",
+   "guiTin",
+   "tại mục này"
+  ],
+  [
+   "TinNhan.taoTin",
+   "guiTin",
+   "tại mục này"
+  ],
+  [
+   "CuocTroChuyen.capNhatTinCuoi",
+   "guiTin",
+   "tại mục này"
+  ],
+  [
+   "ThongBao.taoThongBao",
+   "guiTin",
+   "Bảng 4.193 (UC03)"
+  ],
+  [
+   "CuocTroChuyen.kiemTraLaNhom",
+   "chan",
+   "tại mục này"
+  ],
+  [
+   "CuocTroChuyen.ganNguoiChan",
+   "chan",
+   "tại mục này"
+  ],
+  [
+   "CuocTroChuyen.danhDauDaXem",
+   "docTin",
+   "tại mục này"
+  ]
+ ],
+ "UC09": [
+  [
+   "KetBan.kiemTraQuanHe",
+   "guiLoiMoi",
+   "tại mục này"
+  ],
+  [
+   "KetBan.taoLoiMoi",
+   "guiLoiMoi",
+   "tại mục này"
+  ],
+  [
+   "ThongBao.taoThongBao",
+   "guiLoiMoi, phanHoi",
+   "Bảng 4.193 (UC03)"
+  ],
+  [
+   "KetBan.layChoChapNhan",
+   "layLoiMoiDen",
+   "tại mục này"
+  ],
+  [
+   "KhachDuLich.layThongTinChiaSe",
+   "layLoiMoiDen",
+   "Bảng 4.252 (UC07)"
+  ],
+  [
+   "KetBan.capNhatTrangThai",
+   "phanHoi",
+   "tại mục này"
+  ]
+ ],
+ "UC10": [
+  [
+   "TaiKhoan.layThongTinDangNhap",
+   "layHoSo",
+   "tại mục này"
+  ],
+  [
+   "KhachDuLich.layHoSo",
+   "layHoSo",
+   "tại mục này"
+  ],
+  [
+   "HoSoCaNhanService.kiemTraHopLe",
+   "capNhatHoSo",
+   "tại mục này"
+  ],
+  [
+   "HoSoNguoiDung.kiemTraChuHoSo",
+   "capNhatHoSo, taiAnh",
+   "tại mục này"
+  ],
+  [
+   "KhachDuLich.capNhat",
+   "capNhatHoSo",
+   "tại mục này"
+  ],
+  [
+   "TaiKhoan.capNhatSoDienThoai",
+   "capNhatHoSo",
+   "tại mục này"
+  ],
+  [
+   "HoSoCaNhanService.kiemTraTep",
+   "taiAnh",
+   "tại mục này"
+  ],
+  [
+   "HoSoCaNhanService.ghiTepVaoKhoTep",
+   "taiAnh",
+   "tại mục này"
+  ],
+  [
+   "KhachDuLich.capNhatAnh",
+   "taiAnh",
+   "tại mục này"
+  ]
+ ],
+ "UC11": [
+  [
+   "BaoCaoViPhamService.layDanhSachLyDo",
+   "moBaoCao",
+   "tại mục này"
+  ],
+  [
+   "BaoCaoViPham.timTheoLuotGui",
+   "guiBaoCao",
+   "tại mục này"
+  ],
+  [
+   "BaoCaoViPham.demGuiGanDay",
+   "guiBaoCao",
+   "tại mục này"
+  ],
+  [
+   "NhuCauDongHanh.kiemTraConHienThi",
+   "guiBaoCao",
+   "Bảng 4.254 (UC07)"
+  ],
+  [
+   "DeNghiKetNoiDongHanh.kiemTraConHienThi",
+   "guiBaoCao",
+   "tại mục này"
+  ],
+  [
+   "TinNhan.kiemTraThuocCuoc",
+   "guiBaoCao",
+   "tại mục này"
+  ],
+  [
+   "BaoCaoViPham.kiemTraTrung",
+   "guiBaoCao",
+   "tại mục này"
+  ],
+  [
+   "BaoCaoViPham.taoBaoCao",
+   "guiBaoCao",
+   "tại mục này"
+  ],
+  [
+   "ThongBao.taoThongBao",
+   "guiBaoCao, xuLyBaoCao",
+   "Bảng 4.193 (UC03)"
+  ],
+  [
+   "BaoCaoViPham.layTheoTrangThai",
+   "layHangDoi",
+   "tại mục này"
+  ],
+  [
+   "NhuCauDongHanh.anNoiDung",
+   "xuLyBaoCao",
+   "tại mục này"
+  ],
+  [
+   "DeNghiKetNoiDongHanh.anNoiDung",
+   "xuLyBaoCao",
+   "tại mục này"
+  ],
+  [
+   "TinNhan.anNoiDung",
+   "xuLyBaoCao",
+   "tại mục này"
+  ],
+  [
+   "BaoCaoViPham.capNhatKetQua",
+   "xuLyBaoCao",
+   "tại mục này"
+  ],
+  [
+   "NhatKyAnToan.ghi",
+   "xuLyBaoCao, khoaTaiKhoan",
+   "tại mục này"
+  ],
+  [
+   "BaoCaoViPhamService.kiemTraLyDo",
+   "khoaTaiKhoan",
+   "tại mục này"
+  ],
+  [
+   "TaiKhoan.capNhatTrangThai",
+   "khoaTaiKhoan",
+   "tại mục này"
+  ],
+  [
+   "PhienDangNhap.huyTheoTaiKhoan",
+   "khoaTaiKhoan",
+   "tại mục này"
+  ],
+  [
+   "BaoCaoViPham.capNhatTrangThai",
+   "dongBaoCao",
+   "tại mục này"
+  ]
+ ],
+ "UC12": [
+  [
+   "KeHoachChuyenDi.kiemTraChuChuyen",
+   "khoiHanh, danhDau, ghiKhoanChi, ketThuc",
+   "Bảng 4.219 (UC05)"
+  ],
+  [
+   "KeHoachChuyenDi.kiemTraTrongKhoangNgay",
+   "khoiHanh",
+   "Bảng 4.222 (UC05)"
+  ],
+  [
+   "TienDoChuyenDi.ghiKhoiHanh",
+   "khoiHanh",
+   "tại mục này"
+  ],
+  [
+   "HoatDongLichTrinh.layTheoNgay",
+   "khoiHanh, layLichTrinhNgay",
+   "tại mục này"
+  ],
+  [
+   "ChuyenDiHomNayService.kiemTraNgayHoatDong",
+   "danhDau",
+   "tại mục này"
+  ],
+  [
+   "HoatDongLichTrinh.capNhatTrangThai",
+   "danhDau",
+   "tại mục này"
+  ],
+  [
+   "ChuyenDiHomNayService.kiemTraNgayChi",
+   "ghiKhoanChi",
+   "tại mục này"
+  ],
+  [
+   "KhoanChiChuyenDi.timTheoLuotGui",
+   "ghiKhoanChi",
+   "tại mục này"
+  ],
+  [
+   "KhoanChiChuyenDi.taoKhoanChi",
+   "ghiKhoanChi",
+   "tại mục này"
+  ],
+  [
+   "TienDoChuyenDi.ghiKetThuc",
+   "ketThuc",
+   "tại mục này"
+  ]
+ ],
+ "UC13": [
+  [
+   "ThanhVienChuyenDi.kiemTraThuocChuyenDi",
+   "moGhiNhan, ghiNhan, goiYPhuongAn, luuPhuongAn, capNhatKetQua",
+   "tại mục này"
+  ],
+  [
+   "HoatDongLichTrinh.layTheoKeHoach",
+   "moGhiNhan",
+   "tại mục này"
+  ],
+  [
+   "HoatDongLichTrinh.kiemTraThuocKeHoach",
+   "ghiNhan",
+   "tại mục này"
+  ],
+  [
+   "TinhHuongPhatSinh.taoTinhHuong",
+   "ghiNhan",
+   "tại mục này"
+  ],
+  [
+   "DiaDiemDuLich.timGanViTri",
+   "goiYPhuongAn",
+   "Bảng 4.168 (UC01)"
+  ],
+  [
+   "HoatDongLichTrinh.layAnhHuong",
+   "goiYPhuongAn",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.layDaDatLienQuan",
+   "goiYPhuongAn",
+   "tại mục này"
+  ],
+  [
+   "TinhHuongPhatSinh.layDeGhi",
+   "luuPhuongAn",
+   "tại mục này"
+  ],
+  [
+   "PhuongAnXuLy.boHienHanh",
+   "luuPhuongAn",
+   "tại mục này"
+  ],
+  [
+   "PhuongAnXuLy.taoPhuongAn",
+   "luuPhuongAn",
+   "tại mục này"
+  ],
+  [
+   "TinhHuongPhatSinh.capNhatKetQua",
+   "capNhatKetQua",
+   "tại mục này"
+  ],
+  [
+   "HoatDongLichTrinh.capNhat",
+   "capNhatKetQua",
+   "Bảng 4.230 (UC05)"
+  ],
+  [
+   "KeHoachChuyenDi.capNhatTrangThai",
+   "capNhatKetQua",
+   "Bảng 4.228 (UC05)"
+  ],
+  [
+   "DiaDiemDuLich.timNoiGiupGan",
+   "timTroGiupGan",
+   "tại mục này"
+  ]
+ ],
+ "UC14": [
+  [
+   "NhaCungCapDichVu.kiemTraQuyenHoatDong",
+   "moThemCoSo, guiCoSo, dangTin, guiLai, capNhatVanHanh, doiNoiDungChinh",
+   "Bảng 4.191 (UC03)"
+  ],
+  [
+   "QuanLyCoSoService.kiemTraBatBuoc",
+   "guiCoSo",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.taoCoSo",
+   "guiCoSo",
+   "tại mục này"
+  ],
+  [
+   "BanCapNhat.taoBan",
+   "guiCoSo, guiLai, doiNoiDungChinh",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.kiemTraChuCoSo",
+   "layKetQua, dangTin, guiLai, capNhatVanHanh, doiNoiDungChinh",
+   "Bảng 4.190 (UC03)"
+  ],
+  [
+   "BanCapNhat.layKetQua",
+   "layKetQua",
+   "tại mục này"
+  ],
+  [
+   "BaiDangCoSo.taoBaiDang",
+   "dangTin",
+   "tại mục này"
+  ],
+  [
+   "DiaDiemDuLich.layThongTin",
+   "nhanDiaDiem",
+   "tại mục này"
+  ],
+  [
+   "BanCapNhat.capNhatKetQua",
+   "guiLai, doiNoiDungChinh",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.capNhatVanHanh",
+   "capNhatVanHanh",
+   "tại mục này"
+  ]
+ ],
+ "UC15": [
+  [
+   "NhaCungCapDichVu.kiemTraDangHoatDong",
+   "moThemDichVu, guiDichVu, guiLai, capNhatVanHanh, doiNoiDungChinh",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.layTheoNhaCungCap",
+   "moThemDichVu",
+   "tại mục này"
+  ],
+  [
+   "QuanLyDichVuService.kiemTraBatBuoc",
+   "guiDichVu",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.kiemTraChuCoSo",
+   "guiDichVu",
+   "Bảng 4.190 (UC03)"
+  ],
+  [
+   "DichVuDuLich.taoDichVu",
+   "guiDichVu",
+   "tại mục này"
+  ],
+  [
+   "BanCapNhat.taoBan",
+   "guiDichVu, guiLai, doiNoiDungChinh",
+   "Bảng 4.337 (UC14)"
+  ],
+  [
+   "DichVuDuLich.kiemTraChuCoSo",
+   "layKetQua, guiLai, capNhatVanHanh, doiNoiDungChinh",
+   "tại mục này"
+  ],
+  [
+   "BanCapNhat.layKetQua",
+   "layKetQua",
+   "Bảng 4.338 (UC14)"
+  ],
+  [
+   "BanCapNhat.capNhatKetQua",
+   "guiLai, doiNoiDungChinh",
+   "Bảng 4.341 (UC14)"
+  ],
+  [
+   "DichVuDuLich.capNhatVanHanh",
+   "capNhatVanHanh",
+   "tại mục này"
+  ]
+ ],
+ "UC16": [
+  [
+   "BanCapNhat.layChoDuyet",
+   "layChoDuyet",
+   "tại mục này"
+  ],
+  [
+   "BanCapNhat.layChiTiet",
+   "xemChiTiet",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.layBanDangCongBo",
+   "xemChiTiet",
+   "tại mục này"
+  ],
+  [
+   "DichVuDuLich.layBanDangCongBo",
+   "xemChiTiet",
+   "tại mục này"
+  ],
+  [
+   "BanCapNhat.capNhatKetQua",
+   "duyet, tuChoi",
+   "Bảng 4.341 (UC14)"
+  ],
+  [
+   "CoSoDichVu.apDungBan",
+   "duyet",
+   "tại mục này"
+  ],
+  [
+   "DichVuDuLich.apDungBan",
+   "duyet",
+   "tại mục này"
+  ],
+  [
+   "ThongBao.taoThongBao",
+   "duyet, tuChoi",
+   "Bảng 4.193 (UC03)"
+  ],
+  [
+   "NhatKyAnToan.ghi",
+   "duyet, tuChoi",
+   "Bảng 4.305 (UC11)"
+  ],
+  [
+   "HoSoXacMinhNhaCungCap.kiemTraDangCho",
+   "duyet",
+   "tại mục này"
+  ],
+  [
+   "QuyetDinhXacMinh.taoQuyetDinh",
+   "duyet",
+   "tại mục này"
+  ],
+  [
+   "HoSoXacMinhNhaCungCap.capNhatTrangThai",
+   "duyet",
+   "tại mục này"
+  ],
+  [
+   "NhaCungCapDichVu.capNhatTrangThaiXacMinh",
+   "duyet",
+   "tại mục này"
+  ],
+  [
+   "XetDuyetService.kiemTraLyDo",
+   "tuChoi",
+   "tại mục này"
+  ]
+ ],
+ "UC17": [
+  [
+   "DichVuDuLich.kiemTraDangTiepNhan",
+   "moDat, guiYeuCau",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.layCoSoPhucVu",
+   "moDat",
+   "tại mục này"
+  ],
+  [
+   "DichVuDuLich.layGiaThamKhao",
+   "tinhChiPhi",
+   "Bảng 4.221 (UC05)"
+  ],
+  [
+   "YeuCauDichVuService.tinhThanhTien",
+   "tinhChiPhi",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDichVuService.kiemTraHopLe",
+   "guiYeuCau",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.timTheoLuotGui",
+   "guiYeuCau",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.taoYeuCau",
+   "guiYeuCau",
+   "tại mục này"
+  ],
+  [
+   "ThongBao.taoThongBao",
+   "guiYeuCau, capNhatYeuCau, phanHoiDeXuat, deNghiDieuChinh, huy, tuKetThucQuaHan",
+   "Bảng 4.193 (UC03)"
+  ],
+  [
+   "YeuCauDatDichVu.layChiTiet",
+   "ganKeHoach, capNhatYeuCau, phanHoiDeXuat, deNghiDieuChinh, huy",
+   "tại mục này"
+  ],
+  [
+   "KeHoachChuyenDi.kiemTraCuaKhach",
+   "ganKeHoach",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.ganKeHoach",
+   "ganKeHoach",
+   "tại mục này"
+  ],
+  [
+   "HoatDongLichTrinh.taoHoatDong",
+   "ganKeHoach",
+   "Bảng 4.223 (UC05)"
+  ],
+  [
+   "KeHoachChuyenDi.capNhatTrangThai",
+   "ganKeHoach",
+   "Bảng 4.228 (UC05)"
+  ],
+  [
+   "YeuCauDatDichVu.kiemTraChoPhanHoi",
+   "capNhatYeuCau",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.capNhat",
+   "capNhatYeuCau",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.apDungDeXuat",
+   "phanHoiDeXuat",
+   "tại mục này"
+  ],
+  [
+   "DeNghiDieuChinhDichVu.timTheoLuotGui",
+   "deNghiDieuChinh",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.kiemTraTruocNgaySuDung",
+   "deNghiDieuChinh, huy",
+   "tại mục này"
+  ],
+  [
+   "DeNghiDieuChinhDichVu.taoDeNghi",
+   "deNghiDieuChinh",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.capNhatTrangThai",
+   "deNghiDieuChinh, huy, tuKetThucQuaHan",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDichVuService.kiemTraLyDo",
+   "huy",
+   "tại mục này"
+  ],
+  [
+   "NhatKyAnToan.ghi",
+   "huy",
+   "Bảng 4.305 (UC11)"
+  ],
+  [
+   "YeuCauDatDichVu.timChuaChotQuaHan",
+   "tuKetThucQuaHan",
+   "tại mục này"
+  ]
+ ],
+ "UC18": [
+  [
+   "CoSoDichVu.layTheoNhaCungCap",
+   "layYeuCau",
+   "Bảng 4.346 (UC15)"
+  ],
+  [
+   "YeuCauDatDichVu.layTheoCoSo",
+   "layYeuCau",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.kiemTraThuocCoSo",
+   "xemYeuCau, xacNhan, ghiNhanSuDung, tuChoi, deXuat, ghiNhanCoc, xuLyDeNghi, huy",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.layChiTiet",
+   "xemYeuCau",
+   "Bảng 4.372 (UC17)"
+  ],
+  [
+   "DichVuDuLich.layThongTin",
+   "xemYeuCau",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.capNhatTrangThai",
+   "xacNhan, ghiNhanSuDung, tuChoi, huy",
+   "Bảng 4.381 (UC17)"
+  ],
+  [
+   "ThongBao.taoThongBao",
+   "xacNhan, ghiNhanSuDung, tuChoi, deXuat, xuLyDeNghi, huy",
+   "Bảng 4.193 (UC03)"
+  ],
+  [
+   "YeuCauDatDichVu.kiemTraDenNgaySuDung",
+   "ghiNhanSuDung",
+   "tại mục này"
+  ],
+  [
+   "KetQuaCungCapDichVu.ghiKetQua",
+   "ghiNhanSuDung",
+   "tại mục này"
+  ],
+  [
+   "XuLyYeuCauService.kiemTraLyDo",
+   "tuChoi, huy",
+   "tại mục này"
+  ],
+  [
+   "NhatKyAnToan.ghi",
+   "tuChoi, huy",
+   "Bảng 4.305 (UC11)"
+  ],
+  [
+   "YeuCauDatDichVu.ghiDeXuat",
+   "deXuat",
+   "tại mục này"
+  ],
+  [
+   "KhoanCoc.taoHoacCapNhat",
+   "ghiNhanCoc",
+   "tại mục này"
+  ],
+  [
+   "DeNghiDieuChinhDichVu.layDeNghi",
+   "xuLyDeNghi",
+   "tại mục này"
+  ],
+  [
+   "DeNghiDieuChinhDichVu.capNhatTrangThai",
+   "xuLyDeNghi",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.apDungThayDoi",
+   "xuLyDeNghi",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.kiemTraTruocNgaySuDung",
+   "huy",
+   "Bảng 4.379 (UC17)"
+  ]
+ ],
+ "UC19": [
+  [
+   "YeuCauDatDichVu.layDaSuDungChuaDanhGia",
+   "layDichVuChoDanhGia",
+   "tại mục này"
+  ],
+  [
+   "DanhGiaDichVu.kiemTraDaDanhGia",
+   "moDanhGia, guiDanhGia",
+   "tại mục này"
+  ],
+  [
+   "DanhGiaService.kiemTraHopLe",
+   "guiDanhGia",
+   "tại mục này"
+  ],
+  [
+   "DanhGiaDichVu.timTheoLuotGui",
+   "guiDanhGia",
+   "tại mục này"
+  ],
+  [
+   "DanhGiaDichVu.taoDanhGia",
+   "guiDanhGia",
+   "tại mục này"
+  ],
+  [
+   "ThongBao.taoThongBao",
+   "guiDanhGia, phanHoi, kiemDuyet",
+   "Bảng 4.193 (UC03)"
+  ],
+  [
+   "DanhGiaDichVu.kiemTraChuCoSo",
+   "phanHoi",
+   "tại mục này"
+  ],
+  [
+   "NhaCungCapDichVu.kiemTraQuyenHoatDong",
+   "phanHoi",
+   "Bảng 4.191 (UC03)"
+  ],
+  [
+   "DanhGiaDichVu.ghiPhanHoi",
+   "phanHoi",
+   "tại mục này"
+  ],
+  [
+   "DanhGiaService.kiemTraLyDo",
+   "kiemDuyet",
+   "tại mục này"
+  ],
+  [
+   "DanhGiaDichVu.capNhatHienThi",
+   "kiemDuyet",
+   "tại mục này"
+  ],
+  [
+   "NhatKyAnToan.ghi",
+   "kiemDuyet",
+   "Bảng 4.305 (UC11)"
+  ]
+ ],
+ "UC20": [
+  [
+   "HoSoXacMinhNhaCungCap.kiemTraDangCho",
+   "moNopHoSo, nopHoSo",
+   "Bảng 4.359 (UC16)"
+  ],
+  [
+   "QuanLyNhaCungCapService.kiemTraHoSo",
+   "nopHoSo",
+   "tại mục này"
+  ],
+  [
+   "HoSoXacMinhNhaCungCap.timTheoLuotGui",
+   "nopHoSo",
+   "tại mục này"
+  ],
+  [
+   "HoSoXacMinhNhaCungCap.demGuiGanDay",
+   "nopHoSo",
+   "tại mục này"
+  ],
+  [
+   "QuanLyNhaCungCapService.ghiTepVaoKhoTep",
+   "nopHoSo, guiGiaiTrinh",
+   "tại mục này"
+  ],
+  [
+   "HoSoXacMinhNhaCungCap.taoHoSo",
+   "nopHoSo",
+   "tại mục này"
+  ],
+  [
+   "TaiLieuXacMinh.luuTep",
+   "nopHoSo",
+   "tại mục này"
+  ],
+  [
+   "ThongBao.taoThongBao",
+   "nopHoSo, xuLyHoSo, raQuyetDinh, xemXet, guiGiaiTrinh",
+   "Bảng 4.193 (UC03)"
+  ],
+  [
+   "HoSoXacMinhNhaCungCap.layChiTiet",
+   "xemHoSo",
+   "tại mục này"
+  ],
+  [
+   "TaiLieuXacMinh.layTheoHoSo",
+   "xemHoSo",
+   "tại mục này"
+  ],
+  [
+   "QuyetDinhXacMinh.taoQuyetDinh",
+   "xuLyHoSo",
+   "Bảng 4.360 (UC16)"
+  ],
+  [
+   "HoSoXacMinhNhaCungCap.capNhatTrangThai",
+   "xuLyHoSo",
+   "Bảng 4.361 (UC16)"
+  ],
+  [
+   "NhaCungCapDichVu.capNhatTrangThaiXacMinh",
+   "xuLyHoSo",
+   "Bảng 4.362 (UC16)"
+  ],
+  [
+   "NhatKyAnToan.ghi",
+   "xuLyHoSo, raQuyetDinh, xemXet",
+   "Bảng 4.305 (UC11)"
+  ],
+  [
+   "QuanLyNhaCungCapService.kiemTraLyDo",
+   "xuLyHoSo, raQuyetDinh",
+   "tại mục này"
+  ],
+  [
+   "CoSoDichVu.demTheoNhaCungCap",
+   "xemAnhHuong",
+   "tại mục này"
+  ],
+  [
+   "DichVuDuLich.demDangCongBo",
+   "xemAnhHuong",
+   "tại mục này"
+  ],
+  [
+   "YeuCauDatDichVu.demDangMo",
+   "xemAnhHuong",
+   "tại mục này"
+  ],
+  [
+   "QuyetDinhQuyenHoatDong.taoQuyetDinh",
+   "raQuyetDinh",
+   "tại mục này"
+  ],
+  [
+   "NhaCungCapDichVu.capNhatQuyenHoatDong",
+   "raQuyetDinh",
+   "tại mục này"
+  ],
+  [
+   "DichVuDuLich.ngungTiepNhan",
+   "raQuyetDinh",
+   "tại mục này"
+  ],
+  [
+   "GiaiTrinhNhaCungCap.capNhatKetQua",
+   "xemXet",
+   "tại mục này"
+  ],
+  [
+   "NhaCungCapDichVu.khoiPhucQuyenHoatDong",
+   "xemXet",
+   "tại mục này"
+  ],
+  [
+   "DichVuDuLich.moLaiTiepNhan",
+   "xemXet",
+   "tại mục này"
+  ],
+  [
+   "GiaiTrinhNhaCungCap.timTheoLuotGui",
+   "guiGiaiTrinh",
+   "tại mục này"
+  ],
+  [
+   "QuyetDinhQuyenHoatDong.kiemTraChuHoSoXacMinh",
+   "guiGiaiTrinh",
+   "tại mục này"
+  ],
+  [
+   "GiaiTrinhNhaCungCap.taoGiaiTrinh",
+   "guiGiaiTrinh",
+   "tại mục này"
+  ],
+  [
+   "TaiLieuGiaiTrinh.luuTep",
+   "guiGiaiTrinh",
+   "tại mục này"
+  ]
+ ]
+}

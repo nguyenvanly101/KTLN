@@ -1,0 +1,17 @@
+# UC10 – Quản lý hồ sơ cá nhân
+lanes: K=Khách du lịch tự túc | S=Hệ thống
+s0 K s
+n1 K a 1. Khách chọn xem hồ sơ cá nhân
+n2 S a 2. Hệ thống hiển thị hồ sơ hiện tại: tên hiển thị, ảnh đại diện, ảnh bìa, lời giới thiệu, nơi sinh sống, sở thích, số điện thoại và phạm vi thông tin chia sẻ
+m3 K m
+da1 K d Đổi ảnh? > n3 [không]; a1 [A1: có]
+~a1 K1 a A1: Khách chọn tệp ảnh đại diện hoặc ảnh bìa > d1
+n3 K a 3. Khách chọn cập nhật, sửa các thông tin cần thay đổi và chọn phạm vi chia sẻ (công khai, khi đã kết nối, riêng tư)
+~d1 S1 d Tệp ảnh hợp lệ? > a1s [hợp lệ]; e2 [E2: không hợp lệ]
+n4 K a 4. Khách lưu thay đổi
+~a1s S1 a A1: Hệ thống kiểm tra tệp và lưu ảnh mới > m3
+~e2 S2 a E2: Hệ thống báo lỗi, giữ nguyên ảnh cũ > m3
+d5 S d 5. Dữ liệu hợp lệ? > n5 [hợp lệ]; e1 [E1: không hợp lệ]
+~e1 S1 a E1: Hệ thống báo lỗi tại trường sai, giữ nguyên hồ sơ; quay lại bước 3 > m3
+n5 S a 5. Hệ thống lưu hồ sơ và thông báo đã lưu (BR10-1)
+f K e

@@ -19,4 +19,6 @@ public partial interface IXuLyTinhHuongService
     Task GhiNhanTinhHuongAsync(IncidentInput i);
     Task GhiKetQuaAsync(CommandInput i);
     Task<List<PhuongAnXuLy>> XemTinhHuongAsync(long id);
+    Task<List<HoatDongLichTrinh>> LayAnhHuongAsync(long maTinhHuong);
+    Task<List<YeuCauDatDichVu>> LayDaDatLienQuanAsync(long maKeHoach);
 }

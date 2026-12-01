@@ -41,6 +41,8 @@ public sealed class BaoSaiCoSo
  public string? ResponseNote { get; set; }
  public DateTime CreatedAt { get; set; }
  public DateTime? ResolvedAt { get; set; }
+ /// <summary>Mã lượt gửi (M5, chống gửi trùng khi bấm lại hoặc mạng chậm).</summary>
+ public Guid? MaLuotGui { get; set; }
 }
 public sealed record QuestionRow(CauHoi Question,string Author,int Answers,bool Solved);
 public sealed record AnswerRow(TraLoi Answer,string Author,int Votes,bool Voted,bool Accepted,bool CanDelete);
@@ -100,7 +102,7 @@ public sealed class QaService(AppDbContext context,IHttpContextAccessor accessor
  public async Task Answer(long questionId,string? body)
  {
   Me();
-  body=(body??"").Replace("\r\n","\n").Trim();Require(body.Length is >=2 and <=2000,"Câu trả lời từ 2 đến 2000 ký tự.",422);
+  body=(body??"").Replace("\r\n","\n").Trim();Require(body.Length is >=1 and <=2000,"Câu trả lời từ 1 đến 2000 ký tự.",422);
   var q=await db.Set<CauHoi>().AsNoTracking().SingleOrDefaultAsync(c=>c.Id==questionId&&c.DeletedAt==null)??throw new BusinessException("Không tìm thấy câu hỏi.",404);
   var since=Clock.BayGioUtc.AddHours(-1);
   Require(await db.Set<TraLoi>().CountAsync(a=>a.AuthorId==UserId&&a.CreatedAt>since)<20,"Bạn trả lời quá nhiều trong một giờ.",429);
@@ -157,18 +159,21 @@ public sealed class QaService(AppDbContext context,IHttpContextAccessor accessor
 
  // ------------------------------------------------------------------ bao sai thong tin co so
  public static readonly (string Key,string Label)[] WrongFields=[("Gio","Giờ mở cửa"),("Gia","Giá"),("DiaChi","Địa chỉ / vị trí"),("DaDong","Đã đóng cửa hoặc chuyển đi"),("LienHe","Số điện thoại / liên hệ"),("Khac","Thông tin khác")];
- public async Task Report(long branchId,string? field,string? detail)
+ /// <summary>Đặc tả 4.198 timTheoLuotGui: báo sai của chính người đang đăng nhập có mã lượt gửi này.</summary>
+ public Task<BaoSaiCoSo?> TimLuotGuiAsync(Guid luotGui)=>db.Set<BaoSaiCoSo>().AsNoTracking().FirstOrDefaultAsync(r=>r.ReporterId==UserId&&r.MaLuotGui==luotGui);
+ public async Task Report(long branchId,string? field,string? detail,Guid? luotGui=null)
  {
   RoleRequired(Traveler);
+  if(luotGui is Guid g&&await TimLuotGuiAsync(g)!=null)return; // đã nhận lượt gửi này
   Require(WrongFields.Any(f=>f.Key==field),"Chọn thông tin chưa đúng.",422);
-  detail=(detail??"").Trim();Require(detail.Length is >=5 and <=500,"Mô tả từ 5 đến 500 ký tự.",422);
+  detail=(detail??"").Trim();Require(detail.Length is >=1 and <=2000,"Mô tả từ 1 đến 2000 ký tự.",422);
   var branch=await db.Set<CoSoDichVu>().AsNoTracking().SingleOrDefaultAsync(b=>b.Id==branchId&&b.Status=="Approved"&&b.PublishedVersion!=null)??throw new BusinessException("Cơ sở không còn được công bố.",404);
   Require(!await db.Set<BaoSaiCoSo>().AnyAsync(r=>r.BranchId==branchId&&r.ReporterId==UserId&&r.Field==field&&r.Status=="Open"),"Bạn đã báo mục này, nhà cung cấp đang xem xét.",409);
   var since=Clock.BayGioUtc.AddHours(-1);
   Require(await db.Set<BaoSaiCoSo>().CountAsync(r=>r.ReporterId==UserId&&r.CreatedAt>since)<10,"Bạn báo quá nhiều trong một giờ.",429);
   await Execute(async()=>
   {
-   db.Add(new BaoSaiCoSo{BranchId=branchId,ReporterId=UserId,Field=field!,Detail=detail,CreatedAt=Clock.BayGioUtc});
+   db.Add(new BaoSaiCoSo{BranchId=branchId,ReporterId=UserId,Field=field!,Detail=detail,CreatedAt=Clock.BayGioUtc,MaLuotGui=luotGui});
    var owner=await db.NhaCungCapDichVu.AsNoTracking().SingleAsync(p=>p.MaNhaCungCap==branch.ProviderId);
    notifications.Tao(owner.MaTaiKhoan,"BaoSaiCoSo","Có khách báo thông tin chưa đúng ở "+branch.Name+" ("+WrongFields.First(f=>f.Key==field).Label+").","/nha-cung-cap/co-so/"+branchId+"/bao-sai");
   });

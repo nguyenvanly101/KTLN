@@ -65,7 +65,6 @@ public static class SchemaDatabase
             await ExecuteScript(db, Path.Combine(root, "Database", "023_BangTinNangCao.sql"));
             await ExecuteScript(db, Path.Combine(root, "Database", "024_AnhBiaHoSo.sql"));
             await ExecuteScript(db, Path.Combine(root, "Database", "025_LoaiDichVu.sql"));
-            await ExecuteScript(db, Path.Combine(root, "Database", "026_LichTrinhMau.sql"));
             await ExecuteScript(db, Path.Combine(root, "Database", "027_ChiaTienNhom.sql"));
             await ExecuteScript(db, Path.Combine(root, "Database", "028_HoiDapBaoSai.sql"));
             await ExecuteScript(db, Path.Combine(root, "Database", "029_NhomChatChuyenDi.sql"));
@@ -80,6 +79,13 @@ public static class SchemaDatabase
             await ExecuteScript(db, Path.Combine(root, "Database", "038_KhoiPhucCoSoMayTravel.sql"));
             await ExecuteScript(db, Path.Combine(root, "Database", "039_RaSoatDuLieu.sql"));
             await ExecuteScript(db, Path.Combine(root, "Database", "040_DanhGiaHienNgay.sql"));
+            await ExecuteScript(db, Path.Combine(root, "Database", "041_TheoDacTa49.sql"));
+            await ExecuteScript(db, Path.Combine(root, "Database", "042_ChiMucCapNhatTraCuu.sql"));
+            await ExecuteScript(db, Path.Combine(root, "Database", "043_BaoCaoDichVu.sql"));
+            await ExecuteScript(db, Path.Combine(root, "Database", "044_LuotGuiBaiViet.sql"));
+            await ExecuteScript(db, Path.Combine(root, "Database", "045_GanTheBaiViet.sql"));
+            await ExecuteScript(db, Path.Combine(root, "Database", "046_TinTimBanDongHanh.sql"));
+            await ExecuteScript(db, Path.Combine(root, "Database", "047_GoLichTrinhMau.sql"));
         }
         finally { await db.Database.CloseConnectionAsync(); }
     }

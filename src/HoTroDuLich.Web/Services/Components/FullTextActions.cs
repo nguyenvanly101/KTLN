@@ -21,11 +21,11 @@ public partial class TimKiemThongTinService
         {
             if (loai == "DiaDiem")
             {
-                var place = await Resolve<IDanhMucService>().LayChiTiet(maMuc);
+                var place = await Resolve<IDanhMucService>().LayChiTiet(maMuc).HoacLoi("Địa điểm không khả dụng.");
                 return new(place, null, null, await PublicServices().Where(x => x.MaDiaDiem == maMuc).OrderBy(x => x.TenDichVu).ThenBy(x => x.MaDichVu).ToListAsync());
             }
 
-            var service = await Resolve<IQuanLyDichVuService>().LayChiTiet(maMuc);
+            var service = await Resolve<IQuanLyDichVuService>().LayChiTiet(maMuc).HoacLoi("Dịch vụ không còn được công bố.");
             return new(null, service, await Find<NhaCungCapDichVu>(service.MaNhaCungCap), []);
         }
         catch (BusinessException)
@@ -75,7 +75,7 @@ public partial interface IXuLyTinhHuongService
 {
     Task<IncidentInput> MoGhiNhanAsync(long maKeHoach);
     Task GhiPhuongAnAsync(CommandInput i);
-    Task<TinhHuongPhatSinh> LayTinhHuongAsync(long maKeHoach, long maTinhHuong);
+    Task<TinhHuongPhatSinh?> LayTinhHuongAsync(long maKeHoach, long maTinhHuong);
 }
 
 public partial class XuLyTinhHuongService
@@ -96,12 +96,10 @@ public partial class XuLyTinhHuongService
         return GhiKetQuaAsync(i);
     }
 
-    public async Task<TinhHuongPhatSinh> LayTinhHuongAsync(long maKeHoach, long maTinhHuong)
+    public async Task<TinhHuongPhatSinh?> LayTinhHuongAsync(long maKeHoach, long maTinhHuong)
     {
         await Resolve<ILapKeHoachService>().XemKeHoachAsync(maKeHoach);
-        var t = await db.TinhHuongPhatSinh.SingleOrDefaultAsync(x => x.MaTinhHuong == maTinhHuong && x.MaKeHoach == maKeHoach);
-        Ensure(t != null, "0501-01");
-        return t!;
+        return await db.TinhHuongPhatSinh.SingleOrDefaultAsync(x => x.MaTinhHuong == maTinhHuong && x.MaKeHoach == maKeHoach);
     }
 }
 
@@ -247,7 +245,7 @@ public partial class DatDichVuService
 public partial interface IDieuChinhDichVuService
 {
     Task<YeuCauDatDichVu> MoThayDoiAsync(long id);
-    Task<DeNghiDieuChinhDichVu> XemDeNghiAsync(long bookingId, long id);
+    Task<DeNghiDieuChinhDichVu?> XemDeNghiAsync(long bookingId, long id);
     Task PhanHoiDeXuatAsync(CommandInput i);
 }
 
@@ -264,15 +262,13 @@ public partial class DieuChinhDichVuService
         return y;
     }
 
-    public async Task<DeNghiDieuChinhDichVu> XemDeNghiAsync(long bookingId, long id)
+    public async Task<DeNghiDieuChinhDichVu?> XemDeNghiAsync(long bookingId, long id)
     {
         var y = await Resolve<IDatDichVuService>().ChiTietAsync(bookingId);
         var s = await Find<DichVuDuLich>(y.MaDichVu);
         var p = await MyProvider();
         Ensure(s.MaNhaCungCap == p.MaNhaCungCap, "0801-01");
-        var d = await db.DeNghiDieuChinhDichVu.SingleOrDefaultAsync(x => x.MaDeNghi == id && x.MaYeuCau == bookingId);
-        Ensure(d != null, "0801-01");
-        return d!;
+        return await db.DeNghiDieuChinhDichVu.SingleOrDefaultAsync(x => x.MaDeNghi == id && x.MaYeuCau == bookingId);
     }
 
     public Task PhanHoiDeXuatAsync(CommandInput i)

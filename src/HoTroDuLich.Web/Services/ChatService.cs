@@ -11,7 +11,7 @@ namespace HoTroDuLich.Web.Services;
 public sealed partial class ChatService(AppDbContext context,IHttpContextAccessor accessor,IWebHostEnvironment environment,IConfiguration configuration,IServiceProvider provider,BranchService branches,ChatBroker broker)
  : NghiepVuService(context,accessor,environment,configuration,provider)
 {
- public const int MaxBody=2000,PerMinute=20;
+ public const int MaxBody=1000,PerMinute=30; // đặc tả 4.264 (1–1000 ký tự), 4.266 (30 tin/phút)
  static readonly string[] Waits=["Minutes","Hour","Day"];
  [GeneratedRegex(@"https?://|www\.",RegexOptions.IgnoreCase)] private static partial Regex Link();
 
@@ -109,9 +109,16 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
  }
 
  // ------------------------------------------------------------------ gui tin
+ /// <summary>Đặc tả 4.265 timTheoLuotGui: tin do chính người đang đăng nhập gửi với mã lượt gửi này.</summary>
+ public Task<TinNhanChat?> TimLuotGuiAsync(Guid luotGui)=>db.Set<TinNhanChat>().AsNoTracking().FirstOrDefaultAsync(m=>m.SenderId==UserId&&m.MaLuotGui==luotGui);
  public async Task<(ChatMessageDto Message,long ConversationId)> Send(ChatSendInput i)
  {
   RoleRequired(Traveler,ProviderRole);
+  if(i.SubmissionId is Guid g&&await TimLuotGuiAsync(g) is TinNhanChat cu)
+  {
+   var (cv,_,_,s1)=await Open(cu.ConversationId);
+   return ((await ToDtos(cv,s1,[cu]))[0],cu.ConversationId); // đã nhận tin này, trả lại tin cũ
+  }
   var body=(i.Body??"").Replace("\r\n","\n").Trim(); var lat=Coord(i.Latitude);var lng=Coord(i.Longitude);
   Require(body.Length<=MaxBody,"Tin nhắn tối đa "+MaxBody+" ký tự.",400);
   Require(body.Length>0||i.Image!=null||i.File!=null||lat!=null,"Hãy nhập nội dung, chọn ảnh, tệp hoặc vị trí.",422);
@@ -155,9 +162,9 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
    if(i.File!=null){filePath=(await StoreFiles([i.File]))[0].Path;fileName=Cut(Path.GetFileName(i.File.FileName),150);}
    var now=Clock.BayGioUtc;
    var first=!await db.Set<TinNhanChat>().AnyAsync(m=>m.ConversationId==c.Id&&m.Side=="Traveler");
-   var m1=new TinNhanChat{ConversationId=c.Id,SenderId=UserId,Side=c.IsGroup?"Member":traveler?"Traveler":"Branch",Kind=lat!=null?"Location":filePath!=null?"File":image!=null&&body.Length==0?"Image":"Text",Body=body,ImagePath=image,ReplyToId=i.ReplyToId,Lat=lat,Lng=lng,FileName=fileName,FilePath=filePath,CreatedAt=now};
+   var m1=new TinNhanChat{MaLuotGui=i.SubmissionId,ConversationId=c.Id,SenderId=UserId,Side=c.IsGroup?"Member":traveler?"Traveler":"Branch",Kind=lat!=null?"Location":filePath!=null?"File":image!=null&&body.Length==0?"Image":"Text",Body=body,ImagePath=image,ReplyToId=i.ReplyToId,Lat=lat,Lng=lng,FileName=fileName,FilePath=filePath,CreatedAt=now};
    db.Add(m1);await db.SaveChangesAsync();
-   c.LastMessageId=m1.Id;c.LastMessageAt=now;c.LastPreview=lat!=null?"[Vị trí]":filePath!=null?"[Tệp] "+fileName:Preview(body,image!=null);c.LastFromTraveler=traveler;
+   c.LastMessageId=m1.Id;c.LastMessageAt=c.LastMessageAt>now?c.LastMessageAt:now; /* đặc tả 4.270: không lùi thời điểm tin cuối */c.LastPreview=lat!=null?"[Vị trí]":filePath!=null?"[Tệp] "+fileName:Preview(body,image!=null);c.LastFromTraveler=traveler;
    if(traveler){c.State="Open";c.TravelerReadId=m1.Id;c.TravelerReadAt=now;}else{c.BranchReadId=m1.Id;c.BranchReadAt=now;}
    if(c.IsGroup){var mem=await db.Set<ThanhVienChat>().SingleAsync(x=>x.ConversationId==c.Id&&x.AccountId==UserId);mem.ReadId=m1.Id;}
    sent=new(m1.Id,m1.Side,m1.Kind,m1.Body,image!=null,Utc(now));
@@ -297,11 +304,11 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
   return new(item,messages,await Cards(c.Id),await ConnectionCards(c.Id),traveler?c.BranchReadId:c.TravelerReadId,traveler?"Traveler":"Branch",broker.IsOnline(otherAccount),b!=null?EtaLabel(s.ReplyWithin):"",traveler&&b!=null?await Actual(b.Id):null,blocked==null,blocked,!traveler&&b!=null?c.InternalNote:null,b?.Type??"",traveler?b?.Phone:null,c.BlockedById==UserId,b==null?otherAccount:null,null,null,context,await AgreementCards(c.Id));
  }
  /// <summary>Tin nhan sau moc <paramref name="after"/> (tang dan); khi after = 0 lay <paramref name="limit"/> tin moi nhat.</summary>
- public async Task<List<ChatMessageDto>> Messages(long id,long after,int limit=60,long before=0)
+ public async Task<List<ChatMessageDto>> Messages(long id,long after,int limit=50,long before=0)
  {
   var (cv,_,_,side1)=await Open(id);
   limit=Math.Clamp(limit,1,100);
-  var q=db.Set<TinNhanChat>().AsNoTracking().Where(m=>m.ConversationId==id);
+  var q=db.Set<TinNhanChat>().AsNoTracking().Where(m=>m.ConversationId==id&&m.DeletedAt==null); // đặc tả 4.263: 50 tin gần nhất còn hiển thị
   List<TinNhanChat> rows;
   if(after>0)rows=await q.Where(m=>m.Id>after).OrderBy(m=>m.Id).Take(limit).ToListAsync();
   else{if(before>0)q=q.Where(m=>m.Id<before);rows=await q.OrderByDescending(m=>m.Id).Take(limit).ToListAsync();rows.Reverse();}
@@ -387,7 +394,7 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
   var c=await db.Set<CuocTroChuyen>().SingleAsync(x=>x.Id==conversationId);var now=Clock.BayGioUtc;
   var m=new TinNhanChat{ConversationId=c.Id,SenderId=senderId??UserId,Side=traveler?"Traveler":"Branch",Kind=kind,Body=Cut(body,MaxBody),BookingRequestId=requestId,ConnectionId=connectionId,AgreementId=agreementId,CreatedAt=now};
   db.Add(m);await db.SaveChangesAsync();
-  c.LastMessageId=m.Id;c.LastMessageAt=now;c.LastPreview=Cut((agreementId!=null?(kind=="Agreement"?"[Thỏa thuận đi cùng] ":"[Đi cùng] "):connectionId!=null?(kind=="Connection"?"[Lời rủ đi cùng] ":"[Đi cùng] "):kind=="Booking"?"[Yêu cầu đặt] ":"[Đặt dịch vụ] ")+body.Replace('\n',' '),110);c.LastFromTraveler=traveler;
+  c.LastMessageId=m.Id;c.LastMessageAt=c.LastMessageAt>now?c.LastMessageAt:now;c.LastPreview=Cut((agreementId!=null?(kind=="Agreement"?"[Thỏa thuận đi cùng] ":"[Đi cùng] "):connectionId!=null?(kind=="Connection"?"[Lời rủ đi cùng] ":"[Đi cùng] "):kind=="Booking"?"[Yêu cầu đặt] ":"[Đặt dịch vụ] ")+body.Replace('\n',' '),110);c.LastFromTraveler=traveler;
   if(traveler){c.State="Open";c.TravelerReadId=m.Id;c.TravelerReadAt=now;}else{c.BranchReadId=m.Id;c.BranchReadAt=now;}
   await db.SaveChangesAsync();
   return new(m.Id,m.Side,m.Kind,m.Body,false,Utc(now),requestId,connectionId,null,null,null,null,null,null,false,false,null,null,null,false,null,agreementId);
@@ -417,7 +424,8 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
   Notify(conv.TravelerId,await SecondAccount(conv),new{t="msg",c=conv.Id,m=msg!.Id});
   return (msg!,conv.Id);
  }
- async Task<long> OwnerAccount(long branchId)=>await db.Set<CoSoDichVu>().AsNoTracking().Where(b=>b.Id==branchId).Join(db.NhaCungCapDichVu,b=>b.ProviderId,p=>p.MaNhaCungCap,(b,p)=>p.MaTaiKhoan).SingleAsync();
+ /// <summary>Tài khoản chủ cơ sở; 0 khi không có cơ sở (đặc tả 4.261: rỗng, không ném lỗi hệ thống).</summary>
+ async Task<long> OwnerAccount(long branchId)=>await db.Set<CoSoDichVu>().AsNoTracking().Where(b=>b.Id==branchId).Join(db.NhaCungCapDichVu,b=>b.ProviderId,p=>p.MaNhaCungCap,(b,p)=>p.MaTaiKhoan).FirstOrDefaultAsync();
  /// <summary>The yeu cau dat (trang thai hien tai + hanh dong moi ben duoc phep) cua cuoc tro chuyen.</summary>
  public async Task<List<ChatBookingCard>> Cards(long conversationId)
  {

@@ -4,10 +4,12 @@ namespace HoTroDuLich.Web.Models;
 
 public sealed class ChatSendInput
 {
+ /// <summary>Mã lượt gửi do trình duyệt sinh cho mỗi tin (M5).</summary>
+ public Guid? SubmissionId { get; set; }
  public long? ConversationId { get; set; }
  public long? BranchId { get; set; }
  public long? PeerId { get; set; }
- [MaxLength(2000)] public string? Body { get; set; }
+ [MaxLength(1000)] public string? Body { get; set; }
  public IFormFile? Image { get; set; }
  public IFormFile? File { get; set; }
  public long? ReplyToId { get; set; }
@@ -141,4 +143,4 @@ public sealed class ChatReportInput
  public long? MessageId { get; set; }
 }
 public sealed record ChatAgreementCard(long Id,long ConnectionId,int Version,string Destination,DateOnly Start,DateOnly End,decimal? Budget,string? Scope,string Status,string StatusLabel,bool Mine,List<string> Actions,string Link,string? Reason);
-public sealed record ChatReportDto(long Id,long ReporterId,string Reporter,long? TargetId,string? Target,long ConversationId,string Reason,string? Note,DateTime At,List<string> Context);
+public sealed record ChatReportDto(long Id,long ReporterId,string Reporter,long? TargetId,string? Target,long ConversationId,string Reason,string? Note,DateTime At,List<string> Context,long? MessageId=null);

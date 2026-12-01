@@ -30,6 +30,32 @@ public sealed class DiaGioiService(AppDbContext db, IMemoryCache cache, IConfigu
 
     public async Task<DonViHanhChinh?> Get(long id) => await Units.SingleOrDefaultAsync(x => x.Id == id);
 
+    /// <summary>
+    /// Tam gan dung cua don vi de mo ban do dung khu vuc: dung toa do luu san neu co; khong co thi lay trung binh
+    /// toa do cac muc tra cuu (dia diem, dich vu) thuoc don vi va don vi con; van khong co thi len don vi cha.
+    /// Tra ve cap cua don vi da dung de chon muc phong to.
+    /// </summary>
+    public async Task<(decimal Lat, decimal Lng, int Level)?> ApproxCenter(List<DonViHanhChinh> path)
+    {
+        for (var i = path.Count - 1; i >= 0; i--)
+        {
+            var u = path[i];
+            if (u.CenterLat is decimal la && u.CenterLng is decimal lo) return (la, lo, u.Level);
+            var found = await cache.GetOrCreateAsync("DiaGioi.Tam." + u.Id, async entry =>
+            {
+                entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromHours(6);
+                var id = u.Id;
+                var ids = Units.Where(x => x.Id == id || x.ParentId == id || Units.Any(p => p.Id == x.ParentId && p.ParentId == id)).Select(x => x.Id);
+                var agg = await db.Set<DiscoveryEntry>().AsNoTracking()
+                    .Where(e => e.DonViId != null && ids.Contains(e.DonViId.Value) && e.Latitude != null && e.Longitude != null)
+                    .GroupBy(e => 1).Select(g => new { Lat = g.Average(e => e.Latitude!.Value), Lng = g.Average(e => e.Longitude!.Value) }).FirstOrDefaultAsync();
+                return agg == null ? null : new decimal[] { agg.Lat, agg.Lng };
+            });
+            if (found != null) return (found[0], found[1], u.Level);
+        }
+        return null;
+    }
+
     /// <summary>Chuoi tu tinh xuong don vi chon (goc truoc).</summary>
     public async Task<List<DonViHanhChinh>> Path(long id)
     {

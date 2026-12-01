@@ -42,6 +42,8 @@ public sealed class TinNhanChat
  public string? FileName { get; set; }
  public string? FilePath { get; set; }
  public DateTime CreatedAt { get; set; }
+ /// <summary>Mã lượt gửi (M5, chống gửi trùng khi bấm lại hoặc mạng chậm).</summary>
+ public Guid? MaLuotGui { get; set; }
 }
 public sealed class TinMauChat
 {

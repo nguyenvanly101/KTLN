@@ -9,9 +9,9 @@
 
 /* Danh sach canh ban do: cuon trong man hinh, ban do dung yen */
 @media(min-width:761px){
- .ds-results-grid:not(:has(#discovery-map-area[hidden]))>[data-ds-list]{max-height:calc(100vh - 96px);overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 2px 2px;scrollbar-gutter:stable}
- .ds-results-grid>.ds-map-area{position:sticky;top:84px;max-height:calc(100vh - 96px);overflow-y:auto}
- .ds-results-grid .ds-map{height:clamp(300px,calc(100vh - 330px),620px)}
+ .ds-results-grid:not(:has(#discovery-map-area[hidden]))>[data-ds-list]{max-height:calc(calc(100vh/var(--pz,1)) - 96px);overflow-y:auto;overscroll-behavior:contain;padding:2px 8px 2px 2px;scrollbar-gutter:stable}
+ .ds-results-grid>.ds-map-area{position:sticky;top:84px;max-height:calc(calc(100vh/var(--pz,1)) - 96px);overflow-y:auto}
+ .ds-results-grid .ds-map{height:clamp(300px,calc(calc(100vh/var(--pz,1)) - 330px),620px)}
 }
 .near-on>.ds-card-grid,.near-on>.ds-pagination,.near-on>.ds-empty,.near-on>.ds-note{display:none}
 .ds-near-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:0 0 12px;padding:12px 14px;border:1px solid var(--ds-line);border-radius:14px;background:var(--ds-soft)}
@@ -20,5 +20,5 @@
 .ds-near-item h3{font-size:1rem;margin:0 0 4px}.ds-near-item p{margin:0 0 4px;font-size:.86rem;color:var(--ds-muted)}.ds-near-sum{color:var(--ds-ink)!important}
 .ds-card.is-picked,.ds-near-item.is-picked{border-color:var(--ds-blue);box-shadow:0 0 0 3px rgba(11,95,209,.16)}
 @media(max-width:760px){
- .ds-results-grid:not(:has(#discovery-map-area[hidden]))>[data-ds-list]{max-height:78vh;overflow-y:auto;padding:2px;border-top:1px solid var(--ds-line);border-bottom:1px solid var(--ds-line)}
+ .ds-results-grid:not(:has(#discovery-map-area[hidden]))>[data-ds-list]{max-height:calc(78vh/var(--pz,1));overflow-y:auto;padding:2px;border-top:1px solid var(--ds-line);border-bottom:1px solid var(--ds-line)}
 }

@@ -21,6 +21,9 @@ public sealed class DiaDiemDuLichConfiguration : IEntityTypeConfiguration<DiaDie
  e.Property(x=>x.DiaChi).HasColumnType("nvarchar(300)");
  e.Property(x=>x.MoTa).HasColumnType("nvarchar(4000)");
  e.Property(x=>x.DangHienThi).HasColumnType("bit");
+ e.Property(x=>x.ViDo).HasColumnType("decimal(9,6)");
+ e.Property(x=>x.KinhDo).HasColumnType("decimal(9,6)");
+ e.ToTable(t => t.HasCheckConstraint("CK_DiaDiemDuLich_ToaDo", "(ViDo IS NULL AND KinhDo IS NULL) OR (ViDo BETWEEN -90 AND 90 AND KinhDo BETWEEN -180 AND 180)"));
  e.Property(x=>x.DangHienThi).HasSentinel(true).HasDefaultValueSql("1", "DF_DiaDiemDuLich_DangHienThi");
  e.HasIndex(x=>new {x.KhuVuc,x.LoaiDiaDiem},"IX_DiaDiem_TimKiem").HasDatabaseName("IX_DiaDiem_TimKiem").IncludeProperties("TenDiaDiem").HasFilter("DangHienThi = 1");
  }

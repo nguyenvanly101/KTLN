@@ -66,6 +66,12 @@ public partial class QuanLyDichVuService(AppDbContext context, IHttpContextAcces
         i.Type = DanhMuc.ChuanHoa(i.Type);
         Ensure(DanhMuc.LoaiDichVu.Contains(i.Type), "0601-04", "Type");
         ServiceKinds.ValidateService(ServiceKinds.Get(i.Type)!, i);
+        if (i.Operation == "GuiDang" && ServiceKinds.Get(i.Type)!.HasPrice)
+        {
+            // Nói rõ thiếu gì (dịch vụ cũ có thể chưa có đơn vị giá) thay cho thông báo chung "Thông tin dịch vụ chưa hợp lệ".
+            if (i.Price == null) throw new BusinessException("Nhập giá tham khảo (₫) trước khi gửi xét duyệt.", 400, "0601-04", "Price");
+            if (string.IsNullOrWhiteSpace(i.PriceUnit)) throw new BusinessException("Nhập đơn vị của giá tham khảo trước khi gửi xét duyệt, ví dụ: người/lượt, phòng/đêm, xe/ngày.", 400, "0601-04", "PriceUnit");
+        }
         var noPause = i.PauseFrom == null && i.PauseTo == null && string.IsNullOrWhiteSpace(i.PauseReason);
         Ensure(noPause || (i.PauseFrom != null && !string.IsNullOrWhiteSpace(i.PauseReason) && (i.PauseTo == null || (i.PauseTo >= i.PauseFrom && i.PauseTo >= HomNay))), "0601-03");
         if (noPause)
@@ -153,6 +159,6 @@ public partial class QuanLyDichVuService(AppDbContext context, IHttpContextAcces
         if(input.Photos.Count>0)input.PhotoPaths=JsonSerializer.Serialize((await StoreFiles(input.Photos)).Select(x=>x.Path));
     }
 
-    public async Task<DichVuDuLich> LayChiTiet(long id) => await PublicServices().SingleOrDefaultAsync(x => x.MaDichVu == id) ?? throw new BusinessException("Dịch vụ không còn được công bố.", 404);
+    public async Task<DichVuDuLich?> LayChiTiet(long id) => await PublicServices().SingleOrDefaultAsync(x => x.MaDichVu == id);
 }
 

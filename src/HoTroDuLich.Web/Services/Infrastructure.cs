@@ -23,7 +23,7 @@ public sealed class GiaoDich(AppDbContext db):IGiaoDich {
  }
 }
 public static class LoiCsdl {public static int? So(Exception e)=>e is SqlException sql?sql.Number:e.InnerException==null?null:So(e.InnerException);}
-public interface ILuuTep {Task<List<(string Name,string Path,string Type,int Size)>> LuuAsync(List<IFormFile> files);void XoaBuTru();void HoanTat();}
+public interface ILuuTep {Task<List<(string Name,string Path,string Type,int Size)>> LuuAsync(List<IFormFile> files);Task<List<(string Name,string Path,string Type,int Size)>> LuuAsync(List<IFormFile> files,bool maHoa);void XoaBuTru();void HoanTat();}
 public partial class LuuTepService:ILuuTep {
  private readonly List<string> pendingFiles=[];
  public void XoaBuTru(){foreach(var path in pendingFiles)if(File.Exists(path))File.Delete(path);pendingFiles.Clear();}

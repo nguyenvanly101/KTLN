@@ -22,7 +22,7 @@ public sealed class BranchService(AppDbContext context,IHttpContextAccessor acce
   RoleRequired(ProviderRole,AdminRole);
   if(Role==ProviderRole){var p=await MyProvider();Require(await db.DichVuDuLich.AnyAsync(s=>s.MaDichVu==serviceId&&s.MaNhaCungCap==p.MaNhaCungCap),"Không tìm thấy dịch vụ.",404);}
   if(revisionId!=null){Require(await db.BanCapNhatDichVu.AnyAsync(r=>r.MaBanCapNhat==revisionId&&r.MaDichVu==serviceId),"Phiên bản không thuộc dịch vụ.",404);return await db.Set<BanCapNhatDichVuCoSo>().Where(x=>x.RevisionId==revisionId).Select(x=>x.BranchId).ToListAsync();}
-  return await db.Set<DichVuCoSo>().Where(x=>x.ServiceId==serviceId).Select(x=>x.BranchId).ToListAsync();
+  return await db.Set<DichVuCoSo>().Where(x=>x.ServiceId==serviceId&&PublicBranches().Any(b=>b.Id==x.BranchId)).Select(x=>x.BranchId).ToListAsync(); // đặc tả 4.367: cơ sở đang công bố
  }
  public async Task ValidateServiceBranches(long providerId,List<long> ids,bool publishing)
  {
@@ -169,15 +169,17 @@ public sealed class BranchService(AppDbContext context,IHttpContextAccessor acce
   return new BranchInput{Name=Cut(e.Title,200),Address=Cut(e.Address,400),Region=Cut(e.Region,200),DonViId=e.DonViId,Latitude=e.Latitude,Longitude=e.Longitude,Type=type,ClaimedEntryId=e.Id,
    OwnershipEvidence=Cut("Nhận từ địa điểm đã có trong Khám phá (mục #"+e.Id+": "+e.Title+").",2000)};
  }
- public async Task<BranchEditPage> EditPage(long id=0,BranchInput? rejected=null)
+ public async Task<BranchEditPage?> EditPage(long id=0,BranchInput? rejected=null)
  {
   RoleRequired(ProviderRole);var p=await MyProvider();
+  if(id>0&&!await db.Set<CoSoDichVu>().AnyAsync(x=>x.Id==id))return null;
   if(id==0){var blank=rejected??new();return new(blank,null,[],await CanSubmitBranch(p),Completeness(blank));}
   var branch=await Own(id,p.MaNhaCungCap);
   var history=await db.Set<BanCapNhatCoSo>().AsNoTracking().Where(x=>x.BranchId==id).OrderByDescending(x=>x.Number).ToListAsync();
   if(rejected!=null)return new(rejected,branch,history,await CanSubmitBranch(p));
   var input=new BranchInput{Id=id,Version=Token(branch.RowVersion),ConfirmLocation=true};
-  object source=history.FirstOrDefault() is {Status:"Rejected" or "ChangesRequested"} last?last:branch;
+  // Dang cho duyet, bi tu choi hoac can sua: hien ban da gui (khop danh sach con thieu); con lai hien ban dang cong bo.
+  object source=history.FirstOrDefault() is {Status:"Pending" or "Rejected" or "ChangesRequested"} last?last:branch;
   foreach(var key in Fields)typeof(BranchInput).GetProperty(key)!.SetValue(input,source.GetType().GetProperty(key)!.GetValue(source));
   input.OwnershipEvidence=history.FirstOrDefault()?.OwnershipEvidence??"";
   return new(input,branch,history,await CanSubmitBranch(p),Completeness(input));
@@ -262,6 +264,7 @@ public sealed class BranchService(AppDbContext context,IHttpContextAccessor acce
  {
   RoleRequired(AdminRole);Require(i.Decision is "Approved" or "Rejected" or "ChangesRequested","Quyết định không hợp lệ.",400);
   Require(i.Decision=="Approved"||!string.IsNullOrWhiteSpace(i.Reason),"Nhập lý do từ chối hoặc yêu cầu bổ sung.",422);
+  if(i.Decision!="Approved")KiemTraLyDo(i.Reason);
   await Execute(async()=>
   {
    var r=await Find<BanCapNhatCoSo>(i.Id);CheckVersion(r,i.Version);Require(r.Status=="Pending","Phiên bản đã được xử lý.",409);
@@ -315,9 +318,9 @@ public sealed class BranchService(AppDbContext context,IHttpContextAccessor acce
    audit.Ghi("HienThiCoSo","CoSoDichVu",b.Id,before,b.Status,null);
   });
  }
- public async Task<BranchPublicPage> Detail(long id,CancellationToken ct=default)
+ public async Task<BranchPublicPage?> Detail(long id,CancellationToken ct=default)
  {
-  var b=await PublicBranches().AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id)??throw new BusinessException("Cơ sở không còn được công bố.",404);
+  var b=await PublicBranches().AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id);if(b==null)return null;
   var ids=db.Set<DichVuCoSo>().Where(x=>x.BranchId==id).Select(x=>x.ServiceId);
   var services=await PublicServices().AsNoTracking().Where(x=>ids.Contains(x.MaDichVu)).OrderBy(x=>x.TenDichVu).ToListAsync();
   string? warning=null;MapPosition? pos=null;
@@ -340,7 +343,7 @@ public sealed class BranchService(AppDbContext context,IHttpContextAccessor acce
   {
    Require(GoogleMapsClient.ValidId(i.GooglePlaceId),"Chọn đúng địa điểm trong gợi ý Google.",422);
    if(!required&&!maps.PlacesReady){i.Latitude=null;i.Longitude=null;return null;}
-   var position=await maps.Position(i.GooglePlaceId!,ct);i.Latitude=position.Lat;i.Longitude=position.Lng;
+   var position=await maps.Position(i.GooglePlaceId!,ct);i.Latitude=position.Lat;i.Longitude=position.Lng;GoogleMapsClient.CheckVietnam(position.Lat,position.Lng);
    return Clock.BayGioUtc.AddDays(29);
   }
   if(!string.IsNullOrWhiteSpace(i.GooglePlaceId))
@@ -350,8 +353,8 @@ public sealed class BranchService(AppDbContext context,IHttpContextAccessor acce
   }
   else i.GooglePlaceId=null;
   Require((i.Latitude==null)==(i.Longitude==null),"Vị trí cần đủ vĩ độ và kinh độ.",422);
-  if(i.Latitude!=null)GoogleMapsClient.CheckPosition(i.Latitude.Value,i.Longitude!.Value);
-  Require(!required||i.Latitude!=null,"Đặt ghim vị trí cơ sở trên bản đồ.",422);return null;
+  if(i.Latitude!=null)GoogleMapsClient.CheckVietnam(i.Latitude.Value,i.Longitude!.Value);
+  if(required&&i.Latitude==null)throw new BusinessException("Đặt ghim vị trí cơ sở trên bản đồ (bắt buộc khi gửi duyệt).",422,field:"Latitude");return null;
  }
  /// <summary>Khu vuc chon tu cay dia gioi (den cap xa/phuong); khi gui duyet/cong bo bat buoc phai chon. Chuoi Region duoc sinh tu don vi da chon.</summary>
  async Task<string> ResolveRegion(long? unitId,string? legacy,bool required)
@@ -390,7 +393,7 @@ public sealed class BranchService(AppDbContext context,IHttpContextAccessor acce
   Add(!string.IsNullOrWhiteSpace(G<string>("Name")),10,"Tên cơ sở");
   Add(G<long?>("DonViId")!=null,15,"Khu vực đến cấp xã/phường");
   Add(!string.IsNullOrWhiteSpace(G<string>("Address")),10,"Địa chỉ");
-  Add(G<decimal?>("Latitude")!=null,10,"Ghim vị trí trên bản đồ");
+  Add(G<decimal?>("Latitude")!=null,10,"Ghim vị trí trên bản đồ (bắt buộc)");
   Add((G<string>("Summary")?.Trim().Length??0)>=40,10,"Giới thiệu ít nhất 40 ký tự");
   Add(!string.IsNullOrEmpty(G<string>("OpenDays")),10,"Chọn ngày và giờ mở cửa (để khách lọc nơi đang mở)");
   Add(G<decimal?>("PriceFrom")!=null,10,"Giá tham khảo");

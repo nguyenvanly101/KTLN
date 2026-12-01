@@ -1,0 +1,50 @@
+# UC20 – Quản lý nhà cung cấp
+lanes: Q=Quản trị viên | S=Hệ thống | P=Nhà cung cấp dịch vụ
+s0 S s
+d0 S d Kích hoạt? > m1 [nhà cung cấp nộp hồ sơ]; m9 [nhà cung cấp vi phạm]
+m1 P m
+n1 P a 1. Nhà cung cấp chọn nộp hồ sơ xác minh
+d1 S d Đang có hồ sơ chờ xác minh? > n2 [không]; e2 [E2: có]
+~e2 S1 a E2: Hệ thống thông báo không nộp được hồ sơ mới > fe2
+n2 S a 2. Hệ thống hiển thị các thông tin cần khai báo: thông tin đơn vị, người đại diện, nội dung đăng ký và giấy tờ kèm theo
+~fe2 S1 e
+m3 P m
+n3 P a 3. Nhà cung cấp nhập thông tin, tải giấy tờ lên và gửi
+m4 S m
+d4 S d 4. Đủ thông tin và giấy tờ? > n4 [đủ]; e1 [E1: thiếu]
+~e1 S1 a E1: Hệ thống báo lỗi; quay lại bước 3 > m3
+n4 S a 4. Hệ thống lưu hồ sơ ở trạng thái chờ xác minh và thông báo cho quản trị viên
+da3 S d Cơ sở đầu tiên đã được duyệt (UC16)? > n5 [chưa]; a3 [A3: có]
+~a3 S1 a A3: Nhà cung cấp được xác minh cùng lúc > fa3
+n5 Q a 5. Quản trị viên mở danh sách hồ sơ chờ xác minh và chọn một hồ sơ
+~fa3 S1 e
+n6 S a 6. Hệ thống hiển thị thông tin và giấy tờ của hồ sơ
+da1 Q d 7. Hồ sơ đạt? > n7 [đạt]; da1b [không đạt]
+~da1b Q1 d Hồ sơ còn thiếu hay không hợp lệ? > ma1 [A1: còn thiếu]; ma2 [A2: không hợp lệ]
+n7 Q a 7. Quản trị viên chọn xác minh
+~ma1 Q1 m > a1
+~ma2 Q2 m > a2
++a1 Q1 a A1: Quản trị viên yêu cầu bổ sung kèm lý do > d1a
+n8 S a 8. Hệ thống ghi quyết định xác minh, cập nhật nhà cung cấp đã xác minh và thông báo; nhà cung cấp được công bố cơ sở, dịch vụ (UC14, UC15) > f8
+~d1a S1 d Có lý do? > a1p [có]; e3a [E3: thiếu lý do]
+~a2 Q2 a A2: Quản trị viên từ chối kèm lý do > d2a
++f8 S e
+~e3a S2 a E3: Hệ thống báo lỗi, yêu cầu nhập lý do > ma1
+~a1p P a A1: Nhà cung cấp bổ sung giấy tờ; quay lại bước 4 > m4
++d2a S1 d Có lý do? (BR20-2) > a2p [có]; e3b [E3: thiếu lý do]
+~e3b S2 a E3: Hệ thống báo lỗi, yêu cầu nhập lý do > ma2
++a2p P a A2: Nhà cung cấp có thể nộp hồ sơ mới ở bước 1 > m1
+m9 Q m
+n9 Q a 9. Khi nhà cung cấp vi phạm, quản trị viên mở hồ sơ nhà cung cấp, chọn tạm đình chỉ hoặc thu hồi quyền hoạt động và nhập lý do, căn cứ, thời hạn
+n10 S a 10. Hệ thống hiển thị các ảnh hưởng (cơ sở, dịch vụ, yêu cầu đang mở) để quản trị viên xác nhận
+n11 Q a 11. Quản trị viên xác nhận quyết định
+d11 S d Có lý do? (BR20-2) > n12 [có]; e3c [E3: thiếu lý do]
+~e3c S1 a E3: Hệ thống báo lỗi, yêu cầu nhập lý do > m9
+n12 S a 12. Hệ thống ghi quyết định, ngừng hiển thị cơ sở, dịch vụ với khách, ngừng tiếp nhận yêu cầu mới, tự kết thúc các yêu cầu đang chờ phản hồi, thông báo cho khách có yêu cầu bị kết thúc và cho nhà cung cấp
+da4 P d Nhà cung cấp gửi giải trình? > n13 [có]; a4 [A4: không]
+~a4 P1 a A4: Quyết định được giữ nguyên > fa4
+n13 P a 13. Nhà cung cấp xem quyết định và gửi giải trình kèm tài liệu
+~fa4 P1 e
+n14 Q a 14. Quản trị viên xem xét giải trình và chọn giữ nguyên hoặc khôi phục quyền hoạt động
+n15 S a 15. Hệ thống lưu kết quả xem xét; nếu khôi phục thì cơ sở, dịch vụ hiển thị lại với khách; thông báo cho nhà cung cấp
+f S e

@@ -112,7 +112,7 @@ body.experience-refresh{font:16px/1.6 'Segoe UI',system-ui,-apple-system,Arial,s
 .experience-refresh .hm-hero-in{max-width:none;padding-left:var(--gutter);padding-right:var(--gutter)}
 
 /* 9. Trang chủ khám phá. Hero: ảnh toàn khung, chữ trên vùng tối của ảnh, một lớp phủ phẳng nhẹ. */
-.experience-refresh .hm-hero{min-height:min(640px,calc(100svh - 72px));display:grid;align-items:end}
+.experience-refresh .hm-hero{min-height:min(640px,calc(calc(100svh/var(--pz,1)) - 72px));display:grid;align-items:end}
 .experience-refresh .hm-hero::after{background:rgba(14,20,28,.42)}
 .experience-refresh .hm-hero-in{width:100%;gap:20px;padding-top:96px;padding-bottom:64px}
 .experience-refresh .hm-hero h1{font-size:clamp(36px,5vw,64px);font-weight:650;line-height:1.05;letter-spacing:-.035em;max-width:20ch}
@@ -298,7 +298,7 @@ body.experience-refresh{font:16px/1.6 'Segoe UI',system-ui,-apple-system,Arial,s
 .experience-refresh :is(.page-head,.prov-head,.admin-home-head) .btn-outline{background:#fff}
 
 /* ---------- Trang chủ ---------- */
-.experience-refresh .hm-hero{min-height:min(760px,calc(100svh - 72px))}
+.experience-refresh .hm-hero{min-height:min(760px,calc(calc(100svh/var(--pz,1)) - 72px))}
 .experience-refresh .hm-hero::after{background:linear-gradient(90deg,rgba(8,24,40,.62) 0%,rgba(8,24,40,.28) 55%,rgba(8,24,40,.08) 100%)}
 .experience-refresh .hm-hero-in{padding-top:120px;padding-bottom:88px}
 .experience-refresh .hm-hero h1{font-size:clamp(42px,6.2vw,84px);line-height:1.04;max-width:14ch;text-shadow:0 2px 24px rgba(0,0,0,.18)}
@@ -464,7 +464,7 @@ body.experience-refresh{font:16px/1.6 'Segoe UI',system-ui,-apple-system,Arial,s
  .experience-refresh .footer-invitation::after{inset:0;opacity:.25;-webkit-mask-image:none;mask-image:none}
 }
 /* v2 sửa sau ảnh chụp đầu. */
-.experience-refresh .workspace-sidebar{top:72px;height:calc(100vh - 72px)}
+.experience-refresh .workspace-sidebar{top:72px;height:calc(calc(100vh/var(--pz,1)) - 72px)}
 .experience-refresh .branch-switch{background:transparent;border:0;margin:4px 0 16px}
 .experience-refresh .branch-switch>summary small{color:#9fb4c9}
 .experience-refresh .branch-switch-list{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:6px;overflow:hidden}
@@ -473,7 +473,7 @@ body.experience-refresh{font:16px/1.6 'Segoe UI',system-ui,-apple-system,Arial,s
 .experience-refresh .pl-input-icon>.form-control{padding-left:44px}
 .experience-refresh .hm-hero h1{max-width:18ch}
 .experience-refresh .hm-page>.hm-section:first-child{padding-top:72px}
-@media (max-width:1000px){.experience-refresh .workspace-sidebar{top:64px;height:calc(100vh - 64px)}}
+@media (max-width:1000px){.experience-refresh .workspace-sidebar{top:64px;height:calc(calc(100vh/var(--pz,1)) - 64px)}}
 .experience-refresh .sticky-panel{box-shadow:none}
 .experience-refresh .sticky-panel>.panel:first-child,.experience-refresh .sticky-panel .price-panel{background:linear-gradient(180deg,var(--sand) 0,#fff 140px);border-color:var(--sand-line)}
 .experience-refresh .detail-cover{max-height:460px;width:100%;object-fit:cover}
@@ -492,3 +492,188 @@ body.experience-refresh{font:16px/1.6 'Segoe UI',system-ui,-apple-system,Arial,s
  .experience-refresh .stats,.experience-refresh .stats:has(>.stat:nth-child(4)){grid-template-columns:1fr 1fr}
  .experience-refresh .stat strong{font-size:30px}
 }
+
+/* ===================================================================================
+   v3 — Không gian quản lý (nhà cung cấp, quản trị): "biển xanh ngọc và cát".
+   Một màu chính (xanh ngọc #0e6f7c, 5.9:1 trên nền trắng), một nền phụ (cát), một màu nhấn
+   (san hô #c2502a) chỉ cho việc cần xử lý. Thanh bên sáng, chữ mực đậm; bỏ xanh navy, cam,
+   gradient đỏ-xanh và nhiều màu biểu tượng.
+   =================================================================================== */
+body.experience-refresh.is-workspace{
+ --teal:#0e6f7c; --teal-dark:#0b5964; --teal-light:#e4f2f2; --accent:#0e6f7c; --accent-soft:#e4f2f2;
+ --sea:#0e6f7c; --sea-deep:#1d2a36; --ink:#1d2a36; --muted:#5a6873; --line:#e3e7e6; --line-strong:#c8d0ce;
+ --sand:#f7f4ee; --sand-line:#ebe4d6; --coral:#c2502a; --coral-soft:#fbede7;
+ --chip-1:#e4f2f2; --chip-1-ink:#0e6f7c;
+ --ds-blue:#0e6f7c; --pl-blue:#0e6f7c;
+ background:var(--sand)}
+.experience-refresh.is-workspace .ds-page{--ds-blue:#0e6f7c;--ds-ink:#1d2a36;--ds-muted:#5a6873}
+.experience-refresh.is-workspace .app-content{background:var(--sand)}
+.experience-refresh.is-workspace .topbar{border-bottom-color:var(--line)}
+.experience-refresh.is-workspace .brandmark{background:#0e6f7c}
+
+/* Thanh bên sáng: nền trắng, mục đang dùng nền xanh ngọc nhạt + vạch trái. */
+.experience-refresh.is-workspace .workspace-sidebar{background:#fff;border-right:1px solid var(--line);color:var(--ink)}
+.experience-refresh.is-workspace .workspace-sidebar :is(strong,b){color:var(--ink)}
+.experience-refresh.is-workspace .workspace-sidebar :is(small,.sidebar-eyebrow){color:var(--muted)!important}
+.experience-refresh.is-workspace :is(.sidebar-direct,.sidebar-group>summary){color:#3d4a55;font-weight:500}
+.experience-refresh.is-workspace :is(.sidebar-direct .icon,.sidebar-group>summary>.icon){color:#7a8892}
+.experience-refresh.is-workspace :is(.sidebar-direct:hover,.sidebar-group>summary:hover,.sidebar-group[open]>summary){background:var(--sand);color:var(--ink)}
+.experience-refresh.is-workspace .sidebar-direct.active{background:var(--teal-light);color:var(--teal-dark);font-weight:600;box-shadow:inset 3px 0 0 var(--teal)}
+.experience-refresh.is-workspace .sidebar-direct.active .icon{color:var(--teal)}
+.experience-refresh.is-workspace .sidebar-subnav{border-left-color:var(--line)}
+.experience-refresh.is-workspace .sidebar-subnav>a{color:#4b5964}
+.experience-refresh.is-workspace .sidebar-subnav>a:hover{background:var(--sand);color:var(--ink)}
+.experience-refresh.is-workspace .sidebar-subnav>a.active{background:var(--teal-light);color:var(--teal-dark)}
+.experience-refresh.is-workspace .sidebar-subnav>a.active:before{background:var(--teal);box-shadow:0 0 0 4px #fff}
+.experience-refresh.is-workspace :is(.sidebar-divider,.sidebar-user){border-color:var(--line)}
+.experience-refresh.is-workspace .workspace-sidebar .avatar{background:var(--teal-light);color:var(--teal-dark)}
+.experience-refresh.is-workspace .branch-switch>summary{background:var(--sand);border:1px solid var(--sand-line);color:var(--ink)}
+.experience-refresh.is-workspace .branch-switch>summary small{color:var(--muted)}
+.experience-refresh.is-workspace .branch-switch>summary .icon{color:var(--teal)}
+.experience-refresh.is-workspace .workspace-topline{background:#fff;border-bottom:1px solid var(--line)}
+
+/* Đầu trang: dải sáng xanh ngọc nhạt sang cát, không ảnh phủ dưới nút; chỉ hai trang tổng quan có ảnh, đặt riêng bên phải. */
+.experience-refresh.is-workspace .page-head{background:linear-gradient(100deg,#eaf5f4 0%,var(--sand) 70%);border-color:#dcebe9;min-height:0;padding:28px 32px}
+.experience-refresh.is-workspace .page-head::after{display:none}
+.experience-refresh.is-workspace .page-head>div:first-child{max-width:none;flex:1}
+.experience-refresh.is-workspace :is(.prov-head,.admin-home-head){background:#fff;border-color:var(--line);padding:32px 36px;padding-right:calc(30% + 36px);min-height:180px;align-items:center}
+.experience-refresh.is-workspace :is(.prov-head,.admin-home-head)::after{width:30%;opacity:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 35%);mask-image:linear-gradient(90deg,transparent,#000 35%)}
+.experience-refresh.is-workspace :is(.prov-head,.admin-home-head)>div:first-child{max-width:none;flex:1}
+.experience-refresh.is-workspace :is(.page-head,.prov-head,.admin-home-head) h1{font-size:clamp(28px,2.4vw,36px)}
+.experience-refresh.is-workspace :is(.page-head,.prov-head,.admin-home-head)>:not(:first-child) a:not(.btn),
+.experience-refresh.is-workspace :is(.page-head,.prov-head,.admin-home-head)>a:not(.btn){box-shadow:none;border:1px solid var(--line)}
+.experience-refresh.is-workspace .eyebrow{color:var(--teal-dark)}
+.experience-refresh.is-workspace .eyebrow::before{background:var(--teal)}
+
+/* Thẻ số liệu và hàng việc: một màu biểu tượng; việc đang chờ dùng san hô. */
+.experience-refresh.is-workspace .stat>.icon,
+.experience-refresh.is-workspace .stat:nth-child(n)>.icon{background:var(--teal-light);color:var(--teal)}
+.experience-refresh.is-workspace .stat strong{color:var(--ink)}
+.experience-refresh.is-workspace .admin-tasks .admin-task:nth-child(n) .admin-task-icon{background:var(--teal-light)!important;color:var(--teal)!important}
+.experience-refresh.is-workspace .admin-tasks-quiet .admin-task:nth-child(n) .admin-task-icon{background:#f1f3f2!important;color:#7a8892!important}
+.experience-refresh.is-workspace .admin-tasks-quiet .admin-task-count{color:#9aa5ad}
+.experience-refresh.is-workspace .admin-task.is-open{border:1.5px solid var(--coral);box-shadow:none;background:#fff}
+.experience-refresh.is-workspace .admin-task.is-open .admin-task-icon{background:var(--coral-soft)!important;color:var(--coral)!important}
+.experience-refresh.is-workspace .admin-task.is-open .admin-task-count{color:var(--coral)}
+
+/* Nút, liên kết, tab trong không gian quản lý. */
+.experience-refresh.is-workspace .btn-outline:hover{background:var(--teal-light);border-color:var(--teal);color:var(--teal-dark)}
+.experience-refresh.is-workspace .managed-remove,.experience-refresh.is-workspace .btn-danger-link{color:var(--coral)}
+.experience-refresh.is-workspace :is(.soc-tabs button.active,.ds-tabs a.active,.ds-tabs button.active,.booking-tabs a.active){background:var(--teal);border-color:var(--teal);color:#fff}
+.experience-refresh.is-workspace .tabs>a.active:after{background:var(--teal)}
+
+/* Bảng: tiêu đề nền cát, cột không bị bóp chữ. */
+.experience-refresh.is-workspace .table>thead>tr>th,.experience-refresh.is-workspace .ds-page table th{background:var(--sand);color:var(--ink);white-space:nowrap}
+.experience-refresh.is-workspace .ds-page table{background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.experience-refresh.is-workspace .ds-page table :is(td,th){padding:14px 16px}
+.experience-refresh.is-workspace .ds-page table td:last-child a{display:block;white-space:nowrap}
+
+/* Trang trong không gian quản lý dùng chung lề 34px (không theo cột trang công khai). */
+.experience-refresh.is-workspace :is(.ds-page,.pl-page){padding:24px 34px 56px;max-width:none}
+
+/* Cơ sở của tôi: ô ảnh trống nền cát, thanh tiến độ một màu, các bước trắng. */
+.experience-refresh.is-workspace .pv-card-photo{background:var(--sand);color:var(--muted);border-radius:14px;overflow:hidden}
+.experience-refresh.is-workspace .pv-card-photo span .icon{color:var(--teal)}
+.experience-refresh.is-workspace .pv-meter>div{background:#e7ecea}
+.experience-refresh.is-workspace .pv-meter i{background:var(--teal)}
+.experience-refresh.is-workspace .pv-steps li{background:#fff;border-color:var(--line)}
+.experience-refresh.is-workspace .pv-steps li.done{background:#fff;border-color:var(--line)}
+.experience-refresh.is-workspace .pv-step-no{background:var(--teal)}
+.experience-refresh.is-workspace .pv-steps li.done .pv-step-no{background:var(--teal-light);color:var(--teal)}
+.experience-refresh.is-workspace .pv-steps li:not(.done){border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+
+/* Huy hiệu và nút chat nổi theo màu không gian quản lý. */
+.experience-refresh.is-workspace .badge.green{background:#e6f4ec;color:#1f6b45}
+.experience-refresh.is-workspace .badge.blue{background:var(--teal-light);color:var(--teal-dark)}
+.experience-refresh.is-workspace .badge.orange{background:var(--coral-soft);color:#9c3d1e}
+.experience-refresh.is-workspace .chat-dock-bubble,.experience-refresh.is-workspace .chat-dock-head{background:var(--teal)}
+.experience-refresh.is-workspace .notification-count,.experience-refresh.is-workspace .chat-badge{background:var(--coral)}
+
+@media (max-width:1000px){
+ .experience-refresh.is-workspace :is(.prov-head,.admin-home-head){padding-right:36px}
+ .experience-refresh.is-workspace :is(.prov-head,.admin-home-head)::after{display:none}
+ .experience-refresh.is-workspace :is(.ds-page,.pl-page){padding:20px}
+}
+/* v3 bổ sung: tab nhóm công việc và cột trạng thái trên trang quản lý tra cứu. */
+.experience-refresh.is-workspace .ds-kind-nav a:is(.active,[aria-current]){background:var(--teal);border-color:var(--teal);color:#fff}
+.experience-refresh.is-workspace .ds-kind-nav a:hover{color:var(--teal-dark)}
+.experience-refresh.is-workspace .ds-table td:nth-child(2){white-space:nowrap}
+.experience-refresh.is-workspace .ds-table-wrap{border-radius:16px;border:1px solid var(--line);background:#fff;overflow:auto}
+
+/* Màn hình rộng: khung hẹp (biểu mẫu, chi tiết) rộng hơn. */
+@media(min-width:1200px){.experience-refresh .container-narrow,.experience-refresh.is-workspace .container-narrow{max-width:1080px}}
+/* Màn hình rộng: phóng to cả trang (chữ, nút, khung) để dễ đọc. --pz bù cho các đơn vị vh/vw ở trên. */
+@media(min-width:1500px){:root{--pz:1.1;zoom:1.1}}
+@media(min-width:1760px){:root{--pz:1.2;zoom:1.2}}
+@media(min-width:2300px){:root{--pz:1.4;zoom:1.4}}
+
+/* =====================================================================================
+   Nhà cung cấp: trang quản lý gọn (kiểu Shopify Admin / Facebook Pages).
+   Nền xám trung tính, thanh trên trắng, thanh bên trắng là điều hướng duy nhất,
+   một màu chính (xanh ngọc) và một màu cảnh báo (san hô) chỉ cho việc cần xử lý.
+   ===================================================================================== */
+body.experience-refresh.is-workspace.is-provider{--pv-bg:#f3f4f6;--pv-card:#fff;--pv-line:#e5e7eb;--pv-ink:#111827;--pv-muted:#6b7280;--pv-soft:#f9fafb;background:var(--pv-bg)}
+.experience-refresh.is-provider .app-content{background:var(--pv-bg)}
+.experience-refresh.is-provider .topbar{height:60px;border-bottom:1px solid var(--pv-line);box-shadow:none}
+.experience-refresh.is-provider .brand{min-width:208px;font-size:18px}
+.experience-refresh.is-provider .brandmark{width:32px;height:32px;border-radius:9px}
+.experience-refresh.is-provider .topbar-branch{margin:0 auto 0 8px}
+.experience-refresh.is-provider .topbar-branch .ws-branch>summary{height:36px;max-width:320px;background:var(--pv-soft);border:1px solid var(--pv-line)}
+.experience-refresh.is-provider .account-nav .icon-button{width:36px;height:36px}
+
+/* thanh ben gon */
+.experience-refresh.is-provider .workspace-sidebar.pv-sidebar{top:60px;height:calc(calc(100vh/var(--pz,1)) - 60px);width:232px;padding:16px 12px;background:#fff;border-right:1px solid var(--pv-line)}
+.pv-sidebar .sidebar-nav{gap:2px}
+.pv-nav-label{display:block;padding:4px 12px 8px;font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--pv-muted)}
+.experience-refresh .pv-sidebar .sidebar-direct{height:40px;min-height:40px;padding:0 12px;gap:10px;border-radius:8px;font-size:14px;font-weight:500;color:#374151;border:0}
+.experience-refresh .pv-sidebar .sidebar-direct .icon{width:18px;height:18px;color:#6b7280}
+.experience-refresh .pv-sidebar .sidebar-direct:hover{background:var(--pv-soft);color:var(--pv-ink)}
+.experience-refresh .pv-sidebar .sidebar-direct.active{background:var(--teal-light);color:var(--teal);font-weight:600;box-shadow:none}
+.experience-refresh .pv-sidebar .sidebar-direct.active .icon{color:var(--teal)}
+.experience-refresh .pv-sidebar .sidebar-direct.active:before{display:none}
+.pv-nav-count{margin-left:auto;min-width:22px;height:20px;padding:0 7px;border-radius:999px;background:var(--coral,#c2502a);color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center}
+.experience-refresh .pv-sidebar .sidebar-divider{margin:10px 12px;background:var(--pv-line)}
+
+/* trang chu nha cung cap */
+.experience-refresh.is-provider .container-wide.pv-home{max-width:808px;padding:28px 24px 64px}
+.pv-home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px}
+.pv-home-head h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--pv-ink)}
+.pv-home-head p{margin:4px 0 0;font-size:14px;color:var(--pv-muted)}
+.experience-refresh .pv-home-head .pv-home-view{height:38px;padding:0 14px;font-size:14px;border-radius:10px;background:#fff}
+.pv-setup-bar{display:grid;grid-template-columns:minmax(0,1fr) 180px auto;align-items:center;gap:20px;padding:14px 18px;margin-bottom:16px;background:#fff;border:1px solid var(--pv-line);border-radius:12px;text-decoration:none;color:var(--pv-ink);transition:border-color .15s,box-shadow .15s}
+.pv-setup-bar:hover{border-color:var(--teal);box-shadow:0 2px 10px #11182710}
+.pv-setup-text{display:grid;gap:2px;min-width:0}
+.pv-setup-text strong{font-size:14px;font-weight:600}
+.pv-setup-text span{font-size:13px;color:var(--pv-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-setup-bar .pv-progress{height:6px}
+.pv-setup-go{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--teal)}
+.pv-setup-go .icon{width:15px;height:15px;transition:transform .15s}
+.pv-setup-bar:hover .pv-setup-go .icon{transform:translateX(3px)}
+.pv-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:28px}
+.pv-kpi{display:grid;gap:6px;padding:16px;background:#fff;border:1px solid var(--pv-line);border-radius:12px;text-decoration:none;color:var(--pv-ink);transition:border-color .15s,transform .15s,box-shadow .15s}
+.pv-kpi:hover{border-color:#d1d5db;transform:translateY(-2px);box-shadow:0 6px 16px #1118270f}
+.pv-kpi-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pv-kpi-label{font-size:13px;font-weight:500;line-height:1.35;color:var(--pv-muted)}
+.pv-kpi-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--pv-soft);color:var(--pv-muted);flex:none}
+.pv-kpi-icon .icon{width:15px;height:15px}
+.pv-kpi-value{font-size:28px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.pv-kpi-foot{font-size:12px;color:var(--pv-muted)}
+.pv-kpi.alert{border-color:#f3c7b6;background:#fffaf8}
+.pv-kpi.alert .pv-kpi-icon{background:var(--coral-soft,#fbede7);color:var(--coral,#c2502a)}
+.pv-kpi.alert .pv-kpi-value{color:var(--coral,#c2502a)}
+.pv-kpi.alert .pv-kpi-foot{color:var(--coral,#c2502a);font-weight:600}
+.pv-section-title{margin:0 0 12px;font-size:16px;font-weight:700;color:var(--pv-ink)}
+.pv-home .soc-feed.pv-feed{max-width:none;margin:0}
+.is-provider .pv-feed .panel,.is-provider .pv-feed .post{border:1px solid var(--pv-line);border-radius:12px;box-shadow:none}
+@media(max-width:900px){.pv-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.pv-setup-bar{grid-template-columns:1fr auto}.pv-setup-bar .pv-progress{grid-column:1/-1;grid-row:2}}
+@media(max-width:560px){.pv-home-head{flex-direction:column;align-items:flex-start}.experience-refresh.is-provider .container-wide.pv-home{padding:16px 14px 48px}.pv-kpi-value{font-size:24px}}
+@media(max-width:1000px){.experience-refresh.is-provider .workspace-sidebar.pv-sidebar{top:60px}.experience-refresh.is-provider .brand{min-width:0}}
+@media(max-width:640px){.experience-refresh.is-provider .topbar-branch .ws-branch>summary{max-width:120px;padding:0 8px}.experience-refresh.is-provider .topbar-branch .ws-branch>summary>.icon:last-child{display:none}.experience-refresh.is-provider .topbar-branch{margin:0 auto 0 4px}}
+/* Biểu mẫu hai cột: ô đứng một mình trên hàng (không có ô cặp bên cạnh) thì trải hết chiều ngang,
+   tránh ô hẹp với nửa hàng bỏ trống (vd. Tên cơ sở, Tính theo, các ô riêng theo loại cơ sở). */
+.form-grid>.field:not(.full,.field-wide):is(:first-child,:is(.full,.field-wide)+.field,:not(.field)+.field):is(:last-child,:has(+:is(.full,.field-wide)),:has(+:not(.field))){grid-column:1/-1}
+.pv-timerow>.field:last-child:nth-child(odd){grid-column:1/-1}
+
+.pl-pin-error.field-validation-error{display:block;margin-top:6px;padding:8px 12px;border-radius:10px;background:var(--coral-soft,#fbede7);color:var(--coral,#c2502a);font-size:14px;font-weight:600}
+/* Loi ghim/toa do chi hien mot lan, trong khung cam ngay duoi ban do */
+.pl-coordinates .field-validation-error[data-valmsg-for="Latitude"]{display:none}

@@ -44,7 +44,7 @@ public sealed partial class ChatService
   var c=await db.Set<CuocTroChuyen>().SingleAsync(x=>x.Id==conversationId);var now=Clock.BayGioUtc;
   var m=new TinNhanChat{ConversationId=c.Id,SenderId=UserId,Side="System",Kind="Event",Body=Cut(text,MaxBody),CreatedAt=now};
   db.Add(m);await db.SaveChangesAsync();
-  c.LastMessageId=m.Id;c.LastMessageAt=now;c.LastPreview=Cut(text,110);
+  c.LastMessageId=m.Id;c.LastMessageAt=c.LastMessageAt>now?c.LastMessageAt:now;c.LastPreview=Cut(text,110);
   await db.SaveChangesAsync();
   await NotifyGroup(c.Id,new{t="msg",c=c.Id,m=m.Id});
  }

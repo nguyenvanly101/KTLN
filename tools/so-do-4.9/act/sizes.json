@@ -1,0 +1,958 @@
+{
+"DiaDiemDuLich.layDanhSachDiemDen": [
+1440,
+1104
+],
+"TraCuuThongTinService.layLoaiThongTin": [
+1467,
+978
+],
+"TraCuuThongTinService.kiemTraTieuChi": [
+1671,
+3516
+],
+"DiaDiemDuLich.timTheoTieuChi": [
+1752,
+2580
+],
+"CoSoDichVu.timDaCongBo": [
+1599,
+2634
+],
+"NhaCungCapDichVu.locDangHoatDong": [
+1869,
+1734
+],
+"DichVuDuLich.timDaCongBo": [
+1671,
+2634
+],
+"DiaDiemDuLich.layChiTiet": [
+1383,
+1572
+],
+"CoSoDichVu.layChiTiet": [
+1857,
+1806
+],
+"DichVuDuLich.layChiTiet": [
+1869,
+1806
+],
+"DanhGiaDichVu.layDanhGiaHienThi": [
+1527,
+1338
+],
+"CauHoi.layTheoMuc": [
+1152,
+1338
+],
+"BaiKinhNghiem.layTheoMuc": [
+1386,
+1338
+],
+"DiaDiemDuLich.timGanViTri": [
+1859,
+1986
+],
+"CoSoDichVu.timGanViTri": [
+1391,
+1392
+],
+"LuaChonDaLuu.kiemTraDaLuu": [
+1839,
+1626
+],
+"LuaChonDaLuu.taoLuaChon": [
+1914,
+1806
+],
+"LuaChonDaLuu.layTheoKhach": [
+1521,
+1338
+],
+"TuyenDuong.layTheoKhach": [
+1419,
+1338
+],
+"DiaDiemDuLich.layTomTat": [
+1790,
+1626
+],
+"DichVuDuLich.layTomTat": [
+1753,
+1626
+],
+"DiaDiemDuLich.layThongTinSoSanh": [
+1824,
+1392
+],
+"DichVuDuLich.layThongTinSoSanh": [
+1761,
+1338
+],
+"TuyenDuong.taoTuyen": [
+1890,
+2820
+],
+"LuaChonDaLuu.layLuaChon": [
+1627,
+1626
+],
+"LuaChonDaLuu.xoa": [
+1170,
+1104
+],
+"HoiDapService.kiemTraNoiDung": [
+1644,
+2220
+],
+"CauHoi.taoCauHoi": [
+1599,
+1752
+],
+"TraLoi.layTheoCauHoi": [
+1257,
+1284
+],
+"BaiKinhNghiem.taoBai": [
+1797,
+1752
+],
+"CauHoi.layCauHoi": [
+1833,
+1806
+],
+"CoSoDichVu.kiemTraChuCoSo": [
+1791,
+2094
+],
+"NhaCungCapDichVu.kiemTraQuyenHoatDong": [
+1860,
+1734
+],
+"TraLoi.taoTraLoi": [
+1743,
+1806
+],
+"ThongBao.taoThongBao": [
+1542,
+1806
+],
+"BaoSaiService.layDanhSachMuc": [
+1974,
+1626
+],
+"BaoSaiService.kiemTraMoTa": [
+1631,
+2220
+],
+"BaoSaiCoSo.timTheoLuotGui": [
+1695,
+1626
+],
+"BaoSaiCoSo.demGuiGanDay": [
+1299,
+1698
+],
+"CoSoDichVu.kiemTraDangCongBo": [
+1446,
+1392
+],
+"BaoSaiCoSo.kiemTraTrung": [
+1704,
+1680
+],
+"BaoSaiCoSo.taoBaoSai": [
+1727,
+1914
+],
+"BaoSaiThongTinChung.timTheoLuotGui": [
+1662,
+1734
+],
+"BaoSaiThongTinChung.demGuiGanDay": [
+1488,
+1338
+],
+"BaoSaiThongTinChung.taoBaoSai": [
+1898,
+1914
+],
+"BaoSaiCoSo.layChiTiet": [
+1698,
+1626
+],
+"CoSoDichVu.layThongTinHienTai": [
+1593,
+1626
+],
+"CoSoDichVu.capNhatThongTin": [
+1680,
+1572
+],
+"BaoSaiCoSo.capNhatKetQua": [
+1716,
+1518
+],
+"BaoSaiThongTinChung.layChiTiet": [
+1657,
+1680
+],
+"DiaDiemDuLich.layThongTinHienTai": [
+1523,
+1572
+],
+"BaoSaiService.kiemTraPhanHoi": [
+1641,
+2220
+],
+"DiaDiemDuLich.capNhatThongTin": [
+1593,
+1284
+],
+"BaoSaiThongTinChung.capNhatKetQua": [
+1905,
+1518
+],
+"LapKeHoachService.kiemTraHopLe": [
+1638,
+4164
+],
+"KeHoachChuyenDi.taoKeHoach": [
+1929,
+1914
+],
+"KeHoachChuyenDi.kiemTraChuChuyen": [
+1479,
+1626
+],
+"DiaDiemDuLich.layViTri": [
+1498,
+1626
+],
+"DichVuDuLich.layGiaThamKhao": [
+1407,
+1626
+],
+"KeHoachChuyenDi.kiemTraTrongKhoangNgay": [
+1515,
+1626
+],
+"HoatDongLichTrinh.taoHoatDong": [
+1674,
+1914
+],
+"HoatDongLichTrinh.kiemTraTrungGio": [
+1686,
+1626
+],
+"KeHoachChuyenDi.kiemTraNganSach": [
+1938,
+1860
+],
+"MucChuanBi.taoMuc": [
+1593,
+1752
+],
+"GhiChuNgay.luu": [
+2044,
+1860
+],
+"KeHoachChuyenDi.capNhatTrangThai": [
+1854,
+2274
+],
+"ChiaSeChuyenDi.taoChiaSe": [
+1908,
+2508
+],
+"HoatDongLichTrinh.capNhat": [
+1815,
+2220
+],
+"KetBan.layDanhSachBan": [
+1269,
+1338
+],
+"CuocTroChuyen.layNguoiDaTroChuyen": [
+1683,
+1338
+],
+"KeHoachChuyenDi.kiemTraChuaKetThuc": [
+1455,
+1446
+],
+"ThanhVienChuyenDi.kiemTraDaMoi": [
+1860,
+1680
+],
+"ThanhVienChuyenDi.taoLoiMoi": [
+1896,
+1914
+],
+"ThanhVienChuyenDi.xoa": [
+1437,
+1806
+],
+"CuocTroChuyen.boKhoiNhomChuyenDi": [
+1698,
+1860
+],
+"ThanhVienChuyenDi.capNhatTrangThai": [
+1791,
+1572
+],
+"CuocTroChuyen.themVaoNhomChuyenDi": [
+2130,
+2094
+],
+"ThanhVienChuyenDi.kiemTraLaThanhVien": [
+2328,
+2094
+],
+"KeHoachChuyenDi.layKeHoach": [
+1542,
+1680
+],
+"KhoanChiChung.timTheoLuotGui": [
+1833,
+1626
+],
+"KhoanChiChung.taoKhoanChi": [
+1854,
+1914
+],
+"PhanChiaKhoanChi.taoPhanChia": [
+1944,
+2046
+],
+"ThanhVienChuyenDi.xoaLoiMoi": [
+1611,
+1572
+],
+"NhuCauDongHanh.timConHan": [
+1584,
+2148
+],
+"NhuCauDongHanh.locTheoPhamVi": [
+3303,
+2820
+],
+"KhachDuLich.layThongTinChiaSe": [
+1713,
+1938
+],
+"TimBanDongHanhService.kiemTraNoiDung": [
+1644,
+2220
+],
+"NhuCauDongHanh.kiemTraConHienThi": [
+1437,
+1446
+],
+"DeNghiKetNoiDongHanh.taoBinhLuan": [
+1869,
+1860
+],
+"TimBanDongHanhService.kiemTraHopLe": [
+1695,
+5460
+],
+"NhuCauDongHanh.taoNhuCau": [
+1746,
+1914
+],
+"DeNghiKetNoiDongHanh.layTheoNhuCau": [
+1911,
+1338
+],
+"CoSoDichVu.layNhaCungCap": [
+1603,
+1626
+],
+"CuocTroChuyen.timHoacTao": [
+2088,
+2274
+],
+"TinNhan.layTinGanDay": [
+1257,
+1338
+],
+"NhanTinService.kiemTraNoiDung": [
+1644,
+2220
+],
+"TinNhan.timTheoLuotGui": [
+1584,
+1626
+],
+"TinNhan.demGuiGanDay": [
+1236,
+1338
+],
+"CuocTroChuyen.kiemTraThanhVien": [
+1452,
+1626
+],
+"CuocTroChuyen.kiemTraBiChan": [
+1398,
+1446
+],
+"TinNhan.taoTin": [
+1584,
+1806
+],
+"CuocTroChuyen.capNhatTinCuoi": [
+1179,
+1338
+],
+"CuocTroChuyen.kiemTraLaNhom": [
+1377,
+1392
+],
+"CuocTroChuyen.ganNguoiChan": [
+1263,
+1158
+],
+"CuocTroChuyen.danhDauDaXem": [
+1272,
+1158
+],
+"KetBan.kiemTraQuanHe": [
+1812,
+2094
+],
+"KetBan.taoLoiMoi": [
+1353,
+1752
+],
+"KetBan.layChoChapNhan": [
+1305,
+1338
+],
+"KetBan.capNhatTrangThai": [
+1524,
+1518
+],
+"TaiKhoan.layThongTinDangNhap": [
+1479,
+1626
+],
+"KhachDuLich.layHoSo": [
+1467,
+1626
+],
+"HoSoCaNhanService.kiemTraHopLe": [
+1800,
+4164
+],
+"HoSoNguoiDung.kiemTraChuHoSo": [
+1851,
+1806
+],
+"KhachDuLich.capNhat": [
+1564,
+2172
+],
+"TaiKhoan.capNhatSoDienThoai": [
+1346,
+1158
+],
+"HoSoCaNhanService.kiemTraTep": [
+1692,
+2868
+],
+"HoSoCaNhanService.ghiTepVaoKhoTep": [
+2248,
+3720
+],
+"KhachDuLich.capNhatAnh": [
+2215,
+1626
+],
+"BaoCaoViPhamService.layDanhSachLyDo": [
+1761,
+1806
+],
+"BaoCaoViPham.timTheoLuotGui": [
+1809,
+1626
+],
+"BaoCaoViPham.demGuiGanDay": [
+1356,
+1338
+],
+"DeNghiKetNoiDongHanh.kiemTraConHienThi": [
+1437,
+1446
+],
+"TinNhan.kiemTraThuocCuoc": [
+1452,
+1806
+],
+"BaoCaoViPham.kiemTraTrung": [
+1926,
+1680
+],
+"BaoCaoViPham.taoBaoCao": [
+1932,
+1914
+],
+"BaoCaoViPham.layTheoTrangThai": [
+1818,
+1284
+],
+"NhuCauDongHanh.anNoiDung": [
+1170,
+978
+],
+"DeNghiKetNoiDongHanh.anNoiDung": [
+1170,
+978
+],
+"TinNhan.anNoiDung": [
+1185,
+978
+],
+"BaoCaoViPham.capNhatKetQua": [
+1752,
+1572
+],
+"NhatKyAnToan.ghi": [
+1814,
+1608
+],
+"BaoCaoViPhamService.kiemTraLyDo": [
+1605,
+2220
+],
+"TaiKhoan.capNhatTrangThai": [
+1799,
+1392
+],
+"PhienDangNhap.huyTheoTaiKhoan": [
+1361,
+1158
+],
+"BaoCaoViPham.capNhatTrangThai": [
+1641,
+1572
+],
+"TienDoChuyenDi.ghiKhoiHanh": [
+1659,
+2094
+],
+"HoatDongLichTrinh.layTheoNgay": [
+1908,
+1338
+],
+"ChuyenDiHomNayService.kiemTraNgayHoatDong": [
+1695,
+1626
+],
+"HoatDongLichTrinh.capNhatTrangThai": [
+3120,
+2094
+],
+"ChuyenDiHomNayService.kiemTraNgayChi": [
+1521,
+2220
+],
+"KhoanChiChuyenDi.timTheoLuotGui": [
+1698,
+1680
+],
+"KhoanChiChuyenDi.taoKhoanChi": [
+1902,
+1626
+],
+"TienDoChuyenDi.ghiKetThuc": [
+1632,
+1392
+],
+"ThanhVienChuyenDi.kiemTraThuocChuyenDi": [
+2328,
+2094
+],
+"HoatDongLichTrinh.layTheoKeHoach": [
+1767,
+1338
+],
+"HoatDongLichTrinh.kiemTraThuocKeHoach": [
+1833,
+1680
+],
+"TinhHuongPhatSinh.taoTinhHuong": [
+1815,
+2694
+],
+"HoatDongLichTrinh.layAnhHuong": [
+1749,
+1392
+],
+"YeuCauDatDichVu.layDaDatLienQuan": [
+1757,
+1338
+],
+"TinhHuongPhatSinh.layDeGhi": [
+1578,
+1626
+],
+"PhuongAnXuLy.boHienHanh": [
+1287,
+1212
+],
+"PhuongAnXuLy.taoPhuongAn": [
+1905,
+1860
+],
+"TinhHuongPhatSinh.capNhatKetQua": [
+1650,
+1338
+],
+"DiaDiemDuLich.timNoiGiupGan": [
+1919,
+1518
+],
+"QuanLyCoSoService.kiemTraBatBuoc": [
+1707,
+6108
+],
+"CoSoDichVu.taoCoSo": [
+1923,
+1860
+],
+"BanCapNhat.taoBan": [
+1766,
+1914
+],
+"BanCapNhat.layKetQua": [
+1320,
+1338
+],
+"BaiDangCoSo.taoBaiDang": [
+1590,
+1752
+],
+"DiaDiemDuLich.layThongTin": [
+1464,
+1626
+],
+"BanCapNhat.capNhatKetQua": [
+1659,
+1572
+],
+"CoSoDichVu.capNhatVanHanh": [
+1671,
+2118
+],
+"NhaCungCapDichVu.kiemTraDangHoatDong": [
+1860,
+1734
+],
+"CoSoDichVu.layTheoNhaCungCap": [
+1518,
+1284
+],
+"QuanLyDichVuService.kiemTraBatBuoc": [
+1638,
+5460
+],
+"DichVuDuLich.taoDichVu": [
+1611,
+2586
+],
+"DichVuDuLich.kiemTraChuCoSo": [
+1824,
+2148
+],
+"DichVuDuLich.capNhatVanHanh": [
+1689,
+2118
+],
+"BanCapNhat.layChoDuyet": [
+1146,
+1158
+],
+"BanCapNhat.layChiTiet": [
+1723,
+1626
+],
+"CoSoDichVu.layBanDangCongBo": [
+1561,
+1626
+],
+"DichVuDuLich.layBanDangCongBo": [
+1524,
+1680
+],
+"CoSoDichVu.apDungBan": [
+1188,
+1392
+],
+"DichVuDuLich.apDungBan": [
+1206,
+1392
+],
+"HoSoXacMinhNhaCungCap.kiemTraDangCho": [
+1851,
+1860
+],
+"QuyetDinhXacMinh.taoQuyetDinh": [
+1878,
+1914
+],
+"HoSoXacMinhNhaCungCap.capNhatTrangThai": [
+1881,
+2274
+],
+"NhaCungCapDichVu.capNhatTrangThaiXacMinh": [
+1827,
+1158
+],
+"XetDuyetService.kiemTraLyDo": [
+1605,
+2220
+],
+"DichVuDuLich.kiemTraDangTiepNhan": [
+2241,
+2148
+],
+"CoSoDichVu.layCoSoPhucVu": [
+1482,
+1392
+],
+"YeuCauDichVuService.tinhThanhTien": [
+1586,
+1752
+],
+"YeuCauDichVuService.kiemTraHopLe": [
+1674,
+6108
+],
+"YeuCauDatDichVu.timTheoLuotGui": [
+1922,
+1626
+],
+"YeuCauDatDichVu.taoYeuCau": [
+1769,
+1860
+],
+"YeuCauDatDichVu.layChiTiet": [
+1862,
+2454
+],
+"KeHoachChuyenDi.kiemTraCuaKhach": [
+1479,
+1626
+],
+"YeuCauDatDichVu.ganKeHoach": [
+1298,
+1158
+],
+"YeuCauDatDichVu.kiemTraChoPhanHoi": [
+1482,
+1392
+],
+"YeuCauDatDichVu.capNhat": [
+1777,
+2166
+],
+"YeuCauDatDichVu.apDungDeXuat": [
+1706,
+2292
+],
+"DeNghiDieuChinhDichVu.timTheoLuotGui": [
+1705,
+1734
+],
+"YeuCauDatDichVu.kiemTraTruocNgaySuDung": [
+1404,
+1392
+],
+"DeNghiDieuChinhDichVu.taoDeNghi": [
+1766,
+1860
+],
+"YeuCauDatDichVu.capNhatTrangThai": [
+1823,
+2454
+],
+"YeuCauDichVuService.kiemTraLyDo": [
+1605,
+2220
+],
+"YeuCauDatDichVu.timChuaChotQuaHan": [
+1580,
+1392
+],
+"YeuCauDatDichVu.layTheoCoSo": [
+1772,
+1860
+],
+"YeuCauDatDichVu.kiemTraThuocCoSo": [
+1790,
+2148
+],
+"DichVuDuLich.layThongTin": [
+1609,
+1626
+],
+"YeuCauDatDichVu.kiemTraDenNgaySuDung": [
+1404,
+1392
+],
+"KetQuaCungCapDichVu.ghiKetQua": [
+1799,
+1266
+],
+"XuLyYeuCauService.kiemTraLyDo": [
+1605,
+2220
+],
+"YeuCauDatDichVu.ghiDeXuat": [
+1925,
+1572
+],
+"KhoanCoc.taoHoacCapNhat": [
+2273,
+2742
+],
+"DeNghiDieuChinhDichVu.layDeNghi": [
+1734,
+1680
+],
+"DeNghiDieuChinhDichVu.capNhatTrangThai": [
+1737,
+1518
+],
+"YeuCauDatDichVu.apDungThayDoi": [
+1652,
+1338
+],
+"YeuCauDatDichVu.layDaSuDungChuaDanhGia": [
+1856,
+1392
+],
+"DanhGiaDichVu.kiemTraDaDanhGia": [
+1455,
+1626
+],
+"DanhGiaService.kiemTraHopLe": [
+1644,
+2868
+],
+"DanhGiaDichVu.timTheoLuotGui": [
+1833,
+1626
+],
+"DanhGiaDichVu.taoDanhGia": [
+1697,
+1806
+],
+"DanhGiaDichVu.kiemTraChuCoSo": [
+1845,
+2148
+],
+"DanhGiaDichVu.ghiPhanHoi": [
+1230,
+1212
+],
+"DanhGiaService.kiemTraLyDo": [
+1605,
+2220
+],
+"DanhGiaDichVu.capNhatHienThi": [
+1893,
+1986
+],
+"QuanLyNhaCungCapService.kiemTraHoSo": [
+1904,
+4812
+],
+"HoSoXacMinhNhaCungCap.timTheoLuotGui": [
+1734,
+1788
+],
+"HoSoXacMinhNhaCungCap.demGuiGanDay": [
+1563,
+1392
+],
+"QuanLyNhaCungCapService.ghiTepVaoKhoTep": [
+2248,
+3774
+],
+"HoSoXacMinhNhaCungCap.taoHoSo": [
+1818,
+1914
+],
+"TaiLieuXacMinh.luuTep": [
+1709,
+1938
+],
+"HoSoXacMinhNhaCungCap.layChiTiet": [
+1755,
+1626
+],
+"TaiLieuXacMinh.layTheoHoSo": [
+1532,
+1338
+],
+"QuanLyNhaCungCapService.kiemTraLyDo": [
+1605,
+2220
+],
+"CoSoDichVu.demTheoNhaCungCap": [
+1338,
+1158
+],
+"DichVuDuLich.demDangCongBo": [
+1290,
+1158
+],
+"YeuCauDatDichVu.demDangMo": [
+1274,
+1212
+],
+"QuyetDinhQuyenHoatDong.taoQuyetDinh": [
+1866,
+2022
+],
+"NhaCungCapDichVu.capNhatQuyenHoatDong": [
+1872,
+1860
+],
+"DichVuDuLich.ngungTiepNhan": [
+1218,
+1212
+],
+"GiaiTrinhNhaCungCap.capNhatKetQua": [
+1590,
+1572
+],
+"NhaCungCapDichVu.khoiPhucQuyenHoatDong": [
+1272,
+1032
+],
+"DichVuDuLich.moLaiTiepNhan": [
+1224,
+1212
+],
+"GiaiTrinhNhaCungCap.timTheoLuotGui": [
+1657,
+1734
+],
+"QuyetDinhQuyenHoatDong.kiemTraChuHoSoXacMinh": [
+1862,
+2202
+],
+"GiaiTrinhNhaCungCap.taoGiaiTrinh": [
+1790,
+1914
+],
+"TaiLieuGiaiTrinh.luuTep": [
+1502,
+1938
+]
+}

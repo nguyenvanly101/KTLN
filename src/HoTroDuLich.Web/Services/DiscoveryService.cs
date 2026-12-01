@@ -84,8 +84,10 @@ public sealed partial class DiscoveryService(AppDbContext db,TravelService trave
  }
  /// <summary>Danh sach vung cua cac muc cong khai, dung de nhan ra ten vung trong cau tim. It thay doi nen giu 5 phut (tranh chay bo loc cong khai nang o moi lan tim).</summary>
  async Task<List<string>> KnownRegions()=>(await Microsoft.Extensions.Caching.Memory.CacheExtensions.GetOrCreateAsync(cache,"discovery:regions",async e=>{e.AbsoluteExpirationRelativeToNow=TimeSpan.FromMinutes(5);return await Public().Select(x=>x.Region).Distinct().ToListAsync();}))!;
- public async Task<DiscoverySearchPage> Search(DiscoveryFilter f,bool map=false)
+ public async Task<DiscoverySearchPage> Search(DiscoveryFilter f,bool map=false,bool duyetTatCa=false)
  {
+  var coTieuChi=!string.IsNullOrWhiteSpace(f.Q)||!string.IsNullOrWhiteSpace(f.Region)||f.Area!=null||!string.IsNullOrWhiteSpace(f.Kind)||!string.IsNullOrWhiteSpace(f.Type)||!string.IsNullOrWhiteSpace(f.Group)||f.Lat!=null||f.South!=null;
+  Need(map||duyetTatCa||coTieuChi,"Nhập từ khóa, chọn điểm đến hoặc loại thông tin để tìm.",400);
   Need(f.Page is >=1 and <=100000&&(f.Q?.Length??0)<=200&&(f.Region?.Length??0)<=100&&(f.Min==null||f.Min>=0)&&(f.Max==null||f.Max>=0),"Điều kiện tìm kiếm không hợp lệ.",400);
   Need(f.Min==null||f.Max==null||f.Min<=f.Max,"Giá đến phải lớn hơn hoặc bằng giá từ.",400);
   var phrase=DiscoveryText.Canon(DiscoveryText.Fold(f.Q));var knownRegions=await KnownRegions();var mentioned=knownRegions.Where(r=>DiscoveryText.Fold(r)!="viet nam"&&Regex.IsMatch(phrase,@"\b"+Regex.Escape(DiscoveryText.Fold(r))+@"\b")).ToList();
@@ -182,5 +184,5 @@ public sealed partial class DiscoveryService(AppDbContext db,TravelService trave
   return new(e,await db.Set<DiscoveryFeature>().AsNoTracking().Where(a=>a.EntryId==id).ToListAsync(),await db.Set<DiscoveryPrice>().AsNoTracking().Where(a=>a.EntryId==id&&a.Active).OrderBy(a=>a.Id).ToListAsync(),cards,questions,experiences,await Names(ids),await db.Set<DiscoveryRevision>().AsNoTracking().Where(r=>r.EntryId==id&&r.Public).OrderByDescending(r=>r.Id).Take(5).Select(r=>new DiscoveryRevision{Id=r.Id,EntryId=r.EntryId,Summary=r.Summary,CreatedAt=r.CreatedAt,Public=true}).ToListAsync(),Me>0&&await db.Set<DiscoveryFollow>().AnyAsync(x=>x.EntryId==id&&x.OwnerId==Me&&x.Active),input??new(){EntryId=id});
  }
  async Task<Dictionary<long,string>> Names(List<long> ids)=>await db.HoSoNguoiDung.AsNoTracking().Where(p=>ids.Contains(p.MaTaiKhoan)).ToDictionaryAsync(p=>p.MaTaiKhoan,p=>p.TenHienThi);
- public async Task<List<DiscoveryDetailPage>> Compare(IEnumerable<long> ids){var keys=ids.Distinct().ToList();Need(keys.Count is >=2 and <=4,"Chọn từ 2 đến 4 lựa chọn để so sánh.",400);var rows=new List<DiscoveryDetailPage>();foreach(var id in keys)rows.Add(await Detail(id));Need(rows.Select(x=>x.Entry.Kind).Distinct().Count()==1,"Chỉ so sánh các lựa chọn cùng loại.",400);return rows;}
+ public async Task<List<DiscoveryDetailPage>> Compare(IEnumerable<long> ids){var keys=ids.Distinct().ToList();Need(keys.Count is >=2 and <=4,"Chọn từ 2 đến 4 lựa chọn để so sánh.",400);var conHien=await Public().Where(e=>keys.Contains(e.Id)).Select(e=>e.Id).ToListAsync();var rows=new List<DiscoveryDetailPage>();foreach(var id in keys.Where(conHien.Contains))rows.Add(await Detail(id)); /* đặc tả 4.178: chỉ lấy mục còn công bố, không có thì trả rỗng */Need(rows.Select(x=>x.Entry.Kind).Distinct().Count()<=1,"Chỉ so sánh các lựa chọn cùng loại.",400);return rows;}
 }

@@ -5,29 +5,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace HoTroDuLich.Web.Data.Configurations;
 
-public sealed class LichTrinhMauConfiguration:IEntityTypeConfiguration<LichTrinhMau>
-{
- public void Configure(EntityTypeBuilder<LichTrinhMau> e)
- {
-  e.ToTable("LichTrinhMau");e.HasKey(x=>x.Id);
-  e.Property(x=>x.Title).HasColumnType("nvarchar(150)").HasMaxLength(150).IsRequired();
-  e.Property(x=>x.Style).HasColumnType("varchar(12)").HasMaxLength(12).IsUnicode(false).IsRequired();
-  e.Property(x=>x.Summary).HasColumnType("nvarchar(600)").HasMaxLength(600);
-  e.Property(x=>x.Status).HasColumnType("varchar(10)").HasMaxLength(10).IsUnicode(false).IsRequired();
-  e.Property(x=>x.CreatedAt).HasColumnType("datetime2(0)").HasDefaultValueSql("SYSUTCDATETIME()");e.Property(x=>x.UpdatedAt).HasColumnType("datetime2(0)").HasDefaultValueSql("SYSUTCDATETIME()");
- }
-}
-public sealed class LichTrinhMauMucConfiguration:IEntityTypeConfiguration<LichTrinhMauMuc>
-{
- public void Configure(EntityTypeBuilder<LichTrinhMauMuc> e)
- {
-  e.ToTable("LichTrinhMauMuc");e.HasKey(x=>x.Id);
-  e.Property(x=>x.Time).HasColumnType("time(0)");
-  e.Property(x=>x.Content).HasColumnType("nvarchar(300)").HasMaxLength(300).IsRequired();
-  e.Property(x=>x.Cost).HasColumnType("decimal(18,0)");
- }
-}
-
 public sealed class LoaiDichVuRowConfiguration:IEntityTypeConfiguration<LoaiDichVuRow>
 {
  public void Configure(EntityTypeBuilder<LoaiDichVuRow> e)
@@ -93,7 +70,7 @@ public sealed class BaoSaiCoSoConfiguration:IEntityTypeConfiguration<BaoSaiCoSo>
  {
   e.ToTable("BaoSaiCoSo");e.HasKey(x=>x.Id);
   e.Property(x=>x.Field).HasColumnType("varchar(12)").HasMaxLength(12).IsUnicode(false).IsRequired();
-  e.Property(x=>x.Detail).HasColumnType("nvarchar(500)").HasMaxLength(500).IsRequired();
+  e.Property(x=>x.Detail).HasColumnType("nvarchar(2000)").HasMaxLength(2000).IsRequired();
   e.Property(x=>x.Status).HasColumnType("varchar(10)").HasMaxLength(10).IsUnicode(false).IsRequired();
   e.Property(x=>x.ResponseNote).HasColumnType("nvarchar(300)").HasMaxLength(300);
   e.Property(x=>x.CreatedAt).HasColumnType("datetime2(0)").HasDefaultValueSql("SYSUTCDATETIME()");e.Property(x=>x.ResolvedAt).HasColumnType("datetime2(0)");

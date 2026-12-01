@@ -16,6 +16,8 @@ namespace HoTroDuLich.Web.Services;
 public partial interface IKetNoiDongHanhService
 {
     Task MoDeNghiAsync(long id);
+    Task<bool> KiemTraConHienThiAsync(long maDeNghi);
+    Task AnNoiDungAsync(long maDeNghi, string lyDo);
     Task GuiDeNghiAsync(CommandInput i);
     IQueryable<DeNghiKetNoiDongHanh> TruyVanKetNoi();
     Task<List<DeNghiKetNoiDongHanh>> DanhSachAsync();

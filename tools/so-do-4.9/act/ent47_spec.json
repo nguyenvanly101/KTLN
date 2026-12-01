@@ -1,0 +1,4862 @@
+{
+ "DiaDiemDuLich": {
+  "mo_ta": "Địa điểm du lịch. Nơi tham quan, khu vực mà khách tìm hiểu và đưa vào lịch trình.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– tenDiaDiem: String",
+    "y": "Tên địa điểm"
+   },
+   {
+    "ten": "– loaiDiaDiem: String",
+    "y": "Loại địa điểm"
+   },
+   {
+    "ten": "– khuVuc: String",
+    "y": "Khu vực"
+   },
+   {
+    "ten": "– diaChi: String",
+    "y": "Địa chỉ"
+   },
+   {
+    "ten": "– moTa: String",
+    "y": "Mô tả"
+   },
+   {
+    "ten": "– viTri: ToaDo ‡",
+    "y": "Vị trí"
+   }
+  ],
+  "pt": {
+   "capNhatThongTin": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maMuc",
+       "Ma"
+      ],
+      [
+       "giaTriMoi",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Sửa mục thông tin bị báo sai theo giá trị mới; tăng phiên bản nội dung",
+     "uc": "UC04"
+    }
+   ],
+   "layChiTiet": [
+    {
+     "static": true,
+     "params": [
+      [
+       "ma",
+       "Ma"
+      ]
+     ],
+     "ret": "DiaDiemDuLich",
+     "mo_ta": "Trả đầy đủ thông tin một địa điểm du lịch theo mã",
+     "uc": "UC01"
+    }
+   ],
+   "layThongTin": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maDiaDiem",
+       "Ma"
+      ]
+     ],
+     "ret": "DiaDiemDuLich",
+     "mo_ta": "Trả địa điểm du lịch thông tin – tham số: mã địa điểm",
+     "uc": "UC14"
+    }
+   ],
+   "layThongTinHienTai": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maMuc",
+       "Ma"
+      ]
+     ],
+     "ret": "DiaDiemDuLich",
+     "mo_ta": "Trả địa điểm du lịch thông tin hiện tại – tham số: mã mục",
+     "uc": "UC04"
+    }
+   ],
+   "layThongTinSoSanh": [
+    {
+     "static": true,
+     "params": [
+      [
+       "dsMaDiaDiem",
+       "Ma[0..*]"
+      ]
+     ],
+     "ret": "DiaDiemDuLich[0..*]",
+     "mo_ta": "Trả danh sách địa điểm du lịch thông tin so sánh – tham số: danh sách mã địa điểm",
+     "uc": "UC02"
+    }
+   ],
+   "layTomTat": [
+    {
+     "static": true,
+     "params": [
+      [
+       "dsMaDiaDiem",
+       "Ma[0..*]"
+      ]
+     ],
+     "ret": "DiaDiemDuLich[0..*]",
+     "mo_ta": "Trả danh sách địa điểm du lịch tóm tắt – tham số: danh sách mã địa điểm",
+     "uc": "UC02"
+    }
+   ],
+   "layViTri": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maDiaDiem",
+       "Ma"
+      ]
+     ],
+     "ret": "ToaDo",
+     "mo_ta": "Trả địa điểm du lịch vị trí – tham số: mã địa điểm",
+     "uc": "UC05"
+    }
+   ],
+   "timGanViTri": [
+    {
+     "static": true,
+     "params": [
+      [
+       "viTri",
+       "ToaDo"
+      ],
+      [
+       "loaiCanTim",
+       "String"
+      ]
+     ],
+     "ret": "DiaDiemDuLich[0..*]",
+     "mo_ta": "Tìm danh sách địa điểm du lịch gần vị trí – tham số: vị trí, loại cần tìm",
+     "uc": "UC01, UC13"
+    }
+   ],
+   "timNoiGiupGan": [
+    {
+     "static": true,
+     "params": [
+      [
+       "viTri",
+       "ToaDo"
+      ],
+      [
+       "dsLoai",
+       "String[0..*]"
+      ]
+     ],
+     "ret": "DiaDiemDuLich[0..*]",
+     "mo_ta": "Tìm danh sách địa điểm du lịch nơi trợ giúp gần – tham số: vị trí, danh sách loại",
+     "uc": "UC13"
+    }
+   ],
+   "timTheoTieuChi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "tieuChi",
+       "TieuChiTraCuu"
+      ]
+     ],
+     "ret": "DiaDiemDuLich",
+     "mo_ta": "Tìm địa điểm du lịch theo tiêu chí – tham số: tiêu chí",
+     "uc": "UC01"
+    }
+   ],
+   "layDanhSachDiemDen": [
+    {
+     "static": true,
+     "params": [],
+     "ret": "DiaDiemDuLich[0..*]",
+     "mo_ta": "Trả danh sách địa điểm du lịch danh sách điểm đến",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "LuaChonDaLuu": {
+  "mo_ta": "Lựa chọn đã lưu. Địa điểm, dịch vụ khách lưu để cân nhắc, so sánh và đưa vào kế hoạch.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– tenMuc: String",
+    "y": "Tên mục"
+   },
+   {
+    "ten": "– thoiDiemLuu: DateTime",
+    "y": "Thời điểm lưu; do máy chủ ghi"
+   },
+   {
+    "ten": "– loaiMuc: LoaiMucDaLuu ‡",
+    "y": "Loại mục; một trong: Địa điểm, Cơ sở, Dịch vụ"
+   },
+   {
+    "ten": "– maMuc: Ma ‡",
+    "y": "Mã mục"
+   }
+  ],
+  "pt": {
+   "kiemTraDaLuu": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ],
+      [
+       "loai",
+       "LoaiMucDaLuu"
+      ],
+      [
+       "ma",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra đã lưu; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC02, UC02 E1"
+    }
+   ],
+   "layLuaChon": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maLuaChon",
+       "Ma"
+      ]
+     ],
+     "ret": "LuaChonDaLuu",
+     "mo_ta": "Trả lựa chọn đã lưu lựa chọn – tham số: mã lựa chọn",
+     "uc": "UC05"
+    }
+   ],
+   "layTheoKhach": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "LuaChonDaLuu[0..*]",
+     "mo_ta": "Trả danh sách lựa chọn đã lưu theo khách – tham số: mã khách",
+     "uc": "UC02"
+    }
+   ],
+   "taoLuaChon": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ],
+      [
+       "loai",
+       "LoaiMucDaLuu"
+      ],
+      [
+       "ma",
+       "Ma"
+      ],
+      [
+       "tenMuc",
+       "String"
+      ]
+     ],
+     "ret": "LuaChonDaLuu",
+     "mo_ta": "Tạo lựa chọn đã lưu mới",
+     "uc": "UC02"
+    }
+   ],
+   "xoa": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "void",
+     "mo_ta": "Gỡ bản ghi khỏi danh sách của chủ sở hữu",
+     "uc": "UC02"
+    }
+   ]
+  }
+ },
+ "TuyenDuong": {
+  "mo_ta": "Tuyến đường đã lưu. Tuyến đi qua nhiều điểm kèm phương tiện, khách lưu để dùng lại.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– tenTuyen: String",
+    "y": "Tên tuyến"
+   },
+   {
+    "ten": "– danhSachDiem: ToaDo[1..*]",
+    "y": "Danh sách điểm"
+   },
+   {
+    "ten": "– phuongTien: String",
+    "y": "Phương tiện"
+   }
+  ],
+  "pt": {
+   "layTheoKhach": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "TuyenDuong[0..*]",
+     "mo_ta": "Trả danh sách tuyến đường đã lưu theo khách – tham số: mã khách",
+     "uc": "UC02"
+    }
+   ],
+   "taoTuyen": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ],
+      [
+       "ten",
+       "String"
+      ],
+      [
+       "dsDiem",
+       "Ma[0..*]"
+      ],
+      [
+       "phuongTien",
+       "String"
+      ]
+     ],
+     "ret": "TuyenDuong",
+     "mo_ta": "Tạo tuyến đường đã lưu mới",
+     "uc": "UC02"
+    }
+   ]
+  }
+ },
+ "CauHoi": {
+  "mo_ta": "Câu hỏi. Câu hỏi về một điểm đến, có câu trả lời được người hỏi chọn là hữu ích.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– trangThai: TrangThaiHienThi",
+    "y": "Trạng thái; một trong: Hiển thị, Ẩn"
+   },
+   {
+    "ten": "– thoiDiemTao: DateTime",
+    "y": "Thời điểm tạo; do máy chủ ghi"
+   },
+   {
+    "ten": "– loaiMuc: LoaiMucDaLuu ‡",
+    "y": "Loại mục; một trong: Địa điểm, Cơ sở, Dịch vụ"
+   },
+   {
+    "ten": "– maMuc: Ma ‡",
+    "y": "Mã mục"
+   }
+  ],
+  "pt": {
+   "layCauHoi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maCauHoi",
+       "Ma"
+      ]
+     ],
+     "ret": "CauHoi",
+     "mo_ta": "Trả câu hỏi câu hỏi – tham số: mã câu hỏi",
+     "uc": "UC03"
+    }
+   ],
+   "layTheoMuc": [
+    {
+     "static": true,
+     "params": [
+      [
+       "ma",
+       "Ma"
+      ]
+     ],
+     "ret": "CauHoi[0..*]",
+     "mo_ta": "Trả danh sách câu hỏi theo mục – tham số: mã",
+     "uc": "UC01"
+    }
+   ],
+   "taoCauHoi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ],
+      [
+       "maMuc",
+       "Ma"
+      ],
+      [
+       "noiDung",
+       "String"
+      ]
+     ],
+     "ret": "CauHoi",
+     "mo_ta": "Tạo câu hỏi mới",
+     "uc": "UC03"
+    }
+   ]
+  }
+ },
+ "TraLoi": {
+  "mo_ta": "Câu trả lời. Mỗi câu trả lời của người đã đi, người địa phương hoặc nhà cung cấp cho một câu hỏi.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– laHuuIch: Boolean",
+    "y": "Là hữu ích"
+   },
+   {
+    "ten": "– thoiDiemTao: DateTime",
+    "y": "Thời điểm tạo; do máy chủ ghi"
+   },
+   {
+    "ten": "– maNguoiTraLoi: Ma ‡",
+    "y": "Mã người trả lời"
+   }
+  ],
+  "pt": {
+   "layTheoCauHoi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maCauHoi",
+       "Ma"
+      ]
+     ],
+     "ret": "TraLoi[0..*]",
+     "mo_ta": "Trả danh sách câu trả lời theo câu hỏi – tham số: mã câu hỏi",
+     "uc": "UC03"
+    }
+   ],
+   "taoTraLoi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maCauHoi",
+       "Ma"
+      ],
+      [
+       "maNguoiTraLoi",
+       "Ma"
+      ],
+      [
+       "noiDung",
+       "String"
+      ]
+     ],
+     "ret": "TraLoi",
+     "mo_ta": "Tạo câu trả lời mới",
+     "uc": "UC03"
+    }
+   ]
+  }
+ },
+ "BaiKinhNghiem": {
+  "mo_ta": "Bài kinh nghiệm. Bài chia sẻ kinh nghiệm của người đã đi về một địa điểm, được quản trị viên kiểm duyệt.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– tieuDe: String",
+    "y": "Tiêu đề"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– ngayDi: Date",
+    "y": "Ngày đi"
+   },
+   {
+    "ten": "– trangThai: TrangThaiHienThi",
+    "y": "Trạng thái; một trong: Hiển thị, Ẩn"
+   },
+   {
+    "ten": "– ghiChuKiemDuyet: String",
+    "y": "Ghi chú kiểm duyệt"
+   },
+   {
+    "ten": "– loaiMuc: LoaiMucDaLuu ‡",
+    "y": "Loại mục; một trong: Địa điểm, Cơ sở, Dịch vụ"
+   },
+   {
+    "ten": "– maMuc: Ma ‡",
+    "y": "Mã mục"
+   }
+  ],
+  "pt": {
+   "layTheoMuc": [
+    {
+     "static": true,
+     "params": [
+      [
+       "ma",
+       "Ma"
+      ]
+     ],
+     "ret": "BaiKinhNghiem[0..*]",
+     "mo_ta": "Trả danh sách bài kinh nghiệm theo mục – tham số: mã",
+     "uc": "UC01"
+    }
+   ],
+   "taoBai": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ],
+      [
+       "maMuc",
+       "Ma"
+      ],
+      [
+       "baiViet",
+       "String"
+      ]
+     ],
+     "ret": "BaiKinhNghiem",
+     "mo_ta": "Tạo bài kinh nghiệm mới",
+     "uc": "UC03"
+    }
+   ]
+  }
+ },
+ "BaoSaiCoSo": {
+  "mo_ta": "Báo sai thông tin cơ sở. Báo của khách về một mục thông tin sai của cơ sở; nhà cung cấp sửa hoặc phản hồi.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– mucThongTin: String",
+    "y": "Mục thông tin"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– trangThai: TrangThaiXuLy",
+    "y": "Trạng thái; một trong: Chờ xử lý, Đã xử lý, Đã đóng"
+   },
+   {
+    "ten": "– phanHoi: String",
+    "y": "Phản hồi"
+   },
+   {
+    "ten": "– thoiDiemGui: DateTime ‡",
+    "y": "Thời điểm gửi; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "capNhatKetQua": [
+    {
+     "static": false,
+     "params": [
+      [
+       "ketQua",
+       "TrangThaiXuLy"
+      ],
+      [
+       "phanHoi",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi kết quả xử lý kèm ghi chú, phản hồi",
+     "uc": "UC04"
+    }
+   ],
+   "kiemTraTrung": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ],
+      [
+       "maCoSo",
+       "Ma"
+      ],
+      [
+       "muc",
+       "String"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra trùng; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC04"
+    }
+   ],
+   "layChiTiet": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maBaoSai",
+       "Ma"
+      ]
+     ],
+     "ret": "BaoSaiCoSo",
+     "mo_ta": "Trả đầy đủ thông tin một báo sai thông tin cơ sở theo mã",
+     "uc": "UC04"
+    }
+   ],
+   "taoBaoSai": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ],
+      [
+       "maCoSo",
+       "Ma"
+      ],
+      [
+       "muc",
+       "String"
+      ],
+      [
+       "moTa",
+       "String"
+      ]
+     ],
+     "ret": "BaoSaiCoSo",
+     "mo_ta": "Tạo báo sai thông tin cơ sở mới",
+     "uc": "UC04"
+    }
+   ],
+   "demGuiGanDay": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNguoiGui",
+       "Ma"
+      ]
+     ],
+     "ret": "Integer",
+     "mo_ta": "Đếm báo sai thông tin cơ sở gửi gần đây theo mã người gửi",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "BaoSaiThongTinChung": {
+  "mo_ta": "Báo sai thông tin chung. Báo về thông tin tra cứu chung (địa điểm, điểm đến); quản trị viên xử lý và phản hồi.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– loai: String",
+    "y": "Loại"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– bangChung: Tep",
+    "y": "Bằng chứng"
+   },
+   {
+    "ten": "– trangThai: TrangThaiXuLy",
+    "y": "Trạng thái; một trong: Chờ xử lý, Đã xử lý, Đã đóng"
+   },
+   {
+    "ten": "– phanHoi: String",
+    "y": "Phản hồi"
+   },
+   {
+    "ten": "– thoiDiemGui: DateTime ‡",
+    "y": "Thời điểm gửi; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "capNhatKetQua": [
+    {
+     "static": false,
+     "params": [
+      [
+       "ketQua",
+       "TrangThaiXuLy"
+      ],
+      [
+       "phanHoi",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi kết quả xử lý kèm ghi chú, phản hồi",
+     "uc": "UC04"
+    }
+   ],
+   "layChiTiet": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maBaoSai",
+       "Ma"
+      ]
+     ],
+     "ret": "BaoSaiThongTinChung",
+     "mo_ta": "Trả đầy đủ thông tin một báo sai thông tin chung theo mã",
+     "uc": "UC04"
+    }
+   ],
+   "taoBaoSai": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ],
+      [
+       "maMuc",
+       "Ma"
+      ],
+      [
+       "muc",
+       "String"
+      ],
+      [
+       "moTa",
+       "String"
+      ]
+     ],
+     "ret": "BaoSaiThongTinChung",
+     "mo_ta": "Tạo báo sai thông tin chung mới",
+     "uc": "UC04"
+    }
+   ]
+  }
+ },
+ "KeHoachChuyenDi": {
+  "mo_ta": "Kế hoạch chuyến đi. Kế hoạch tổng thể của một chuyến đi.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– tenKeHoach: String",
+    "y": "Tên kế hoạch"
+   },
+   {
+    "ten": "– noiDen: String",
+    "y": "Nơi đến"
+   },
+   {
+    "ten": "– ngayBatDau: Date",
+    "y": "Ngày bắt đầu"
+   },
+   {
+    "ten": "– ngayKetThuc: Date",
+    "y": "Ngày kết thúc; không trước ngày bắt đầu"
+   },
+   {
+    "ten": "– nganSachDuKien: Tien",
+    "y": "Ngân sách dự kiến; ≥ 0"
+   },
+   {
+    "ten": "– trangThai: TrangThaiKeHoach",
+    "y": "Trạng thái; một trong: Nháp, Đã chấp nhận"
+   }
+  ],
+  "pt": {
+   "capNhatTrangThai": [
+    {
+     "static": false,
+     "params": [
+      [
+       "trangThai",
+       "TrangThaiKeHoach"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Chuyển trạng thái sang “Đã chấp nhận”, “Nháp”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2)",
+     "uc": "UC05, UC13"
+    }
+   ],
+   "kiemTraChuChuyen": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra chủ chuyến; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC06, BR12-2"
+    }
+   ],
+   "kiemTraChuChuyenVaNgay": [
+    {
+     "static": false,
+     "params": [
+      [
+       "homNay",
+       "Date"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra chủ chuyến và ngày; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC12, UC12 E1"
+    }
+   ],
+   "kiemTraChuaKetThuc": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra chưa kết thúc; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC06, UC06 E1"
+    }
+   ],
+   "kiemTraCuaKhach": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra của khách; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC17, UC17 E5"
+    }
+   ],
+   "kiemTraNganSach": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra ngân sách; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC05, RB06 (chỉ cảnh báo)"
+    }
+   ],
+   "kiemTraTrongKhoangNgay": [
+    {
+     "static": false,
+     "params": [
+      [
+       "ngay",
+       "Date"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra trong khoảng ngày; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC05, UC05 E2"
+    }
+   ],
+   "layKeHoach": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ]
+     ],
+     "ret": "KeHoachChuyenDi",
+     "mo_ta": "Trả kế hoạch chuyến đi kế hoạch – tham số: mã kế hoạch",
+     "uc": "UC06"
+    }
+   ],
+   "taoKeHoach": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ],
+      [
+       "thongTin",
+       "KeHoachChuyenDi"
+      ],
+      [
+       "trangThaiMoi",
+       "TrangThaiKeHoach"
+      ]
+     ],
+     "ret": "KeHoachChuyenDi",
+     "mo_ta": "Tạo kế hoạch chuyến đi mới ở trạng thái “Nháp”",
+     "uc": "UC05"
+    }
+   ]
+  }
+ },
+ "HoatDongLichTrinh": {
+  "mo_ta": "Hoạt động lịch trình. Một hoạt động theo ngày, giờ trong kế hoạch.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– ngay: Date",
+    "y": "Ngày"
+   },
+   {
+    "ten": "– gio: Time",
+    "y": "Giờ"
+   },
+   {
+    "ten": "– thuTu: Integer",
+    "y": "Thứ tự"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– chiPhiDuKien: Tien",
+    "y": "Chi phí dự kiến; ≥ 0"
+   },
+   {
+    "ten": "– hoanThanhLuc: DateTime",
+    "y": "Hoàn thành lúc"
+   },
+   {
+    "ten": "– boQuaLuc: DateTime",
+    "y": "Bỏ qua lúc"
+   },
+   {
+    "ten": "– trangThai: TrangThaiHoatDong",
+    "y": "Trạng thái; một trong: Chưa thực hiện, Đã thực hiện, Bỏ qua"
+   }
+  ],
+  "pt": {
+   "capNhat": [
+    {
+     "static": false,
+     "params": [
+      [
+       "dsThayDoi",
+       "Ma[0..*]"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Cập nhật các trường người dùng được sửa; không đổi vai trò, trạng thái, chủ sở hữu",
+     "uc": "UC05, UC13"
+    }
+   ],
+   "capNhatTrangThai": [
+    {
+     "static": false,
+     "params": [
+      [
+       "trangThai",
+       "TrangThaiHoatDong"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Chuyển trạng thái sang “Chưa thực hiện”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2)",
+     "uc": "UC12"
+    }
+   ],
+   "kiemTraThuocKeHoach": [
+    {
+     "static": true,
+     "params": [
+      [
+       "dsHoatDong",
+       "Ma[0..*]"
+      ],
+      [
+       "maKeHoach",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra thuộc kế hoạch; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC13, UC13 E2"
+    }
+   ],
+   "kiemTraTrungGio": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "ngay",
+       "Date"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra trùng giờ; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC05, RB06 (chỉ cảnh báo)"
+    }
+   ],
+   "layAnhHuong": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maTinhHuong",
+       "Ma"
+      ]
+     ],
+     "ret": "HoatDongLichTrinh[0..*]",
+     "mo_ta": "Trả danh sách hoạt động lịch trình ảnh hưởng – tham số: mã tình huống",
+     "uc": "UC13"
+    }
+   ],
+   "layTheoKeHoach": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ]
+     ],
+     "ret": "HoatDongLichTrinh[0..*]",
+     "mo_ta": "Trả danh sách hoạt động lịch trình theo kế hoạch – tham số: mã kế hoạch",
+     "uc": "UC13"
+    }
+   ],
+   "layTheoNgay": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "ngay",
+       "Date"
+      ]
+     ],
+     "ret": "HoatDongLichTrinh[0..*]",
+     "mo_ta": "Trả danh sách hoạt động lịch trình theo ngày – tham số: mã kế hoạch, ngày",
+     "uc": "UC12"
+    }
+   ],
+   "taoHoatDong": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "dichVu",
+       "DichVuDuLich"
+      ]
+     ],
+     "ret": "HoatDongLichTrinh",
+     "mo_ta": "Tạo hoạt động lịch trình mới",
+     "uc": "UC05, UC17"
+    }
+   ]
+  }
+ },
+ "ThanhVienChuyenDi": {
+  "mo_ta": "Thành viên chuyến đi. Người cùng tham gia một chuyến đi.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– trangThaiThamGia: TrangThaiThamGia",
+    "y": "Trạng thái tham gia; một trong: Chờ nhận lời, Đã tham gia"
+   },
+   {
+    "ten": "– thoiDiemThamGia: DateTime",
+    "y": "Thời điểm tham gia; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "capNhatTrangThai": [
+    {
+     "static": false,
+     "params": [
+      [
+       "trangThaiMoi",
+       "TrangThaiThamGia"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Chuyển trạng thái sang “Đã tham gia”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2)",
+     "uc": "UC06"
+    }
+   ],
+   "kiemTraDaMoi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "maKhachDuocMoi",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra đã mời; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC06, UC06"
+    }
+   ],
+   "kiemTraLaThanhVien": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra là thành viên; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC06, UC06 E2"
+    }
+   ],
+   "kiemTraThuocChuyenDi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra thuộc chuyến đi; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC13, UC13 E1"
+    }
+   ],
+   "taoLoiMoi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "maKhachDuocMoi",
+       "Ma"
+      ],
+      [
+       "nguoiMoi",
+       "Ma"
+      ]
+     ],
+     "ret": "ThanhVienChuyenDi",
+     "mo_ta": "Tạo thành viên chuyến đi mới",
+     "uc": "UC06"
+    }
+   ],
+   "xoa": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Gỡ bản ghi khỏi danh sách của chủ sở hữu",
+     "uc": "UC06"
+    }
+   ],
+   "xoaLoiMoi": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Hủy lời mời khi lời mời chưa được nhận",
+     "uc": "UC06"
+    }
+   ]
+  }
+ },
+ "GhiChuNgay": {
+  "mo_ta": "Ghi chú ngày. Ghi chú riêng cho từng ngày của kế hoạch.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– ngayThu: Integer",
+    "y": "Ngày thứ"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   }
+  ],
+  "pt": {
+   "luu": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "ngay",
+       "Date"
+      ],
+      [
+       "noiDung",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Lưu ghi chú cho một ngày của kế hoạch",
+     "uc": "UC05"
+    }
+   ]
+  }
+ },
+ "MucChuanBi": {
+  "mo_ta": "Mục chuẩn bị. Đồ cần mang, việc cần làm trước chuyến đi, có hạn và trạng thái đã xong.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– nhom: String",
+    "y": "Nhóm"
+   },
+   {
+    "ten": "– hanHoanThanh: Date",
+    "y": "Hạn hoàn thành"
+   },
+   {
+    "ten": "– daHoanThanh: Boolean",
+    "y": "Đã hoàn thành"
+   }
+  ],
+  "pt": {
+   "taoMuc": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "muc",
+       "MucChuanBi"
+      ]
+     ],
+     "ret": "MucChuanBi",
+     "mo_ta": "Tạo mục chuẩn bị mới",
+     "uc": "UC05"
+    }
+   ]
+  }
+ },
+ "ChiaSeChuyenDi": {
+  "mo_ta": "Chia sẻ chuyến đi. Đường dẫn chỉ xem của kế hoạch: mã truy cập, hạn dùng, phạm vi thông tin chia sẻ, có thể thu hồi.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– maTruyCap: String",
+    "y": "Mã truy cập"
+   },
+   {
+    "ten": "– hanSuDung: Date",
+    "y": "Hạn sử dụng"
+   },
+   {
+    "ten": "– chiaSeNganSach: Boolean",
+    "y": "Chia sẻ ngân sách"
+   },
+   {
+    "ten": "– chiaSeDichVu: Boolean",
+    "y": "Chia sẻ dịch vụ"
+   },
+   {
+    "ten": "– daThuHoi: Boolean",
+    "y": "Đã thu hồi"
+   }
+  ],
+  "pt": {
+   "taoChiaSe": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "maTruyCap",
+       "String"
+      ],
+      [
+       "hanDung",
+       "Date"
+      ],
+      [
+       "phamVi",
+       "String"
+      ]
+     ],
+     "ret": "ChiaSeChuyenDi",
+     "mo_ta": "Tạo chia sẻ chuyến đi mới",
+     "uc": "UC05"
+    }
+   ]
+  }
+ },
+ "KhoanChiChung": {
+  "mo_ta": "Khoản chi chung. Khoản chi của nhóm chuyến đi: người trả, số tiền, ngày chi.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– soTien: Tien",
+    "y": "Số tiền; ≥ 0"
+   },
+   {
+    "ten": "– ngayChi: Date",
+    "y": "Ngày chi"
+   },
+   {
+    "ten": "– chiaDeu: Boolean",
+    "y": "Chia đều"
+   }
+  ],
+  "pt": {
+   "taoKhoanChi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "nguoiTra",
+       "Ma"
+      ],
+      [
+       "noiDung",
+       "String"
+      ],
+      [
+       "soTien",
+       "Tien"
+      ],
+      [
+       "ngayChi",
+       "Date"
+      ]
+     ],
+     "ret": "KhoanChiChung",
+     "mo_ta": "Tạo khoản chi chung mới",
+     "uc": "UC06"
+    }
+   ]
+  }
+ },
+ "PhanChiaKhoanChi": {
+  "mo_ta": "Phần chia khoản chi. Số tiền mỗi thành viên phải chịu trong một khoản chi chung.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– soTien: Tien",
+    "y": "Số tiền; ≥ 0"
+   }
+  ],
+  "pt": {
+   "taoPhanChia": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhoanChi",
+       "Ma"
+      ],
+      [
+       "dsNguoiChia",
+       "Ma[0..*]"
+      ],
+      [
+       "soTienMoiNguoi",
+       "Tien"
+      ]
+     ],
+     "ret": "PhanChiaKhoanChi",
+     "mo_ta": "Tạo phần chia khoản chi mới",
+     "uc": "UC06"
+    }
+   ]
+  }
+ },
+ "PhienDangNhap": {
+  "mo_ta": "Phiên đăng nhập. Phiên làm việc của một tài khoản, quản lý ở máy chủ để thu hồi được ngay khi khóa tài khoản, đổi mật khẩu (4.5.2).",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– maPhienBam: String †",
+    "y": "Chuỗi băm mã phiên; SHA-256"
+   },
+   {
+    "ten": "– thoiDiemTao: DateTime †",
+    "y": "Thời điểm tạo; do máy chủ ghi"
+   },
+   {
+    "ten": "– thoiDiemHoatDongCuoi: DateTime †",
+    "y": "Thời điểm hoạt động cuối; do máy chủ ghi"
+   },
+   {
+    "ten": "– hanToiDa: DateTime †",
+    "y": "Hạn tối đa"
+   },
+   {
+    "ten": "– diaChiIP: String †",
+    "y": "Địa chỉ IP"
+   },
+   {
+    "ten": "– trangThai: TrangThaiPhien †",
+    "y": "Trạng thái; một trong: Hoạt động†, Hết hạn†, Bị hủy†"
+   }
+  ],
+  "pt": {
+   "taoPhien": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maTaiKhoan",
+       "Ma"
+      ],
+      [
+       "diaChiIP",
+       "String"
+      ]
+     ],
+     "ret": "PhienDangNhap",
+     "mo_ta": "Tạo phiên đăng nhập mới",
+     "uc": "4.5, 4.6"
+    }
+   ],
+   "timTheoMa": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maPhienBam",
+       "String"
+      ]
+     ],
+     "ret": "PhienDangNhap",
+     "mo_ta": "Tìm phiên đăng nhập theo mã – tham số: chuỗi băm mã phiên",
+     "uc": "4.5, 4.6"
+    }
+   ],
+   "kiemTraConHan": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra còn hạn; trả đúng/sai, không đổi dữ liệu",
+     "uc": "4.5.2"
+    }
+   ],
+   "ghiHoatDong": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "void",
+     "mo_ta": "Cập nhật thời điểm hoạt động cuối của phiên",
+     "uc": "4.5, 4.6"
+    }
+   ],
+   "huy": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "void",
+     "mo_ta": "Đánh dấu phiên bị hủy",
+     "uc": "4.5, 4.6"
+    }
+   ],
+   "huyTheoTaiKhoan": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maTaiKhoan",
+       "Ma"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Hủy mọi phiên của một tài khoản (khóa tài khoản, đổi mật khẩu)",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "TaiKhoan": {
+  "mo_ta": "Tài khoản. Thông tin đăng nhập của người dùng.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– email: String",
+    "y": "Email"
+   },
+   {
+    "ten": "– matKhauBam: String ~",
+    "y": "Chuỗi băm mật khẩu; Argon2id kèm muối, không lưu mật khẩu gốc (4.5.2)"
+   },
+   {
+    "ten": "– soDienThoai: String",
+    "y": "Số điện thoại"
+   },
+   {
+    "ten": "– vaiTro: VaiTro",
+    "y": "Vai trò; một trong: Khách du lịch, Nhà cung cấp, Quản trị viên"
+   },
+   {
+    "ten": "– trangThai: TrangThaiTaiKhoan",
+    "y": "Trạng thái; một trong: Hoạt động, Đã ngừng"
+   },
+   {
+    "ten": "– thoiDiemTao: DateTime",
+    "y": "Thời điểm tạo; do máy chủ ghi"
+   },
+   {
+    "ten": "– lyDoNgung: String ‡",
+    "y": "Lý do ngừng"
+   },
+   {
+    "ten": "– thoiDiemNgung: DateTime ‡",
+    "y": "Thời điểm ngừng; do máy chủ ghi"
+   },
+   {
+    "ten": "– soLanSai: Integer †",
+    "y": "Số lần đăng nhập sai; ≥ 0"
+   },
+   {
+    "ten": "– thoiDiemDuocThuLai: DateTime †",
+    "y": "Thời điểm được thử lại; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "capNhatSoDienThoai": [
+    {
+     "static": false,
+     "params": [
+      [
+       "soDienThoai",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Đổi số điện thoại của tài khoản",
+     "uc": "UC10"
+    }
+   ],
+   "capNhatTrangThai": [
+    {
+     "static": false,
+     "params": [
+      [
+       "trangThaiMoi",
+       "TrangThaiTaiKhoan"
+      ],
+      [
+       "lyDo",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Chuyển trạng thái sang “Đã ngừng”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2)",
+     "uc": "UC11"
+    }
+   ],
+   "layThongTinDangNhap": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maTaiKhoan",
+       "Ma"
+      ]
+     ],
+     "ret": "TaiKhoan",
+     "mo_ta": "Trả tài khoản thông tin đăng nhập – tham số: mã tài khoản",
+     "uc": "UC10"
+    }
+   ]
+  }
+ },
+ "NhatKyAnToan": {
+  "mo_ta": "Nhật ký an toàn. Bản ghi sự kiện an toàn: đăng nhập, từ chối quyền, quyết định phải có lý do (4.5.5).",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– thoiDiem: DateTime †",
+    "y": "Thời điểm; do máy chủ ghi"
+   },
+   {
+    "ten": "– loaiSuKien: LoaiSuKienAnToan †",
+    "y": "Loại sự kiện; một trong: Đăng nhập†, Đăng xuất†, Đổi mật khẩu†, Từ chối truy cập†, Mã chống giả mạo sai†, Vượt tần suất†, Quyết định†, Lỗi hệ thống†"
+   },
+   {
+    "ten": "– diaChiIP: String †",
+    "y": "Địa chỉ IP"
+   },
+   {
+    "ten": "– loaiDoiTuong: String †",
+    "y": "Loại đối tượng"
+   },
+   {
+    "ten": "– maDoiTuong: Ma †",
+    "y": "Mã đối tượng"
+   },
+   {
+    "ten": "– ketQua: KetQuaSuKien †",
+    "y": "Kết quả; một trong: Thành công†, Thất bại†"
+   },
+   {
+    "ten": "– lyDo: String †",
+    "y": "Lý do"
+   },
+   {
+    "ten": "– maThamChieu: String †",
+    "y": "Mã tham chiếu"
+   }
+  ],
+  "pt": {
+   "ghi": [
+    {
+     "static": false,
+     "params": [
+      [
+       "suKien",
+       "LoaiSuKienAnToan"
+      ],
+      [
+       "maTaiKhoan",
+       "Ma"
+      ],
+      [
+       "doiTuong",
+       "String"
+      ],
+      [
+       "ketQua",
+       "KetQuaSuKien"
+      ],
+      [
+       "lyDo",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Thêm một bản ghi sự kiện; không có phương thức sửa, xóa",
+     "uc": "4.5, 4.6"
+    }
+   ],
+   "demThatBai": [
+    {
+     "static": false,
+     "params": [
+      [
+       "diaChiIP",
+       "String"
+      ],
+      [
+       "khoang",
+       "Integer"
+      ]
+     ],
+     "ret": "Integer",
+     "mo_ta": "Đếm nhật ký an toàn thất bại theo địa chỉ IP, khoảng thời gian",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "ThongBao": {
+  "mo_ta": "Thông báo. Thông báo gửi tới người liên quan khi trạng thái thay đổi.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– loaiThongBao: String",
+    "y": "Loại thông báo"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– duongDan: String",
+    "y": "Đường dẫn"
+   },
+   {
+    "ten": "– daDoc: Boolean",
+    "y": "Đã đọc"
+   },
+   {
+    "ten": "– thoiDiemTao: DateTime",
+    "y": "Thời điểm tạo; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "taoThongBao": [
+    {
+     "static": true,
+     "params": [
+      [
+       "nguoiNhan",
+       "Ma"
+      ],
+      [
+       "noiDung",
+       "String"
+      ]
+     ],
+     "ret": "ThongBao",
+     "mo_ta": "Tạo thông báo mới ở trạng thái “Câu hỏi có trả lời mới”",
+     "uc": "UC03, UC04, UC06, UC07, UC08, UC09, UC11, UC16, UC17, UC18, UC19, UC20"
+    }
+   ]
+  }
+ },
+ "HoSoNguoiDung": {
+  "mo_ta": "Hồ sơ người dùng. Thông tin chung của mọi người dùng (tên hiển thị, ảnh, lời giới thiệu); chia thành Khách du lịch và Nhà cung cấp dịch vụ theo vai trò của tài khoản.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– tenHienThi: String",
+    "y": "Tên hiển thị"
+   },
+   {
+    "ten": "– anhDaiDien: Tep",
+    "y": "Ảnh đại diện"
+   },
+   {
+    "ten": "– gioiThieu: String",
+    "y": "Giới thiệu"
+   }
+  ],
+  "pt": {
+   "kiemTraChuHoSo": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maHoSo",
+       "Ma"
+      ],
+      [
+       "maTaiKhoan",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra chủ hồ sơ; trả đúng/sai, không đổi dữ liệu",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "KhachDuLich": {
+  "mo_ta": "Khách du lịch. Người dùng có vai trò khách du lịch: lập kế hoạch, tìm bạn đồng hành, đặt dịch vụ; có thêm thông tin cá nhân để chia sẻ với người khác.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– anhBia: Tep",
+    "y": "Ảnh bìa"
+   },
+   {
+    "ten": "– noiSinhSong: String",
+    "y": "Nơi sinh sống"
+   },
+   {
+    "ten": "– soThich: String",
+    "y": "Sở thích"
+   },
+   {
+    "ten": "– thongTinChiaSe: ThongTinChiaSe",
+    "y": "Thông tin chia sẻ; một trong: Công khai, Khi đã kết nối, Riêng tư"
+   }
+  ],
+  "pt": {
+   "capNhat": [
+    {
+     "static": false,
+     "params": [
+      [
+       "hoSo",
+       "KhachDuLich"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Cập nhật các trường người dùng được sửa; không đổi vai trò, trạng thái, chủ sở hữu",
+     "uc": "UC10"
+    }
+   ],
+   "capNhatAnh": [
+    {
+     "static": false,
+     "params": [
+      [
+       "loaiAnh",
+       "String"
+      ],
+      [
+       "duongDan",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Thay ảnh đại diện hoặc ảnh bìa sau khi tệp qua kiểm tra loại, kích thước",
+     "uc": "UC10"
+    }
+   ],
+   "layHoSo": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maTaiKhoan",
+       "Ma"
+      ]
+     ],
+     "ret": "KhachDuLich",
+     "mo_ta": "Trả khách du lịch hồ sơ – tham số: mã tài khoản",
+     "uc": "UC10"
+    }
+   ],
+   "layThongTinChiaSe": [
+    {
+     "static": true,
+     "params": [
+      [
+       "dsNguoiDang",
+       "Ma[0..*]"
+      ]
+     ],
+     "ret": "KhachDuLich[0..*]",
+     "mo_ta": "Trả danh sách khách du lịch thông tin chia sẻ – tham số: danh sách người đăng",
+     "uc": "UC07, UC09"
+    }
+   ]
+  }
+ },
+ "CuocTroChuyen": {
+  "mo_ta": "Cuộc trò chuyện. Kênh trao đổi giữa hai người, nhóm chuyến đi hoặc giữa khách và cơ sở; ghi nhận người đã chặn.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– loai: LoaiCuocTroChuyen",
+    "y": "Loại; một trong: Hai người, Nhóm chuyến đi, Với cơ sở"
+   },
+   {
+    "ten": "– tieuDe: String",
+    "y": "Tiêu đề"
+   },
+   {
+    "ten": "– nguoiDaChan: Ma",
+    "y": "Người đã chặn"
+   },
+   {
+    "ten": "– thoiDiemTinCuoi: DateTime",
+    "y": "Thời điểm tin cuối; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "boKhoiNhomChuyenDi": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Bỏ người rời, bị gỡ khỏi nhóm trò chuyện của chuyến đi",
+     "uc": "UC06"
+    }
+   ],
+   "capNhatTinCuoi": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "void",
+     "mo_ta": "Ghi thời điểm tin cuối, chỉ khi tin mới muộn hơn tin cuối hiện có",
+     "uc": "UC08"
+    }
+   ],
+   "danhDauDaXem": [
+    {
+     "static": false,
+     "params": [
+      [
+       "nguoiDoc",
+       "Ma"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Đánh dấu các tin đã xem của người đọc",
+     "uc": "UC08"
+    }
+   ],
+   "ganNguoiChan": [
+    {
+     "static": false,
+     "params": [
+      [
+       "nguoiChan",
+       "Ma"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi người chặn; từ đó người bị chặn không gửi tin được",
+     "uc": "UC08"
+    }
+   ],
+   "kiemTraBiChan": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra bị chặn; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC08, UC08 E1"
+    }
+   ],
+   "kiemTraLaNhom": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra là nhóm; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC08"
+    }
+   ],
+   "layNguoiDaTroChuyen": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "CuocTroChuyen[0..*]",
+     "mo_ta": "Trả danh sách cuộc trò chuyện người đã trò chuyện – tham số: mã khách",
+     "uc": "UC06"
+    }
+   ],
+   "themVaoNhomChuyenDi": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Thêm thành viên vừa nhận lời vào nhóm trò chuyện của chuyến đi",
+     "uc": "UC06"
+    }
+   ],
+   "timHoacTao": [
+    {
+     "static": true,
+     "params": [
+      [
+       "nguoiGui",
+       "Ma"
+      ],
+      [
+       "doiTuong",
+       "Ma"
+      ]
+     ],
+     "ret": "CuocTroChuyen",
+     "mo_ta": "Tìm cuộc trò chuyện của người gửi với đối tượng – một khách (cuộc hai người) hoặc một cơ sở; chưa có thì tạo (một cuộc cho mỗi cặp, 4.6 M4)",
+     "uc": "UC08"
+    }
+   ]
+  }
+ },
+ "KetBan": {
+  "mo_ta": "Kết bạn. Lời mời và quan hệ bạn bè giữa hai khách du lịch.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– trangThai: TrangThaiKetBan",
+    "y": "Trạng thái; một trong: Chờ, Là bạn bè, Đã từ chối"
+   },
+   {
+    "ten": "– thoiDiemGui: DateTime",
+    "y": "Thời điểm gửi; do máy chủ ghi"
+   },
+   {
+    "ten": "– thoiDiemPhanHoi: DateTime",
+    "y": "Thời điểm phản hồi; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "capNhatTrangThai": [
+    {
+     "static": false,
+     "params": [
+      [
+       "trangThaiMoi",
+       "TrangThaiKetBan"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Chuyển trạng thái sang “Là bạn bè”, “Đã từ chối”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2)",
+     "uc": "UC09"
+    }
+   ],
+   "kiemTraQuanHe": [
+    {
+     "static": true,
+     "params": [
+      [
+       "nguoiGui",
+       "Ma"
+      ],
+      [
+       "nguoiNhan",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra quan hệ; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC09, UC09 E1"
+    }
+   ],
+   "layChoChapNhan": [
+    {
+     "static": true,
+     "params": [
+      [
+       "nguoiNhan",
+       "Ma"
+      ]
+     ],
+     "ret": "KetBan[0..*]",
+     "mo_ta": "Trả danh sách kết bạn chờ chấp nhận – tham số: người nhận",
+     "uc": "UC09"
+    }
+   ],
+   "layDanhSachBan": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "KetBan[0..*]",
+     "mo_ta": "Trả danh sách kết bạn danh sách bạn – tham số: mã khách",
+     "uc": "UC06, UC07"
+    }
+   ],
+   "taoLoiMoi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "nguoiGui",
+       "Ma"
+      ],
+      [
+       "nguoiNhan",
+       "Ma"
+      ]
+     ],
+     "ret": "KetBan",
+     "mo_ta": "Tạo kết bạn mới",
+     "uc": "UC09"
+    }
+   ]
+  }
+ },
+ "NhuCauDongHanh": {
+  "mo_ta": "Nhu cầu đồng hành. Bài đăng tìm người đi cùng cho một chuyến đi.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– diemDen: String",
+    "y": "Điểm đến"
+   },
+   {
+    "ten": "– ngayBatDau: Date",
+    "y": "Ngày bắt đầu"
+   },
+   {
+    "ten": "– ngayKetThuc: Date",
+    "y": "Ngày kết thúc; không trước ngày bắt đầu"
+   },
+   {
+    "ten": "– hinhThucDi: String",
+    "y": "Hình thức đi"
+   },
+   {
+    "ten": "– mongMuonDongHanh: String",
+    "y": "Mong muốn đồng hành"
+   },
+   {
+    "ten": "– phamViChiaSe: PhamViChiaSe",
+    "y": "Phạm vi chia sẻ; một trong: Công khai, Chỉ bạn bè, Riêng tư"
+   },
+   {
+    "ten": "– thoiDiemDang: DateTime",
+    "y": "Thời điểm đăng; do máy chủ ghi"
+   },
+   {
+    "ten": "– trangThaiHienThi: TrangThaiHienThi ‡",
+    "y": "Trạng thái hiển thị; một trong: Hiển thị, Ẩn; ẩn khi báo cáo vi phạm được xử lý (UC11)"
+   }
+  ],
+  "pt": {
+   "anNoiDung": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "void",
+     "mo_ta": "Ẩn nội dung vi phạm khỏi người dùng khác; không xóa",
+     "uc": "UC11"
+    }
+   ],
+   "kiemTraConHienThi": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra còn hiển thị; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC11, UC11 E1"
+    }
+   ],
+   "locTheoPhamVi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "dsBai",
+       "Ma[0..*]"
+      ],
+      [
+       "dsBan",
+       "Ma[0..*]"
+      ]
+     ],
+     "ret": "NhuCauDongHanh[0..*]",
+     "mo_ta": "Lọc danh sách nhu cầu đồng hành, chỉ giữ những bản ghi hợp lệ theo phạm vi (danh sách bài, danh sách bản)",
+     "uc": "UC07"
+    }
+   ],
+   "taoNhuCau": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ],
+      [
+       "nhuCau",
+       "String"
+      ]
+     ],
+     "ret": "NhuCauDongHanh",
+     "mo_ta": "Tạo nhu cầu đồng hành mới",
+     "uc": "UC07"
+    }
+   ],
+   "timConHan": [
+    {
+     "static": true,
+     "params": [
+      [
+       "tieuChi",
+       "TieuChiTraCuu"
+      ],
+      [
+       "homNay",
+       "Date"
+      ]
+     ],
+     "ret": "NhuCauDongHanh[0..*]",
+     "mo_ta": "Tìm danh sách nhu cầu đồng hành còn hạn – tham số: tiêu chí, hôm nay",
+     "uc": "UC07"
+    }
+   ]
+  }
+ },
+ "TinNhan": {
+  "mo_ta": "Tin nhắn. Một tin trong cuộc trò chuyện, có trạng thái đã xem.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– loai: String",
+    "y": "Loại"
+   },
+   {
+    "ten": "– tepDinhKem: Tep",
+    "y": "Tệp đính kèm"
+   },
+   {
+    "ten": "– thoiDiemGui: DateTime",
+    "y": "Thời điểm gửi; do máy chủ ghi"
+   },
+   {
+    "ten": "– daXem: Boolean",
+    "y": "Đã xem"
+   },
+   {
+    "ten": "– trangThaiHienThi: TrangThaiHienThi ‡",
+    "y": "Trạng thái hiển thị; một trong: Hiển thị, Ẩn; ẩn khi báo cáo vi phạm được xử lý (UC11)"
+   }
+  ],
+  "pt": {
+   "anNoiDung": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "void",
+     "mo_ta": "Ẩn nội dung vi phạm khỏi người dùng khác; không xóa",
+     "uc": "UC11"
+    }
+   ],
+   "kiemTraThuocCuoc": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra thuộc cuộc; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC11"
+    }
+   ],
+   "layTinGanDay": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maCuoc",
+       "Ma"
+      ]
+     ],
+     "ret": "TinNhan[0..*]",
+     "mo_ta": "Trả danh sách tin nhắn tin gần đây – tham số: mã cuộc",
+     "uc": "UC08"
+    }
+   ],
+   "taoTin": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maCuoc",
+       "Ma"
+      ],
+      [
+       "nguoiGui",
+       "Ma"
+      ],
+      [
+       "noiDung",
+       "String"
+      ]
+     ],
+     "ret": "TinNhan",
+     "mo_ta": "Tạo tin nhắn mới",
+     "uc": "UC08"
+    }
+   ],
+   "demGuiGanDay": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNguoiGui",
+       "Ma"
+      ]
+     ],
+     "ret": "Integer",
+     "mo_ta": "Đếm tin nhắn gửi gần đây theo mã người gửi",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "BaoCaoViPham": {
+  "mo_ta": "Báo cáo vi phạm. Báo cáo bài viết, bình luận hoặc tin nhắn vi phạm cùng kết quả xử lý.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– doiTuong: Ma",
+    "y": "Đối tượng"
+   },
+   {
+    "ten": "– lyDo: String",
+    "y": "Lý do"
+   },
+   {
+    "ten": "– ghiChu: String",
+    "y": "Ghi chú"
+   },
+   {
+    "ten": "– trangThai: TrangThaiXuLy",
+    "y": "Trạng thái; một trong: Chờ xử lý, Đã xử lý, Đã đóng"
+   },
+   {
+    "ten": "– thoiDiemXuLy: DateTime",
+    "y": "Thời điểm xử lý; do máy chủ ghi"
+   },
+   {
+    "ten": "– loaiDoiTuong: LoaiNoiDungViPham ‡",
+    "y": "Loại đối tượng; một trong: Bài viết, Bình luận, Tin nhắn"
+   },
+   {
+    "ten": "– thoiDiemGui: DateTime ‡",
+    "y": "Thời điểm gửi; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "capNhatKetQua": [
+    {
+     "static": false,
+     "params": [
+      [
+       "ketQua",
+       "TrangThaiXuLy"
+      ],
+      [
+       "ghiChu",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi kết quả xử lý kèm ghi chú, phản hồi",
+     "uc": "UC11"
+    }
+   ],
+   "capNhatTrangThai": [
+    {
+     "static": false,
+     "params": [
+      [
+       "trangThaiMoi",
+       "TrangThaiXuLy"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Chuyển trạng thái sang “Đã đóng”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2)",
+     "uc": "UC11"
+    }
+   ],
+   "kiemTraTrung": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ],
+      [
+       "loai",
+       "LoaiNoiDungViPham"
+      ],
+      [
+       "ma",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra trùng; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC11"
+    }
+   ],
+   "layTheoTrangThai": [
+    {
+     "static": true,
+     "params": [
+      [
+       "trangThai",
+       "TrangThaiXuLy"
+      ]
+     ],
+     "ret": "BaoCaoViPham[0..*]",
+     "mo_ta": "Trả danh sách báo cáo vi phạm theo trạng thái – tham số: trạng thái",
+     "uc": "UC11"
+    }
+   ],
+   "taoBaoCao": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ],
+      [
+       "loai",
+       "LoaiNoiDungViPham"
+      ],
+      [
+       "ma",
+       "Ma"
+      ],
+      [
+       "lyDo",
+       "String"
+      ],
+      [
+       "ghiChu",
+       "String"
+      ]
+     ],
+     "ret": "BaoCaoViPham",
+     "mo_ta": "Tạo báo cáo vi phạm mới",
+     "uc": "UC11"
+    }
+   ],
+   "demGuiGanDay": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNguoiGui",
+       "Ma"
+      ]
+     ],
+     "ret": "Integer",
+     "mo_ta": "Đếm báo cáo vi phạm gửi gần đây theo mã người gửi",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "DeNghiKetNoiDongHanh": {
+  "mo_ta": "Đề nghị kết nối đồng hành. Lời xin đi cùng mà người quan tâm gửi tới một bài tìm bạn.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– loiGioiThieu: String",
+    "y": "Lời giới thiệu"
+   },
+   {
+    "ten": "– thoiDiemGui: DateTime",
+    "y": "Thời điểm gửi; do máy chủ ghi"
+   },
+   {
+    "ten": "– thoiDiemPhanHoi: DateTime",
+    "y": "Thời điểm phản hồi; do máy chủ ghi"
+   },
+   {
+    "ten": "– trangThai: TrangThaiHienThi",
+    "y": "Trạng thái; một trong: Hiển thị, Ẩn"
+   },
+   {
+    "ten": "– trangThaiHienThi: TrangThaiHienThi ‡",
+    "y": "Trạng thái hiển thị; một trong: Hiển thị, Ẩn; ẩn khi báo cáo vi phạm được xử lý (UC11)"
+   }
+  ],
+  "pt": {
+   "anNoiDung": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "void",
+     "mo_ta": "Ẩn nội dung vi phạm khỏi người dùng khác; không xóa",
+     "uc": "UC11"
+    }
+   ],
+   "kiemTraConHienThi": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra còn hiển thị; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC11, UC11 E1"
+    }
+   ],
+   "layTheoNhuCau": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNhuCau",
+       "Ma"
+      ]
+     ],
+     "ret": "DeNghiKetNoiDongHanh[0..*]",
+     "mo_ta": "Trả danh sách đề nghị kết nối đồng hành theo nhu cầu – tham số: mã nhu cầu",
+     "uc": "UC07"
+    }
+   ],
+   "taoBinhLuan": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNhuCau",
+       "Ma"
+      ],
+      [
+       "nguoiGui",
+       "Ma"
+      ],
+      [
+       "noiDung",
+       "String"
+      ]
+     ],
+     "ret": "DeNghiKetNoiDongHanh",
+     "mo_ta": "Tạo đề nghị kết nối đồng hành mới",
+     "uc": "UC07"
+    }
+   ]
+  }
+ },
+ "TinhHuongPhatSinh": {
+  "mo_ta": "Tình huống phát sinh. Sự cố hoặc nhu cầu phát sinh trong chuyến đi.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– loaiTinhHuong: LoaiTinhHuong",
+    "y": "Loại tình huống; một trong: Thời tiết, Điểm đến không phục vụ, Dịch vụ có vấn đề, Sức khỏe, Mất giấy tờ, An toàn, Vấn đề trong nhóm"
+   },
+   {
+    "ten": "– moTa: String",
+    "y": "Mô tả"
+   },
+   {
+    "ten": "– viTri: ToaDo",
+    "y": "Vị trí"
+   },
+   {
+    "ten": "– thoiDiemGhiNhan: DateTime",
+    "y": "Thời điểm ghi nhận; do máy chủ ghi"
+   },
+   {
+    "ten": "– trangThaiXuLy: TrangThaiTinhHuong",
+    "y": "Trạng thái xử lý; một trong: Chờ xử lý, Đã giải quyết, Giải quyết một phần, Chưa giải quyết, Dừng xử lý"
+   }
+  ],
+  "pt": {
+   "capNhatKetQua": [
+    {
+     "static": false,
+     "params": [
+      [
+       "ketQua",
+       "TrangThaiTinhHuong"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi kết quả xử lý tình huống: đã giải quyết, giải quyết một phần, chưa giải quyết hoặc dừng xử lý (UC13)",
+     "uc": "UC13"
+    }
+   ],
+   "taoTinhHuong": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "tinhHuong",
+       "String"
+      ],
+      [
+       "dsHoatDong",
+       "Ma[0..*]"
+      ]
+     ],
+     "ret": "TinhHuongPhatSinh",
+     "mo_ta": "Tạo tình huống phát sinh mới",
+     "uc": "UC13"
+    }
+   ],
+   "layDeGhi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maTinhHuong",
+       "Ma"
+      ]
+     ],
+     "ret": "TinhHuongPhatSinh",
+     "mo_ta": "Trả tình huống phát sinh để ghi – tham số: mã tình huống",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "PhuongAnXuLy": {
+  "mo_ta": "Phương án xử lý. Mỗi phương án khách chọn cho một tình huống; phương án mới nhất là phương án hiện hành.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– thoiDiemChon: DateTime",
+    "y": "Thời điểm chọn; do máy chủ ghi"
+   },
+   {
+    "ten": "– laHienHanh: Boolean",
+    "y": "Là hiện hành"
+   }
+  ],
+  "pt": {
+   "boHienHanh": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maTinhHuong",
+       "Ma"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Bỏ dấu hiện hành của phương án đang hiện hành",
+     "uc": "UC13"
+    }
+   ],
+   "taoPhuongAn": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maTinhHuong",
+       "Ma"
+      ],
+      [
+       "noiDung",
+       "String"
+      ],
+      [
+       "laHienHanh",
+       "Boolean"
+      ]
+     ],
+     "ret": "PhuongAnXuLy",
+     "mo_ta": "Tạo phương án xử lý mới",
+     "uc": "UC13"
+    }
+   ]
+  }
+ },
+ "TienDoChuyenDi": {
+  "mo_ta": "Tiến độ chuyến đi. Thời điểm khởi hành và kết thúc thực tế của chuyến đi.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– thoiDiemKhoiHanh: DateTime",
+    "y": "Thời điểm khởi hành; do máy chủ ghi"
+   },
+   {
+    "ten": "– thoiDiemKetThuc: DateTime",
+    "y": "Thời điểm kết thúc; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "ghiKetThuc": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "thoiDiem",
+       "DateTime"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi thời điểm kết thúc thực tế, chỉ khi đã khởi hành và chưa kết thúc",
+     "uc": "UC12"
+    }
+   ],
+   "ghiKhoiHanh": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "thoiDiem",
+       "DateTime"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi thời điểm khởi hành thực tế, chỉ một lần",
+     "uc": "UC12"
+    }
+   ]
+  }
+ },
+ "KhoanChiChuyenDi": {
+  "mo_ta": "Khoản chi chuyến đi. Khoản tiền chi cho chuyến đi.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– loaiChi: String",
+    "y": "Loại chi"
+   },
+   {
+    "ten": "– soTien: Tien",
+    "y": "Số tiền; ≥ 0"
+   },
+   {
+    "ten": "– ngayChi: Date",
+    "y": "Ngày chi"
+   },
+   {
+    "ten": "– ghiChu: String",
+    "y": "Ghi chú"
+   }
+  ],
+  "pt": {
+   "taoKhoanChi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ],
+      [
+       "khoanChi",
+       "String"
+      ]
+     ],
+     "ret": "KhoanChiChuyenDi",
+     "mo_ta": "Tạo khoản chi chuyến đi mới",
+     "uc": "UC12"
+    }
+   ]
+  }
+ },
+ "CoSoDichVu": {
+  "mo_ta": "Cơ sở dịch vụ. Nơi kinh doanh cụ thể như khách sạn, homestay, nhà hàng.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– tenCoSo: String",
+    "y": "Tên cơ sở"
+   },
+   {
+    "ten": "– loaiHinh: String",
+    "y": "Loại hình"
+   },
+   {
+    "ten": "– khuVuc: String",
+    "y": "Khu vực"
+   },
+   {
+    "ten": "– diaChi: String",
+    "y": "Địa chỉ"
+   },
+   {
+    "ten": "– viTri: ToaDo",
+    "y": "Vị trí"
+   },
+   {
+    "ten": "– soDienThoai: String",
+    "y": "Số điện thoại"
+   },
+   {
+    "ten": "– gioMoCua: String",
+    "y": "Giờ mở cửa"
+   },
+   {
+    "ten": "– anh: Tep",
+    "y": "Ảnh"
+   },
+   {
+    "ten": "– trangThai: TrangThaiCongBo",
+    "y": "Trạng thái; một trong: Chờ duyệt, Đã công bố, Ngừng công bố"
+   },
+   {
+    "ten": "– email: String",
+    "y": "Email"
+   },
+   {
+    "ten": "– tienIch: String",
+    "y": "Tiện ích"
+   },
+   {
+    "ten": "– phienBanNoiDung: Integer †",
+    "y": "Phiên bản nội dung; tăng 1 mỗi lần ghi (4.6, M1)"
+   }
+  ],
+  "pt": {
+   "apDungBan": [
+    {
+     "static": false,
+     "params": [
+      [
+       "noiDung",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Chép nội dung của bản cập nhật đã duyệt vào phần nội dung công bố; tăng phiên bản nội dung",
+     "uc": "UC16"
+    }
+   ],
+   "capNhatThongTin": [
+    {
+     "static": false,
+     "params": [
+      [
+       "giaTriMoi",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Sửa mục thông tin bị báo sai theo giá trị mới; tăng phiên bản nội dung",
+     "uc": "UC04"
+    }
+   ],
+   "capNhatVanHanh": [
+    {
+     "static": false,
+     "params": [
+      [
+       "thongTin",
+       "CoSoDichVu"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Cập nhật thông tin vận hành (giờ mở cửa, giá, liên hệ, tạm ngừng) không qua duyệt",
+     "uc": "UC14"
+    }
+   ],
+   "demTheoNhaCungCap": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNCC",
+       "Ma"
+      ]
+     ],
+     "ret": "Integer",
+     "mo_ta": "Đếm cơ sở dịch vụ theo nhà cung cấp theo mã nhà cung cấp",
+     "uc": "UC20"
+    }
+   ],
+   "kiemTraDangCongBo": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra đang công bố; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC04, UC04"
+    }
+   ],
+   "layBanDangCongBo": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maCoSo",
+       "Ma"
+      ]
+     ],
+     "ret": "CoSoDichVu",
+     "mo_ta": "Trả cơ sở dịch vụ bản đang công bố – tham số: mã cơ sở",
+     "uc": "UC16"
+    }
+   ],
+   "layChiTiet": [
+    {
+     "static": true,
+     "params": [
+      [
+       "ma",
+       "Ma"
+      ]
+     ],
+     "ret": "CoSoDichVu",
+     "mo_ta": "Trả đầy đủ thông tin một cơ sở dịch vụ theo mã",
+     "uc": "UC01"
+    }
+   ],
+   "layCoSoPhucVu": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maDichVu",
+       "Ma"
+      ]
+     ],
+     "ret": "CoSoDichVu[0..*]",
+     "mo_ta": "Trả danh sách cơ sở dịch vụ cơ sở phục vụ – tham số: mã dịch vụ",
+     "uc": "UC17"
+    }
+   ],
+   "layNhaCungCap": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maCoSo",
+       "Ma"
+      ]
+     ],
+     "ret": "Ma",
+     "mo_ta": "Trả cơ sở dịch vụ nhà cung cấp – tham số: mã cơ sở",
+     "uc": "UC08"
+    }
+   ],
+   "layTheoNhaCungCap": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNCC",
+       "Ma"
+      ]
+     ],
+     "ret": "CoSoDichVu[0..*]",
+     "mo_ta": "Trả danh sách cơ sở dịch vụ theo nhà cung cấp – tham số: mã nhà cung cấp",
+     "uc": "UC15, UC18"
+    }
+   ],
+   "layThongTinHienTai": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maCoSo",
+       "Ma"
+      ]
+     ],
+     "ret": "CoSoDichVu",
+     "mo_ta": "Trả cơ sở dịch vụ thông tin hiện tại – tham số: mã cơ sở",
+     "uc": "UC04"
+    }
+   ],
+   "taoCoSo": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNCC",
+       "Ma"
+      ],
+      [
+       "coSo",
+       "CoSoDichVu"
+      ],
+      [
+       "trangThaiMoi",
+       "TrangThaiCongBo"
+      ]
+     ],
+     "ret": "CoSoDichVu",
+     "mo_ta": "Tạo cơ sở dịch vụ mới ở trạng thái “Chờ duyệt”",
+     "uc": "UC14"
+    }
+   ],
+   "timDaCongBo": [
+    {
+     "static": true,
+     "params": [
+      [
+       "tieuChi",
+       "TieuChiTraCuu"
+      ]
+     ],
+     "ret": "CoSoDichVu[0..*]",
+     "mo_ta": "Tìm danh sách cơ sở dịch vụ đã công bố – tham số: tiêu chí",
+     "uc": "UC01"
+    }
+   ],
+   "timGanViTri": [
+    {
+     "static": true,
+     "params": [
+      [
+       "viTri",
+       "ToaDo"
+      ]
+     ],
+     "ret": "CoSoDichVu[0..*]",
+     "mo_ta": "Tìm danh sách cơ sở dịch vụ gần vị trí – tham số: vị trí",
+     "uc": "UC01"
+    }
+   ],
+   "kiemTraChuCoSo": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maCoSo",
+       "Ma"
+      ],
+      [
+       "maTaiKhoan",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra chủ cơ sở; trả đúng/sai, không đổi dữ liệu",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "DichVuDuLich": {
+  "mo_ta": "Dịch vụ du lịch. Dịch vụ cụ thể được chào bán: loại phòng, món, giặt là…",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– tenDichVu: String",
+    "y": "Tên dịch vụ"
+   },
+   {
+    "ten": "– loaiDichVu: String",
+    "y": "Loại dịch vụ"
+   },
+   {
+    "ten": "– moTa: String",
+    "y": "Mô tả"
+   },
+   {
+    "ten": "– khuVucPhucVu: String",
+    "y": "Khu vực phục vụ"
+   },
+   {
+    "ten": "– giaThamKhao: Tien",
+    "y": "Giá tham khảo; ≥ 0"
+   },
+   {
+    "ten": "– thoiGianPhucVu: String",
+    "y": "Thời gian phục vụ"
+   },
+   {
+    "ten": "– dieuKienPhucVu: String",
+    "y": "Điều kiện phục vụ"
+   },
+   {
+    "ten": "– trangThaiCongBo: TrangThaiCongBo",
+    "y": "Trạng thái công bố; một trong: Chờ duyệt, Đã công bố, Ngừng công bố"
+   },
+   {
+    "ten": "– trangThaiTiepNhan: TrangThaiTiepNhan",
+    "y": "Trạng thái tiếp nhận; một trong: Đang tiếp nhận, Ngừng tiếp nhận"
+   },
+   {
+    "ten": "– phienBanNoiDung: Integer †",
+    "y": "Phiên bản nội dung; tăng 1 mỗi lần ghi (4.6, M1)"
+   }
+  ],
+  "pt": {
+   "apDungBan": [
+    {
+     "static": false,
+     "params": [
+      [
+       "noiDung",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Chép nội dung của bản cập nhật đã duyệt vào phần nội dung công bố; tăng phiên bản nội dung",
+     "uc": "UC16"
+    }
+   ],
+   "capNhatVanHanh": [
+    {
+     "static": false,
+     "params": [
+      [
+       "thongTin",
+       "DichVuDuLich"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Cập nhật thông tin vận hành (giờ mở cửa, giá, liên hệ, tạm ngừng) không qua duyệt",
+     "uc": "UC15"
+    }
+   ],
+   "demDangCongBo": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNCC",
+       "Ma"
+      ]
+     ],
+     "ret": "Integer",
+     "mo_ta": "Đếm dịch vụ du lịch đang công bố theo mã nhà cung cấp",
+     "uc": "UC20"
+    }
+   ],
+   "kiemTraDangTiepNhan": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra đang tiếp nhận; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC17, UC17 E1"
+    }
+   ],
+   "layBanDangCongBo": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maDichVu",
+       "Ma"
+      ]
+     ],
+     "ret": "DichVuDuLich",
+     "mo_ta": "Trả dịch vụ du lịch bản đang công bố – tham số: mã dịch vụ",
+     "uc": "UC16"
+    }
+   ],
+   "layChiTiet": [
+    {
+     "static": true,
+     "params": [
+      [
+       "ma",
+       "Ma"
+      ]
+     ],
+     "ret": "DichVuDuLich",
+     "mo_ta": "Trả đầy đủ thông tin một dịch vụ du lịch theo mã",
+     "uc": "UC01"
+    }
+   ],
+   "layGiaThamKhao": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maDichVu",
+       "Ma"
+      ]
+     ],
+     "ret": "Tien",
+     "mo_ta": "Trả dịch vụ du lịch giá tham khảo – tham số: mã dịch vụ",
+     "uc": "UC05, UC17"
+    }
+   ],
+   "layThongTin": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maDichVu",
+       "Ma"
+      ]
+     ],
+     "ret": "DichVuDuLich",
+     "mo_ta": "Trả dịch vụ du lịch thông tin – tham số: mã dịch vụ",
+     "uc": "UC18"
+    }
+   ],
+   "layThongTinSoSanh": [
+    {
+     "static": true,
+     "params": [
+      [
+       "dsMaDichVu",
+       "Ma[0..*]"
+      ]
+     ],
+     "ret": "DichVuDuLich[0..*]",
+     "mo_ta": "Trả danh sách dịch vụ du lịch thông tin so sánh – tham số: danh sách mã dịch vụ",
+     "uc": "UC02"
+    }
+   ],
+   "layTomTat": [
+    {
+     "static": true,
+     "params": [
+      [
+       "dsMaDichVu",
+       "Ma[0..*]"
+      ]
+     ],
+     "ret": "DichVuDuLich[0..*]",
+     "mo_ta": "Trả danh sách dịch vụ du lịch tóm tắt – tham số: danh sách mã dịch vụ",
+     "uc": "UC02"
+    }
+   ],
+   "moLaiTiepNhan": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNCC",
+       "Ma"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Mở lại tiếp nhận yêu cầu cho các dịch vụ của nhà cung cấp khi được khôi phục quyền",
+     "uc": "UC20"
+    }
+   ],
+   "ngungTiepNhan": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNCC",
+       "Ma"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ngừng tiếp nhận yêu cầu mới cho mọi dịch vụ của nhà cung cấp bị đình chỉ, thu hồi",
+     "uc": "UC20"
+    }
+   ],
+   "taoDichVu": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNCC",
+       "Ma"
+      ],
+      [
+       "dsCoSo",
+       "Ma[0..*]"
+      ],
+      [
+       "trangThaiMoi",
+       "TrangThaiCongBo"
+      ]
+     ],
+     "ret": "DichVuDuLich",
+     "mo_ta": "Tạo dịch vụ du lịch mới ở trạng thái “Chờ duyệt”",
+     "uc": "UC15"
+    }
+   ],
+   "timDaCongBo": [
+    {
+     "static": true,
+     "params": [
+      [
+       "tieuChi",
+       "TieuChiTraCuu"
+      ]
+     ],
+     "ret": "DichVuDuLich[0..*]",
+     "mo_ta": "Tìm danh sách dịch vụ du lịch đã công bố – tham số: tiêu chí",
+     "uc": "UC01"
+    }
+   ],
+   "kiemTraChuCoSo": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maDichVu",
+       "Ma"
+      ],
+      [
+       "maTaiKhoan",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra chủ cơ sở; trả đúng/sai, không đổi dữ liệu",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "BanCapNhat": {
+  "mo_ta": "Bản cập nhật. Nội dung cơ sở, dịch vụ gửi duyệt; tách khỏi bản đang công bố cho đến khi được duyệt.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– soPhienBan: Integer",
+    "y": "Số phiên bản; ≥ 0"
+   },
+   {
+    "ten": "– noiDungMoi: String",
+    "y": "Nội dung mới"
+   },
+   {
+    "ten": "– trangThaiDuyet: TrangThaiDuyet",
+    "y": "Trạng thái duyệt; một trong: Chờ duyệt, Đã duyệt, Yêu cầu sửa, Từ chối, Đã thay thế†"
+   },
+   {
+    "ten": "– lyDo: String",
+    "y": "Lý do"
+   },
+   {
+    "ten": "– thoiDiemGui: DateTime",
+    "y": "Thời điểm gửi; do máy chủ ghi"
+   },
+   {
+    "ten": "– thoiDiemDuyet: DateTime",
+    "y": "Thời điểm duyệt; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "capNhatKetQua": [
+    {
+     "static": false,
+     "params": [
+      [
+       "ketQua",
+       "TrangThaiDuyet"
+      ],
+      [
+       "lyDo",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi kết quả xử lý kèm ghi chú, phản hồi",
+     "uc": "UC16"
+    }
+   ],
+   "layChiTiet": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maBan",
+       "Ma"
+      ]
+     ],
+     "ret": "BanCapNhat",
+     "mo_ta": "Trả đầy đủ thông tin một bản cập nhật theo mã",
+     "uc": "UC16"
+    }
+   ],
+   "layChoDuyet": [
+    {
+     "static": true,
+     "params": [],
+     "ret": "BanCapNhat[0..*]",
+     "mo_ta": "Trả danh sách bản cập nhật chờ duyệt",
+     "uc": "UC16"
+    }
+   ],
+   "layKetQua": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maCoSo",
+       "Ma"
+      ]
+     ],
+     "ret": "BanCapNhat[0..*]",
+     "mo_ta": "Trả danh sách bản cập nhật kết quả – tham số: mã cơ sở",
+     "uc": "UC14, UC15"
+    }
+   ],
+   "taoBan": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maCoSo",
+       "Ma"
+      ],
+      [
+       "noiDung",
+       "String"
+      ],
+      [
+       "bangChung",
+       "Tep"
+      ]
+     ],
+     "ret": "BanCapNhat",
+     "mo_ta": "Tạo bản cập nhật mới",
+     "uc": "UC14, UC15"
+    }
+   ]
+  }
+ },
+ "BaiDangCoSo": {
+  "mo_ta": "Bài đăng của cơ sở. Tin giới thiệu, ưu đãi, sự kiện nhà cung cấp đăng cho một cơ sở.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– loai: String",
+    "y": "Loại"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– anh: Tep",
+    "y": "Ảnh"
+   },
+   {
+    "ten": "– thoiDiemDang: DateTime",
+    "y": "Thời điểm đăng; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "taoBaiDang": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maCoSo",
+       "Ma"
+      ],
+      [
+       "baiDang",
+       "String"
+      ]
+     ],
+     "ret": "BaiDangCoSo",
+     "mo_ta": "Tạo bài đăng của cơ sở mới",
+     "uc": "UC14"
+    }
+   ]
+  }
+ },
+ "YeuCauDatDichVu": {
+  "mo_ta": "Yêu cầu đặt dịch vụ. Yêu cầu khách gửi để sử dụng một dịch vụ.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– ngayBatDau: Date",
+    "y": "Ngày bắt đầu"
+   },
+   {
+    "ten": "– ngayKetThuc: Date",
+    "y": "Ngày kết thúc; không trước ngày bắt đầu"
+   },
+   {
+    "ten": "– thoiGianDenDi: String",
+    "y": "Thời gian đến, đi"
+   },
+   {
+    "ten": "– soNguoi: Integer",
+    "y": "Số người; ≥ 1"
+   },
+   {
+    "ten": "– soLuong: Integer",
+    "y": "Số lượng; ≥ 1"
+   },
+   {
+    "ten": "– noiDungLuaChon: String",
+    "y": "Nội dung lựa chọn"
+   },
+   {
+    "ten": "– chiPhiDuKien: Tien",
+    "y": "Chi phí dự kiến; ≥ 0"
+   },
+   {
+    "ten": "– dieuKienDeXuat: String",
+    "y": "Điều kiện đề xuất"
+   },
+   {
+    "ten": "– thoiDiemGui: DateTime",
+    "y": "Thời điểm gửi; do máy chủ ghi"
+   },
+   {
+    "ten": "– trangThai: TrangThaiYeuCau",
+    "y": "Trạng thái; một trong: Chờ phản hồi, Đã xác nhận, Bị từ chối, Đã hủy, Đã sử dụng, Khách không đến, Không tiếp tục†"
+   },
+   {
+    "ten": "– lyDo: String ‡",
+    "y": "Lý do"
+   },
+   {
+    "ten": "– thoiDiemTuKetThuc: DateTime †",
+    "y": "Thời điểm tự kết thúc; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "apDungDeXuat": [
+    {
+     "static": false,
+     "params": [
+      [
+       "dongY",
+       "Boolean"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Khách đồng ý thì áp dụng điều kiện nhà cung cấp đề xuất; không đồng ý thì giữ điều kiện cũ",
+     "uc": "UC17"
+    }
+   ],
+   "apDungThayDoi": [
+    {
+     "static": false,
+     "params": [
+      [
+       "dieuKienMoi",
+       "YeuCauDatDichVu"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Áp dụng điều kiện mới của đề nghị điều chỉnh đã được chấp thuận lên yêu cầu",
+     "uc": "UC18"
+    }
+   ],
+   "capNhat": [
+    {
+     "static": false,
+     "params": [
+      [
+       "thayDoi",
+       "YeuCauDatDichVu"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Cập nhật các trường người dùng được sửa; không đổi vai trò, trạng thái, chủ sở hữu",
+     "uc": "UC17"
+    }
+   ],
+   "capNhatTrangThai": [
+    {
+     "static": false,
+     "params": [
+      [
+       "trangThaiMoi",
+       "TrangThaiYeuCau"
+      ],
+      [
+       "lyDo",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Chuyển trạng thái sang “Chờ phản hồi”, “Đã hủy”, “Đã xác nhận”, “Đã sử dụng”, “Bị từ chối”, “Khách không đến”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2)",
+     "uc": "UC17, UC18"
+    }
+   ],
+   "demDangMo": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNCC",
+       "Ma"
+      ]
+     ],
+     "ret": "Integer",
+     "mo_ta": "Đếm yêu cầu đặt dịch vụ đang mở theo mã nhà cung cấp",
+     "uc": "UC20"
+    }
+   ],
+   "ganKeHoach": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Gắn yêu cầu đã xác nhận vào kế hoạch của chính khách",
+     "uc": "UC17"
+    }
+   ],
+   "ghiDeXuat": [
+    {
+     "static": false,
+     "params": [
+      [
+       "dieuKien",
+       "YeuCauDatDichVu"
+      ],
+      [
+       "phienBanMoi",
+       "Integer"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi điều kiện nhà cung cấp đề xuất và tăng phiên bản yêu cầu",
+     "uc": "UC18"
+    }
+   ],
+   "kiemTraChoPhanHoi": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra chờ phản hồi; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC17, UC17 A2"
+    }
+   ],
+   "kiemTraDenNgaySuDung": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra đến ngày sử dụng; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC18, UC18 E3"
+    }
+   ],
+   "kiemTraPhienBan": [
+    {
+     "static": false,
+     "params": [
+      [
+       "phienBan",
+       "Integer"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra phiên bản; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC17, UC18, UC17 E3, UC18 E2"
+    }
+   ],
+   "kiemTraTruocNgaySuDung": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra trước ngày sử dụng; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC17, UC18, UC17 E4, UC18 E4"
+    }
+   ],
+   "layChiTiet": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maYeuCau",
+       "Ma"
+      ]
+     ],
+     "ret": "YeuCauDatDichVu",
+     "mo_ta": "Trả đầy đủ thông tin một yêu cầu đặt dịch vụ theo mã",
+     "uc": "UC18"
+    }
+   ],
+   "layDaDatLienQuan": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKeHoach",
+       "Ma"
+      ]
+     ],
+     "ret": "YeuCauDatDichVu[0..*]",
+     "mo_ta": "Trả danh sách yêu cầu đặt dịch vụ đã đặt liên quan – tham số: mã kế hoạch",
+     "uc": "UC13"
+    }
+   ],
+   "layDaSuDungChuaDanhGia": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ]
+     ],
+     "ret": "YeuCauDatDichVu[0..*]",
+     "mo_ta": "Trả danh sách yêu cầu đặt dịch vụ đã sử dụng chưa đánh giá – tham số: mã khách",
+     "uc": "UC19"
+    }
+   ],
+   "layTheoCoSo": [
+    {
+     "static": true,
+     "params": [
+      [
+       "dsCoSo",
+       "Ma[0..*]"
+      ],
+      [
+       "trangThai",
+       "TrangThaiYeuCau"
+      ]
+     ],
+     "ret": "YeuCauDatDichVu[0..*]",
+     "mo_ta": "Trả danh sách yêu cầu đặt dịch vụ theo cơ sở – tham số: danh sách cơ sở, trạng thái",
+     "uc": "UC18"
+    }
+   ],
+   "taoYeuCau": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maKhach",
+       "Ma"
+      ],
+      [
+       "yeuCau",
+       "YeuCauDatDichVu"
+      ],
+      [
+       "trangThaiMoi",
+       "TrangThaiYeuCau"
+      ]
+     ],
+     "ret": "YeuCauDatDichVu",
+     "mo_ta": "Tạo yêu cầu đặt dịch vụ mới ở trạng thái “Chờ phản hồi”",
+     "uc": "UC17"
+    }
+   ],
+   "timChuaChotQuaHan": [
+    {
+     "static": true,
+     "params": [
+      [
+       "homNay",
+       "Date"
+      ]
+     ],
+     "ret": "YeuCauDatDichVu[0..*]",
+     "mo_ta": "Tìm các yêu cầu còn “Chờ phản hồi” có ngày bắt đầu trước hôm nay, cho tác vụ định kỳ tự kết thúc (4.6 M6, BR17-3)",
+     "uc": "4.6 M6"
+    }
+   ],
+   "kiemTraThuocCoSo": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maYeuCau",
+       "Ma"
+      ],
+      [
+       "maTaiKhoan",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra thuộc cơ sở; trả đúng/sai, không đổi dữ liệu",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "DeNghiDieuChinhDichVu": {
+  "mo_ta": "Đề nghị điều chỉnh dịch vụ. Lần thay đổi điều kiện của một yêu cầu đã gửi.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– ngayBatDauMoi: Date",
+    "y": "Ngày bắt đầu mới"
+   },
+   {
+    "ten": "– ngayKetThucMoi: Date",
+    "y": "Ngày kết thúc mới; không trước ngày bắt đầu"
+   },
+   {
+    "ten": "– soNguoiMoi: Integer",
+    "y": "Số người mới; ≥ 1"
+   },
+   {
+    "ten": "– soLuongMoi: Integer",
+    "y": "Số lượng mới; ≥ 1"
+   },
+   {
+    "ten": "– lyDo: String",
+    "y": "Lý do"
+   },
+   {
+    "ten": "– thoiDiemGui: DateTime",
+    "y": "Thời điểm gửi; do máy chủ ghi"
+   },
+   {
+    "ten": "– trangThai: TrangThaiDeNghi",
+    "y": "Trạng thái; một trong: Chờ phản hồi, Chấp thuận, Từ chối"
+   }
+  ],
+  "pt": {
+   "capNhatTrangThai": [
+    {
+     "static": false,
+     "params": [
+      [
+       "ketQua",
+       "TrangThaiDeNghi"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Chuyển trạng thái; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2)",
+     "uc": "UC18"
+    }
+   ],
+   "taoDeNghi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maYeuCau",
+       "Ma"
+      ],
+      [
+       "dieuKienMoi",
+       "DeNghiDieuChinhDichVu"
+      ]
+     ],
+     "ret": "DeNghiDieuChinhDichVu",
+     "mo_ta": "Tạo đề nghị điều chỉnh dịch vụ mới",
+     "uc": "UC17"
+    }
+   ]
+  }
+ },
+ "KhoanCoc": {
+  "mo_ta": "Khoản cọc. Số tiền cọc nhà cung cấp đề nghị cho một yêu cầu và trạng thái đã nhận; hệ thống chỉ ghi nhận.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– soTien: Tien",
+    "y": "Số tiền; ≥ 0"
+   },
+   {
+    "ten": "– phuongThuc: String",
+    "y": "Phương thức"
+   },
+   {
+    "ten": "– ghiChu: String",
+    "y": "Ghi chú"
+   },
+   {
+    "ten": "– trangThai: TrangThaiKhoanCoc",
+    "y": "Trạng thái; một trong: Đã đề nghị, Đã nhận"
+   },
+   {
+    "ten": "– thoiDiemDeNghi: DateTime",
+    "y": "Thời điểm đề nghị; do máy chủ ghi"
+   },
+   {
+    "ten": "– thoiDiemNhan: DateTime",
+    "y": "Thời điểm nhận; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "taoHoacCapNhat": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maYeuCau",
+       "Ma"
+      ],
+      [
+       "soTien",
+       "Tien"
+      ],
+      [
+       "trangThai",
+       "TrangThaiKhoanCoc"
+      ]
+     ],
+     "ret": "KhoanCoc",
+     "mo_ta": "Tạo mới nếu chưa có, ngược lại cập nhật (tối đa một bản ghi cho mỗi yêu cầu)",
+     "uc": "UC18"
+    }
+   ]
+  }
+ },
+ "KetQuaCungCapDichVu": {
+  "mo_ta": "Kết quả cung cấp dịch vụ. Kết quả thực hiện từng hạng mục của yêu cầu sau ngày sử dụng.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– hangMuc: String",
+    "y": "Hạng mục"
+   },
+   {
+    "ten": "– ketQuaThucHien: KetQuaThucHien",
+    "y": "Kết quả thực hiện; một trong: Đã dùng, Không đến"
+   },
+   {
+    "ten": "– ghiChu: String",
+    "y": "Ghi chú"
+   },
+   {
+    "ten": "– noiDungPhanAnh: String",
+    "y": "Nội dung phản ánh"
+   },
+   {
+    "ten": "– trangThaiKiemTra: String",
+    "y": "Trạng thái kiểm tra"
+   }
+  ],
+  "pt": {
+   "ghiKetQua": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maYeuCau",
+       "Ma"
+      ],
+      [
+       "ketQua",
+       "KetQuaThucHien"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi kết quả thực hiện (đã dùng, không đến) của yêu cầu",
+     "uc": "UC18"
+    }
+   ]
+  }
+ },
+ "DanhGiaDichVu": {
+  "mo_ta": "Đánh giá dịch vụ. Đánh giá của khách sau khi dùng dịch vụ và phản hồi của nhà cung cấp.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– soSao: Integer",
+    "y": "Số sao; 1–5"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– trangThai: TrangThaiHienThi",
+    "y": "Trạng thái; một trong: Hiển thị, Ẩn"
+   },
+   {
+    "ten": "– phanHoiNCC: String",
+    "y": "Phản hồi nhà cung cấp"
+   },
+   {
+    "ten": "– trangThaiPhanHoi: TrangThaiHienThi",
+    "y": "Trạng thái phản hồi; một trong: Hiển thị, Ẩn"
+   },
+   {
+    "ten": "– lyDoAn: String ‡",
+    "y": "Lý do ẩn"
+   }
+  ],
+  "pt": {
+   "capNhatHienThi": [
+    {
+     "static": false,
+     "params": [
+      [
+       "phan",
+       "String"
+      ],
+      [
+       "hienThi",
+       "TrangThaiHienThi"
+      ],
+      [
+       "lyDo",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Đổi trạng thái hiển thị (ẩn) kèm lý do; không xóa đánh giá",
+     "uc": "UC19"
+    }
+   ],
+   "ghiPhanHoi": [
+    {
+     "static": false,
+     "params": [
+      [
+       "noiDung",
+       "String"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi phản hồi công khai của nhà cung cấp dưới đánh giá",
+     "uc": "UC19"
+    }
+   ],
+   "kiemTraDaDanhGia": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maYeuCau",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra đã đánh giá; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC19, UC19 E2"
+    }
+   ],
+   "layDanhGiaHienThi": [
+    {
+     "static": true,
+     "params": [
+      [
+       "ma",
+       "Ma"
+      ]
+     ],
+     "ret": "DanhGiaDichVu[0..*]",
+     "mo_ta": "Trả danh sách đánh giá dịch vụ đánh giá hiển thị – tham số: mã",
+     "uc": "UC01"
+    }
+   ],
+   "taoDanhGia": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maYeuCau",
+       "Ma"
+      ],
+      [
+       "soSao",
+       "Integer"
+      ],
+      [
+       "noiDung",
+       "String"
+      ]
+     ],
+     "ret": "DanhGiaDichVu",
+     "mo_ta": "Tạo đánh giá dịch vụ mới",
+     "uc": "UC19"
+    }
+   ],
+   "kiemTraChuCoSo": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maDanhGia",
+       "Ma"
+      ],
+      [
+       "maTaiKhoan",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra chủ cơ sở; trả đúng/sai, không đổi dữ liệu",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "NhaCungCapDichVu": {
+  "mo_ta": "Nhà cung cấp dịch vụ. Người dùng có vai trò nhà cung cấp: đơn vị kinh doanh công bố cơ sở, dịch vụ; có thêm thông tin đơn vị và liên hệ.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– tenDonVi: String",
+    "y": "Tên đơn vị"
+   },
+   {
+    "ten": "– loaiHinh: String",
+    "y": "Loại hình"
+   },
+   {
+    "ten": "– nguoiLienHe: String",
+    "y": "Người liên hệ"
+   },
+   {
+    "ten": "– diaChi: String",
+    "y": "Địa chỉ"
+   },
+   {
+    "ten": "– soDienThoaiLienHe: String",
+    "y": "Số điện thoại liên hệ"
+   },
+   {
+    "ten": "– emailLienHe: String",
+    "y": "Email liên hệ"
+   },
+   {
+    "ten": "– trangThaiXacMinh: TrangThaiXacMinh",
+    "y": "Trạng thái xác minh; một trong: Chờ xác minh, Đã xác minh, Bị từ chối"
+   },
+   {
+    "ten": "– trangThaiQuyenHoatDong: TrangThaiQuyenHoatDong",
+    "y": "Trạng thái quyền hoạt động; một trong: Đang hoạt động, Tạm đình chỉ, Bị thu hồi"
+   }
+  ],
+  "pt": {
+   "capNhatQuyenHoatDong": [
+    {
+     "static": false,
+     "params": [
+      [
+       "trangThaiMoi",
+       "TrangThaiQuyenHoatDong"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Chuyển trạng thái; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2)",
+     "uc": "UC20"
+    }
+   ],
+   "capNhatTrangThaiXacMinh": [
+    {
+     "static": false,
+     "params": [
+      [
+       "trangThai",
+       "TrangThaiXacMinh"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Chuyển trạng thái sang “Đã xác minh”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2)",
+     "uc": "UC16, UC20"
+    }
+   ],
+   "khoiPhucQuyenHoatDong": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "void",
+     "mo_ta": "Chuyển trạng thái; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2)",
+     "uc": "UC20"
+    }
+   ],
+   "kiemTraDangHoatDong": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra đang hoạt động; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC15, UC15 E1"
+    }
+   ],
+   "kiemTraQuyenHoatDong": [
+    {
+     "static": false,
+     "params": [],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra quyền hoạt động; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC14, UC14 E2"
+    }
+   ],
+   "locDangHoatDong": [
+    {
+     "static": true,
+     "params": [
+      [
+       "dsMaNCC",
+       "Ma[0..*]"
+      ]
+     ],
+     "ret": "NhaCungCapDichVu[0..*]",
+     "mo_ta": "Lọc danh sách nhà cung cấp dịch vụ, chỉ giữ đang hoạt động (danh sách mã nhà cung cấp)",
+     "uc": "UC01"
+    }
+   ]
+  }
+ },
+ "HoSoXacMinhNhaCungCap": {
+  "mo_ta": "Hồ sơ xác minh nhà cung cấp. Phiếu đăng ký nhà cung cấp gửi để được xác minh; có thể nộp bổ sung nhiều lần.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– noiDungDangKy: String",
+    "y": "Nội dung đăng ký"
+   },
+   {
+    "ten": "– nguoiDaiDien: String",
+    "y": "Người đại diện"
+   },
+   {
+    "ten": "– thoiDiemNop: DateTime",
+    "y": "Thời điểm nộp; do máy chủ ghi"
+   },
+   {
+    "ten": "– soLanBoSung: Integer",
+    "y": "Số lần bổ sung; ≥ 0"
+   },
+   {
+    "ten": "– trangThaiXuLy: TrangThaiHoSo",
+    "y": "Trạng thái xử lý; một trong: Chờ xác minh, Cần bổ sung, Đã xác minh, Bị từ chối"
+   }
+  ],
+  "pt": {
+   "capNhatTrangThai": [
+    {
+     "static": false,
+     "params": [
+      [
+       "trangThaiMoi",
+       "TrangThaiHoSo"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Chuyển trạng thái sang “Đã xác minh”, “Cần bổ sung”, “Bị từ chối”; chỉ có hiệu lực từ trạng thái nguồn hợp lệ (4.6, M2)",
+     "uc": "UC20"
+    }
+   ],
+   "kiemTraDangCho": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNCC",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra đang chờ; trả đúng/sai, không đổi dữ liệu",
+     "uc": "UC20, UC20 E2"
+    }
+   ],
+   "layChiTiet": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maHoSo",
+       "Ma"
+      ]
+     ],
+     "ret": "HoSoXacMinhNhaCungCap",
+     "mo_ta": "Trả đầy đủ thông tin một hồ sơ xác minh nhà cung cấp theo mã",
+     "uc": "UC20"
+    }
+   ],
+   "taoHoSo": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNCC",
+       "Ma"
+      ],
+      [
+       "hoSo",
+       "HoSoXacMinhNhaCungCap"
+      ],
+      [
+       "trangThaiMoi",
+       "TrangThaiHoSo"
+      ]
+     ],
+     "ret": "HoSoXacMinhNhaCungCap",
+     "mo_ta": "Tạo hồ sơ xác minh nhà cung cấp mới ở trạng thái “Chờ xác minh”",
+     "uc": "UC20"
+    }
+   ],
+   "demGuiGanDay": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNguoiGui",
+       "Ma"
+      ]
+     ],
+     "ret": "Integer",
+     "mo_ta": "Đếm hồ sơ xác minh nhà cung cấp gửi gần đây theo mã người gửi",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "TaiLieuXacMinh": {
+  "mo_ta": "Tài liệu xác minh. Một tệp giấy tờ đính kèm hồ sơ xác minh (bản phiếu có chữ ký, con dấu, giấy tờ kèm theo).",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– tenTaiLieu: String",
+    "y": "Tên tài liệu"
+   },
+   {
+    "ten": "– loaiTep: String",
+    "y": "Loại tệp; PDF, JPG, PNG theo chữ ký nội dung (4.5.4)"
+   },
+   {
+    "ten": "– kichThuoc: Integer",
+    "y": "Kích thước; 1 byte – 10 MB (4.5.4)"
+   },
+   {
+    "ten": "– lanNop: Integer",
+    "y": "Lần nộp"
+   },
+   {
+    "ten": "– thoiDiemTaiLen: DateTime",
+    "y": "Thời điểm tải lên; do máy chủ ghi"
+   },
+   {
+    "ten": "– khoaTep: KhoaTep †",
+    "y": "Khóa tệp; tệp ở kho tệp (4.2), giấy tờ mã hóa AES-256-GCM (4.5.4)"
+   },
+   {
+    "ten": "– maBam: String †",
+    "y": "Mã băm; SHA-256"
+   }
+  ],
+  "pt": {
+   "layTheoHoSo": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maHoSo",
+       "Ma"
+      ]
+     ],
+     "ret": "TaiLieuXacMinh[0..*]",
+     "mo_ta": "Trả danh sách tài liệu xác minh theo hồ sơ – tham số: mã hồ sơ",
+     "uc": "UC20"
+    }
+   ],
+   "luuTep": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maHoSo",
+       "Ma"
+      ],
+      [
+       "dsTep",
+       "Tep[1..*]"
+      ],
+      [
+       "lanNop",
+       "Integer"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi thông tin các tệp giấy tờ của một lần nộp hồ sơ: tên, loại, kích thước, khóa tệp ở kho tệp (nội dung đã mã hóa), mã băm",
+     "uc": "UC20"
+    }
+   ]
+  }
+ },
+ "QuyetDinhXacMinh": {
+  "mo_ta": "Quyết định xác minh. Kết quả mỗi lần đơn vị tiếp nhận xem xét một hồ sơ xác minh.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– lanXuLy: Integer",
+    "y": "Lần xử lý"
+   },
+   {
+    "ten": "– ketQua: KetQuaXacMinh",
+    "y": "Kết quả; một trong: Xác minh, Bổ sung, Từ chối"
+   },
+   {
+    "ten": "– lyDo: String",
+    "y": "Lý do"
+   },
+   {
+    "ten": "– thoiDiemQuyetDinh: DateTime",
+    "y": "Thời điểm quyết định; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "taoQuyetDinh": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maHoSo",
+       "Ma"
+      ],
+      [
+       "ketQua",
+       "KetQuaXacMinh"
+      ],
+      [
+       "lyDo",
+       "String"
+      ]
+     ],
+     "ret": "QuyetDinhXacMinh",
+     "mo_ta": "Tạo quyết định xác minh mới ở trạng thái “Xác minh”",
+     "uc": "UC20"
+    }
+   ]
+  }
+ },
+ "QuyetDinhQuyenHoatDong": {
+  "mo_ta": "Quyết định quyền hoạt động. Quyết định tạm đình chỉ, thu hồi hoặc khôi phục quyền hoạt động của nhà cung cấp.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– trangThaiTruoc: TrangThaiQuyenHoatDong",
+    "y": "Trạng thái trước; một trong: Đang hoạt động, Tạm đình chỉ, Bị thu hồi"
+   },
+   {
+    "ten": "– trangThaiSau: TrangThaiQuyenHoatDong",
+    "y": "Trạng thái sau; một trong: Đang hoạt động, Tạm đình chỉ, Bị thu hồi"
+   },
+   {
+    "ten": "– lyDo: String",
+    "y": "Lý do"
+   },
+   {
+    "ten": "– canCu: String",
+    "y": "Căn cứ"
+   },
+   {
+    "ten": "– thoiHan: Date",
+    "y": "Thời hạn"
+   },
+   {
+    "ten": "– thoiDiem: DateTime",
+    "y": "Thời điểm; do máy chủ ghi"
+   }
+  ],
+  "pt": {
+   "layQuyetDinh": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maQuyetDinh",
+       "Ma"
+      ]
+     ],
+     "ret": "QuyetDinhQuyenHoatDong",
+     "mo_ta": "Trả quyết định quyền hoạt động quyết định – tham số: mã quyết định",
+     "uc": "UC20"
+    }
+   ],
+   "taoQuyetDinh": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maNCC",
+       "Ma"
+      ],
+      [
+       "loai",
+       "TrangThaiQuyenHoatDong"
+      ],
+      [
+       "lyDo",
+       "String"
+      ],
+      [
+       "canCu",
+       "String"
+      ],
+      [
+       "thoiHan",
+       "Date"
+      ]
+     ],
+     "ret": "QuyetDinhQuyenHoatDong",
+     "mo_ta": "Tạo quyết định quyền hoạt động mới",
+     "uc": "UC20"
+    }
+   ],
+   "kiemTraChuHoSoXacMinh": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maQuyetDinh",
+       "Ma"
+      ],
+      [
+       "maTaiKhoan",
+       "Ma"
+      ]
+     ],
+     "ret": "Boolean",
+     "mo_ta": "Kiểm tra chủ hồ sơ xác minh; trả đúng/sai, không đổi dữ liệu",
+     "uc": "4.5, 4.6"
+    }
+   ]
+  }
+ },
+ "GiaiTrinhNhaCungCap": {
+  "mo_ta": "Giải trình nhà cung cấp. Giải trình kèm tài liệu của nhà cung cấp đối với một quyết định quyền hoạt động.",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– noiDung: String",
+    "y": "Nội dung"
+   },
+   {
+    "ten": "– thoiDiemGui: DateTime",
+    "y": "Thời điểm gửi; do máy chủ ghi"
+   },
+   {
+    "ten": "– trangThai: TrangThaiXuLy",
+    "y": "Trạng thái; một trong: Chờ xử lý, Đã xử lý, Đã đóng; chỉ dùng “Chờ xử lý”, “Đã xử lý” – UC20 không đóng giải trình khi chưa xem xét"
+   },
+   {
+    "ten": "– ketQuaXemXet: KetQuaXemXet",
+    "y": "Kết quả xem xét; một trong: Giữ nguyên, Khôi phục"
+   }
+  ],
+  "pt": {
+   "capNhatKetQua": [
+    {
+     "static": false,
+     "params": [
+      [
+       "ketQua",
+       "KetQuaXemXet"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi kết quả xem xét (giữ nguyên hoặc khôi phục) và chuyển giải trình sang “Đã xử lý”; chỉ khi còn “Chờ xử lý”",
+     "uc": "UC20"
+    }
+   ],
+   "taoGiaiTrinh": [
+    {
+     "static": true,
+     "params": [
+      [
+       "maQuyetDinh",
+       "Ma"
+      ],
+      [
+       "noiDung",
+       "String"
+      ],
+      [
+       "dsTaiLieu",
+       "Tep[0..*]"
+      ]
+     ],
+     "ret": "GiaiTrinhNhaCungCap",
+     "mo_ta": "Tạo giải trình nhà cung cấp mới",
+     "uc": "UC20"
+    }
+   ]
+  }
+ },
+ "TaiLieuGiaiTrinh": {
+  "mo_ta": "Tài liệu giải trình. Tệp nhà cung cấp gửi kèm giải trình (UC20 bước 13: “gửi giải trình kèm tài liệu”); là tài sản mức cao nên nội dung được mã hóa như giấy tờ xác minh (4.5.4).",
+  "thuoc_tinh": [
+   {
+    "ten": "– ma: Ma",
+    "y": "Định danh, do hệ thống cấp, không đổi"
+   },
+   {
+    "ten": "– tenTaiLieu: String †",
+    "y": "Tên tài liệu"
+   },
+   {
+    "ten": "– loaiTep: String †",
+    "y": "Loại tệp; PDF, JPG, PNG theo chữ ký nội dung (4.5.4)"
+   },
+   {
+    "ten": "– kichThuoc: Integer †",
+    "y": "Kích thước; 1 byte – 10 MB (4.5.4)"
+   },
+   {
+    "ten": "– thoiDiemTaiLen: DateTime †",
+    "y": "Thời điểm tải lên; do máy chủ ghi"
+   },
+   {
+    "ten": "– khoaTep: KhoaTep †",
+    "y": "Khóa tệp; tệp ở kho tệp (4.2), giấy tờ mã hóa AES-256-GCM (4.5.4)"
+   },
+   {
+    "ten": "– maBam: String †",
+    "y": "Mã băm; SHA-256"
+   }
+  ],
+  "pt": {
+   "luuTep": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maGiaiTrinh",
+       "Ma"
+      ],
+      [
+       "dsTep",
+       "Tep[1..*]"
+      ]
+     ],
+     "ret": "void",
+     "mo_ta": "Ghi thông tin các tệp tài liệu kèm một giải trình: tên, loại, kích thước, khóa tệp ở kho tệp (nội dung đã mã hóa), mã băm (4.5.4)",
+     "uc": "UC20, 4.5.4"
+    }
+   ],
+   "layTheoGiaiTrinh": [
+    {
+     "static": false,
+     "params": [
+      [
+       "maGiaiTrinh",
+       "Ma"
+      ]
+     ],
+     "ret": "TaiLieuGiaiTrinh[0..*]",
+     "mo_ta": "Trả danh sách tài liệu giải trình theo giải trình – tham số: mã giải trình",
+     "uc": "UC20, 4.5.4"
+    }
+   ]
+  }
+ }
+}

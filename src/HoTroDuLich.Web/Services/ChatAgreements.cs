@@ -94,14 +94,21 @@ public sealed partial class ChatService
     var around=await db.Set<TinNhanChat>().AsNoTracking().Where(m=>m.ConversationId==r.ConversationId&&m.Id<=mid&&m.DeletedAt==null).OrderByDescending(m=>m.Id).Take(4).ToListAsync();
     ctx=around.OrderBy(m=>m.Id).Select(m=>(m.Id==mid?"▶ ":"")+(m.SenderId!=null?names.GetValueOrDefault(m.SenderId.Value,"#"+m.SenderId):"Hệ thống")+": "+Cut(m.Body,200)).ToList();
    }
-   result.Add(new ChatReportDto(r.Id,r.ReporterId,names.GetValueOrDefault(r.ReporterId,"#"+r.ReporterId),r.TargetId,r.TargetId==null?null:names.GetValueOrDefault(r.TargetId.Value,"#"+r.TargetId),r.ConversationId,r.Reason,r.Note,Utc(r.CreatedAt),ctx));
+   result.Add(new ChatReportDto(r.Id,r.ReporterId,names.GetValueOrDefault(r.ReporterId,"#"+r.ReporterId),r.TargetId,r.TargetId==null?null:names.GetValueOrDefault(r.TargetId.Value,"#"+r.TargetId),r.ConversationId,r.Reason,r.Note,Utc(r.CreatedAt),ctx,r.MessageId));
   }
   return result;
  }
- public async Task CloseReport(long id)
+ /// <summary>Xử lý báo cáo; mặc định ẩn tin nhắn bị báo cáo (đặc tả 4.303 anNoiDung), quản trị có thể đóng mà không ẩn.</summary>
+ public async Task CloseReport(long id,bool anTin=true)
  {
   RoleRequired(AdminRole);
   var r=await db.Set<BaoCaoChat>().SingleOrDefaultAsync(x=>x.Id==id)??throw new BusinessException("Không tìm thấy báo cáo.",404);
-  r.Status="Done";r.HandledAt=Clock.BayGioUtc;await db.SaveChangesAsync();
+  Require(r.Status=="Open","Báo cáo đã được xử lý.",409);
+  await Execute(async()=>
+  {
+   r.Status="Done";r.HandledAt=Clock.BayGioUtc;
+   if(anTin&&r.MessageId is long mid)
+    await db.Set<TinNhanChat>().Where(m=>m.Id==mid&&m.ConversationId==r.ConversationId&&m.DeletedAt==null).ExecuteUpdateAsync(u=>u.SetProperty(m=>m.DeletedAt,Clock.BayGioUtc));
+  });
  }
 }

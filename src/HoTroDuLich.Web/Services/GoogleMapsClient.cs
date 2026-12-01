@@ -16,6 +16,9 @@ public sealed class GoogleMapsClient(IHttpClientFactory clients,IConfiguration c
  public static bool ValidId(string? id) => id is {Length:>=1 and <=256} && Regex.IsMatch(id,@"^[A-Za-z0-9_\-]+$",RegexOptions.CultureInvariant);
  public static void CheckPosition(decimal lat,decimal lng)
  { if(lat is < -90 or >90 || lng is < -180 or >180)throw new BusinessException("Vị trí bản đồ không hợp lệ.",400); }
+ /// <summary>Vị trí cơ sở phải nằm trong lãnh thổ Việt Nam (đặc tả 4.335): khung bao đất liền và các quần đảo Hoàng Sa, Trường Sa.</summary>
+ public static void CheckVietnam(decimal lat,decimal lng)
+ { CheckPosition(lat,lng); if(lat is < 6.0m or > 23.5m || lng is < 102.0m or > 117.5m)throw new BusinessException("Vị trí cơ sở phải nằm trong lãnh thổ Việt Nam.",422,field:"Latitude"); }
 
  async Task<JsonDocument> Send(string path,object? body,string fields,CancellationToken ct)
  {

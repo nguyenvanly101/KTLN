@@ -64,6 +64,7 @@ public sealed class TripShareService(AppDbContext context,IHttpContextAccessor a
   var plan=await OwnerPlan(planId);
   Require(accountId!=UserId,"Bạn đã là chủ chuyến đi.",400);
   Require(plan.NgayKetThuc>=TravelService.Today,"Chuyến đi đã kết thúc.",422);
+  Require(!await db.Set<TripProgress>().AnyAsync(x=>x.PlanId==planId&&x.FinishedAt!=null),"Chuyến đi đã kết thúc.",422); // đặc tả 4.235: chưa có TienDoChuyenDi.ThoiDiemKetThuc
   Require(await friends.AreFriends(UserId,accountId)||await Talked(accountId),"Chỉ mời được bạn bè hoặc người bạn đã trò chuyện.",403);
   Require(await db.Set<ThanhVienChuyenDi>().CountAsync(m=>m.PlanId==planId)<MaxMembers,"Mỗi chuyến đi chung tối đa "+MaxMembers+" thành viên được mời.",422);
   Require(!await db.Set<ThanhVienChuyenDi>().AnyAsync(m=>m.PlanId==planId&&m.AccountId==accountId),"Người này đã được mời.",409);
@@ -90,7 +91,8 @@ public sealed class TripShareService(AppDbContext context,IHttpContextAccessor a
  }
 
  /// <summary>Chu chuyen di go thanh vien hoac thanh vien tu roi chuyen di.</summary>
- public async Task Remove(long planId,long accountId)
+ /// <param name="trangThai">Trạng thái người gọi thấy (Pending: xóa lời mời; Accepted: gỡ thành viên). Bản ghi đã đổi trạng thái thì không xóa.</param>
+ public async Task Remove(long planId,long accountId,string? trangThai=null)
  {
   RoleRequired(Traveler);
   await Execute(async()=>
@@ -98,6 +100,7 @@ public sealed class TripShareService(AppDbContext context,IHttpContextAccessor a
    var plan=await db.KeHoachChuyenDi.AsNoTracking().SingleOrDefaultAsync(x=>x.MaKeHoach==planId)??throw new BusinessException("Không tìm thấy chuyến đi.",404);
    Require(plan.MaTaiKhoan==UserId||accountId==UserId,"Bạn không có quyền với chuyến đi này.",403);
    var m=await db.Set<ThanhVienChuyenDi>().SingleOrDefaultAsync(x=>x.PlanId==planId&&x.AccountId==accountId)??throw new BusinessException("Không tìm thấy thành viên.",404);
+   Require(trangThai==null||m.Status==trangThai,m.Status=="Accepted"?"Người này vừa chấp nhận lời mời. Vui lòng tải lại.":"Thành viên đã thay đổi. Vui lòng tải lại.",409);
    db.Remove(m);
    if(plan.MaTaiKhoan!=UserId){var who=(await friends.Names([UserId]))[UserId];notifications.Tao(plan.MaTaiKhoan,"ChuyenDiRoi",who+" đã rời chuyến đi \""+plan.TenKeHoach+"\".","/Plans/Detail/"+planId);}
   });

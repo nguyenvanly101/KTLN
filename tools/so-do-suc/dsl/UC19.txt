@@ -1,0 +1,25 @@
+# UC19 – Đánh giá dịch vụ
+lanes: K=Khách du lịch tự túc | S=Hệ thống | P=Nhà cung cấp dịch vụ | Q=Quản trị viên
+s0 K s
+n1 K a 1. Khách mở danh sách dịch vụ đã dùng
+n2 S a 2. Hệ thống hiển thị các yêu cầu đã được ghi nhận đã sử dụng và chưa đánh giá
+m3 K m
+n3 K a 3. Khách chọn một dịch vụ, chọn số sao và viết nội dung đánh giá
+d3 S d Lần sử dụng đã được đánh giá? > n4 [chưa]; e2 [E2: rồi]
+~e2 S1 a E2: Hệ thống thông báo đã đánh giá > fe2
+n4 K a 4. Khách gửi đánh giá
+~fe2 S1 e
+d5 S d 5. Đủ số sao và nội dung? > n5 [đủ]; e1 [E1: thiếu]
+~e1 S1 a E1: Hệ thống báo lỗi; quay lại bước 3 > m3
+n5 S a 5. Hệ thống lưu đánh giá, hiển thị ngay trên trang dịch vụ (BR19-1) và thông báo cho nhà cung cấp
+da1 Q d Nội dung không phù hợp? > n6 [không]; ma1 [A1: có]
+~ma1 Q1 m > a1
+n6 P a 6. Nhà cung cấp mở đánh giá và viết phản hồi
+~a1 Q1 a A1: Quản trị viên chọn ẩn đánh giá hoặc phản hồi không phù hợp và nhập lý do > d1
+n7 S a 7. Hệ thống hiển thị phản hồi công khai dưới đánh giá và thông báo cho khách
+~d1 S1 d Có lý do? (BR19-2) > a1s [có]; e3 [E3: thiếu lý do]
+da1b Q d Nội dung không phù hợp? > f [không]; ma1 [A1: có]
+~a1s S1 a A1: Hệ thống ngừng hiển thị nội dung đó và thông báo cho người viết > fa1
++e3 S2 a E3: Hệ thống báo lỗi, yêu cầu nhập lý do > ma1
+f Q e
+~fa1 S1 e

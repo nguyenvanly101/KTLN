@@ -10,7 +10,7 @@ public partial class DanhMucService:IDiaDiem {
 public partial class QuanLyDichVuService:IDichVu {
  public async Task<List<DichVuDuLich>> TimDichVu(TieuChiTraCuu t){var q=PublicServices().AsNoTracking();if(!string.IsNullOrWhiteSpace(t.TuKhoa))q=q.Where(x=>x.TenDichVu.Contains(t.TuKhoa)||(x.MoTa!=null&&x.MoTa.Contains(t.TuKhoa)));if(!string.IsNullOrEmpty(t.KhuVuc))q=q.Where(x=>x.KhuVucPhucVu==t.KhuVuc);if(!string.IsNullOrEmpty(t.Loai)){var legacy=DanhMuc.Ten(t.Loai);q=q.Where(x=>x.LoaiDichVu==t.Loai||x.LoaiDichVu==legacy);}if(t.GiaTu!=null)q=q.Where(x=>x.GiaThamKhao>=t.GiaTu);if(t.GiaDen!=null)q=q.Where(x=>x.GiaThamKhao<=t.GiaDen);return await q.OrderBy(x=>x.TenDichVu).ThenBy(x=>x.MaDichVu).Skip((t.Trang-1)*20).Take(20).ToListAsync();}
  public Task<bool> KiemTraConCongBo(long id)=>PublicServices().AnyAsync(x=>x.MaDichVu==id);
- public async Task<bool> DangTiepNhan(long id){var s=await db.DichVuDuLich.FindAsync(id);return s!=null&&s.TrangThaiCongBo==TrangThaiCongBo.DaDuyet&&s.TrangThaiTiepNhan==TrangThaiTiepNhan.TiepNhan&&await ProviderActive(s.MaNhaCungCap);}
+ public async Task<bool> DangTiepNhan(long id){var s=await db.DichVuDuLich.FindAsync(id);return s!=null&&s.TrangThaiCongBo==TrangThaiCongBo.DaDuyet&&s.TrangThaiTiepNhan==TrangThaiTiepNhan.TiepNhan&&await ProviderActive(s.MaNhaCungCap)&&await Resolve<BranchService>().PublicBranches().AnyAsync(b=>db.Set<DichVuCoSo>().Any(x=>x.ServiceId==id&&x.BranchId==b.Id));} // đặc tả 4.366: có cơ sở phục vụ đang công bố
  public Task<BanCapNhatDichVu> LayBanCapNhat(long id)=>Find<BanCapNhatDichVu>(id);
  public async Task CongBo(long id,BanCapNhatDichVu ban){var s=await Find<DichVuDuLich>(id);Require(ban.MaDichVu==id,"Phiên bản không thuộc dịch vụ.",422);foreach(var field in ServiceFields)s.GetType().GetProperty(field.Domain)!.SetValue(s,ban.GetType().GetProperty(field.Domain)!.GetValue(ban));s.PhienBanCongBo=ban.SoPhienBan;s.TrangThaiCongBo=TrangThaiCongBo.DaDuyet;s.TrangThaiTiepNhan=TrangThaiTiepNhan.TiepNhan;s.MaQuyetDinhKhongTiepNhan=null;s.ThoiDiemCapNhat=Clock.BayGioUtc;}
  public async Task TuChoiBanChoDuyet(long id,long admin,string reason){await db.BanCapNhatDichVu.Where(x=>x.TrangThaiDuyet==TrangThaiDuyet.ChoDuyet&&db.DichVuDuLich.Any(s=>s.MaDichVu==x.MaDichVu&&s.MaNhaCungCap==id)).ExecuteUpdateAsync(u=>u.SetProperty(x=>x.TrangThaiDuyet,TrangThaiDuyet.TuChoi).SetProperty(x=>x.LyDo,reason).SetProperty(x=>x.MaAdminDuyet,admin).SetProperty(x=>x.ThoiDiemDuyet,Clock.BayGioUtc));}
@@ -36,34 +36,64 @@ public partial class ThoaThuanDongHanhService:IThoaThuanDongHanh {
  public async Task DungDeXuatCho(long user){await ThoaThuanCua(user).Where(x=>x.TrangThai==TrangThaiThoaThuan.ChoXacNhan).ExecuteUpdateAsync(u=>u.SetProperty(x=>x.TrangThai,TrangThaiThoaThuan.DaThayThe).SetProperty(x=>x.LyDo,"Một bên ngừng tài khoản"));}
 }
 public partial class DatDichVuService:IYeuCauDatDichVu {
- public async Task<YeuCauDatDichVu> LayYeuCauCuaKhach(long id,long user)=>await db.YeuCauDatDichVu.SingleOrDefaultAsync(x=>x.MaYeuCau==id&&x.MaTaiKhoan==user)??throw new BusinessException("Không tìm thấy yêu cầu.",404,"0701-04");
+ public async Task<YeuCauDatDichVu?> LayYeuCauCuaKhach(long id,long user)=>await db.YeuCauDatDichVu.SingleOrDefaultAsync(x=>x.MaYeuCau==id&&x.MaTaiKhoan==user);
  public async Task<YeuCauDatDichVu> LayYeuCauCuaNCC(long id,long provider)=>await db.YeuCauDatDichVu.SingleOrDefaultAsync(x=>x.MaYeuCau==id&&db.DichVuDuLich.Any(s=>s.MaDichVu==x.MaDichVu&&s.MaNhaCungCap==provider))??throw new BusinessException("Không tìm thấy yêu cầu.",404,"0701-04");
- public async Task CapNhatTrangThai(long id,TrangThaiYeuCau status,string? reason){var y=await Find<YeuCauDatDichVu>(id);y.TrangThai=status;y.LyDo=reason;y.PhienBan++;}
+ /// <summary>Chuyển trạng thái hợp lệ theo đặc tả 4.381 (BR17-1, M1). Ghi có điều kiện: trạng thái nguồn đúng và (khi truyền) phiên bản khớp; trả 1 nếu ghi được, 0 nếu dữ liệu đã đổi.</summary>
+ public static readonly IReadOnlyDictionary<TrangThaiYeuCau,TrangThaiYeuCau[]> ChuyenTrangThai=new Dictionary<TrangThaiYeuCau,TrangThaiYeuCau[]>{
+  [TrangThaiYeuCau.ChoPhanHoi]=[TrangThaiYeuCau.DaXacNhan,TrangThaiYeuCau.TuChoi,TrangThaiYeuCau.DeXuatKhac,TrangThaiYeuCau.DaHuy,TrangThaiYeuCau.KhongTiepTuc],
+  [TrangThaiYeuCau.DeXuatKhac]=[TrangThaiYeuCau.DaXacNhan,TrangThaiYeuCau.ChoPhanHoi,TrangThaiYeuCau.DaHuy,TrangThaiYeuCau.KhongTiepTuc],
+  [TrangThaiYeuCau.DaXacNhan]=[TrangThaiYeuCau.ChoPhanHoi,TrangThaiYeuCau.DaHuy,TrangThaiYeuCau.HoanThanh,TrangThaiYeuCau.ThucHienMotPhan,TrangThaiYeuCau.KhongThucHien,TrangThaiYeuCau.ChoKiemTra],
+  [TrangThaiYeuCau.ChoKiemTra]=[TrangThaiYeuCau.HoanThanh,TrangThaiYeuCau.ThucHienMotPhan,TrangThaiYeuCau.KhongThucHien],
+ };
+ public async Task<int> CapNhatTrangThai(long id,TrangThaiYeuCau status,string? reason,int? phienBan=null)
+ {
+  var nguon=ChuyenTrangThai.Where(x=>x.Value.Contains(status)).Select(x=>x.Key).ToArray();
+  if(status is TrangThaiYeuCau.TuChoi or TrangThaiYeuCau.DaHuy)Require(!string.IsNullOrWhiteSpace(reason),"Vui lòng ghi lý do.",422);
+  var now=Clock.BayGioUtc;var phanHoi=status is TrangThaiYeuCau.DaXacNhan or TrangThaiYeuCau.TuChoi or TrangThaiYeuCau.DeXuatKhac;
+  var n=await db.YeuCauDatDichVu.Where(x=>x.MaYeuCau==id&&nguon.Contains(x.TrangThai)&&(phienBan==null||x.PhienBan==phienBan))
+   .ExecuteUpdateAsync(u=>u.SetProperty(x=>x.TrangThai,status).SetProperty(x=>x.LyDo,reason).SetProperty(x=>x.PhienBan,x=>x.PhienBan+1).SetProperty(x=>x.ThoiDiemPhanHoi,x=>phanHoi?now:x.ThoiDiemPhanHoi));
+  return n;
+ }
  public async Task CapNhatDieuKien(long id,BookingInput i){var y=await Find<YeuCauDatDichVu>(id);y.NgayBatDau=i.Start;y.NgayKetThuc=i.End;y.ThoiGianDenDi=i.ArrivalDeparture;y.SoNguoi=i.People;y.SoLuong=i.Quantity;y.NoiDungLuaChon=i.Selections;y.ChiPhiDuKien=i.Cost;y.GhiChu=i.Notes;y.PhienBan++;}
  public async Task ApDungDieuKienMoi(long id,DeNghiDieuChinhDichVu d){var y=await Find<YeuCauDatDichVu>(id);ApplyChange(y,d);}
  public async Task DungYeuCauDangCho(long id,string reason){foreach(var y in await db.YeuCauDatDichVu.Where(x=>(x.TrangThai==TrangThaiYeuCau.ChoPhanHoi||x.TrangThai==TrangThaiYeuCau.DeXuatKhac)&&db.DichVuDuLich.Any(s=>s.MaDichVu==x.MaDichVu&&s.MaNhaCungCap==id)).ToListAsync()){y.TrangThai=TrangThaiYeuCau.KhongTiepTuc;y.LyDo=reason;y.ThoiDiemPhanHoi=Clock.BayGioUtc;y.PhienBan++;Resolve<IThongBaoService>().Tao(y.MaTaiKhoan,"YeuCauKhongTiepTuc","Yêu cầu #"+y.MaYeuCau+" không tiếp tục: "+reason,"/yeu-cau/"+y.MaYeuCau);}}
- public Task<int> DemYeuCauDangCho(long id)=>db.YeuCauDatDichVu.CountAsync(x=>(x.TrangThai==TrangThaiYeuCau.ChoPhanHoi||x.TrangThai==TrangThaiYeuCau.DeXuatKhac)&&db.DichVuDuLich.Any(s=>s.MaDichVu==x.MaDichVu&&s.MaNhaCungCap==id));
+ public Task<int> DemYeuCauDangCho(long id)=>db.YeuCauDatDichVu.CountAsync(x=>(x.TrangThai==TrangThaiYeuCau.ChoPhanHoi||x.TrangThai==TrangThaiYeuCau.DeXuatKhac||x.TrangThai==TrangThaiYeuCau.DaXacNhan)&& /* đặc tả 4.421 */db.DichVuDuLich.Any(s=>s.MaDichVu==x.MaDichVu&&s.MaNhaCungCap==id));
  public Task<bool> CoNghiaVuMo(long user,VaiTro role)=>db.YeuCauDatDichVu.AnyAsync(x=>(x.TrangThai==TrangThaiYeuCau.ChoPhanHoi||x.TrangThai==TrangThaiYeuCau.DeXuatKhac||x.TrangThai==TrangThaiYeuCau.DaXacNhan||x.TrangThai==TrangThaiYeuCau.ChoKiemTra)&&(role==VaiTro.KHACH_DU_LICH?x.MaTaiKhoan==user:db.DichVuDuLich.Any(s=>s.MaDichVu==x.MaDichVu&&db.NhaCungCapDichVu.Any(p=>p.MaNhaCungCap==s.MaNhaCungCap&&p.MaTaiKhoan==user))));
 }
 public partial class DangKyService:ITaiKhoan,IHoSoNguoiDung,INhaCungCap,IHoSoXacMinh {
  public Task<TaiKhoan?> TimTheoDinhDanh(string value){value=value.Trim();if(value.Contains('@')){var email=value.ToLowerInvariant();return db.TaiKhoan.SingleOrDefaultAsync(x=>x.Email==email);}var phone=NormalizePhone(value);return db.TaiKhoan.SingleOrDefaultAsync(x=>x.SoDienThoai==phone);}
- public Task<TaiKhoan> LayTaiKhoan(long id)=>Find<TaiKhoan>(id);
+ public Task<TaiKhoan?> LayTaiKhoan(long id)=>db.TaiKhoan.SingleOrDefaultAsync(x=>x.MaTaiKhoan==id);
  public Task<bool> DangHoatDong(long id)=>db.TaiKhoan.AnyAsync(x=>x.MaTaiKhoan==id&&x.TrangThai==TrangThaiTaiKhoan.HoatDong);
  public Task<bool> SoDienThoaiDaDung(string phone,long? except=null)=>db.TaiKhoan.AnyAsync(x=>x.SoDienThoai==phone&&(except==null||x.MaTaiKhoan!=except));
- public async Task CapNhatSoDienThoai(long id,string? phone){var a=await LayTaiKhoan(id);a.SoDienThoai=NormalizePhone(phone);}
- public async Task NgungTaiKhoan(long id){var a=await LayTaiKhoan(id);a.TrangThai=TrangThaiTaiKhoan.DaNgung;a.ThoiDiemNgung=Clock.BayGioUtc;a.DauPhien=Guid.NewGuid();}
+ public async Task CapNhatSoDienThoai(long id,string? phone){var a=await LayTaiKhoan(id).HoacLoi("Không tìm thấy dữ liệu.");a.SoDienThoai=NormalizePhone(phone);}
+ public async Task NgungTaiKhoan(long id){var a=await LayTaiKhoan(id).HoacLoi("Không tìm thấy dữ liệu.");a.TrangThai=TrangThaiTaiKhoan.DaNgung;a.ThoiDiemNgung=Clock.BayGioUtc;a.DauPhien=Guid.NewGuid();}
  public async Task<List<SharedPerson>> LayThongTinChiaSe(IEnumerable<long> ids,long? viewer){Require(viewer==null||viewer==UserId,"Không có quyền dùng danh tính khác.",403);var result=new List<SharedPerson>();foreach(var id in ids.Distinct())result.Add(await LayThongTinChiaSe(id));return result;}
  public async Task CapNhatTruong(long id,ProfileInput i){var p=await LayHoSo(id);p.TenHienThi=i.Name;p.GioiThieu=i.Bio;p.NoiSinhSong=i.City;p.SoThich=i.Interests;p.ThongTinChiaSe=Enum.Parse<ThongTinChiaSe>(i.Privacy);p.ThoiDiemCapNhat=Clock.BayGioUtc;}
  public async Task<NhaCungCapDichVu> LayNhaCungCapCuaTaiKhoan(long user)=>await db.NhaCungCapDichVu.SingleOrDefaultAsync(x=>x.MaTaiKhoan==user)??throw new BusinessException("Không tìm thấy nhà cung cấp.",404);
  public async Task KiemTraTrangThaiNCC(long user,string operation){var p=await LayNhaCungCapCuaTaiKhoan(user);Require(await ((ITaiKhoan)this).DangHoatDong(user),"Tài khoản đã ngừng hoạt động.",422);if(operation is "DangDichVu" or "TiepNhanYeuCau")Ensure(await ((INhaCungCap)this).DangHoatDong(p.MaNhaCungCap),"0601-01");else if(operation=="GuiGiaiTrinh")Ensure(p.TrangThaiQuyenHoatDong is TrangThaiQuyenHoatDong.TamDinhChi or TrangThaiQuyenHoatDong.DaThuHoi,"1301-07");else if(operation=="BoSungHoSo")Ensure(p.TrangThaiXacMinh is TrangThaiXacMinh.CanBoSung or TrangThaiXacMinh.TuChoi or TrangThaiXacMinh.DaThuHoi,"1002-05");}
  Task<bool> INhaCungCap.DangHoatDong(long id)=>db.NhaCungCapDichVu.AnyAsync(x=>x.MaNhaCungCap==id&&x.TrangThaiXacMinh==TrangThaiXacMinh.DaXacMinh&&x.TrangThaiQuyenHoatDong==TrangThaiQuyenHoatDong.DangHoatDong&&db.TaiKhoan.Any(a=>a.MaTaiKhoan==x.MaTaiKhoan&&a.TrangThai==TrangThaiTaiKhoan.HoatDong));
  public async Task CapNhatTrangThaiXacMinh(long id,TrangThaiXacMinh state){var p=await Find<NhaCungCapDichVu>(id);p.TrangThaiXacMinh=state;}
- public async Task CapNhatQuyen(long id,TrangThaiQuyenHoatDong? state){var p=await Find<NhaCungCapDichVu>(id);p.TrangThaiQuyenHoatDong=state;}
+ /// <summary>Đổi quyền hoạt động theo bảng chuyển hợp lệ (đặc tả 4.423); phienBan là RowVersion đã đọc (M1). Trả 1 nếu ghi được, 0 nếu nguồn sai hoặc phiên bản lệch.</summary>
+ public async Task<int> CapNhatQuyen(long id,TrangThaiQuyenHoatDong? state,string? phienBan=null)
+ {
+  var p=await db.NhaCungCapDichVu.SingleOrDefaultAsync(x=>x.MaNhaCungCap==id);if(p==null)return 0;
+  var hopLe=p.TrangThaiXacMinh==TrangThaiXacMinh.DaXacMinh&&(p.TrangThaiQuyenHoatDong,state) is (TrangThaiQuyenHoatDong.DangHoatDong,TrangThaiQuyenHoatDong.TamDinhChi) or (TrangThaiQuyenHoatDong.TamDinhChi,TrangThaiQuyenHoatDong.DangHoatDong) or (TrangThaiQuyenHoatDong.DangHoatDong or TrangThaiQuyenHoatDong.TamDinhChi,TrangThaiQuyenHoatDong.DaThuHoi);
+  if(!hopLe||(phienBan!=null&&Token(p.RowVersion)!=phienBan))return 0;
+  p.TrangThaiQuyenHoatDong=state;if(state==TrangThaiQuyenHoatDong.DaThuHoi)p.TrangThaiXacMinh=TrangThaiXacMinh.DaThuHoi;
+  return 1;
+ }
  public Task<List<NhaCungCapDichVu>> LayDanhSach(string? filter)=>db.NhaCungCapDichVu.Where(x=>filter==null||filter=="TatCa"||x.TrangThaiQuyenHoatDong.ToString()==filter).OrderBy(x=>x.TenDonVi).ToListAsync();
  public Task<NhaCungCapDichVu> LayThongTinCongKhai(long id)=>Find<NhaCungCapDichVu>(id);
  public Task<List<HoSoXacMinhNhaCungCap>> LayHangDoi(TrangThaiHoSoXacMinh state)=>db.HoSoXacMinhNhaCungCap.Where(x=>x.TrangThaiXuLy==state).OrderBy(x=>x.ThoiDiemNop).ToListAsync();
  Task<HoSoXacMinhNhaCungCap> IHoSoXacMinh.LayHoSo(long id)=>Find<HoSoXacMinhNhaCungCap>(id);
- public async Task CapNhatTrangThai(long id,TrangThaiHoSoXacMinh state){var h=await Find<HoSoXacMinhNhaCungCap>(id);h.TrangThaiXuLy=state;}
+ /// <summary>Đổi trạng thái hồ sơ xác minh theo bảng chuyển hợp lệ (đặc tả 4.361); phienBan là RowVersion đã đọc (M1). Trả 1 nếu ghi được, 0 nếu nguồn sai hoặc phiên bản lệch.</summary>
+ public async Task<int> CapNhatTrangThai(long id,TrangThaiHoSoXacMinh state,string? phienBan=null)
+ {
+  var h=await db.HoSoXacMinhNhaCungCap.SingleOrDefaultAsync(x=>x.MaHoSo==id);if(h==null)return 0;
+  var hopLe=(h.TrangThaiXuLy,state) is (TrangThaiHoSoXacMinh.ChoXacMinh,TrangThaiHoSoXacMinh.DaXacMinh or TrangThaiHoSoXacMinh.CanBoSung or TrangThaiHoSoXacMinh.TuChoi) or (TrangThaiHoSoXacMinh.CanBoSung,TrangThaiHoSoXacMinh.ChoXacMinh);
+  if(!hopLe||(phienBan!=null&&Token(h.RowVersion)!=phienBan))return 0;
+  h.TrangThaiXuLy=state;return 1;
+ }
  public Task ThemTaiLieu(long id,IEnumerable<TepDaLuu> files,int turn){foreach(var f in files)db.Add(new TaiLieuXacMinh{MaHoSo=id,TenTepGoc=f.Name,DuongDan=f.Path,LoaiTep=Enum.Parse<LoaiTep>(f.Type),KichThuoc=f.Size,LanNop=turn});return Task.CompletedTask;}
  public async Task<HoSoXacMinhNhaCungCap> TaoHoSoMoi(long id,string content,IEnumerable<TepDaLuu> files){var p=await Find<NhaCungCapDichVu>(id);var h=new HoSoXacMinhNhaCungCap{MaNhaCungCap=id,NoiDungDangKy=content,NguoiDaiDien=p.NguoiLienHe,TrangThaiXuLy=TrangThaiHoSoXacMinh.ChoXacMinh};db.Add(h);await db.SaveChangesAsync();await ThemTaiLieu(h.MaHoSo,files,0);return h;}
 }

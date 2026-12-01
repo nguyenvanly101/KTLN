@@ -1,0 +1,24 @@
+# UC02 – Quản lý lựa chọn đã lưu
+lanes: K=Khách du lịch tự túc | S=Hệ thống
+s0 K s
+n1 K a 1. Khách đang xem chi tiết một địa điểm hoặc dịch vụ (UC01) và chọn lưu
+d2 S d 2. Mục đã có trong danh sách? > n3 [chưa có]; e1 [E1: đã có]
+~e1 S1 a E1: Hệ thống thông báo mục đã có trong danh sách, không lưu trùng (BR02-1) > fe1
+n3 S a 3. Hệ thống lưu mục vào danh sách lựa chọn và thông báo đã lưu
+~fe1 S1 e
+n4 K a 4. Khách mở danh sách lựa chọn đã lưu
+m5 S m
+n5 S a 5. Hệ thống hiển thị các lựa chọn đã lưu kèm tên, loại, khu vực, giá tham khảo và các tuyến đường đã lưu
+da1 K d Lưu tuyến đường? > da2 [không]; a1 [A1: có]
+~a1 K1 a A1: Khách chọn các điểm theo thứ tự, phương tiện di chuyển và đặt tên tuyến > a1s
+da2 K d Bỏ một lựa chọn? > da3 [không]; a2 [A2: có]
+~a1s S1 a A1: Hệ thống lưu tuyến đường và hiển thị tuyến trên bản đồ > m5
+~a2 K1 a A2: Khách chọn bỏ lựa chọn > a2s
+da3 K d Lập kế hoạch từ các lựa chọn? > n6 [không]; a3 [A3: có]
+~a2s S1 a A2: Hệ thống bỏ lựa chọn khỏi danh sách; quay lại bước 5 > m5
+~a3 K1 a A3: Khách chọn lập kế hoạch từ các lựa chọn; thực hiện UC05 (BR02-2) > fa3
+n6 K a 6. Khách chọn hai hoặc nhiều lựa chọn và chọn so sánh
+~fa3 K1 e
+n7 S a 7. Hệ thống hiển thị bảng so sánh vị trí, giá tham khảo, giờ phục vụ, điều kiện sử dụng và đánh giá của các lựa chọn
+d8 K d 8. Khách quay lại danh sách? > f [kết thúc]; m5 [quay lại bước 5]
+f K e

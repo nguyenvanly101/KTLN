@@ -120,7 +120,7 @@ public sealed class ChatReminderService(AppDbContext db,ChatBroker broker,IDongH
    var text=kind=="Reminder"?"Nhắc lịch: ngày mai "+d.NgayBatDau.ToString("dd/MM/yyyy")+" là ngày sử dụng dịch vụ của yêu cầu #"+d.MaYeuCau+". Hai bên kiểm tra lại giờ giấc và liên hệ nhau nếu cần.":"Yêu cầu #"+d.MaYeuCau+" đã diễn ra. Mời khách chia sẻ đánh giá để giúp những người đi sau.";
    var msg=new TinNhanChat{ConversationId=conv.Id,SenderId=null,Side="System",Kind="Event",Body=text,BookingRequestId=d.MaYeuCau,CreatedAt=clock.BayGioUtc};
    db.Add(msg);await db.SaveChangesAsync();
-   conv.LastMessageId=msg.Id;conv.LastMessageAt=msg.CreatedAt;conv.LastPreview=text.Length>110?text[..109]+"…":text;
+   conv.LastMessageId=msg.Id;conv.LastMessageAt=conv.LastMessageAt>msg.CreatedAt?conv.LastMessageAt:msg.CreatedAt;conv.LastPreview=text.Length>110?text[..109]+"…":text;
    var owner=await db.Set<CoSoDichVu>().Where(b=>b.Id==conv.BranchId).Join(db.NhaCungCapDichVu,b=>b.ProviderId,p=>p.MaNhaCungCap,(b,p)=>p.MaTaiKhoan).FirstOrDefaultAsync();
    notifications.Tao(conv.TravelerId,"NhacLich",text,"/tin-nhan/dat-cho/"+d.MaYeuCau);
    if(owner!=0&&kind=="Reminder")notifications.Tao(owner,"NhacLich",text,"/tin-nhan/dat-cho/"+d.MaYeuCau);
@@ -155,7 +155,7 @@ public sealed class ChatReminderService(AppDbContext db,ChatBroker broker,IDongH
     await db.SaveChangesAsync();
     if(conv!=null&&msg!=null)
     {
-     conv.LastMessageId=msg.Id;conv.LastMessageAt=now;conv.LastPreview=text.Length>110?text[..109]+"…":text;await db.SaveChangesAsync();
+     conv.LastMessageId=msg.Id;conv.LastMessageAt=conv.LastMessageAt>now?conv.LastMessageAt:now;conv.LastPreview=text.Length>110?text[..109]+"…":text;await db.SaveChangesAsync();
      var owner=await db.Set<CoSoDichVu>().Where(b=>b.Id==conv.BranchId).Join(db.NhaCungCapDichVu,b=>b.ProviderId,p=>p.MaNhaCungCap,(b,p)=>p.MaTaiKhoan).FirstOrDefaultAsync();
      var payload=System.Text.Json.JsonSerializer.Serialize(new{t="msg",c=conv.Id,m=msg.Id});
      broker.Publish(conv.TravelerId,payload);if(owner!=0)broker.Publish(owner,payload);

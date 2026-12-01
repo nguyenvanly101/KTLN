@@ -18,6 +18,7 @@ public partial interface IDieuChinhDichVuService
     Task SuaYeuCauAsync(BookingInput i);
     Task<List<DeNghiDieuChinhDichVu>> LayLichSuAsync(long id);
     Task GuiDeNghiAsync(ChangeInput i);
+    Task<DeNghiDieuChinhDichVu?> TimLuotGuiAsync(Guid luotGui);
     Task PhanHoiAsync(CommandInput i);
     Task<List<YeuCauDatDichVu>> DanhSachAsync();
 }

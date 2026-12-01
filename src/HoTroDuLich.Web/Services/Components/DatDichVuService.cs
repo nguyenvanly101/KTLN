@@ -18,9 +18,23 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
     public IQueryable<YeuCauDatDichVu> TruyVanYeuCau() => db.YeuCauDatDichVu.Where(x => x.MaTaiKhoan == UserId || db.DichVuDuLich.Any(s => s.MaDichVu == x.MaDichVu && db.NhaCungCapDichVu.Any(p => p.MaNhaCungCap == s.MaNhaCungCap && p.MaTaiKhoan == UserId)));
     public async Task<List<YeuCauDatDichVu>> DanhSachCuaToiAsync() => await TruyVanYeuCau().OrderByDescending(x => x.ThoiDiemGui).ThenByDescending(x => x.MaYeuCau).ToListAsync();
     public async Task<YeuCauDatDichVu> ChiTietAsync(long id) => await TruyVanYeuCau().SingleOrDefaultAsync(x => x.MaYeuCau == id) ?? throw new BusinessException(MaLoi.TatCa["0701-04"].Message, 404, "0701-04");
+    /// <summary>Biểu mẫu không gửi mã cơ sở khi dịch vụ chỉ có một cơ sở: điền sẵn từ yêu cầu cũ hoặc cơ sở duy nhất.</summary>
+    public async Task DienCoSoMacDinhAsync(BookingInput i)
+    {
+        if (i.BranchId != null) return;
+        if (i.Id > 0) i.BranchId = await db.Set<YeuCauDatCoSo>().Where(x => x.RequestId == i.Id).Select(x => (long?)x.BranchId).FirstOrDefaultAsync();
+        var maDichVu = i.ServiceId > 0 ? i.ServiceId : await db.YeuCauDatDichVu.Where(x => x.MaYeuCau == i.Id).Select(x => x.MaDichVu).FirstOrDefaultAsync();
+        if (i.BranchId == null)
+        {
+            var ds = await db.Set<DichVuCoSo>().Where(x => x.ServiceId == maDichVu).Select(x => x.BranchId).Take(2).ToListAsync();
+            if (ds.Count == 1) i.BranchId = ds[0];
+        }
+    }
+
     public void KiemTraDuLieu(BookingInput i)
     {
         Validate(i, "0701-03");
+        Ensure(i.BranchId != null, "0701-03", "BranchId"); // đặc tả 4.369: maCoSo có giá trị
         Ensure(i.Start >= HomNay && (i.End == null || i.End >= i.Start) && i.SubmissionId != Guid.Empty, "0701-03");
         i.Selections = NormalizeSelections(i.Selections, "0701-03");
     }
@@ -36,6 +50,7 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
     public async Task<List<string>> KiemTraTruocGuiAsync(BookingInput i)
     {
         RoleRequired(Traveler);
+        await DienCoSoMacDinhAsync(i);
         KiemTraDuLieu(i);
         var s = await MoDatDichVuAsync(i.ServiceId);
         var branch=await Resolve<BranchService>().BookingBranch(i.ServiceId,i.BranchId);
@@ -62,6 +77,7 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
         var duplicate = await db.YeuCauDatDichVu.AsNoTracking().SingleOrDefaultAsync(x => x.MaTaiKhoan == UserId && x.MaLuotGui == i.SubmissionId);
         if (duplicate != null)
             return duplicate.MaYeuCau;
+        await DienCoSoMacDinhAsync(i);
         KiemTraDuLieu(i);
         long id = 0;
         try
@@ -135,6 +151,7 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
                 var customer = y.MaTaiKhoan == UserId;
                 Require(customer || p.MaTaiKhoan == UserId, "Không có quyền hủy yêu cầu này.", 404);
                 Require(!string.IsNullOrWhiteSpace(i.Reason), "Vui lòng ghi lý do hủy.", 422);
+                KiemTraLyDo(i.Reason);
                 Require(y.TrangThai is HoTroDuLich.Web.Domain.TrangThaiYeuCau.ChoPhanHoi or HoTroDuLich.Web.Domain.TrangThaiYeuCau.DeXuatKhac or HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan, "Yêu cầu này không còn hủy được.", 409);
                 Require(y.TrangThai != HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan || y.NgayBatDau > HomNay, "Đã tới ngày sử dụng, không hủy được nữa. Hãy nhắn tin với bên kia.", 409);
                 y.TrangThai = HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaHuy;
@@ -174,7 +191,10 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
                 if (i.Decision != "TuChoi")
                     await MoDatDichVuAsync(y.MaDichVu);
                 else
+                {
                     Ensure(!string.IsNullOrWhiteSpace(i.Reason), "0701-06", "Reason");
+                    KiemTraLyDo(i.Reason);
+                }
                 if (i.Decision == "DeXuatKhac")
                 {
                     Require(!string.IsNullOrWhiteSpace(i.Text) && i.Text.Length <= 2000, "Vui lòng giải thích điều kiện đề xuất, tối đa 2000 ký tự.", 400);

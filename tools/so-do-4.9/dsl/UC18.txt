@@ -191,6 +191,7 @@ opt
               [0 dòng được ghi: yêu cầu không còn ở trạng thái đã xác nhận]
                 err baoLoi("Dữ liệu đã thay đổi") | C05
               [hợp lệ]
+                call ThongBao.taoThongBao(maKhach, "Ghi nhận khách không đến") write
                 ok capNhatYeuCau()
             end
         end

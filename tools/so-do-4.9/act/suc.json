@@ -1,0 +1,775 @@
+{
+ "UC01": {
+  "ten": "Tra cứu thông tin du lịch",
+  "chinh": [
+   "Khách chọn chức năng tra cứu thông tin du lịch.",
+   "Hệ thống hiển thị ô từ khóa, danh sách điểm đến (tỉnh, thành, khu du lịch) và các loại thông tin: tham quan, lưu trú, ăn uống, di chuyển, dịch vụ khác.",
+   "Khách nhập từ khóa hoặc chọn điểm đến, loại thông tin và gửi yêu cầu tìm.",
+   "Hệ thống kiểm tra tiêu chí và tìm các địa điểm, cơ sở, dịch vụ đã được duyệt của nhà cung cấp đã xác minh và đang hoạt động.",
+   "Hệ thống hiển thị danh sách kết quả (tên, loại, khu vực, giá tham khảo) và vị trí các kết quả trên bản đồ.",
+   "Khách chọn một kết quả để xem chi tiết.",
+   "Hệ thống hiển thị chi tiết: mô tả, địa chỉ và vị trí, giờ phục vụ, giá tham khảo, điều kiện sử dụng, đánh giá của khách đã dùng, câu hỏi và kinh nghiệm của người đã đi.",
+   "Khách kết thúc tra cứu hoặc quay lại bước 3 để tìm tiếp."
+  ],
+  "thay": [
+   "A1 – Tìm theo vị trí (tại bước 3): Khách chọn một vị trí trên bản đồ. Hệ thống hiển thị các nơi gần vị trí đó; tiếp tục bước 6.",
+   "A2 – Không có kết quả phù hợp (tại bước 4): Hệ thống thông báo chưa tìm thấy kết quả. Khách đổi tiêu chí ở bước 3 hoặc kết thúc tra cứu.",
+   "A3 – Lưu, so sánh lựa chọn (tại bước 7): Khách chọn lưu; thực hiện UC02.",
+   "A4 – Thông tin chưa rõ (tại bước 7): Khách chọn đặt câu hỏi; thực hiện UC03.",
+   "A5 – Thông tin sai (tại bước 7): Khách chọn báo thông tin sai; thực hiện UC04."
+  ],
+  "ngoai": [
+   "E1 – Tiêu chí không hợp lệ (tại bước 4): Hệ thống báo lỗi tại tiêu chí sai; quay lại bước 3.",
+   "E2 – Mục không còn được công bố (tại bước 7): Hệ thống thông báo mục này không còn hiển thị; khách quay lại danh sách kết quả."
+  ],
+  "br": [
+   "BR01-1: Chỉ hiển thị cơ sở, dịch vụ đã được duyệt của nhà cung cấp đã xác minh và đang hoạt động."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC01 – Tra cứu thông tin du lịch",
+   "Mục tiêu": "Tìm thông tin địa điểm, cơ sở, dịch vụ theo điểm đến, từ khóa, loại dịch vụ hoặc vị trí trên bản đồ và xem chi tiết.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC01 (bước 2, 3, 2a)",
+   "Kích hoạt": "Khách chọn chức năng tra cứu thông tin du lịch.",
+   "Tiền điều kiện": "Không cần đăng nhập.",
+   "Hậu điều kiện (thành công)": "Không thay đổi dữ liệu.",
+   "Hậu điều kiện (không thành công)": "Không tìm hoặc không hiển thị được kết quả; hệ thống thông báo và không thay đổi dữ liệu."
+  }
+ },
+ "UC02": {
+  "ten": "Quản lý lựa chọn đã lưu",
+  "chinh": [
+   "Khách đang xem chi tiết một địa điểm hoặc dịch vụ (UC01) và chọn lưu.",
+   "Hệ thống kiểm tra mục đó chưa có trong danh sách lựa chọn của khách.",
+   "Hệ thống lưu mục vào danh sách lựa chọn và thông báo đã lưu.",
+   "Khách mở danh sách lựa chọn đã lưu.",
+   "Hệ thống hiển thị các lựa chọn đã lưu kèm tên, loại, khu vực, giá tham khảo và các tuyến đường đã lưu.",
+   "Khách chọn hai hoặc nhiều lựa chọn và chọn so sánh.",
+   "Hệ thống hiển thị bảng so sánh vị trí, giá tham khảo, giờ phục vụ, điều kiện sử dụng và đánh giá của các lựa chọn.",
+   "Khách kết thúc hoặc quay lại danh sách ở bước 5."
+  ],
+  "thay": [
+   "A1 – Lưu tuyến đường (tại bước 5): Khách chọn các điểm theo thứ tự, phương tiện di chuyển và đặt tên tuyến. Hệ thống lưu tuyến đường và hiển thị tuyến trên bản đồ.",
+   "A2 – Bỏ một lựa chọn (tại bước 5): Khách chọn bỏ lựa chọn. Hệ thống bỏ lựa chọn khỏi danh sách; quay lại bước 5.",
+   "A3 – Dùng lựa chọn để lập kế hoạch (tại bước 5): Khách chọn lập kế hoạch từ các lựa chọn; thực hiện UC05."
+  ],
+  "ngoai": [
+   "E1 – Mục đã được lưu (tại bước 2): Hệ thống thông báo mục đã có trong danh sách, không lưu trùng; kết thúc."
+  ],
+  "br": [
+   "BR02-1: Mỗi mục chỉ được lưu một lần trong danh sách của khách.",
+   "BR02-2: Lựa chọn đã lưu được dùng khi lập kế hoạch (UC05)."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC02 – Quản lý lựa chọn đã lưu",
+   "Mục tiêu": "Lưu lựa chọn đáng cân nhắc, so sánh các lựa chọn đã lưu và lưu tuyến đường giữa các điểm.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC01 (bước 4)",
+   "Kích hoạt": "Khách chọn lưu một lựa chọn hoặc mở danh sách lựa chọn đã lưu.",
+   "Tiền điều kiện": "Khách đã đăng nhập.",
+   "Hậu điều kiện (thành công)": "Danh sách lựa chọn và tuyến đường đã lưu của khách được cập nhật.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC03": {
+  "ten": "Trao đổi thông tin du lịch",
+  "chinh": [
+   "Khách đang xem một điểm đến hoặc cơ sở (UC01) và chọn đặt câu hỏi.",
+   "Hệ thống hiển thị ô nhập câu hỏi.",
+   "Khách nhập nội dung câu hỏi và gửi.",
+   "Hệ thống kiểm tra nội dung, lưu câu hỏi gắn với điểm đến hoặc cơ sở và hiển thị trong mục hỏi đáp.",
+   "Người đã đi, người địa phương hoặc nhà cung cấp mở câu hỏi và chọn trả lời.",
+   "Người trả lời nhập nội dung và gửi.",
+   "Hệ thống kiểm tra nội dung, lưu câu trả lời, hiển thị dưới câu hỏi và thông báo cho người hỏi.",
+   "Người hỏi xem câu trả lời."
+  ],
+  "thay": [
+   "A1 – Chia sẻ kinh nghiệm (tại bước 1): Khách chọn chia sẻ kinh nghiệm, nhập tiêu đề, nội dung và thời gian đã đi. Hệ thống lưu bài và hiển thị gắn với địa điểm."
+  ],
+  "ngoai": [
+   "E1 – Nội dung trống hoặc quá dài (tại bước 4 hoặc 7): Hệ thống báo lỗi; người dùng nhập lại.",
+   "E2 – Câu hỏi không còn hiển thị (tại bước 6): Hệ thống thông báo không trả lời được câu hỏi này."
+  ],
+  "br": [
+   "BR03-1: Câu hỏi, câu trả lời, kinh nghiệm luôn gắn với một điểm đến hoặc cơ sở."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC03 – Trao đổi thông tin du lịch",
+   "Mục tiêu": "Đặt câu hỏi về một điểm đến hoặc cơ sở, trả lời câu hỏi và chia sẻ kinh nghiệm.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "ACT02 – Nhà cung cấp dịch vụ",
+   "BUC nguồn": "BUC01 (bước 3a); BUC05 (bước 6)",
+   "Kích hoạt": "Người dùng chọn đặt câu hỏi, trả lời hoặc chia sẻ kinh nghiệm tại một điểm đến, cơ sở.",
+   "Tiền điều kiện": "Người dùng đã đăng nhập và đang xem một điểm đến hoặc cơ sở (UC01).",
+   "Hậu điều kiện (thành công)": "Câu hỏi, câu trả lời, bài kinh nghiệm được lưu và hiển thị.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC04": {
+  "ten": "Phản ánh thông tin sai",
+  "chinh": [
+   "Khách đang xem chi tiết một thông tin (UC01) và chọn báo thông tin sai.",
+   "Hệ thống hiển thị các mục có thể báo sai (tên, địa chỉ, vị trí, giờ phục vụ, giá, mô tả…) và ô mô tả.",
+   "Khách chọn mục bị sai, mô tả chỗ sai và gửi.",
+   "Hệ thống kiểm tra mô tả và lưu báo sai.",
+   "Hệ thống chuyển báo sai tới người xử lý: thông tin của cơ sở chuyển cho nhà cung cấp của cơ sở, thông tin tra cứu chung chuyển cho quản trị viên; thông báo cho khách đã gửi.",
+   "Người xử lý mở danh sách báo sai đang chờ và chọn một báo sai.",
+   "Hệ thống hiển thị nội dung báo sai và thông tin hiện tại của mục bị báo.",
+   "Người xử lý sửa thông tin, hoặc ghi phản hồi rằng thông tin vẫn đúng.",
+   "Hệ thống lưu kết quả xử lý và thông báo kết quả cho khách."
+  ],
+  "thay": [
+   "Không có."
+  ],
+  "ngoai": [
+   "E1 – Thiếu mô tả (tại bước 4): Hệ thống báo lỗi; quay lại bước 3.",
+   "E2 – Khách đã báo cùng mục và báo sai đó chưa được xử lý (tại bước 4): Hệ thống thông báo đã báo, không tạo báo sai mới.",
+   "E3 – Cơ sở không còn công bố (tại bước 4): Hệ thống thông báo không báo sai được.",
+   "E4 – Quản trị viên xử lý mà thiếu phản hồi (tại bước 9): Hệ thống báo lỗi; quay lại bước 8."
+  ],
+  "br": [
+   "BR04-1: Báo sai về cơ sở do nhà cung cấp của cơ sở đó xử lý; báo sai về thông tin tra cứu chung do quản trị viên xử lý."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC04 – Phản ánh thông tin sai",
+   "Mục tiêu": "Khách gửi báo sai; nhà cung cấp xử lý báo sai về cơ sở, quản trị viên xử lý báo sai về thông tin tra cứu chung.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "ACT02 – Nhà cung cấp dịch vụ; ACT03 – Quản trị viên",
+   "BUC nguồn": "BUC01 (bước 3b); BUC05 (bước 6)",
+   "Kích hoạt": "Khách chọn báo thông tin sai tại trang chi tiết.",
+   "Tiền điều kiện": "Khách đã đăng nhập và đang xem một thông tin (UC01).",
+   "Hậu điều kiện (thành công)": "Báo sai có kết quả xử lý; thông tin được sửa nếu sai.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC05": {
+  "ten": "Lập kế hoạch chuyến đi",
+  "chinh": [
+   "Khách chọn lập kế hoạch chuyến đi.",
+   "Hệ thống hiển thị các thông tin cần nhập: tên kế hoạch, nơi đến, ngày bắt đầu, ngày kết thúc, ngân sách dự kiến.",
+   "Khách nhập thông tin chung và lưu.",
+   "Hệ thống kiểm tra thông tin, tạo kế hoạch ở bản nháp và hiển thị lịch trình trống theo từng ngày.",
+   "Khách thêm hoạt động vào từng ngày: chọn từ lựa chọn đã lưu hoặc tự nhập, kèm giờ, thứ tự và chi phí dự kiến.",
+   "Hệ thống lưu hoạt động, sắp xếp lịch trình theo ngày và giờ, hiển thị các điểm và đường đi trên bản đồ.",
+   "Hệ thống kiểm tra trùng giờ, tính tổng chi phí dự kiến so với ngân sách và hiển thị cảnh báo nếu có.",
+   "Khách lập danh sách đồ cần mang và ghi chú cho từng ngày.",
+   "Hệ thống lưu danh sách chuẩn bị và ghi chú.",
+   "Khách xem lại kế hoạch và chọn chấp nhận.",
+   "Hệ thống chuyển kế hoạch sang trạng thái đã chấp nhận và thông báo."
+  ],
+  "thay": [
+   "A1 – Còn cảnh báo (tại bước 7): Khách điều chỉnh hoạt động (quay lại bước 5) hoặc giữ nguyên; hệ thống vẫn cho lưu và chấp nhận kế hoạch.",
+   "A2 – Hoạt động cần dịch vụ (tại bước 5): Khách chọn đặt dịch vụ cho hoạt động; thực hiện UC17.",
+   "A3 – Chia sẻ lịch trình (tại bước 10): Khách chọn chia sẻ. Hệ thống tạo bản xem lịch trình (đường dẫn chỉ xem) để khách gửi người thân; người thân mở để xem và in lịch trình, không sửa được.",
+   "A4 – Đi cùng người khác (tại bước 10): Khách chọn mời người đi cùng; thực hiện UC06.",
+   "A5 – Sửa kế hoạch đã chấp nhận (sau bước 11): Khách sửa lịch trình. Hệ thống đưa kế hoạch trở lại bản nháp; khách xem lại và chấp nhận lần nữa ở bước 10."
+  ],
+  "ngoai": [
+   "E1 – Thông tin chung không hợp lệ (tại bước 4): Thiếu thông tin bắt buộc hoặc ngày kết thúc trước ngày bắt đầu: hệ thống báo lỗi; quay lại bước 3.",
+   "E2 – Hoạt động nằm ngoài khoảng ngày của chuyến đi (tại bước 6): Hệ thống báo lỗi, không thêm hoạt động; quay lại bước 5."
+  ],
+  "br": [
+   "BR05-1: Cảnh báo trùng giờ, vượt ngân sách không chặn việc lưu.",
+   "BR05-2: Kế hoạch chỉ mang tính dự kiến; chỉ dịch vụ đã được nhà cung cấp xác nhận mới coi là đã có thỏa thuận."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC05 – Lập kế hoạch chuyến đi",
+   "Mục tiêu": "Tạo kế hoạch từ lựa chọn đã lưu, sắp xếp hoạt động, kiểm tra thời gian và ngân sách, chuẩn bị, chia sẻ và chấp nhận kế hoạch.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC01 (bước 5); BUC02 (bước 2, 3, 4, 5, 6, 5a, 6a)",
+   "Kích hoạt": "Khách chọn lập kế hoạch chuyến đi.",
+   "Tiền điều kiện": "Khách đã đăng nhập.",
+   "Hậu điều kiện (thành công)": "Kế hoạch được lưu ở bản nháp hoặc đã chấp nhận.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC06": {
+  "ten": "Quản lý thành viên chuyến đi",
+  "chinh": [
+   "Chủ chuyến mở danh sách thành viên của kế hoạch và chọn mời người đi cùng.",
+   "Hệ thống hiển thị danh sách người có thể mời.",
+   "Chủ chuyến chọn người cần mời và gửi lời mời.",
+   "Hệ thống kiểm tra kế hoạch chưa kết thúc và người đó chưa là thành viên, tạo lời mời và thông báo cho người được mời.",
+   "Người được mời mở lời mời và chọn chấp nhận.",
+   "Hệ thống thêm người đó làm thành viên, đưa vào nhóm trò chuyện của chuyến đi và thông báo cho chủ chuyến.",
+   "Thành viên mở kế hoạch chung; cùng xem và sửa lịch trình (theo UC05).",
+   "Thành viên ghi khoản chi: nội dung, số tiền, ngày chi, người trả và những người cùng chia.",
+   "Hệ thống kiểm tra người trả, người cùng chia là thành viên, lưu khoản chi, tính phần chia cho từng người và hiển thị tổng chi, số tiền còn nợ của mỗi người."
+  ],
+  "thay": [
+   "A1 – Người được mời từ chối (tại bước 5): Hệ thống xóa lời mời; người đó không trở thành thành viên.",
+   "A2 – Thành viên rời chuyến đi (sau bước 6): Thành viên chọn rời chuyến. Hệ thống bỏ thành viên khỏi danh sách và nhóm trò chuyện, thông báo cho chủ chuyến; dịch vụ người đó đã đặt không bị hủy.",
+   "A3 – Chủ chuyến gỡ thành viên (sau bước 6): Chủ chuyến chọn gỡ một thành viên. Hệ thống bỏ thành viên khỏi danh sách và nhóm trò chuyện."
+  ],
+  "ngoai": [
+   "E1 – Không mời được (tại bước 4): Kế hoạch đã kết thúc, người đó đã là thành viên hoặc đã được mời: hệ thống thông báo không mời được.",
+   "E2 – Người trả hoặc người cùng chia không phải thành viên (tại bước 9): Hệ thống báo lỗi; quay lại bước 8."
+  ],
+  "br": [
+   "BR06-1: Rời chuyến đi không tự hủy dịch vụ đã đặt."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC06 – Quản lý thành viên chuyến đi",
+   "Mục tiêu": "Mời người đi cùng vào kế hoạch, chấp nhận lời mời, rời chuyến hoặc gỡ thành viên, ghi khoản chi chung và chia tiền.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC02 (bước 2a); BUC03 (bước 5, 5a)",
+   "Kích hoạt": "Chủ chuyến chọn mời người đi cùng, hoặc người được mời nhận lời mời.",
+   "Tiền điều kiện": "Khách đã đăng nhập; kế hoạch chưa kết thúc.",
+   "Hậu điều kiện (thành công)": "Danh sách thành viên, khoản chi chung được cập nhật.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC07": {
+  "ten": "Tìm bạn đồng hành",
+  "chinh": [
+   "Khách chọn mục tìm bạn đồng hành.",
+   "Hệ thống hiển thị bộ lọc điểm đến, khoảng thời gian và danh sách bài tìm bạn còn hạn trong phạm vi người đăng cho phép.",
+   "Khách chọn điểm đến, thời gian để lọc.",
+   "Hệ thống hiển thị các bài phù hợp, kèm thông tin người đăng trong phạm vi họ cho phép chia sẻ.",
+   "Khách chọn một bài để xem chi tiết và bình luận xin đi cùng.",
+   "Hệ thống lưu bình luận, hiển thị dưới bài và thông báo cho người đăng.",
+   "Người đăng xem bình luận và quyết định trả lời, bỏ qua hoặc nhắn tin trao đổi (UC08)."
+  ],
+  "thay": [
+   "A1 – Khách tự đăng bài (tại bước 2): Khách chọn đăng bài; nhập điểm đến, ngày đi, ngày về, mong muốn và chọn phạm vi (công khai, chỉ bạn bè, riêng tư). Hệ thống kiểm tra, lưu bài và hiển thị cho những người thuộc phạm vi đã chọn.",
+   "A2 – Không có bài phù hợp (tại bước 4): Hệ thống thông báo; khách đổi bộ lọc ở bước 3 hoặc tự đăng bài (A1).",
+   "A3 – Nhắn tin trực tiếp (tại bước 5): Khách chọn nhắn tin cho người đăng; thực hiện UC08.",
+   "A4 – Bài hoặc bình luận vi phạm (tại bước 5): Khách chọn báo cáo; thực hiện UC11."
+  ],
+  "ngoai": [
+   "E1 – Thông tin bài không hợp lệ (tại A1): Thiếu thông tin hoặc ngày về trước ngày đi: hệ thống báo lỗi, yêu cầu sửa.",
+   "E2 – Bình luận trống (tại bước 6): Hệ thống báo lỗi; quay lại bước 5."
+  ],
+  "br": [
+   "BR07-1: Bài có phạm vi công khai, chỉ bạn bè hoặc riêng tư.",
+   "BR07-2: Chưa trả lời không được coi là đồng ý.",
+   "BR07-3: Qua ngày về, bài không còn hiển thị trong mục tìm bạn đồng hành."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC07 – Tìm bạn đồng hành",
+   "Mục tiêu": "Xem bài tìm bạn đồng hành còn hạn, đăng bài tìm bạn và bình luận dưới bài.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC03 (bước 2, 3)",
+   "Kích hoạt": "Khách chọn mục tìm bạn đồng hành.",
+   "Tiền điều kiện": "Khách đã đăng nhập.",
+   "Hậu điều kiện (thành công)": "Bài tìm bạn được đăng hoặc có thêm bình luận.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC08": {
+  "ten": "Nhắn tin",
+  "chinh": [
+   "Người dùng chọn nhắn tin với một khách khác, với nhóm chuyến đi hoặc với một cơ sở.",
+   "Hệ thống tìm cuộc trò chuyện đã có hoặc tạo cuộc trò chuyện mới và hiển thị các tin nhắn trước đó.",
+   "Người dùng nhập nội dung và gửi tin nhắn.",
+   "Hệ thống kiểm tra cuộc trò chuyện không bị chặn, lưu tin nhắn và thông báo cho người nhận.",
+   "Người nhận mở cuộc trò chuyện.",
+   "Hệ thống hiển thị tin nhắn mới và đánh dấu đã xem.",
+   "Người nhận trả lời; hai bên tiếp tục trao đổi (lặp lại bước 3 đến 6)."
+  ],
+  "thay": [
+   "A1 – Gửi yêu cầu đặt dịch vụ (tại bước 3): Trong cuộc trò chuyện với cơ sở, khách chọn gửi yêu cầu đặt dịch vụ; thực hiện UC17.",
+   "A2 – Bỏ qua (tại bước 5): Người nhận không trả lời; việc chưa trả lời không được coi là đồng ý.",
+   "A3 – Chặn (tại bước 5): Trong cuộc trò chuyện hai người, người nhận chọn chặn. Hệ thống ghi nhận người chặn; người bị chặn không gửi tin được nữa. Chỉ người đã chặn mới bỏ chặn được.",
+   "A4 – Tin nhắn vi phạm (tại bước 6): Người nhận chọn báo cáo tin nhắn; thực hiện UC11."
+  ],
+  "ngoai": [
+   "E1 – Cuộc trò chuyện đang bị chặn (tại bước 4): Hệ thống không gửi tin nhắn và thông báo cho người gửi.",
+   "E2 – Nội dung trống (tại bước 4): Hệ thống không gửi tin nhắn.",
+   "E3 – Chặn trong cuộc trò chuyện nhóm (tại A3): Hệ thống thông báo không chặn được trong nhóm, người dùng có thể rời nhóm."
+  ],
+  "br": [
+   "BR08-1: Chưa trả lời không được coi là đồng ý.",
+   "BR08-2: Trao đổi qua tin nhắn không thay cho xác nhận yêu cầu đặt dịch vụ."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC08 – Nhắn tin",
+   "Mục tiêu": "Trao đổi tin nhắn giữa hai khách, trong nhóm chuyến đi, hoặc giữa khách và cơ sở; chặn người không muốn trao đổi.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "ACT02 – Nhà cung cấp dịch vụ",
+   "BUC nguồn": "BUC03 (bước 3, 4, 3a)",
+   "Kích hoạt": "Người dùng chọn nhắn tin với một khách, nhóm chuyến đi hoặc cơ sở.",
+   "Tiền điều kiện": "Người dùng đã đăng nhập.",
+   "Hậu điều kiện (thành công)": "Tin nhắn được lưu; người nhận được thông báo.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC09": {
+  "ten": "Kết bạn",
+  "chinh": [
+   "Khách xem hồ sơ của một khách khác và chọn kết bạn.",
+   "Hệ thống kiểm tra hai người chưa là bạn và chưa có lời mời đang chờ.",
+   "Hệ thống tạo lời mời kết bạn và thông báo cho người nhận.",
+   "Người nhận mở danh sách lời mời kết bạn.",
+   "Hệ thống hiển thị các lời mời kèm thông tin người gửi trong phạm vi họ cho phép chia sẻ.",
+   "Người nhận chọn chấp nhận.",
+   "Hệ thống ghi nhận hai người là bạn bè và thông báo cho người gửi."
+  ],
+  "thay": [
+   "A1 – Người nhận từ chối (tại bước 6): Hệ thống ghi nhận lời mời bị từ chối; hai người không trở thành bạn bè."
+  ],
+  "ngoai": [
+   "E1 – Đã là bạn hoặc đã có lời mời đang chờ (tại bước 2): Hệ thống thông báo, không tạo lời mời mới."
+  ],
+  "br": [
+   "BR09-1: Bài có phạm vi chỉ bạn bè chỉ hiển thị cho bạn bè của người đăng."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC09 – Kết bạn",
+   "Mục tiêu": "Gửi và chấp nhận lời mời kết bạn để xem được bài trong phạm vi chỉ bạn bè.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC03 (bước 2a)",
+   "Kích hoạt": "Khách chọn kết bạn với một khách khác.",
+   "Tiền điều kiện": "Khách đã đăng nhập.",
+   "Hậu điều kiện (thành công)": "Quan hệ bạn bè được ghi nhận.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC10": {
+  "ten": "Quản lý hồ sơ cá nhân",
+  "chinh": [
+   "Khách chọn xem hồ sơ cá nhân.",
+   "Hệ thống hiển thị hồ sơ hiện tại: tên hiển thị, ảnh đại diện, ảnh bìa, lời giới thiệu, nơi sinh sống, sở thích, số điện thoại và phạm vi thông tin chia sẻ.",
+   "Khách chọn cập nhật, sửa các thông tin cần thay đổi và chọn phạm vi chia sẻ (công khai, khi đã kết nối, riêng tư).",
+   "Khách lưu thay đổi.",
+   "Hệ thống kiểm tra dữ liệu, lưu hồ sơ và thông báo đã lưu."
+  ],
+  "thay": [
+   "A1 – Đổi ảnh (tại bước 3): Khách chọn tệp ảnh đại diện hoặc ảnh bìa. Hệ thống kiểm tra tệp và lưu ảnh mới."
+  ],
+  "ngoai": [
+   "E1 – Dữ liệu không hợp lệ (tại bước 5): Hệ thống báo lỗi tại trường sai, giữ nguyên hồ sơ; quay lại bước 3.",
+   "E2 – Tệp ảnh không hợp lệ (tại A1): Hệ thống báo lỗi, giữ nguyên ảnh cũ."
+  ],
+  "br": [
+   "BR10-1: Người khác chỉ xem được những thông tin nằm trong phạm vi khách cho phép."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC10 – Quản lý hồ sơ cá nhân",
+   "Mục tiêu": "Cập nhật hồ sơ cá nhân và phạm vi thông tin cho người khác xem.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC03 (bước 2a)",
+   "Kích hoạt": "Khách chọn xem, cập nhật hồ sơ cá nhân.",
+   "Tiền điều kiện": "Khách đã đăng nhập.",
+   "Hậu điều kiện (thành công)": "Hồ sơ cá nhân và phạm vi chia sẻ được cập nhật.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC11": {
+  "ten": "Báo cáo vi phạm",
+  "chinh": [
+   "Khách chọn báo cáo một bài viết, bình luận hoặc tin nhắn.",
+   "Hệ thống hiển thị các lý do báo cáo và ô ghi chú.",
+   "Khách chọn lý do, ghi chú và gửi.",
+   "Hệ thống kiểm tra nội dung còn hiển thị, lưu báo cáo và thông báo đã gửi.",
+   "Quản trị viên mở hàng đợi báo cáo.",
+   "Hệ thống hiển thị các báo cáo đang chờ kèm nội dung bị báo cáo.",
+   "Quản trị viên chọn một báo cáo, xem xét và ghi kết quả xử lý.",
+   "Hệ thống lưu kết quả, ẩn nội dung nếu vi phạm và thông báo cho khách đã báo cáo."
+  ],
+  "thay": [
+   "A1 – Người đăng vi phạm nghiêm trọng (tại bước 7): Quản trị viên chọn khóa tài khoản người vi phạm và nhập lý do. Hệ thống khóa tài khoản.",
+   "A2 – Nội dung không vi phạm (tại bước 7): Quản trị viên đóng báo cáo; nội dung giữ nguyên."
+  ],
+  "ngoai": [
+   "E1 – Không báo cáo được (tại bước 4): Nội dung không còn hiển thị hoặc là nội dung của chính khách: hệ thống thông báo không báo cáo được.",
+   "E2 – Đã báo cáo, đang chờ xử lý (tại bước 4): Hệ thống thông báo đã báo cáo, không tạo báo cáo mới.",
+   "E3 – Khóa tài khoản thiếu lý do (tại A1): Hệ thống báo lỗi, yêu cầu nhập lý do."
+  ],
+  "br": [
+   "BR11-1: Khóa tài khoản phải có lý do."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC11 – Báo cáo vi phạm",
+   "Mục tiêu": "Khách báo cáo bài viết, bình luận, tin nhắn vi phạm; quản trị viên xem xét, xử lý và có thể khóa tài khoản người vi phạm.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "ACT03 – Quản trị viên",
+   "BUC nguồn": "BUC03 (bước 3b)",
+   "Kích hoạt": "Khách chọn báo cáo một bài viết, bình luận hoặc tin nhắn.",
+   "Tiền điều kiện": "Khách đã đăng nhập.",
+   "Hậu điều kiện (thành công)": "Báo cáo có kết quả xử lý; tài khoản vi phạm có thể bị khóa.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC12": {
+  "ten": "Theo dõi chuyến đi trong ngày",
+  "chinh": [
+   "Đến thời gian chuyến đi, chủ chuyến mở kế hoạch và chọn khởi hành.",
+   "Hệ thống kiểm tra thời gian khởi hành hợp lệ và ghi nhận chuyến đi bắt đầu.",
+   "Hệ thống hiển thị lịch trình của ngày hôm nay.",
+   "Khách đánh dấu hoạt động đã xong hoặc bỏ qua.",
+   "Hệ thống cập nhật trạng thái hoạt động và tiến độ của ngày.",
+   "Khách ghi khoản chi thực tế: nội dung, loại chi, số tiền, ngày chi.",
+   "Hệ thống lưu khoản chi và cập nhật tổng chi thực tế của chuyến đi.",
+   "Hết chuyến, chủ chuyến chọn kết thúc chuyến đi.",
+   "Hệ thống ghi nhận chuyến đi kết thúc."
+  ],
+  "thay": [
+   "A1 – Xem ngày khác (tại bước 3): Khách chọn một ngày khác. Hệ thống hiển thị lịch trình của ngày đó.",
+   "A2 – Hoàn tác đánh dấu (tại bước 4): Khách hoàn tác. Hệ thống đưa hoạt động về chưa thực hiện.",
+   "A3 – Phát sinh sự cố (tại bước 4): Khách chọn ghi nhận tình huống; thực hiện UC13."
+  ],
+  "ngoai": [
+   "E1 – Chưa tới hoặc đã qua thời gian chuyến đi (tại bước 2): Hệ thống thông báo chưa khởi hành được.",
+   "E2 – Hoạt động thuộc ngày sau hôm nay (tại bước 5): Hệ thống không cho đánh dấu.",
+   "E3 – Ngày chi sau hôm nay (tại bước 7): Hệ thống báo lỗi; quay lại bước 6."
+  ],
+  "br": [
+   "BR12-1: Chỉ đánh dấu được hoạt động của hôm nay hoặc ngày đã qua.",
+   "BR12-2: Chỉ chủ chuyến khởi hành và kết thúc chuyến đi."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC12 – Theo dõi chuyến đi trong ngày",
+   "Mục tiêu": "Khởi hành, theo dõi lịch trình hôm nay, đánh dấu hoạt động đã xong, ghi khoản chi thực tế và kết thúc chuyến đi.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC04 (bước 1, 6)",
+   "Kích hoạt": "Chủ chuyến chọn khởi hành chuyến đi.",
+   "Tiền điều kiện": "Khách đã đăng nhập; có kế hoạch đã chấp nhận.",
+   "Hậu điều kiện (thành công)": "Tiến độ chuyến đi và khoản chi thực tế được cập nhật.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC13": {
+  "ten": "Xử lý tình huống phát sinh",
+  "chinh": [
+   "Trong chuyến đi, khách chọn ghi nhận tình huống phát sinh.",
+   "Hệ thống hiển thị các loại tình huống (thời tiết, điểm đến không phục vụ, dịch vụ có vấn đề, sức khỏe, mất giấy tờ, an toàn, vấn đề trong nhóm) và các hoạt động của chuyến đi.",
+   "Khách chọn loại tình huống, nhập mô tả, vị trí, ràng buộc về thời gian, ngân sách và chọn các hoạt động bị ảnh hưởng.",
+   "Hệ thống lưu tình huống vào chuyến đi.",
+   "Khách chọn tìm phương án.",
+   "Hệ thống hiển thị các nơi thay thế gần vị trí, các hoạt động bị ảnh hưởng và dịch vụ đã đặt liên quan.",
+   "Khách so sánh, chọn một phương án và nhập nội dung phương án.",
+   "Hệ thống lưu phương án đã chọn là phương án hiện hành của tình huống.",
+   "Sau khi thực hiện, khách ghi kết quả: đã giải quyết, giải quyết một phần, chưa giải quyết hoặc dừng xử lý.",
+   "Khách điều chỉnh các hoạt động bị ảnh hưởng.",
+   "Hệ thống lưu kết quả, cập nhật lịch trình và đưa kế hoạch về bản nháp để khách xem lại."
+  ],
+  "thay": [
+   "A1 – Tình huống khẩn cấp (tại bước 1): Khách chọn trợ giúp khẩn cấp. Hệ thống hiển thị số khẩn cấp và nơi giúp gần vị trí hiện tại (bệnh viện, nhà thuốc, công an, ATM, tiệm sửa xe); khách gọi số khẩn cấp ngoài hệ thống.",
+   "A2 – Phương án cần nhà cung cấp đồng ý (tại bước 7): Khách đặt, đổi hoặc hủy dịch vụ qua UC17; bị từ chối thì quay lại bước 7 chọn phương án khác.",
+   "A3 – Đổi phương án (sau bước 8): Khách chọn phương án khác. Hệ thống giữ phương án trước làm lịch sử, phương án mới là phương án hiện hành."
+  ],
+  "ngoai": [
+   "E1 – Khách không thuộc chuyến đi (tại bước 1): Hệ thống thông báo không có quyền ghi nhận tình huống.",
+   "E2 – Hoạt động không thuộc kế hoạch (tại bước 4): Hệ thống báo lỗi; quay lại bước 3."
+  ],
+  "br": [
+   "BR13-1: Điều chỉnh lịch trình đưa kế hoạch về bản nháp để khách xem lại."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC13 – Xử lý tình huống phát sinh",
+   "Mục tiêu": "Ghi nhận tình huống phát sinh, tìm nơi giúp gần khi khẩn cấp, so sánh và chọn phương án, ghi kết quả, điều chỉnh lịch trình.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC04 (bước 3, 4, 5, 6, 2a)",
+   "Kích hoạt": "Khách chọn ghi nhận tình huống phát sinh trong chuyến đi.",
+   "Tiền điều kiện": "Khách đã đăng nhập; chuyến đi đang diễn ra.",
+   "Hậu điều kiện (thành công)": "Tình huống có kết quả được ghi nhận.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC14": {
+  "ten": "Quản lý cơ sở",
+  "chinh": [
+   "Nhà cung cấp chọn thêm cơ sở.",
+   "Hệ thống hiển thị các thông tin cần khai báo: tên, loại hình, địa chỉ, vị trí trên bản đồ, giờ mở cửa, ảnh, liên hệ và bằng chứng sở hữu hoặc quyền kinh doanh.",
+   "Nhà cung cấp nhập thông tin cơ sở và bằng chứng.",
+   "Nhà cung cấp chọn gửi duyệt.",
+   "Hệ thống kiểm tra thông tin bắt buộc, lưu bản gửi duyệt ở trạng thái chờ duyệt và chuyển quản trị viên xét duyệt (UC16).",
+   "Hệ thống thông báo đã gửi và hiển thị cơ sở trong danh sách với trạng thái chờ duyệt.",
+   "Khi có kết quả duyệt, nhà cung cấp xem kết quả và lý do (nếu có).",
+   "Trong quá trình hoạt động, nhà cung cấp đăng tin của cơ sở (giới thiệu, ưu đãi, sự kiện).",
+   "Hệ thống lưu tin và hiển thị cho khách khi xem cơ sở."
+  ],
+  "thay": [
+   "A1 – Nhận địa điểm có sẵn (tại bước 2): Nhà cung cấp chọn một địa điểm đã có trong thông tin tra cứu chung. Hệ thống điền lại tên, địa chỉ, vị trí; tiếp tục bước 3.",
+   "A2 – Bị yêu cầu sửa hoặc từ chối (tại bước 7): Nhà cung cấp sửa theo lý do và gửi lại; quay lại bước 4.",
+   "A3 – Cập nhật thông tin vận hành (với cơ sở đã công bố): Nhà cung cấp đổi giờ mở cửa, liên hệ hoặc tạm ngừng. Hệ thống áp dụng ngay, không chờ duyệt.",
+   "A4 – Đổi nội dung chính (với cơ sở đã công bố): Nhà cung cấp đổi tên, loại, mô tả, địa chỉ hoặc ảnh. Hệ thống tạo bản gửi duyệt mới; bản đang công bố vẫn hiển thị cho tới khi bản mới được duyệt."
+  ],
+  "ngoai": [
+   "E1 – Thông tin thiếu hoặc sai (tại bước 5): Hệ thống báo lỗi, yêu cầu bổ sung; quay lại bước 3.",
+   "E2 – Nhà cung cấp bị đình chỉ hoặc thu hồi quyền hoạt động (tại bước 1): Hệ thống không cho thêm hoặc cập nhật cơ sở."
+  ],
+  "br": [
+   "BR14-1: Trong lúc chờ duyệt, bản đã công bố vẫn được giữ.",
+   "BR14-2: Thay đổi thông tin không làm thay đổi các yêu cầu đã được xác nhận."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC14 – Quản lý cơ sở",
+   "Mục tiêu": "Khai báo cơ sở kèm bằng chứng sở hữu, gửi duyệt, cập nhật thông tin và đăng tin của cơ sở.",
+   "Tác nhân chính": "ACT02 – Nhà cung cấp dịch vụ",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC05 (bước 1, 3, 6, 1a, 1b, 4a, 6a)",
+   "Kích hoạt": "Nhà cung cấp chọn thêm hoặc cập nhật cơ sở.",
+   "Tiền điều kiện": "Nhà cung cấp đã đăng nhập; đã được xác minh, hoặc đang chờ xác minh với cơ sở đầu tiên; quyền hoạt động không bị đình chỉ.",
+   "Hậu điều kiện (thành công)": "Cơ sở chờ duyệt, thông tin vận hành được cập nhật, hoặc tin của cơ sở được đăng.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC15": {
+  "ten": "Quản lý dịch vụ",
+  "chinh": [
+   "Nhà cung cấp chọn thêm dịch vụ.",
+   "Hệ thống kiểm tra nhà cung cấp đang hoạt động và hiển thị các thông tin cần khai báo: tên, loại dịch vụ, mô tả, giá tham khảo và đơn vị tính, thời gian phục vụ, điều kiện, chính sách hủy, các cơ sở phục vụ.",
+   "Nhà cung cấp nhập thông tin và chọn các cơ sở phục vụ dịch vụ.",
+   "Nhà cung cấp chọn gửi duyệt.",
+   "Hệ thống kiểm tra thông tin bắt buộc, lưu bản gửi duyệt và chuyển quản trị viên xét duyệt (UC16).",
+   "Hệ thống thông báo đã gửi; dịch vụ hiển thị trong danh sách với trạng thái chờ duyệt.",
+   "Khi có kết quả duyệt, nhà cung cấp xem kết quả và lý do (nếu có)."
+  ],
+  "thay": [
+   "A1 – Bị yêu cầu sửa hoặc từ chối (tại bước 7): Nhà cung cấp sửa theo lý do và gửi lại; quay lại bước 4.",
+   "A2 – Cập nhật thông tin vận hành (với dịch vụ đã công bố): Nhà cung cấp đổi giá, thời gian phục vụ, điều kiện, chính sách hủy hoặc tạm ngừng. Hệ thống áp dụng ngay, không chờ duyệt.",
+   "A3 – Đổi nội dung chính (với dịch vụ đã công bố): Nhà cung cấp đổi tên, loại hoặc mô tả. Hệ thống tạo bản gửi duyệt mới; bản đang công bố vẫn hiển thị."
+  ],
+  "ngoai": [
+   "E1 – Nhà cung cấp không ở trạng thái hoạt động (tại bước 2): Hệ thống không cho gửi dịch vụ.",
+   "E2 – Thông tin thiếu hoặc sai (tại bước 5): Hệ thống báo lỗi, yêu cầu bổ sung; quay lại bước 3."
+  ],
+  "br": [
+   "BR15-1: Dịch vụ chỉ được gửi khi nhà cung cấp đang hoạt động.",
+   "BR15-2: Thay đổi thông tin không làm thay đổi các yêu cầu đã được xác nhận."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC15 – Quản lý dịch vụ",
+   "Mục tiêu": "Khai báo dịch vụ gắn với cơ sở, gửi duyệt và cập nhật thông tin vận hành của dịch vụ.",
+   "Tác nhân chính": "ACT02 – Nhà cung cấp dịch vụ",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC05 (bước 2, 3, 1b, 4a, 6a)",
+   "Kích hoạt": "Nhà cung cấp chọn thêm hoặc cập nhật dịch vụ.",
+   "Tiền điều kiện": "Nhà cung cấp đã đăng nhập, đang hoạt động và có ít nhất một cơ sở.",
+   "Hậu điều kiện (thành công)": "Bản gửi duyệt được tạo, hoặc thông tin vận hành được cập nhật.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC16": {
+  "ten": "Xét duyệt nội dung công bố",
+  "chinh": [
+   "Quản trị viên mở danh sách nội dung chờ duyệt.",
+   "Hệ thống hiển thị các cơ sở, dịch vụ chờ duyệt, phân biệt nội dung mới và thay đổi của nội dung đã công bố.",
+   "Quản trị viên chọn một nội dung.",
+   "Hệ thống hiển thị chi tiết, phần thay đổi so với bản đang công bố và bằng chứng sở hữu.",
+   "Quản trị viên kiểm tra và chọn duyệt.",
+   "Hệ thống công bố nội dung (thay bản đang công bố nếu có) và thông báo cho nhà cung cấp."
+  ],
+  "thay": [
+   "A1 – Yêu cầu sửa hoặc từ chối (tại bước 5): Quản trị viên chọn yêu cầu sửa hoặc từ chối và nhập lý do. Hệ thống lưu kết quả, gửi lý do cho nhà cung cấp; bản đang công bố (nếu có) giữ nguyên.",
+   "A2 – Cơ sở đầu tiên của nhà cung cấp đang chờ xác minh (tại bước 6): Hệ thống xác minh nhà cung cấp cùng lúc với việc công bố cơ sở."
+  ],
+  "ngoai": [
+   "E1 – Thiếu lý do (tại A1): Hệ thống báo lỗi, yêu cầu nhập lý do."
+  ],
+  "br": [
+   "BR16-1: Yêu cầu sửa hoặc từ chối phải có lý do.",
+   "8. Gói BUC06: Đặt dịch vụ du lịch"
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC16 – Xét duyệt nội dung công bố",
+   "Mục tiêu": "Duyệt, yêu cầu sửa hoặc từ chối cơ sở, dịch vụ kèm lý do; công bố nội dung đã duyệt; xác minh nhà cung cấp khi duyệt cơ sở đầu tiên.",
+   "Tác nhân chính": "ACT03 – Quản trị viên",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC05 (bước 4, 5, 4b); BUC07 (bước 3b)",
+   "Kích hoạt": "Có cơ sở hoặc dịch vụ được gửi duyệt.",
+   "Tiền điều kiện": "Quản trị viên đã đăng nhập; có nội dung chờ duyệt.",
+   "Hậu điều kiện (thành công)": "Nội dung được công bố, cần sửa hoặc bị từ chối.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC17": {
+  "ten": "Quản lý yêu cầu sử dụng dịch vụ",
+  "chinh": [
+   "Khách đang xem một dịch vụ (UC01) và chọn đặt dịch vụ.",
+   "Hệ thống kiểm tra dịch vụ đang công bố, cơ sở đang nhận yêu cầu và hiển thị biểu mẫu: cơ sở, ngày bắt đầu, ngày kết thúc, giờ đến, giờ đi, số người, số lượng, ghi chú.",
+   "Khách nhập thông tin yêu cầu.",
+   "Hệ thống tính chi phí dự kiến tạm tính theo giá tham khảo và hiển thị.",
+   "Khách gửi yêu cầu.",
+   "Hệ thống kiểm tra thông tin, lưu yêu cầu ở trạng thái chờ phản hồi và thông báo cho nhà cung cấp.",
+   "Khi nhà cung cấp xác nhận (UC18), hệ thống thông báo cho khách.",
+   "Khách chọn gắn dịch vụ đã xác nhận vào một kế hoạch chuyến đi.",
+   "Hệ thống thêm dịch vụ vào lịch trình của kế hoạch."
+  ],
+  "thay": [
+   "A1 – Gửi từ cuộc trò chuyện (tại bước 1): Khách gửi yêu cầu ngay trong cuộc trò chuyện với cơ sở (UC08); tiếp tục bước 2.",
+   "A2 – Sửa hoặc rút khi đang chờ (sau bước 6): Khách sửa thông tin yêu cầu hoặc rút yêu cầu. Hệ thống cập nhật hoặc đóng yêu cầu và thông báo cho nhà cung cấp.",
+   "A3 – Nhà cung cấp đề xuất điều kiện khác (tại bước 7): Khách xem đề xuất. Đồng ý đúng bản đề xuất thì yêu cầu được xác nhận; không đồng ý hoặc rút thì yêu cầu không tiếp tục.",
+   "A4 – Nhà cung cấp từ chối (tại bước 7): Khách nhận thông báo kèm lý do; yêu cầu kết thúc.",
+   "A5 – Sửa yêu cầu đã xác nhận (sau bước 7, trước ngày sử dụng): Khách nhập điều kiện mới. Yêu cầu quay lại chờ nhà cung cấp xác nhận lại.",
+   "A6 – Hủy yêu cầu (sau bước 7, trước ngày sử dụng): Khách nhập lý do hủy. Hệ thống hủy yêu cầu ngay và thông báo cho nhà cung cấp."
+  ],
+  "ngoai": [
+   "E1 – Dịch vụ không còn công bố hoặc cơ sở không nhận yêu cầu (tại bước 2): Hệ thống thông báo không đặt được.",
+   "E2 – Thông tin không hợp lệ hoặc thời gian sử dụng đã qua (tại bước 6): Hệ thống báo lỗi; quay lại bước 3.",
+   "E3 – Đề xuất đã thay đổi (tại A3): Nhà cung cấp vừa đổi đề xuất: hệ thống thông báo và hiển thị bản đề xuất mới để khách xem lại.",
+   "E4 – Đã tới ngày sử dụng (tại A5, A6): Hệ thống không cho sửa hoặc hủy.",
+   "E5 – Kế hoạch không phải của khách (tại bước 9): Hệ thống báo không có quyền."
+  ],
+  "br": [
+   "BR17-1: Chỉ khi nhà cung cấp xác nhận mới coi là đã đặt.",
+   "BR17-2: Hủy phải có lý do.",
+   "BR17-3: Yêu cầu chưa chốt mà đã qua ngày sử dụng thì tự kết thúc ở trạng thái không tiếp tục và cả hai bên được thông báo."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC17 – Quản lý yêu cầu sử dụng dịch vụ",
+   "Mục tiêu": "Gửi yêu cầu sử dụng dịch vụ kèm chi phí tạm tính, phản hồi đề xuất, sửa, rút, hủy yêu cầu và gắn dịch vụ đã đặt vào kế hoạch.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC02 (bước 3a); BUC04 (bước 4a); BUC06 (bước 1, 3, 2b, 2c, 2d, 3a, 3b)",
+   "Kích hoạt": "Khách chọn đặt một dịch vụ.",
+   "Tiền điều kiện": "Khách đã đăng nhập; dịch vụ đang được công bố và cơ sở đang nhận yêu cầu.",
+   "Hậu điều kiện (thành công)": "Yêu cầu được gửi, cập nhật, rút hoặc hủy.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC18": {
+  "ten": "Xử lý yêu cầu sử dụng dịch vụ",
+  "chinh": [
+   "Nhà cung cấp mở danh sách yêu cầu của các cơ sở.",
+   "Hệ thống hiển thị các yêu cầu theo trạng thái; nhà cung cấp chọn một yêu cầu chờ phản hồi.",
+   "Hệ thống hiển thị chi tiết: dịch vụ, cơ sở, thời gian, số người, số lượng, ghi chú, chi phí tạm tính.",
+   "Nhà cung cấp kiểm tra khả năng đáp ứng và chọn xác nhận.",
+   "Hệ thống kiểm tra yêu cầu còn đúng bản đang xem, chuyển yêu cầu sang đã xác nhận và thông báo cho khách.",
+   "Từ ngày sử dụng, nhà cung cấp mở yêu cầu đã xác nhận và ghi nhận khách đã dùng dịch vụ.",
+   "Hệ thống kiểm tra đã tới ngày sử dụng, ghi nhận đã sử dụng và cho khách đánh giá (UC19)."
+  ],
+  "thay": [
+   "A1 – Từ chối (tại bước 4): Nhà cung cấp chọn từ chối và nhập lý do. Hệ thống đóng yêu cầu và thông báo cho khách.",
+   "A2 – Đề xuất điều kiện khác (tại bước 4): Nhà cung cấp nhập điều kiện đề xuất. Hệ thống lưu đề xuất thành phiên bản mới và thông báo để khách phản hồi (UC17).",
+   "A3 – Khoản cọc (sau bước 5): Nhà cung cấp đề nghị số tiền cọc khi trao đổi với khách, rồi xác nhận khi đã nhận. Hệ thống ghi nhận khoản cọc; việc trả tiền diễn ra ngoài hệ thống.",
+   "A4 – Khách sửa yêu cầu đã xác nhận (sau bước 5): Yêu cầu quay lại chờ phản hồi; nhà cung cấp xác nhận lại theo bước 4.",
+   "A5 – Hủy yêu cầu (sau bước 5, trước ngày sử dụng): Nhà cung cấp nhập lý do. Hệ thống hủy yêu cầu ngay và thông báo cho khách.",
+   "A6 – Khách không đến (tại bước 6): Nhà cung cấp ghi nhận khách không đến. Hệ thống lưu kết quả."
+  ],
+  "ngoai": [
+   "E1 – Thiếu lý do (tại A1, A5): Hệ thống báo lỗi, yêu cầu nhập lý do.",
+   "E2 – Yêu cầu đã thay đổi (tại bước 5): Khách vừa sửa hoặc rút yêu cầu: hệ thống thông báo và hiển thị lại yêu cầu.",
+   "E3 – Chưa tới ngày sử dụng (tại bước 7): Hệ thống không cho ghi nhận.",
+   "E4 – Đã tới ngày sử dụng (tại A5): Hệ thống không cho hủy."
+  ],
+  "br": [
+   "BR18-1: Từ chối, hủy phải có lý do.",
+   "BR18-2: Hệ thống chỉ ghi nhận khoản cọc, không thu tiền."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC18 – Xử lý yêu cầu sử dụng dịch vụ",
+   "Mục tiêu": "Xác nhận, từ chối hoặc đề xuất điều kiện khác cho yêu cầu; ghi nhận khoản cọc; hủy kèm lý do; ghi nhận khách đã dùng hoặc không đến.",
+   "Tác nhân chính": "ACT02 – Nhà cung cấp dịch vụ",
+   "Tác nhân tham gia": "Không có",
+   "BUC nguồn": "BUC04 (bước 4a); BUC06 (bước 2, 4, 2a, 2b, 2d, 3b, 3c, 4a)",
+   "Kích hoạt": "Có yêu cầu sử dụng dịch vụ gửi tới cơ sở của nhà cung cấp.",
+   "Tiền điều kiện": "Nhà cung cấp đã đăng nhập; có yêu cầu thuộc cơ sở của mình.",
+   "Hậu điều kiện (thành công)": "Yêu cầu có kết quả: đã dùng, khách không đến, bị từ chối, bị hủy hoặc chờ khách phản hồi đề xuất.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC19": {
+  "ten": "Đánh giá dịch vụ",
+  "chinh": [
+   "Khách mở danh sách dịch vụ đã dùng.",
+   "Hệ thống hiển thị các yêu cầu đã được ghi nhận đã sử dụng và chưa đánh giá.",
+   "Khách chọn một dịch vụ, chọn số sao và viết nội dung đánh giá.",
+   "Khách gửi đánh giá.",
+   "Hệ thống kiểm tra, lưu đánh giá, hiển thị ngay trên trang dịch vụ và thông báo cho nhà cung cấp.",
+   "Nhà cung cấp mở đánh giá và viết phản hồi.",
+   "Hệ thống hiển thị phản hồi công khai dưới đánh giá và thông báo cho khách."
+  ],
+  "thay": [
+   "A1 – Ẩn nội dung không phù hợp (sau bước 5 hoặc 7): Quản trị viên chọn ẩn đánh giá hoặc phản hồi không phù hợp và nhập lý do. Hệ thống ngừng hiển thị nội dung đó và thông báo cho người viết."
+  ],
+  "ngoai": [
+   "E1 – Thiếu số sao hoặc nội dung (tại bước 5): Hệ thống báo lỗi; quay lại bước 3.",
+   "E2 – Lần sử dụng đã được đánh giá (tại bước 3): Hệ thống thông báo đã đánh giá.",
+   "E3 – Ẩn mà thiếu lý do (tại A1): Hệ thống báo lỗi, yêu cầu nhập lý do."
+  ],
+  "br": [
+   "BR19-1: Đánh giá hiển thị ngay, không chờ duyệt.",
+   "BR19-2: Ẩn đánh giá phải có lý do.",
+   "9. Gói BUC07: Quản lý nhà cung cấp dịch vụ"
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC19 – Đánh giá dịch vụ",
+   "Mục tiêu": "Khách đánh giá dịch vụ sau khi dùng; nhà cung cấp phản hồi công khai; quản trị viên ẩn đánh giá không phù hợp.",
+   "Tác nhân chính": "ACT01 – Khách du lịch tự túc",
+   "Tác nhân tham gia": "ACT02 – Nhà cung cấp dịch vụ; ACT03 – Quản trị viên",
+   "BUC nguồn": "BUC05 (bước 6); BUC06 (bước 5, 5a)",
+   "Kích hoạt": "Khách chọn đánh giá một dịch vụ đã dùng.",
+   "Tiền điều kiện": "Khách đã đăng nhập; yêu cầu đã được ghi nhận đã dùng.",
+   "Hậu điều kiện (thành công)": "Đánh giá và phản hồi được hiển thị công khai, trừ khi bị ẩn.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ },
+ "UC20": {
+  "ten": "Quản lý nhà cung cấp",
+  "chinh": [
+   "Nhà cung cấp chọn nộp hồ sơ xác minh.",
+   "Hệ thống hiển thị các thông tin cần khai báo: thông tin đơn vị, người đại diện, nội dung đăng ký và giấy tờ kèm theo.",
+   "Nhà cung cấp nhập thông tin, tải giấy tờ lên và gửi.",
+   "Hệ thống kiểm tra thông tin, lưu hồ sơ ở trạng thái chờ xác minh và thông báo cho quản trị viên.",
+   "Quản trị viên mở danh sách hồ sơ chờ xác minh và chọn một hồ sơ.",
+   "Hệ thống hiển thị thông tin và giấy tờ của hồ sơ.",
+   "Quản trị viên kiểm tra và chọn xác minh.",
+   "Hệ thống ghi quyết định xác minh, cập nhật nhà cung cấp đã xác minh và thông báo; nhà cung cấp được công bố cơ sở, dịch vụ (UC14, UC15).",
+   "Khi nhà cung cấp vi phạm, quản trị viên mở hồ sơ nhà cung cấp, chọn tạm đình chỉ hoặc thu hồi quyền hoạt động và nhập lý do, căn cứ, thời hạn.",
+   "Hệ thống hiển thị các ảnh hưởng (cơ sở, dịch vụ, yêu cầu đang mở) để quản trị viên xác nhận.",
+   "Quản trị viên xác nhận quyết định.",
+   "Hệ thống ghi quyết định, ngừng hiển thị cơ sở, dịch vụ của nhà cung cấp với khách, ngừng tiếp nhận yêu cầu mới và thông báo cho nhà cung cấp.",
+   "Nhà cung cấp xem quyết định và gửi giải trình kèm tài liệu.",
+   "Quản trị viên xem xét giải trình và chọn giữ nguyên hoặc khôi phục quyền hoạt động.",
+   "Hệ thống lưu kết quả xem xét; nếu khôi phục thì cơ sở, dịch vụ hiển thị lại với khách; thông báo cho nhà cung cấp."
+  ],
+  "thay": [
+   "A1 – Hồ sơ còn thiếu (tại bước 7): Quản trị viên yêu cầu bổ sung kèm lý do. Nhà cung cấp bổ sung giấy tờ; quay lại bước 4.",
+   "A2 – Hồ sơ không hợp lệ (tại bước 7): Quản trị viên từ chối kèm lý do. Nhà cung cấp có thể nộp hồ sơ mới ở bước 1.",
+   "A3 – Cơ sở đầu tiên được duyệt (trước bước 7): Trong lúc chờ xác minh, cơ sở đầu tiên của nhà cung cấp được duyệt (UC16): nhà cung cấp được xác minh cùng lúc.",
+   "A4 – Không gửi giải trình (sau bước 12): Quyết định được giữ nguyên."
+  ],
+  "ngoai": [
+   "E1 – Thiếu thông tin hoặc giấy tờ (tại bước 4): Hệ thống báo lỗi; quay lại bước 3.",
+   "E2 – Đang có hồ sơ chờ xác minh (tại bước 1): Hệ thống thông báo không nộp được hồ sơ mới.",
+   "E3 – Thiếu lý do (tại A1, A2, bước 11): Hệ thống báo lỗi, yêu cầu nhập lý do."
+  ],
+  "br": [
+   "BR20-1: Chỉ nhà cung cấp đã xác minh và đang hoạt động mới có cơ sở, dịch vụ hiển thị với khách.",
+   "BR20-2: Mọi quyết định từ chối, đình chỉ, thu hồi phải có lý do."
+  ],
+  "info": {
+   "Mục": "Nội dung",
+   "Mã / Tên": "UC20 – Quản lý nhà cung cấp",
+   "Mục tiêu": "Xác minh nhà cung cấp (xác minh, yêu cầu bổ sung, từ chối hồ sơ); tạm đình chỉ, thu hồi quyền hoạt động khi vi phạm; xem xét giải trình.",
+   "Tác nhân chính": "ACT03 – Quản trị viên",
+   "Tác nhân tham gia": "ACT02 – Nhà cung cấp dịch vụ",
+   "BUC nguồn": "BUC07 (bước 1, 2, 3, 4, 5, 2a, 3a, 5a)",
+   "Kích hoạt": "Nhà cung cấp nộp hồ sơ xác minh, hoặc quản trị viên phát hiện nhà cung cấp vi phạm.",
+   "Tiền điều kiện": "Quản trị viên đã đăng nhập; nhà cung cấp đã có tài khoản.",
+   "Hậu điều kiện (thành công)": "Nhà cung cấp được xác minh, bị từ chối, bị tạm đình chỉ hoặc bị thu hồi quyền hoạt động, có lý do và lịch sử quyết định.",
+   "Hậu điều kiện (không thành công)": "Thông tin không hợp lệ hoặc không lưu được; hệ thống thông báo lý do và không thay đổi dữ liệu đã có."
+  }
+ }
+}

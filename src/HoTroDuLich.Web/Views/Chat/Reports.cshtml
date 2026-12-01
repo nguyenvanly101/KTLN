@@ -10,7 +10,7 @@
    <p><strong>@r.Reporter</strong> báo cáo @(r.Target??"cuộc trò chuyện") · @Ui.LocalTime(r.At).ToString("dd/MM/yyyy HH:mm")</p>
    @if(!string.IsNullOrWhiteSpace(r.Note)){<p class="prose">Ghi chú: @r.Note</p>}
    @if(r.Context.Count>0){<pre class="prose">@string.Join("\n",r.Context)</pre>}
-   @if(Model.Status=="Open"){<form method="post" action="/quan-tri/bao-cao-chat/xu-ly">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id"/><button class="btn btn-outline" type="submit">Đánh dấu đã xử lý</button></form>}
+   @if(Model.Status=="Open"){<form method="post" action="/quan-tri/bao-cao-chat/xu-ly">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id"/>@if(r.MessageId!=null){<button class="btn btn-outline" type="submit" name="anTin" value="true">Ẩn tin nhắn và đóng</button><button class="btn btn-outline" type="submit" name="anTin" value="false">Đóng, không ẩn</button>}else{<input type="hidden" name="anTin" value="false"/><button class="btn btn-outline" type="submit">Đánh dấu đã xử lý</button>}</form>}
   </article>
  }
 </div>

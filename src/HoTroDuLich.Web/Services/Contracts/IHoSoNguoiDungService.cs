@@ -15,7 +15,7 @@ using System.Security.Cryptography;
 namespace HoTroDuLich.Web.Services;
 public partial interface IHoSoNguoiDungService
 {
-    Task<HoSoNguoiDung> XemHoSoAsync();
+    Task<HoSoNguoiDung?> XemHoSoAsync();
     Task<ProfileInput> MoBieuMauAsync();
     Task LuuThayDoiAsync(ProfileInput i);
 }

@@ -5,7 +5,8 @@
  ViewData["Title"]="Bảng tin";
  var isProvider=User.IsInRole(TravelService.ProviderRole);
  var me=isProvider?null:await Travel.Profile();
- var savedJson=isProvider?"[]":System.Text.Json.JsonSerializer.Serialize((await Context.RequestServices.GetRequiredService<ProductService>().Saved()).Where(x=>x.Service!=null).Select(x=>new{id=x.Service!.MaDichVu,name=x.Service.TenDichVu}));
+ // Gắn thẻ bài viết: địa điểm du lịch và dịch vụ người dùng đã lưu (type: place | service).
+ var savedJson=isProvider?"[]":System.Text.Json.JsonSerializer.Serialize((await Context.RequestServices.GetRequiredService<ProductService>().Saved()).Where(x=>x.Service!=null||x.Place!=null).Select(x=>x.Place!=null?new{type="place",id=x.Place.MaDiaDiem,name=x.Place.TenDiaDiem,note=x.Place.LoaiDiaDiem+(string.IsNullOrWhiteSpace(x.Place.KhuVuc)?"":" · "+x.Place.KhuVuc)}:new{type="service",id=x.Service!.MaDichVu,name=x.Service.TenDichVu,note=(string?)DanhMuc.Ten(x.Service.LoaiDichVu)}));
  var curBranch=isProvider?await Branches.CurrentBranch():null;
  var owner=isProvider?await Branches.OwnerPage():null;
  var steps=new List<(string Title,string Href,bool Done)>();
@@ -22,9 +23,63 @@
    steps.Add(("Thêm ảnh thực tế cho cơ sở","/nha-cung-cap/co-so/"+curBranch.Id+"#pv-s3",Ui.ServicePhotos(branchPhotos).Length>0));
   }
  }
+ // Bang "Cơ sở hôm nay" cho nhà cung cấp: việc cần xử lý và số liệu nhanh của cơ sở đang chọn.
+ var stats=new List<(string Icon,string Label,int Count,string Href,bool Alert)>();
+ var doneSteps=steps.Count(x=>x.Done);var nextStep=steps.FirstOrDefault(x=>!x.Done);
+ if(isProvider)
+ {
+  var ctx=Context.RequestServices.GetRequiredService<HoTroDuLich.Web.Data.AppDbContext>();
+  var waiting=await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.CountAsync(Travel.AccessibleBookings(),x=>x.TrangThai==TrangThaiYeuCau.ChoPhanHoi);
+  var unread=await Context.RequestServices.GetRequiredService<ChatService>().Unread();
+  stats.Add(("clock","Yêu cầu chờ phản hồi",waiting,"/Bookings",waiting>0));
+  stats.Add(("chat","Tin nhắn chưa đọc",unread,"/nha-cung-cap/tin-nhan",unread>0));
+  if(curBranch!=null)
+  {
+   var wrong=await Context.RequestServices.GetRequiredService<QaService>().OpenWrongCount(curBranch.Id);
+   var followers=await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.CountAsync(ctx.Set<TheoDoiCoSo>(),f=>f.BranchId==curBranch.Id);
+   var published=await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.CountAsync(ctx.Set<DichVuCoSo>(),l=>l.BranchId==curBranch.Id&&ctx.DichVuDuLich.Any(d=>d.MaDichVu==l.ServiceId&&d.TrangThaiCongBo==TrangThaiCongBo.DaDuyet));
+   stats.Add(("bell","Báo sai thông tin cần xem",wrong,"/nha-cung-cap/co-so/"+curBranch.Id+"/bao-sai",wrong>0));
+   stats.Add(("users","Người theo dõi cơ sở",followers,"/co-so/"+curBranch.Id,false));
+   stats.Add(("ticket","Dịch vụ đang công bố",published,"/Provider",false));
+  }
+ }
  var profileIncomplete=!isProvider&&me!=null&&(string.IsNullOrWhiteSpace(me.GioiThieu)||string.IsNullOrWhiteSpace(me.AnhDaiDien));
  var branchJson=curBranch!=null&&curBranch.Status=="Approved"?System.Text.Json.JsonSerializer.Serialize(new[]{new{id=curBranch.Id,name=curBranch.Name}}):"[]";
 }
+@if(isProvider)
+{
+ var kpis=stats.Take(4).ToList();
+ var weekday=TravelService.Today.DayOfWeek switch{DayOfWeek.Monday=>"Thứ Hai",DayOfWeek.Tuesday=>"Thứ Ba",DayOfWeek.Wednesday=>"Thứ Tư",DayOfWeek.Thursday=>"Thứ Năm",DayOfWeek.Friday=>"Thứ Sáu",DayOfWeek.Saturday=>"Thứ Bảy",_=>"Chủ nhật"};
+ <div class="container-wide soc-page pv-home">
+  @Html.AntiForgeryToken()
+  <header class="pv-home-head">
+   <div><h1>Bảng tin</h1><p>@(curBranch?.Name??"Chưa có cơ sở") · @weekday, @TravelService.Today.ToString("dd/MM/yyyy")</p></div>
+   @if(curBranch!=null){<a class="btn btn-outline pv-home-view" href="/co-so/@curBranch.Id">Xem trang cơ sở</a>}
+  </header>
+  @if(nextStep.Title!=null)
+  {
+   <a class="pv-setup-bar" href="@nextStep.Href" data-provider-checklist>
+    <span class="pv-setup-text"><strong>Hoàn thiện cơ sở · @doneSteps/@steps.Count</strong><span>Bước tiếp theo: @nextStep.Title</span></span>
+    <span class="pv-progress" role="progressbar" aria-valuemin="0" aria-valuemax="@steps.Count" aria-valuenow="@doneSteps" aria-label="Tiến độ hoàn thiện cơ sở"><span style="width:@((int)Math.Round(100.0*doneSteps/Math.Max(1,steps.Count)))%"></span></span>
+    <span class="pv-setup-go">Làm ngay @Ui.Icon("arrow")</span>
+   </a>
+  }
+  <div class="pv-kpis">
+   @foreach(var it in kpis)
+   {
+    <a class="pv-kpi@(it.Alert?" alert":"")" href="@it.Href">
+     <span class="pv-kpi-top"><span class="pv-kpi-label">@it.Label</span><span class="pv-kpi-icon">@Ui.Icon(it.Icon)</span></span>
+     <strong class="pv-kpi-value">@it.Count</strong>
+     <span class="pv-kpi-foot">@(it.Alert?"Cần xử lý":"Không có việc chờ")</span>
+    </a>
+   }
+  </div>
+  <h2 class="pv-section-title">Bài đăng</h2>
+  <section class="soc-feed pv-feed" data-soc-feed data-user-id="@Travel.UserId" data-role="@(isProvider?"provider":"traveler")" data-branches="@branchJson" data-saved="@savedJson" data-name="@(isProvider?"Nhà cung cấp":me!.TenHienThi)"></section>
+ </div>
+}
+else
+{
 <div class="container-wide soc-page">
  @Html.AntiForgeryToken()
  <div class="fb-layout@(isProvider?" fb-provider":"")">
@@ -53,7 +108,7 @@
     }
    </nav>
   </aside>
-  <section class="soc-feed fb-center" data-soc-feed data-role="@(isProvider?"provider":"traveler")" data-branches="@branchJson" data-saved="@savedJson" data-name="@(isProvider?"Nhà cung cấp":me!.TenHienThi)"></section>
+  <section class="soc-feed fb-center" data-soc-feed data-user-id="@Travel.UserId" data-role="@(isProvider?"provider":"traveler")" data-branches="@branchJson" data-saved="@savedJson" data-name="@(isProvider?"Nhà cung cấp":me!.TenHienThi)"></section>
   <aside class="fb-right" aria-label="Gợi ý">
    @if(!isProvider)
    {
@@ -64,10 +119,28 @@
    }
    else
    {
-    @if(steps.Any(x=>!x.Done)){<div class="panel fb-card" data-provider-checklist><strong>Việc cần làm</strong><ul class="fb-checklist">@foreach(var st in steps){<li class="@(st.Done?"done":"")"><a href="@st.Href"><span aria-hidden="true">@(st.Done?"✓":"○")</span> @st.Title</a></li>}</ul></div>}
-    <div class="panel fb-card"><strong>Mẹo cho nhà cung cấp</strong><p class="help">Đăng ảnh thật, ưu đãi và món/phòng mới thường xuyên. Khách thấy tin của bạn ngay trên bảng tin cộng đồng.</p></div>
+    @if(nextStep.Title!=null)
+    {
+     <div class="panel fb-card pv-setup" data-provider-checklist>
+      <div class="pv-setup-head"><strong>Hoàn thiện cơ sở</strong><span>@doneSteps/@steps.Count bước</span></div>
+      <div class="pv-progress" role="progressbar" aria-valuemin="0" aria-valuemax="@steps.Count" aria-valuenow="@doneSteps" aria-label="Tiến độ hoàn thiện cơ sở"><span style="width:@((int)Math.Round(100.0*doneSteps/Math.Max(1,steps.Count)))%"></span></div>
+      <p class="help">Bước tiếp theo: <strong>@nextStep.Title</strong></p>
+      <a class="btn btn-dark" href="@nextStep.Href">Làm ngay @Ui.Icon("arrow")</a>
+     </div>
+    }
+    <div class="panel fb-card pv-today">
+     <div class="pv-today-head"><strong>Cơ sở hôm nay</strong>@if(curBranch!=null){<small>@curBranch.Name</small>}</div>
+     <ul class="pv-stats">
+      @foreach(var it in stats)
+      {
+       <li><a class="@(it.Alert?"alert":"")" href="@it.Href"><span class="pv-stat-icon">@Ui.Icon(it.Icon)</span><span class="pv-stat-label">@it.Label</span><span class="pv-stat-count">@it.Count</span></a></li>
+      }
+     </ul>
+     @if(stats.All(x=>!x.Alert)){<p class="help pv-clear">@Ui.Icon("check") Không có việc nào đang chờ.</p>}
+    </div>
    }
   </aside>
  </div>
 </div>
+}
 @section Scripts{<script src="~/js/social.js" asp-append-version="true"></script><script src="~/js/posts.js" asp-append-version="true"></script>}

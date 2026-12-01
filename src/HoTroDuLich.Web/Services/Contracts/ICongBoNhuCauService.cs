@@ -16,6 +16,7 @@ namespace HoTroDuLich.Web.Services;
 public partial interface ICongBoNhuCauService
 {
     IQueryable<NhuCauDongHanh> NguoiXemThayDuoc();
+    Task AnNoiDungAsync(long maNhuCau, string lyDo);
     Task<List<NhuCauDongHanh>> DanhSachCuaToiAsync();
     void KiemTraDuLieu(NeedInput i);
     Task XemTruocAsync(NeedInput i);

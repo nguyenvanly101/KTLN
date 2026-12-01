@@ -1,0 +1,692 @@
+[
+ [
+  "TraCuuThongTinService",
+  "moTraCuu()",
+  "Nạp dữ liệu hiển thị",
+  "—"
+ ],
+ [
+  "TraCuuThongTinService",
+  "traCuu(tieuChi: TieuChiTraCuu)",
+  "kiemTraTieuChi; timTheoTieuChi → DiaDiemDuLich; timDaCongBo → CoSoDichVu; timDaCongBo → DichVuDuLich; locDangHoatDong → NhaCungCapDichVu",
+  "—"
+ ],
+ [
+  "TraCuuThongTinService",
+  "xemChiTiet(loai: String, ma: Ma)",
+  "[địa điểm] layChiTiet → DiaDiemDuLich; [cơ sở] layChiTiet → CoSoDichVu; [dịch vụ] layChiTiet → DichVuDuLich; layDanhGiaHienThi → DanhGiaDichVu; layTheoMuc → CauHoi; layTheoMuc → BaiKinhNghiem",
+  "—"
+ ],
+ [
+  "TraCuuThongTinService",
+  "timGanViTri(viTri: ToaDo)",
+  "timGanViTri → DiaDiemDuLich; timGanViTri → CoSoDichVu",
+  "—"
+ ],
+ [
+  "LuaChonDaLuuService",
+  "luuLuaChon(loai: LoaiMucDaLuu, ma: Ma)",
+  "kiemTraDaLuu → LuaChonDaLuu; taoLuaChon → LuaChonDaLuu",
+  "1 lớp: LuaChonDaLuu"
+ ],
+ [
+  "LuaChonDaLuuService",
+  "layDanhSach()",
+  "layTheoKhach → LuaChonDaLuu; layTheoKhach → TuyenDuong; layTomTat → DiaDiemDuLich; layTomTat → DichVuDuLich",
+  "—"
+ ],
+ [
+  "LuaChonDaLuuService",
+  "soSanh(dsMaLuaChon: Ma[0..*])",
+  "layThongTinSoSanh → DiaDiemDuLich; layThongTinSoSanh → DichVuDuLich",
+  "—"
+ ],
+ [
+  "LuaChonDaLuuService",
+  "luuTuyen(ten: String, dsDiem: ToaDo[1..*], phuongTien: String)",
+  "taoTuyen → TuyenDuong",
+  "1 lớp: TuyenDuong"
+ ],
+ [
+  "LuaChonDaLuuService",
+  "boLuu(maLuaChon: Ma)",
+  "xoa → LuaChonDaLuu",
+  "1 lớp: LuaChonDaLuu"
+ ],
+ [
+  "HoiDapService",
+  "moDatCauHoi(maMuc: Ma)",
+  "Nạp dữ liệu hiển thị",
+  "—"
+ ],
+ [
+  "HoiDapService",
+  "guiCauHoi(maMuc: Ma, noiDung: DuLieuNhap)",
+  "kiemTraNoiDung; taoCauHoi → CauHoi",
+  "1 lớp: CauHoi"
+ ],
+ [
+  "HoiDapService",
+  "layTraLoi(maCauHoi: Ma)",
+  "layTheoCauHoi → TraLoi",
+  "—"
+ ],
+ [
+  "HoiDapService",
+  "dangKinhNghiem(maMuc: Ma, baiViet: DuLieuNhap)",
+  "taoBai → BaiKinhNghiem",
+  "1 lớp: BaiKinhNghiem"
+ ],
+ [
+  "HoiDapService",
+  "layCauHoi(maCauHoi: Ma)",
+  "layCauHoi → CauHoi",
+  "—"
+ ],
+ [
+  "HoiDapService",
+  "traLoi(maCauHoi: Ma, noiDung: DuLieuNhap)",
+  "kiemTraNoiDung; taoTraLoi → TraLoi; taoThongBao → ThongBao",
+  "2 lớp: TraLoi, ThongBao"
+ ],
+ [
+  "BaoSaiService",
+  "moBaoSai(loai: String, ma: Ma)",
+  "Nạp dữ liệu hiển thị",
+  "—"
+ ],
+ [
+  "BaoSaiService",
+  "guiBaoSai(loai: String, ma: Ma, muc: DuLieuNhap, moTa: String, maLuotGui: String)",
+  "kiemTraMoTa; [thông tin cơ sở] kiemTraDangCongBo → CoSoDichVu; [thông tin cơ sở] kiemTraTrung → BaoSaiCoSo; [thông tin cơ sở] taoBaoSai → BaoSaiCoSo; [thông tin chung] taoBaoSai → BaoSaiThongTinChung; taoThongBao → ThongBao",
+  "3 lớp: BaoSaiCoSo, BaoSaiThongTinChung, ThongBao"
+ ],
+ [
+  "BaoSaiService",
+  "xemBaoSaiCoSo(maBaoSai: Ma)",
+  "layChiTiet → BaoSaiCoSo; layThongTinHienTai → CoSoDichVu; layChiTiet → BaoSaiThongTinChung; layThongTinHienTai → DiaDiemDuLich",
+  "—"
+ ],
+ [
+  "BaoSaiService",
+  "xuLyBaoSaiCoSo(maBaoSai: Ma, daSua: Boolean, giaTriMoi: String, phanHoi: String, phienBan: Integer)",
+  "[đã sửa] capNhatThongTin → CoSoDichVu; capNhatKetQua → BaoSaiCoSo; taoThongBao → ThongBao; kiemTraPhanHoi; [đã sửa] capNhatThongTin → DiaDiemDuLich; capNhatKetQua → BaoSaiThongTinChung",
+  "5 lớp: DiaDiemDuLich, CoSoDichVu, BaoSaiCoSo, BaoSaiThongTinChung, ThongBao"
+ ],
+ [
+  "BaoSaiService",
+  "xemBaoSaiChung(maBaoSai: Ma)",
+  "layChiTiet → BaoSaiCoSo; layThongTinHienTai → CoSoDichVu; layChiTiet → BaoSaiThongTinChung; layThongTinHienTai → DiaDiemDuLich",
+  "—"
+ ],
+ [
+  "BaoSaiService",
+  "xuLyBaoSaiChung(maBaoSai: Ma, daSua: Boolean, giaTriMoi: String, phanHoi: String)",
+  "[đã sửa] capNhatThongTin → CoSoDichVu; capNhatKetQua → BaoSaiCoSo; taoThongBao → ThongBao; kiemTraPhanHoi; [đã sửa] capNhatThongTin → DiaDiemDuLich; capNhatKetQua → BaoSaiThongTinChung",
+  "5 lớp: DiaDiemDuLich, CoSoDichVu, BaoSaiCoSo, BaoSaiThongTinChung, ThongBao"
+ ],
+ [
+  "LapKeHoachService",
+  "moKeHoachMoi()",
+  "Nạp dữ liệu hiển thị",
+  "—"
+ ],
+ [
+  "LapKeHoachService",
+  "taoKeHoach(thongTin: DuLieuNhap)",
+  "kiemTraHopLe; taoKeHoach → KeHoachChuyenDi",
+  "1 lớp: KeHoachChuyenDi"
+ ],
+ [
+  "LapKeHoachService",
+  "themHoatDong(maKeHoach: Ma, hoatDong: DuLieuNhap)",
+  "[chọn từ lựa chọn đã lưu] layLuaChon → LuaChonDaLuu; [có địa điểm] layViTri → DiaDiemDuLich; [có dịch vụ] layGiaThamKhao → DichVuDuLich; kiemTraTrongKhoangNgay → KeHoachChuyenDi; taoHoatDong → HoatDongLichTrinh; kiemTraTrungGio → HoatDongLichTrinh; kiemTraNganSach → KeHoachChuyenDi",
+  "1 lớp: HoatDongLichTrinh"
+ ],
+ [
+  "LapKeHoachService",
+  "luuChuanBi(maKeHoach: Ma, dsMuc: DuLieuNhap, dsGhiChu: DuLieuNhap)",
+  "taoMuc → MucChuanBi; luu → GhiChuNgay",
+  "2 lớp: GhiChuNgay, MucChuanBi"
+ ],
+ [
+  "LapKeHoachService",
+  "chapNhan(maKeHoach: Ma, phienBan: Integer)",
+  "capNhatTrangThai → KeHoachChuyenDi",
+  "1 lớp: KeHoachChuyenDi"
+ ],
+ [
+  "LapKeHoachService",
+  "taoChiaSe(maKeHoach: Ma, hanDung: Date, phamVi: PhamViChiaSe)",
+  "taoChiaSe → ChiaSeChuyenDi",
+  "1 lớp: ChiaSeChuyenDi"
+ ],
+ [
+  "LapKeHoachService",
+  "suaHoatDong(maKeHoach: Ma, maHoatDong: Ma, thayDoi: DuLieuNhap, phienBan: Integer)",
+  "capNhat → HoatDongLichTrinh; capNhatTrangThai → KeHoachChuyenDi",
+  "2 lớp: KeHoachChuyenDi, HoatDongLichTrinh"
+ ],
+ [
+  "ThanhVienChuyenDiService",
+  "moMoi(maKeHoach: Ma)",
+  "kiemTraChuChuyen → KeHoachChuyenDi; layDanhSachBan → KetBan; layNguoiDaTroChuyen → CuocTroChuyen",
+  "—"
+ ],
+ [
+  "ThanhVienChuyenDiService",
+  "moiThanhVien(maKeHoach: Ma, maKhachDuocMoi: Ma)",
+  "kiemTraChuaKetThuc → KeHoachChuyenDi; kiemTraDaMoi → ThanhVienChuyenDi; taoLoiMoi → ThanhVienChuyenDi; taoThongBao → ThongBao",
+  "2 lớp: ThanhVienChuyenDi, ThongBao"
+ ],
+ [
+  "ThanhVienChuyenDiService",
+  "goThanhVien(maKeHoach: Ma, maKhach: Ma)",
+  "xoa → ThanhVienChuyenDi; boKhoiNhomChuyenDi → CuocTroChuyen",
+  "2 lớp: ThanhVienChuyenDi, CuocTroChuyen"
+ ],
+ [
+  "ThanhVienChuyenDiService",
+  "phanHoiLoiMoi(maKeHoach: Ma, dongY: Boolean)",
+  "capNhatTrangThai → ThanhVienChuyenDi; themVaoNhomChuyenDi → CuocTroChuyen; taoThongBao → ThongBao | xoaLoiMoi → ThanhVienChuyenDi",
+  "3 lớp: ThanhVienChuyenDi, CuocTroChuyen, ThongBao"
+ ],
+ [
+  "ThanhVienChuyenDiService",
+  "layKeHoach(maKeHoach: Ma)",
+  "kiemTraLaThanhVien → ThanhVienChuyenDi; layKeHoach → KeHoachChuyenDi",
+  "—"
+ ],
+ [
+  "ThanhVienChuyenDiService",
+  "ghiKhoanChiChung(maKeHoach: Ma, khoanChi: DuLieuNhap, maLuotGui: String)",
+  "kiemTraLaThanhVien → ThanhVienChuyenDi; taoKhoanChi → KhoanChiChung; taoPhanChia → PhanChiaKhoanChi",
+  "2 lớp: KhoanChiChung, PhanChiaKhoanChi"
+ ],
+ [
+  "ThanhVienChuyenDiService",
+  "roiChuyenDi(maKeHoach: Ma, maKhach: Ma)",
+  "xoa → ThanhVienChuyenDi; boKhoiNhomChuyenDi → CuocTroChuyen; taoThongBao → ThongBao",
+  "3 lớp: ThanhVienChuyenDi, CuocTroChuyen, ThongBao"
+ ],
+ [
+  "TimBanDongHanhService",
+  "layBaiConHan(nguoiXem: Ma)",
+  "timConHan → NhuCauDongHanh; layDanhSachBan → KetBan; locTheoPhamVi → NhuCauDongHanh",
+  "—"
+ ],
+ [
+  "TimBanDongHanhService",
+  "locBai(tieuChi: TieuChiTraCuu, nguoiXem: Ma)",
+  "timConHan → NhuCauDongHanh; layThongTinChiaSe → KhachDuLich",
+  "—"
+ ],
+ [
+  "TimBanDongHanhService",
+  "guiBinhLuan(maNhuCau: Ma, noiDung: DuLieuNhap)",
+  "taoBinhLuan → DeNghiKetNoiDongHanh; taoThongBao → ThongBao",
+  "2 lớp: DeNghiKetNoiDongHanh, ThongBao"
+ ],
+ [
+  "TimBanDongHanhService",
+  "dangNhuCau(nhuCau: DuLieuNhap)",
+  "kiemTraHopLe; taoNhuCau → NhuCauDongHanh",
+  "1 lớp: NhuCauDongHanh"
+ ],
+ [
+  "TimBanDongHanhService",
+  "layBinhLuan(maNhuCau: Ma)",
+  "layTheoNhuCau → DeNghiKetNoiDongHanh; layThongTinChiaSe → KhachDuLich",
+  "—"
+ ],
+ [
+  "NhanTinService",
+  "moCuocTroChuyen(nguoiGui: Ma, doiTuong: Ma)",
+  "[nhắn với cơ sở] layNhaCungCap → CoSoDichVu; timHoacTao → CuocTroChuyen; layTinGanDay → TinNhan",
+  "1 lớp: CuocTroChuyen"
+ ],
+ [
+  "NhanTinService",
+  "guiTin(maCuoc: Ma, noiDung: DuLieuNhap, maLuotGui: String)",
+  "kiemTraBiChan → CuocTroChuyen; taoTin → TinNhan; capNhatTinCuoi → CuocTroChuyen; taoThongBao → ThongBao | taoTin → TinNhan; taoThongBao → ThongBao",
+  "3 lớp: CuocTroChuyen, TinNhan, ThongBao"
+ ],
+ [
+  "NhanTinService",
+  "chan(maCuoc: Ma, nguoiChan: Ma)",
+  "kiemTraLaNhom → CuocTroChuyen; ganNguoiChan → CuocTroChuyen",
+  "1 lớp: CuocTroChuyen"
+ ],
+ [
+  "NhanTinService",
+  "docTin(maCuoc: Ma, nguoiDoc: Ma)",
+  "layTinGanDay → TinNhan; danhDauDaXem → CuocTroChuyen",
+  "1 lớp: CuocTroChuyen"
+ ],
+ [
+  "KetBanService",
+  "guiLoiMoi(nguoiGui: Ma, nguoiNhan: Ma)",
+  "kiemTraQuanHe → KetBan; taoLoiMoi → KetBan; taoThongBao → ThongBao",
+  "2 lớp: KetBan, ThongBao"
+ ],
+ [
+  "KetBanService",
+  "layLoiMoiDen(nguoiNhan: Ma)",
+  "layChoChapNhan → KetBan; layThongTinChiaSe → KhachDuLich",
+  "—"
+ ],
+ [
+  "KetBanService",
+  "phanHoi(maLoiMoi: Ma, dongY: Boolean)",
+  "capNhatTrangThai → KetBan; taoThongBao → ThongBao | capNhatTrangThai → KetBan",
+  "2 lớp: KetBan, ThongBao"
+ ],
+ [
+  "HoSoCaNhanService",
+  "layHoSo(maTaiKhoan: Ma)",
+  "layThongTinDangNhap → TaiKhoan; layHoSo → KhachDuLich",
+  "—"
+ ],
+ [
+  "HoSoCaNhanService",
+  "capNhatHoSo(hoSo: DuLieuNhap)",
+  "kiemTraHopLe; capNhat → KhachDuLich; [đổi số điện thoại] capNhatSoDienThoai → TaiKhoan",
+  "2 lớp: TaiKhoan, KhachDuLich"
+ ],
+ [
+  "HoSoCaNhanService",
+  "taiAnh(loaiAnh: String, tep: Tep)",
+  "kiemTraTep; capNhatAnh → KhachDuLich",
+  "1 lớp: KhachDuLich"
+ ],
+ [
+  "BaoCaoViPhamService",
+  "moBaoCao(loai: LoaiNoiDungViPham, ma: Ma)",
+  "Nạp dữ liệu hiển thị",
+  "—"
+ ],
+ [
+  "BaoCaoViPhamService",
+  "guiBaoCao(loai: LoaiNoiDungViPham, ma: Ma, lyDo: String, ghiChu: String, maLuotGui: String)",
+  "[bài tìm bạn] kiemTraConHienThi → NhuCauDongHanh; [bình luận] kiemTraConHienThi → DeNghiKetNoiDongHanh; [tin nhắn] kiemTraThuocCuoc → TinNhan; kiemTraTrung → BaoCaoViPham; taoBaoCao → BaoCaoViPham",
+  "1 lớp: BaoCaoViPham"
+ ],
+ [
+  "BaoCaoViPhamService",
+  "layHangDoi(trangThai: TrangThaiXuLy)",
+  "layTheoTrangThai → BaoCaoViPham",
+  "—"
+ ],
+ [
+  "BaoCaoViPhamService",
+  "xuLyBaoCao(maBaoCao: Ma, viPham: Boolean, ghiChu: String)",
+  "[vi phạm, bài tìm bạn] anNoiDung → NhuCauDongHanh; [vi phạm, bình luận] anNoiDung → DeNghiKetNoiDongHanh; [vi phạm, tin nhắn] anNoiDung → TinNhan; capNhatKetQua → BaoCaoViPham; taoThongBao → ThongBao",
+  "5 lớp: NhuCauDongHanh, DeNghiKetNoiDongHanh, TinNhan, BaoCaoViPham, ThongBao"
+ ],
+ [
+  "BaoCaoViPhamService",
+  "khoaTaiKhoan(maTaiKhoan: Ma, lyDo: String)",
+  "kiemTraLyDo; capNhatTrangThai → TaiKhoan",
+  "1 lớp: TaiKhoan"
+ ],
+ [
+  "BaoCaoViPhamService",
+  "dongBaoCao(maBaoCao: Ma)",
+  "capNhatTrangThai → BaoCaoViPham",
+  "1 lớp: BaoCaoViPham"
+ ],
+ [
+  "ChuyenDiHomNayService",
+  "khoiHanh(maKeHoach: Ma)",
+  "kiemTraChuChuyenVaNgay → KeHoachChuyenDi; ghiKhoiHanh → TienDoChuyenDi; layTheoNgay → HoatDongLichTrinh",
+  "1 lớp: TienDoChuyenDi"
+ ],
+ [
+  "ChuyenDiHomNayService",
+  "danhDau(maHoatDong: Ma, ketQua: TrangThaiHoatDong)",
+  "kiemTraNgayHoatDong; capNhatTrangThai → HoatDongLichTrinh | capNhatTrangThai → HoatDongLichTrinh",
+  "1 lớp: HoatDongLichTrinh"
+ ],
+ [
+  "ChuyenDiHomNayService",
+  "ghiKhoanChi(maKeHoach: Ma, khoanChi: DuLieuNhap, maLuotGui: String)",
+  "kiemTraNgayChi; taoKhoanChi → KhoanChiChuyenDi",
+  "1 lớp: KhoanChiChuyenDi"
+ ],
+ [
+  "ChuyenDiHomNayService",
+  "ketThuc(maKeHoach: Ma)",
+  "ghiKetThuc → TienDoChuyenDi",
+  "1 lớp: TienDoChuyenDi"
+ ],
+ [
+  "ChuyenDiHomNayService",
+  "layLichTrinhNgay(maKeHoach: Ma, ngay: Date)",
+  "layTheoNgay → HoatDongLichTrinh",
+  "—"
+ ],
+ [
+  "TinhHuongService",
+  "moGhiNhan(maKeHoach: Ma)",
+  "kiemTraThuocChuyenDi → ThanhVienChuyenDi; layTheoKeHoach → HoatDongLichTrinh",
+  "—"
+ ],
+ [
+  "TinhHuongService",
+  "ghiNhan(maKeHoach: Ma, tinhHuong: DuLieuNhap)",
+  "kiemTraThuocKeHoach → HoatDongLichTrinh; taoTinhHuong → TinhHuongPhatSinh",
+  "1 lớp: TinhHuongPhatSinh"
+ ],
+ [
+  "TinhHuongService",
+  "goiYPhuongAn(maTinhHuong: Ma)",
+  "timGanViTri → DiaDiemDuLich; layAnhHuong → HoatDongLichTrinh; layDaDatLienQuan → YeuCauDatDichVu",
+  "—"
+ ],
+ [
+  "TinhHuongService",
+  "luuPhuongAn(maTinhHuong: Ma, noiDung: DuLieuNhap)",
+  "boHienHanh → PhuongAnXuLy; taoPhuongAn → PhuongAnXuLy | boHienHanh → PhuongAnXuLy; taoPhuongAn → PhuongAnXuLy",
+  "1 lớp: PhuongAnXuLy"
+ ],
+ [
+  "TinhHuongService",
+  "capNhatKetQua(maTinhHuong: Ma, ketQua: TrangThaiTinhHuong, dsThayDoi: Ma[0..*])",
+  "capNhatKetQua → TinhHuongPhatSinh; capNhat → HoatDongLichTrinh; capNhatTrangThai → KeHoachChuyenDi",
+  "3 lớp: KeHoachChuyenDi, HoatDongLichTrinh, TinhHuongPhatSinh"
+ ],
+ [
+  "TinhHuongService",
+  "timTroGiupGan(viTri: ToaDo)",
+  "timNoiGiupGan → DiaDiemDuLich",
+  "—"
+ ],
+ [
+  "QuanLyCoSoService",
+  "moThemCoSo()",
+  "kiemTraQuyenHoatDong → NhaCungCapDichVu",
+  "—"
+ ],
+ [
+  "QuanLyCoSoService",
+  "guiCoSo(coSo: DuLieuNhap)",
+  "kiemTraBatBuoc; taoCoSo → CoSoDichVu; taoBan → BanCapNhat",
+  "2 lớp: CoSoDichVu, BanCapNhat"
+ ],
+ [
+  "QuanLyCoSoService",
+  "layKetQua(maCoSo: Ma)",
+  "layKetQua → BanCapNhat",
+  "—"
+ ],
+ [
+  "QuanLyCoSoService",
+  "dangTin(maCoSo: Ma, baiDang: DuLieuNhap)",
+  "taoBaiDang → BaiDangCoSo",
+  "1 lớp: BaiDangCoSo"
+ ],
+ [
+  "QuanLyCoSoService",
+  "nhanDiaDiem(maDiaDiem: Ma)",
+  "layThongTin → DiaDiemDuLich",
+  "—"
+ ],
+ [
+  "QuanLyCoSoService",
+  "guiLai(maCoSo: Ma, noiDungSua: DuLieuNhap)",
+  "taoBan → BanCapNhat",
+  "1 lớp: BanCapNhat"
+ ],
+ [
+  "QuanLyCoSoService",
+  "capNhatVanHanh(maCoSo: Ma, thongTin: DuLieuNhap)",
+  "capNhatVanHanh → CoSoDichVu",
+  "1 lớp: CoSoDichVu"
+ ],
+ [
+  "QuanLyCoSoService",
+  "doiNoiDungChinh(maCoSo: Ma, noiDungMoi: DuLieuNhap)",
+  "taoBan → BanCapNhat",
+  "1 lớp: BanCapNhat"
+ ],
+ [
+  "QuanLyDichVuService",
+  "moThemDichVu()",
+  "kiemTraDangHoatDong → NhaCungCapDichVu; layTheoNhaCungCap → CoSoDichVu",
+  "—"
+ ],
+ [
+  "QuanLyDichVuService",
+  "guiDichVu(dichVu: DuLieuNhap)",
+  "kiemTraBatBuoc; taoDichVu → DichVuDuLich; taoBan → BanCapNhat",
+  "2 lớp: DichVuDuLich, BanCapNhat"
+ ],
+ [
+  "QuanLyDichVuService",
+  "layKetQua(maDichVu: Ma)",
+  "layKetQua → BanCapNhat",
+  "—"
+ ],
+ [
+  "QuanLyDichVuService",
+  "guiLai(maDichVu: Ma, noiDungSua: DuLieuNhap)",
+  "taoBan → BanCapNhat",
+  "1 lớp: BanCapNhat"
+ ],
+ [
+  "QuanLyDichVuService",
+  "capNhatVanHanh(maDichVu: Ma, thongTin: DuLieuNhap)",
+  "capNhatVanHanh → DichVuDuLich",
+  "1 lớp: DichVuDuLich"
+ ],
+ [
+  "QuanLyDichVuService",
+  "doiNoiDungChinh(maDichVu: Ma, noiDungMoi: DuLieuNhap)",
+  "taoBan → BanCapNhat",
+  "1 lớp: BanCapNhat"
+ ],
+ [
+  "XetDuyetService",
+  "layChoDuyet()",
+  "layChoDuyet → BanCapNhat",
+  "—"
+ ],
+ [
+  "XetDuyetService",
+  "xemChiTiet(maBan: Ma)",
+  "layChiTiet → BanCapNhat; [cơ sở] layBanDangCongBo → CoSoDichVu; [dịch vụ] layBanDangCongBo → DichVuDuLich",
+  "—"
+ ],
+ [
+  "XetDuyetService",
+  "duyet(maBan: Ma)",
+  "capNhatKetQua → BanCapNhat; [cơ sở] apDungBan → CoSoDichVu; [dịch vụ] apDungBan → DichVuDuLich; taoThongBao → ThongBao",
+  "4 lớp: CoSoDichVu, DichVuDuLich, BanCapNhat, ThongBao"
+ ],
+ [
+  "XetDuyetService",
+  "tuChoi(maBan: Ma, ketQua: TrangThaiDuyet, lyDo: String)",
+  "kiemTraLyDo; capNhatKetQua → BanCapNhat; taoThongBao → ThongBao",
+  "2 lớp: BanCapNhat, ThongBao"
+ ],
+ [
+  "YeuCauDichVuService",
+  "moDat(maDichVu: Ma)",
+  "kiemTraDangTiepNhan → DichVuDuLich; layCoSoPhucVu → CoSoDichVu",
+  "—"
+ ],
+ [
+  "YeuCauDichVuService",
+  "tinhChiPhi(yeuCau: DuLieuNhap)",
+  "layGiaThamKhao → DichVuDuLich",
+  "—"
+ ],
+ [
+  "YeuCauDichVuService",
+  "guiYeuCau(yeuCau: DuLieuNhap, maLuotGui: String)",
+  "kiemTraHopLe; taoYeuCau → YeuCauDatDichVu; taoThongBao → ThongBao",
+  "2 lớp: YeuCauDatDichVu, ThongBao"
+ ],
+ [
+  "YeuCauDichVuService",
+  "ganKeHoach(maYeuCau: Ma, maKeHoach: Ma)",
+  "kiemTraCuaKhach → KeHoachChuyenDi; ganKeHoach → YeuCauDatDichVu; taoHoatDong → HoatDongLichTrinh",
+  "2 lớp: HoatDongLichTrinh, YeuCauDatDichVu"
+ ],
+ [
+  "YeuCauDichVuService",
+  "capNhatYeuCau(maYeuCau: Ma, thayDoi: DuLieuNhap, phienBan: Integer)",
+  "kiemTraChoPhanHoi → YeuCauDatDichVu; capNhat → YeuCauDatDichVu; taoThongBao → ThongBao",
+  "2 lớp: YeuCauDatDichVu, ThongBao"
+ ],
+ [
+  "YeuCauDichVuService",
+  "phanHoiDeXuat(maYeuCau: Ma, dongY: Boolean, phienBan: Integer)",
+  "kiemTraPhienBan → YeuCauDatDichVu; apDungDeXuat → YeuCauDatDichVu; taoThongBao → ThongBao",
+  "2 lớp: YeuCauDatDichVu, ThongBao"
+ ],
+ [
+  "YeuCauDichVuService",
+  "deNghiDieuChinh(maYeuCau: Ma, dieuKienMoi: DuLieuNhap, maLuotGui: String)",
+  "kiemTraTruocNgaySuDung → YeuCauDatDichVu; taoDeNghi → DeNghiDieuChinhDichVu; capNhatTrangThai → YeuCauDatDichVu; taoThongBao → ThongBao",
+  "3 lớp: YeuCauDatDichVu, DeNghiDieuChinhDichVu, ThongBao"
+ ],
+ [
+  "YeuCauDichVuService",
+  "huy(maYeuCau: Ma, lyDo: String, phienBan: Integer)",
+  "kiemTraTruocNgaySuDung → YeuCauDatDichVu; capNhatTrangThai → YeuCauDatDichVu; taoThongBao → ThongBao",
+  "2 lớp: YeuCauDatDichVu, ThongBao"
+ ],
+ [
+  "XuLyYeuCauService",
+  "layYeuCau(maNCC: Ma, trangThai: TrangThaiYeuCau)",
+  "layTheoNhaCungCap → CoSoDichVu; layTheoCoSo → YeuCauDatDichVu",
+  "—"
+ ],
+ [
+  "XuLyYeuCauService",
+  "xemYeuCau(maYeuCau: Ma)",
+  "layChiTiet → YeuCauDatDichVu; layThongTin → DichVuDuLich",
+  "—"
+ ],
+ [
+  "XuLyYeuCauService",
+  "xacNhan(maYeuCau: Ma, phienBan: Integer)",
+  "kiemTraPhienBan → YeuCauDatDichVu; capNhatTrangThai → YeuCauDatDichVu; taoThongBao → ThongBao",
+  "2 lớp: YeuCauDatDichVu, ThongBao"
+ ],
+ [
+  "XuLyYeuCauService",
+  "ghiNhanSuDung(maYeuCau: Ma, ketQua: KetQuaThucHien)",
+  "kiemTraDenNgaySuDung → YeuCauDatDichVu; ghiKetQua → KetQuaCungCapDichVu; capNhatTrangThai → YeuCauDatDichVu; taoThongBao → ThongBao | ghiKetQua → KetQuaCungCapDichVu; capNhatTrangThai → YeuCauDatDichVu",
+  "3 lớp: YeuCauDatDichVu, KetQuaCungCapDichVu, ThongBao"
+ ],
+ [
+  "XuLyYeuCauService",
+  "tuChoi(maYeuCau: Ma, lyDo: String)",
+  "kiemTraLyDo; capNhatTrangThai → YeuCauDatDichVu; taoThongBao → ThongBao",
+  "2 lớp: YeuCauDatDichVu, ThongBao"
+ ],
+ [
+  "XuLyYeuCauService",
+  "deXuat(maYeuCau: Ma, dieuKien: DuLieuNhap, phienBan: Integer)",
+  "ghiDeXuat → YeuCauDatDichVu; taoThongBao → ThongBao",
+  "2 lớp: YeuCauDatDichVu, ThongBao"
+ ],
+ [
+  "XuLyYeuCauService",
+  "ghiNhanCoc(maYeuCau: Ma, soTien: Tien, daNhan: Boolean)",
+  "taoHoacCapNhat → KhoanCoc",
+  "1 lớp: KhoanCoc"
+ ],
+ [
+  "XuLyYeuCauService",
+  "xuLyDeNghi(maDeNghi: Ma, dongY: Boolean)",
+  "capNhatTrangThai → DeNghiDieuChinhDichVu; [đồng ý] apDungThayDoi → YeuCauDatDichVu; taoThongBao → ThongBao",
+  "3 lớp: YeuCauDatDichVu, DeNghiDieuChinhDichVu, ThongBao"
+ ],
+ [
+  "XuLyYeuCauService",
+  "huy(maYeuCau: Ma, lyDo: String)",
+  "kiemTraTruocNgaySuDung → YeuCauDatDichVu; capNhatTrangThai → YeuCauDatDichVu; taoThongBao → ThongBao",
+  "2 lớp: YeuCauDatDichVu, ThongBao"
+ ],
+ [
+  "DanhGiaService",
+  "layDichVuChoDanhGia(maKhach: Ma)",
+  "layDaSuDungChuaDanhGia → YeuCauDatDichVu",
+  "—"
+ ],
+ [
+  "DanhGiaService",
+  "moDanhGia(maYeuCau: Ma)",
+  "kiemTraDaDanhGia → DanhGiaDichVu",
+  "—"
+ ],
+ [
+  "DanhGiaService",
+  "guiDanhGia(maYeuCau: Ma, soSao: Integer, noiDung: DuLieuNhap, maLuotGui: String)",
+  "kiemTraHopLe; taoDanhGia → DanhGiaDichVu; taoThongBao → ThongBao",
+  "2 lớp: DanhGiaDichVu, ThongBao"
+ ],
+ [
+  "DanhGiaService",
+  "phanHoi(maDanhGia: Ma, noiDung: DuLieuNhap)",
+  "ghiPhanHoi → DanhGiaDichVu; taoThongBao → ThongBao",
+  "2 lớp: DanhGiaDichVu, ThongBao"
+ ],
+ [
+  "DanhGiaService",
+  "kiemDuyet(maDanhGia: Ma, phan: String, lyDo: String)",
+  "kiemTraLyDo; capNhatHienThi → DanhGiaDichVu; taoThongBao → ThongBao",
+  "2 lớp: DanhGiaDichVu, ThongBao"
+ ],
+ [
+  "QuanLyNhaCungCapService",
+  "moNopHoSo()",
+  "kiemTraDangCho → HoSoXacMinhNhaCungCap",
+  "—"
+ ],
+ [
+  "QuanLyNhaCungCapService",
+  "nopHoSo(hoSo: DuLieuNhap, dsTep: Tep[1..*], maLuotGui: String)",
+  "kiemTraHoSo; taoHoSo → HoSoXacMinhNhaCungCap; luuTep → TaiLieuXacMinh; taoThongBao → ThongBao",
+  "3 lớp: HoSoXacMinhNhaCungCap, TaiLieuXacMinh, ThongBao"
+ ],
+ [
+  "QuanLyNhaCungCapService",
+  "xemHoSo(maHoSo: Ma)",
+  "layChiTiet → HoSoXacMinhNhaCungCap; layTheoHoSo → TaiLieuXacMinh",
+  "—"
+ ],
+ [
+  "QuanLyNhaCungCapService",
+  "xuLyHoSo(maHoSo: Ma, ketQua: KetQuaXacMinh, lyDo: String, phienBan: Integer)",
+  "taoQuyetDinh → QuyetDinhXacMinh; capNhatTrangThai → HoSoXacMinhNhaCungCap; capNhatTrangThaiXacMinh → NhaCungCapDichVu; taoThongBao → ThongBao | kiemTraLyDo; taoQuyetDinh → QuyetDinhXacMinh; capNhatTrangThai → HoSoXacMinhNhaCungCap; taoThongBao → ThongBao | taoQuyetDinh → QuyetDinhXacMinh; capNhatTrangThai → HoSoXacMinhNhaCungCap; taoThongBao → ThongBao",
+  "4 lớp: NhaCungCapDichVu, HoSoXacMinhNhaCungCap, QuyetDinhXacMinh, ThongBao"
+ ],
+ [
+  "QuanLyNhaCungCapService",
+  "xemAnhHuong(maNCC: Ma, loai: TrangThaiQuyenHoatDong)",
+  "demTheoNhaCungCap → CoSoDichVu; demDangCongBo → DichVuDuLich; demDangMo → YeuCauDatDichVu",
+  "—"
+ ],
+ [
+  "QuanLyNhaCungCapService",
+  "raQuyetDinh(maNCC: Ma, loai: TrangThaiQuyenHoatDong, lyDo: String, canCu: String, thoiHan: Date, phienBan: Integer)",
+  "kiemTraLyDo; taoQuyetDinh → QuyetDinhQuyenHoatDong; capNhatQuyenHoatDong → NhaCungCapDichVu; ngungTiepNhan → DichVuDuLich; taoThongBao → ThongBao",
+  "4 lớp: DichVuDuLich, NhaCungCapDichVu, QuyetDinhQuyenHoatDong, ThongBao"
+ ],
+ [
+  "QuanLyNhaCungCapService",
+  "xemXet(maGiaiTrinh: Ma, ketQua: KetQuaXemXet)",
+  "capNhatKetQua → GiaiTrinhNhaCungCap; [khôi phục] khoiPhucQuyenHoatDong → NhaCungCapDichVu; [khôi phục] moLaiTiepNhan → DichVuDuLich; taoThongBao → ThongBao",
+  "4 lớp: DichVuDuLich, NhaCungCapDichVu, GiaiTrinhNhaCungCap, ThongBao"
+ ],
+ [
+  "QuanLyNhaCungCapService",
+  "guiGiaiTrinh(maQuyetDinh: Ma, noiDung: DuLieuNhap, dsTaiLieu: Tep[0..*], maLuotGui: String)",
+  "layQuyetDinh → QuyetDinhQuyenHoatDong; taoGiaiTrinh → GiaiTrinhNhaCungCap; taoThongBao → ThongBao",
+  "2 lớp: GiaiTrinhNhaCungCap, ThongBao"
+ ]
+]

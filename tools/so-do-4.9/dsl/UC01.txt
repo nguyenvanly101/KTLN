@@ -14,10 +14,16 @@ alt
   [tiêu chí không hợp lệ]
     err baoLoi(tieuChiSai) | UC01-E1
   [hợp lệ]
-    call DiaDiemDuLich.timTheoTieuChi(tieuChi) read
-    call CoSoDichVu.timDaCongBo(tieuChi) read
-    call DichVuDuLich.timDaCongBo(tieuChi) read
-    call NhaCungCapDichVu.locDangHoatDong(dsMaNCC) read
+    alt
+      [loai = địa điểm]
+        call DiaDiemDuLich.timTheoTieuChi(tieuChi) read
+      [loai = cơ sở]
+        call CoSoDichVu.timDaCongBo(tieuChi) read
+        call NhaCungCapDichVu.locDangHoatDong(dsMaNCC) read
+      [loai = dịch vụ]
+        call DichVuDuLich.timDaCongBo(tieuChi) read
+        call NhaCungCapDichVu.locDangHoatDong(dsMaNCC) read
+    end
     ret
     alt
       [không có kết quả]
@@ -54,5 +60,6 @@ opt
     req timGanViTri(viTri)
     call DiaDiemDuLich.timGanViTri(viTri, loaiCanTim) read
     call CoSoDichVu.timGanViTri(viTri) read
+    call NhaCungCapDichVu.locDangHoatDong(dsMaNCC) read
     ok hienThiKetQua(dsGanViTri, banDo)
 end

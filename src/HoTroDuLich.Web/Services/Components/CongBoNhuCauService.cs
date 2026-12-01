@@ -18,7 +18,7 @@ public partial class CongBoNhuCauService(AppDbContext context, IHttpContextAcces
     public IQueryable<NhuCauDongHanh> NguoiXemThayDuoc()
     {
         var viewer = CompanionViewer;
-        return db.NhuCauDongHanh.Where(n => n.TrangThaiCongBo == HoTroDuLich.Web.Domain.TrangThaiNhuCau.DangCongBo && n.NgayKetThuc >= HomNay && db.TaiKhoan.Any(a => a.MaTaiKhoan == n.MaTaiKhoan && a.TrangThai == HoTroDuLich.Web.Domain.TrangThaiTaiKhoan.HoatDong) && (viewer > 0 || n.PhamViChiaSe == HoTroDuLich.Web.Domain.PhamViChiaSe.CongKhai) && (viewer==0||!db.ChanDongHanh.Any(b=>b.DaChan&&(b.MaNguoiChan==viewer&&b.MaBiChan==n.MaTaiKhoan||b.MaNguoiChan==n.MaTaiKhoan&&b.MaBiChan==viewer))));
+        return db.NhuCauDongHanh.Where(n => n.TrangThaiCongBo == HoTroDuLich.Web.Domain.TrangThaiNhuCau.DangCongBo && n.TrangThaiHienThi == "HienThi" && n.NgayKetThuc >= HomNay && db.TaiKhoan.Any(a => a.MaTaiKhoan == n.MaTaiKhoan && a.TrangThai == HoTroDuLich.Web.Domain.TrangThaiTaiKhoan.HoatDong) && (viewer > 0 || n.PhamViChiaSe == HoTroDuLich.Web.Domain.PhamViChiaSe.CongKhai) && (viewer==0||!db.ChanDongHanh.Any(b=>b.DaChan&&(b.MaNguoiChan==viewer&&b.MaBiChan==n.MaTaiKhoan||b.MaNguoiChan==n.MaTaiKhoan&&b.MaBiChan==viewer))));
     }
 
     public async Task<List<NhuCauDongHanh>> DanhSachCuaToiAsync() => await db.NhuCauDongHanh.Where(x => x.MaTaiKhoan == UserId).OrderByDescending(x => x.ThoiDiemDang).ThenByDescending(x => x.MaNhuCau).ToListAsync();
@@ -97,6 +97,21 @@ public partial class CongBoNhuCauService(AppDbContext context, IHttpContextAcces
             Wishes = n.MongMuonDongHanh,
             Privacy = (n.PhamViChiaSe).ToString()
         };
+    }
+
+    /// <summary>Đặc tả 4.301 anNoiDung: quản trị ẩn bài nhu cầu đồng hành vi phạm (TrangThaiHienThi = "DaAn"), ghi nhật ký và báo chủ bài.</summary>
+    public async Task AnNoiDungAsync(long maNhuCau, string lyDo)
+    {
+        RoleRequired(AdminRole);
+        KiemTraLyDo(lyDo);
+        await Execute(async () =>
+        {
+            var n = await db.NhuCauDongHanh.SingleOrDefaultAsync(x => x.MaNhuCau == maNhuCau) ?? throw new BusinessException("Không tìm thấy bài nhu cầu đồng hành.", 404);
+            Require(n.TrangThaiHienThi == "HienThi", "Nội dung đã được ẩn trước đó.", 409);
+            n.TrangThaiHienThi = "DaAn";
+            Resolve<INhatKyService>().Ghi("AnNoiDung", "NhuCauDongHanh", n.MaNhuCau, "HienThi", "DaAn", lyDo);
+            Resolve<IThongBaoService>().Tao(n.MaTaiKhoan, "AnNhuCau", "Bài tìm bạn đồng hành của bạn đã bị ẩn: " + lyDo.Trim(), "/dong-hanh");
+        });
     }
 }
 

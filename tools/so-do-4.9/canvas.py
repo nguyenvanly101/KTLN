@@ -1,6 +1,12 @@
 """Một lớp vẽ chung: cùng một lời gọi sinh ra ô draw.io và nét vẽ PNG (Pillow), nên ảnh luôn khớp file draw.io."""
 from PIL import Image, ImageDraw, ImageFont
 from xml.sax.saxutils import escape
+
+
+def attr(text, html=True):
+    """giá trị thuộc tính value của draw.io (html=1): mã hóa nội dung HTML rồi mã hóa thêm một lần cho thuộc tính XML"""
+    inner = escape(text).replace(chr(10), '<br>') if html else text
+    return escape(inner, {'"': '&quot;'})
 import math
 
 FONT_DIR = 'C:/Windows/Fonts/'
@@ -67,7 +73,7 @@ class Canvas:
         s = (st + f'whiteSpace=wrap;html=1;fontFamily=Arial;fontSize={size};fontStyle={fs};align={align};'
              f'verticalAlign={"top" if shape == "frame" else valign};strokeColor=#000000;fillColor={fill if shape != "frame" else "none"};'
              + ('dashed=1;' if dashed else ''))
-        val = escape(text).replace('\n', '<br>') if shape != 'frame' else escape(text)
+        val = attr(text)
         self.cells.append(f'<mxCell id="{self._id()}" value="{val}" style="{s}" vertex="1" parent="1">'
                           f'<mxGeometry x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" as="geometry"/></mxCell>')
 
@@ -76,7 +82,7 @@ class Canvas:
         fs = {'': 0, 'b': 1, 'i': 2, 'bi': 3}[style]
         s = (f'text;html=1;whiteSpace=wrap;fontFamily=Arial;fontSize={size};fontStyle={fs};align={align};'
              f'verticalAlign={valign};strokeColor=none;fillColor=none;' + ('labelBackgroundColor=#ffffff;' if bg else ''))
-        self.cells.append(f'<mxCell id="{self._id()}" value="{escape(text).replace(chr(10), "<br>")}" style="{s}" vertex="1" parent="1">'
+        self.cells.append(f'<mxCell id="{self._id()}" value="{attr(text)}" style="{s}" vertex="1" parent="1">'
                           f'<mxGeometry x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" as="geometry"/></mxCell>')
 
     def line(self, pts, arrow=None, dashed=False, label=None, label_pos=None, size=12, width=1):
@@ -129,7 +135,7 @@ class Canvas:
     def drawio_page(self, name, pid):
         x0, y0, x1, y1 = self.bounds()
         body = ''.join(self.cells)
-        return (f'<diagram name="{escape(name)}" id="{pid}"><mxGraphModel dx="1200" dy="800" grid="0" gridSize="10" guides="1" '
+        return (f'<diagram name="{attr(name, html=False)}" id="{pid}"><mxGraphModel dx="1200" dy="800" grid="0" gridSize="10" guides="1" '
                 f'tooltips="1" connect="0" arrows="1" fold="1" page="1" pageScale="1" pageWidth="{int(x1 + 40)}" pageHeight="{int(y1 + 40)}" '
                 f'math="0" shadow="0"><root><mxCell id="0"/><mxCell id="1" parent="0"/>{body}</root></mxGraphModel></diagram>')
 

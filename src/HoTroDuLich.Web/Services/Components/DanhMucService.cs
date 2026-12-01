@@ -26,6 +26,6 @@ public partial class DanhMucService(AppDbContext context, IHttpContextAccessor a
     }
 
     public async Task<List<DiaDiemDuLich>> LayDiaDiemHienThiAsync() => await db.DiaDiemDuLich.Where(x => x.DangHienThi).OrderBy(x => x.TenDiaDiem).ThenBy(x => x.MaDiaDiem).ToListAsync();
-    public async Task<DiaDiemDuLich> LayChiTiet(long id) => await db.DiaDiemDuLich.SingleOrDefaultAsync(x => x.MaDiaDiem == id && x.DangHienThi) ?? throw new BusinessException("Địa điểm không khả dụng.", 404);
+    public async Task<DiaDiemDuLich?> LayChiTiet(long id) => await db.DiaDiemDuLich.SingleOrDefaultAsync(x => x.MaDiaDiem == id && x.DangHienThi);
 }
 

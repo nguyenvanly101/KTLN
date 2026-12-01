@@ -18,6 +18,7 @@ public partial class DieuChinhDichVuService(AppDbContext context, IHttpContextAc
     public async Task SuaYeuCauAsync(BookingInput i)
     {
         RoleRequired(Traveler);
+        await serviceDatDichVu.DienCoSoMacDinhAsync(i);
         serviceDatDichVu.KiemTraDuLieu(i);
         await Execute(async () =>
         {
@@ -48,9 +49,12 @@ public partial class DieuChinhDichVuService(AppDbContext context, IHttpContextAc
         return await db.DeNghiDieuChinhDichVu.Where(x => x.MaYeuCau == id).OrderByDescending(x => x.ThoiDiemGui).ThenByDescending(x => x.MaDeNghi).ToListAsync();
     }
 
+    /// <summary>Đặc tả 4.378 timTheoLuotGui: đề nghị điều chỉnh của chính khách đang đăng nhập có mã lượt gửi này.</summary>
+    public Task<DeNghiDieuChinhDichVu?> TimLuotGuiAsync(Guid luotGui) => db.DeNghiDieuChinhDichVu.AsNoTracking().FirstOrDefaultAsync(x => x.MaLuotGui == luotGui && db.YeuCauDatDichVu.Any(y => y.MaYeuCau == x.MaYeuCau && y.MaTaiKhoan == UserId));
     public async Task GuiDeNghiAsync(ChangeInput i)
     {
         RoleRequired(Traveler);
+        if (i.SubmissionId is Guid g && await TimLuotGuiAsync(g) != null) return;
         Ensure(!string.IsNullOrWhiteSpace(i.Reason) && i.Reason.Length <= 500, "0801-05", "Reason");
         Validate(i, "0801-05");
         Require(new[] { "ThayDoi", "Huy" }.Contains(i.Kind), "Loại đề nghị không hợp lệ.", 400);
@@ -67,7 +71,7 @@ public partial class DieuChinhDichVuService(AppDbContext context, IHttpContextAc
                 Ensure((i.Start != null && i.Start != y.NgayBatDau) || (i.End != null && i.End != y.NgayKetThuc) || (i.People != null && i.People != y.SoNguoi) || (i.Quantity != null && i.Quantity != y.SoLuong) || (!string.IsNullOrWhiteSpace(i.Terms) && i.Terms != y.DieuKienDeXuat), "0801-05");
             }
 
-            db.Add(new DeNghiDieuChinhDichVu { MaYeuCau = i.Id, LoaiDeNghi = System.Enum.Parse<HoTroDuLich.Web.Domain.LoaiDeNghi>(i.Kind), DieuKienCu = BookingSnapshot(y), NgayBatDauMoi = i.Kind == "ThayDoi" ? i.Start : null, NgayKetThucMoi = i.Kind == "ThayDoi" ? i.End : null, SoNguoiMoi = i.Kind == "ThayDoi" ? i.People : null, SoLuongMoi = i.Kind == "ThayDoi" ? i.Quantity : null, DieuKienMoi = i.Kind == "ThayDoi" ? i.Terms : null, LyDo = i.Reason.Trim(), TrangThai = HoTroDuLich.Web.Domain.TrangThaiDeNghiDieuChinh.ChoPhanHoi });
+            db.Add(new DeNghiDieuChinhDichVu { MaLuotGui = i.SubmissionId, MaYeuCau = i.Id, LoaiDeNghi = System.Enum.Parse<HoTroDuLich.Web.Domain.LoaiDeNghi>(i.Kind), DieuKienCu = BookingSnapshot(y), NgayBatDauMoi = i.Kind == "ThayDoi" ? i.Start : null, NgayKetThucMoi = i.Kind == "ThayDoi" ? i.End : null, SoNguoiMoi = i.Kind == "ThayDoi" ? i.People : null, SoLuongMoi = i.Kind == "ThayDoi" ? i.Quantity : null, DieuKienMoi = i.Kind == "ThayDoi" ? i.Terms : null, LyDo = i.Reason.Trim(), TrangThai = HoTroDuLich.Web.Domain.TrangThaiDeNghiDieuChinh.ChoPhanHoi });
             var s = await Find<DichVuDuLich>(y.MaDichVu);
             var p = await Find<NhaCungCapDichVu>(s.MaNhaCungCap);
             serviceThongBao.Tao(p.MaTaiKhoan,"DeNghiDieuChinhMoi","Có đề nghị điều chỉnh yêu cầu #" + i.Id,"/Bookings/Changes/" + i.Id);

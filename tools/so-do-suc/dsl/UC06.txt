@@ -1,0 +1,30 @@
+# UC06 – Quản lý thành viên chuyến đi
+lanes: C=Chủ chuyến | S=Hệ thống | M=Người được mời / Thành viên
+s0 C s
+n1 C a 1. Chủ chuyến mở danh sách thành viên của kế hoạch và chọn mời người đi cùng
+n2 S a 2. Hệ thống hiển thị danh sách người có thể mời
+n3 C a 3. Chủ chuyến chọn người cần mời và gửi lời mời
+d4 S d 4. Kế hoạch chưa kết thúc, người đó chưa là thành viên, chưa được mời? > n4 [đúng]; e1 [E1: không]
+~e1 S1 a E1: Hệ thống thông báo không mời được > fe1
+n4 S a 4. Hệ thống tạo lời mời và thông báo cho người được mời
+~fe1 S1 e
+n5 M a 5. Người được mời mở lời mời
+d5 M d 5. Chấp nhận lời mời? > n6 [chấp nhận]; a1 [A1: từ chối]
+~a1 S1 a A1: Hệ thống xóa lời mời; người đó không trở thành thành viên > fa1
+n6 S a 6. Hệ thống thêm người đó làm thành viên, đưa vào nhóm trò chuyện của chuyến đi và thông báo cho chủ chuyến
+~fa1 S1 e
+da2 M d Thành viên rời chuyến? > da3 [không]; a2 [A2: có]
+~a2 M1 a A2: Thành viên chọn rời chuyến > a2s
+da3 C d Chủ chuyến gỡ thành viên? > n7 [không]; a3 [A3: có]
+~a2s S1 a A2: Hệ thống bỏ thành viên khỏi danh sách và nhóm trò chuyện, thông báo cho chủ chuyến; dịch vụ người đó đã đặt không bị hủy (BR06-1) > fa2
+~a3 C1 a A3: Chủ chuyến chọn gỡ một thành viên > a3s
+n7 M a 7. Thành viên mở kế hoạch chung; cùng xem và sửa lịch trình (theo UC05)
+~fa2 S1 e
++a3s S1 a A3: Hệ thống bỏ thành viên khỏi danh sách và nhóm trò chuyện > fa3
+m8 M m
+~fa3 S1 e
+n8 M a 8. Thành viên ghi khoản chi: nội dung, số tiền, ngày chi, người trả và những người cùng chia
+d9 S d 9. Người trả, người cùng chia là thành viên? > n9 [đúng]; e2 [E2: không]
+~e2 S1 a E2: Hệ thống báo lỗi; quay lại bước 8 > m8
+n9 S a 9. Hệ thống lưu khoản chi, tính phần chia cho từng người và hiển thị tổng chi, số tiền còn nợ của mỗi người
+f M e

@@ -58,6 +58,8 @@ public partial class HoSoXacMinhNhaCungCap
     public int SoLanBoSung { get; set; }
     public TrangThaiHoSoXacMinh TrangThaiXuLy { get; set; } = default;
     public byte[] RowVersion { get; set; } = [];
+    /// <summary>Mã lượt gửi (M5, chống gửi trùng khi bấm lại hoặc mạng chậm).</summary>
+    public Guid? MaLuotGui { get; set; }
 }
 
 public partial class QuyetDinhXacMinh
@@ -107,6 +109,8 @@ public partial class GiaiTrinhNhaCungCap
     public string? KetQuaXemXet { get; set; }
     public long? MaAdminXemXet { get; set; }
     public DateTime? ThoiDiemXemXet { get; set; }
+    /// <summary>Mã lượt gửi (M5, chống gửi trùng khi bấm lại hoặc mạng chậm).</summary>
+    public Guid? MaLuotGui { get; set; }
 }
 
 public partial class TaiLieuGiaiTrinh
@@ -130,6 +134,9 @@ public partial class DiaDiemDuLich
     public string? DiaChi { get; set; }
     public string? MoTa { get; set; }
     public bool DangHienThi { get; set; }
+    /// <summary>Vĩ độ, kinh độ của điểm (đặc tả 4.220 layViTri); có thể chưa xác định.</summary>
+    public decimal? ViDo { get; set; }
+    public decimal? KinhDo { get; set; }
 }
 
 public partial class DichVuDuLich
@@ -253,6 +260,8 @@ public partial class NhuCauDongHanh
     public DateTime ThoiDiemDang { get; set; } = DateTime.UtcNow;
     public TrangThaiNhuCau TrangThaiCongBo { get; set; } = default;
     public byte[] RowVersion { get; set; } = [];
+    /// <summary>"HienThi" hoặc "DaAn" (quản trị ẩn nội dung vi phạm).</summary>
+    public string TrangThaiHienThi { get; set; } = "HienThi";
 }
 
 public partial class DeNghiKetNoiDongHanh
@@ -265,6 +274,8 @@ public partial class DeNghiKetNoiDongHanh
     public DateTime? ThoiDiemPhanHoi { get; set; }
     public TrangThaiDeNghiKetNoi TrangThai { get; set; } = default;
     public byte[] RowVersion { get; set; } = [];
+    /// <summary>"HienThi" hoặc "DaAn" (quản trị ẩn nội dung vi phạm).</summary>
+    public string TrangThaiHienThi { get; set; } = "HienThi";
 }
 
 public partial class ThoaThuanDongHanh
@@ -331,6 +342,8 @@ public partial class DeNghiDieuChinhDichVu
     public DateTime? ThoiDiemPhanHoi { get; set; }
     public TrangThaiDeNghiDieuChinh TrangThai { get; set; } = default;
     public byte[] RowVersion { get; set; } = [];
+    /// <summary>Mã lượt gửi (M5, chống gửi trùng khi bấm lại hoặc mạng chậm).</summary>
+    public Guid? MaLuotGui { get; set; }
 }
 
 public partial class KetQuaCungCapDichVu

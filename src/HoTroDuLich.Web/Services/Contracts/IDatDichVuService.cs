@@ -19,6 +19,7 @@ public partial interface IDatDichVuService
     Task<List<YeuCauDatDichVu>> DanhSachCuaToiAsync();
     Task<YeuCauDatDichVu> ChiTietAsync(long id);
     void KiemTraDuLieu(BookingInput i);
+    Task DienCoSoMacDinhAsync(BookingInput i);
     Task<DichVuDuLich> MoDatDichVuAsync(long id);
     Task<List<string>> KiemTraTruocGuiAsync(BookingInput i);
     Task<long> GuiYeuCauAsync(BookingInput i);

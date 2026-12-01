@@ -346,7 +346,7 @@ public sealed class PlanBoardService(AppDbContext context,IHttpContextAccessor a
   var savedCount=items.Count;
   if(savedOnly)return new(items,items.Count,1,Math.Max(items.Count,1));
   DiscoverySearchPage page;
-  try{page=await discovery.Search(f);}catch(BusinessException){throw;}
+  try{page=await discovery.Search(f,duyetTatCa:true);}catch(BusinessException){throw;}
   var sIds=page.Items.Where(c=>c.Entry.ServiceId!=null).Select(c=>c.Entry.ServiceId!.Value).ToList();
   var types=sIds.Count==0?new Dictionary<long,string>():await db.DichVuDuLich.AsNoTracking().Where(d=>sIds.Contains(d.MaDichVu)).ToDictionaryAsync(d=>d.MaDichVu,d=>d.LoaiDichVu);
   var pIds=page.Items.Where(c=>c.Entry.PlaceId!=null).Select(c=>c.Entry.PlaceId!.Value).ToList();

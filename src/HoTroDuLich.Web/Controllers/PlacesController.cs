@@ -20,7 +20,7 @@ public sealed class PlacesController(TravelService travel,BranchService branches
  public async Task<IActionResult> Branch(long id,long? planId,CancellationToken ct)
  {
   await LoadTripContext(planId);
-  return V("Places/Branch",await branches.Detail(id,ct));
+  return V("Places/Branch",await branches.Detail(id,ct).HoacLoi("Cơ sở không còn được công bố."));
  }
  [HttpGet("/dia-diem/{id:long}")]
  public async Task<IActionResult> Landmark(long id,long? planId,CancellationToken ct)
@@ -37,7 +37,7 @@ public sealed class PlacesController(TravelService travel,BranchService branches
  {
   if(ids.Length is <1 or >3||ids.Distinct().Count()!=ids.Length)throw new BusinessException("Chọn từ một đến ba cơ sở khác nhau để so sánh.",400);
   await LoadTripContext(planId);
-  var rows=new List<BranchPublicPage>();foreach(var id in ids)rows.Add(await branches.Detail(id,ct));
+  var rows=new List<BranchPublicPage>();foreach(var id in ids)rows.Add(await branches.Detail(id,ct).HoacLoi("Cơ sở không còn được công bố."));
   return V("Places/Compare",rows);
  }
 }

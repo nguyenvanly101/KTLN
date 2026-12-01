@@ -89,6 +89,14 @@
   }));
   try{
    configuration=await maps.config();map=await maps.create(canvas,displayPosition());mark(displayPosition());
+   // Chua co ghim: mo ban do tai tam khu vuc da chon (xa/phuong, quan/huyen hoac tinh) de de dat ghim; doi khu vuc thi can lai.
+   const unit=form.querySelector('[data-dg-value]');
+   const fitRegion=async()=>{
+    if(!map||current()||!unit?.value)return;
+    try{const r=await fetch('/api/dia-gioi/'+encodeURIComponent(unit.value)+'/duong-dan');if(!r.ok)return;const d=await r.json();const c=d.center&&pos(d.center);
+     if(c&&!current())map.focus(c,d.center.level>=3?15:d.center.level===2?13:11);}catch{}
+   };
+   fitRegion();unit?.addEventListener('change',fitRegion);
    map.onClick(point=>{
     if(form.querySelector('fieldset:disabled'))return;
     lat.value=point.lat.toFixed(6);lng.value=point.lng.toFixed(6);manual(current());

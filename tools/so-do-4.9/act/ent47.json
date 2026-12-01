@@ -1,0 +1,304 @@
+{
+"DiaDiemDuLich": {
+"capNhatThongTin": "maMuc: Ma, giaTriMoi: String",
+"layChiTiet": "ma: Ma",
+"layThongTin": "maDiaDiem: Ma",
+"layThongTinHienTai": "maMuc: Ma",
+"layThongTinSoSanh": "dsMaDiaDiem: Ma[0..*]",
+"layTomTat": "dsMaDiaDiem: Ma[0..*]",
+"layViTri": "maDiaDiem: Ma",
+"timGanViTri": "viTri: ToaDo, loaiCanTim: String",
+"timNoiGiupGan": "viTri: ToaDo, dsLoai: String[0..*]",
+"timTheoTieuChi": "tieuChi: TieuChiTraCuu",
+"layDanhSachDiemDen": ""
+},
+"LuaChonDaLuu": {
+"kiemTraDaLuu": "maKhach: Ma, loai: LoaiMucDaLuu, ma: Ma",
+"layLuaChon": "maLuaChon: Ma",
+"layTheoKhach": "maKhach: Ma",
+"taoLuaChon": "maKhach: Ma, loai: LoaiMucDaLuu, ma: Ma, tenMuc: String",
+"xoa": ""
+},
+"TuyenDuong": {
+"layTheoKhach": "maKhach: Ma",
+"taoTuyen": "maKhach: Ma, ten: String, dsDiem: Ma[0..*], phuongTien: String"
+},
+"CauHoi": {
+"layCauHoi": "maCauHoi: Ma",
+"layTheoMuc": "ma: Ma",
+"taoCauHoi": "maKhach: Ma, maMuc: Ma, noiDung: String"
+},
+"TraLoi": {
+"layTheoCauHoi": "maCauHoi: Ma",
+"taoTraLoi": "maCauHoi: Ma, maNguoiTraLoi: Ma, noiDung: String"
+},
+"BaiKinhNghiem": {
+"layTheoMuc": "ma: Ma",
+"taoBai": "maKhach: Ma, maMuc: Ma, baiViet: String"
+},
+"BaoSaiCoSo": {
+"capNhatKetQua": "ketQua: TrangThaiXuLy, phanHoi: String",
+"kiemTraTrung": "maKhach: Ma, maCoSo: Ma, muc: String",
+"layChiTiet": "maBaoSai: Ma",
+"taoBaoSai": "maKhach: Ma, maCoSo: Ma, muc: String, moTa: String",
+"demGuiGanDay": "maNguoiGui: Ma"
+},
+"BaoSaiThongTinChung": {
+"capNhatKetQua": "ketQua: TrangThaiXuLy, phanHoi: String",
+"layChiTiet": "maBaoSai: Ma",
+"taoBaoSai": "maKhach: Ma, maMuc: Ma, muc: String, moTa: String"
+},
+"KeHoachChuyenDi": {
+"capNhatTrangThai": "trangThai: TrangThaiKeHoach",
+"kiemTraChuChuyen": "maKhach: Ma",
+"kiemTraChuChuyenVaNgay": "homNay: Date",
+"kiemTraChuaKetThuc": "",
+"kiemTraCuaKhach": "maKhach: Ma",
+"kiemTraNganSach": "",
+"kiemTraTrongKhoangNgay": "ngay: Date",
+"layKeHoach": "maKeHoach: Ma",
+"taoKeHoach": "maKhach: Ma, thongTin: KeHoachChuyenDi, trangThaiMoi: TrangThaiKeHoach"
+},
+"HoatDongLichTrinh": {
+"capNhat": "dsThayDoi: Ma[0..*]",
+"capNhatTrangThai": "trangThai: TrangThaiHoatDong",
+"kiemTraThuocKeHoach": "dsHoatDong: Ma[0..*], maKeHoach: Ma",
+"kiemTraTrungGio": "maKeHoach: Ma, ngay: Date",
+"layAnhHuong": "maTinhHuong: Ma",
+"layTheoKeHoach": "maKeHoach: Ma",
+"layTheoNgay": "maKeHoach: Ma, ngay: Date",
+"taoHoatDong": "maKeHoach: Ma, dichVu: DichVuDuLich"
+},
+"ThanhVienChuyenDi": {
+"capNhatTrangThai": "trangThaiMoi: TrangThaiThamGia",
+"kiemTraDaMoi": "maKeHoach: Ma, maKhachDuocMoi: Ma",
+"kiemTraLaThanhVien": "maKeHoach: Ma, maKhach: Ma",
+"kiemTraThuocChuyenDi": "maKeHoach: Ma, maKhach: Ma",
+"taoLoiMoi": "maKeHoach: Ma, maKhachDuocMoi: Ma, nguoiMoi: Ma",
+"xoa": "maKeHoach: Ma, maKhach: Ma",
+"xoaLoiMoi": "maKeHoach: Ma, maKhach: Ma"
+},
+"GhiChuNgay": {
+"luu": "maKeHoach: Ma, ngay: Date, noiDung: String"
+},
+"MucChuanBi": {
+"taoMuc": "maKeHoach: Ma, muc: MucChuanBi"
+},
+"ChiaSeChuyenDi": {
+"taoChiaSe": "maKeHoach: Ma, maTruyCap: String, hanDung: Date, phamVi: String"
+},
+"KhoanChiChung": {
+"taoKhoanChi": "maKeHoach: Ma, nguoiTra: Ma, noiDung: String, soTien: Tien, ngayChi: Date"
+},
+"PhanChiaKhoanChi": {
+"taoPhanChia": "maKhoanChi: Ma, dsNguoiChia: Ma[0..*], soTienMoiNguoi: Tien"
+},
+"PhienDangNhap": {
+"taoPhien": "maTaiKhoan: Ma, diaChiIP: String",
+"timTheoMa": "maPhienBam: String",
+"kiemTraConHan": "",
+"ghiHoatDong": "",
+"huy": "",
+"huyTheoTaiKhoan": "maTaiKhoan: Ma"
+},
+"TaiKhoan": {
+"capNhatSoDienThoai": "soDienThoai: String",
+"capNhatTrangThai": "trangThaiMoi: TrangThaiTaiKhoan, lyDo: String",
+"layThongTinDangNhap": "maTaiKhoan: Ma"
+},
+"NhatKyAnToan": {
+"ghi": "suKien: LoaiSuKienAnToan, maTaiKhoan: Ma, doiTuong: String, ketQua: KetQuaSuKien, lyDo: String",
+"demThatBai": "diaChiIP: String, khoang: Integer"
+},
+"ThongBao": {
+"taoThongBao": "nguoiNhan: Ma, noiDung: String"
+},
+"HoSoNguoiDung": {
+"kiemTraChuHoSo": "maHoSo: Ma, maTaiKhoan: Ma"
+},
+"KhachDuLich": {
+"capNhat": "hoSo: KhachDuLich",
+"capNhatAnh": "loaiAnh: String, duongDan: String",
+"layHoSo": "maTaiKhoan: Ma",
+"layThongTinChiaSe": "dsNguoiDang: Ma[0..*]"
+},
+"CuocTroChuyen": {
+"boKhoiNhomChuyenDi": "maKeHoach: Ma, maKhach: Ma",
+"capNhatTinCuoi": "",
+"danhDauDaXem": "nguoiDoc: Ma",
+"ganNguoiChan": "nguoiChan: Ma",
+"kiemTraBiChan": "",
+"kiemTraLaNhom": "",
+"layNguoiDaTroChuyen": "maKhach: Ma",
+"themVaoNhomChuyenDi": "maKeHoach: Ma, maKhach: Ma",
+"timHoacTao": "nguoiGui: Ma, doiTuong: Ma"
+},
+"KetBan": {
+"capNhatTrangThai": "trangThaiMoi: TrangThaiKetBan",
+"kiemTraQuanHe": "nguoiGui: Ma, nguoiNhan: Ma",
+"layChoChapNhan": "nguoiNhan: Ma",
+"layDanhSachBan": "maKhach: Ma",
+"taoLoiMoi": "nguoiGui: Ma, nguoiNhan: Ma"
+},
+"NhuCauDongHanh": {
+"anNoiDung": "",
+"kiemTraConHienThi": "",
+"locTheoPhamVi": "dsBai: Ma[0..*], dsBan: Ma[0..*]",
+"taoNhuCau": "maKhach: Ma, nhuCau: String",
+"timConHan": "tieuChi: TieuChiTraCuu, homNay: Date"
+},
+"TinNhan": {
+"anNoiDung": "",
+"kiemTraThuocCuoc": "maKhach: Ma",
+"layTinGanDay": "maCuoc: Ma",
+"taoTin": "maCuoc: Ma, nguoiGui: Ma, noiDung: String",
+"demGuiGanDay": "maNguoiGui: Ma"
+},
+"BaoCaoViPham": {
+"capNhatKetQua": "ketQua: TrangThaiXuLy, ghiChu: String",
+"capNhatTrangThai": "trangThaiMoi: TrangThaiXuLy",
+"kiemTraTrung": "maKhach: Ma, loai: LoaiNoiDungViPham, ma: Ma",
+"layTheoTrangThai": "trangThai: TrangThaiXuLy",
+"taoBaoCao": "maKhach: Ma, loai: LoaiNoiDungViPham, ma: Ma, lyDo: String, ghiChu: String",
+"demGuiGanDay": "maNguoiGui: Ma"
+},
+"DeNghiKetNoiDongHanh": {
+"anNoiDung": "",
+"kiemTraConHienThi": "",
+"layTheoNhuCau": "maNhuCau: Ma",
+"taoBinhLuan": "maNhuCau: Ma, nguoiGui: Ma, noiDung: String"
+},
+"TinhHuongPhatSinh": {
+"capNhatKetQua": "ketQua: TrangThaiTinhHuong",
+"taoTinhHuong": "maKeHoach: Ma, tinhHuong: String, dsHoatDong: Ma[0..*]",
+"layDeGhi": "maTinhHuong: Ma"
+},
+"PhuongAnXuLy": {
+"boHienHanh": "maTinhHuong: Ma",
+"taoPhuongAn": "maTinhHuong: Ma, noiDung: String, laHienHanh: Boolean"
+},
+"TienDoChuyenDi": {
+"ghiKetThuc": "maKeHoach: Ma, thoiDiem: DateTime",
+"ghiKhoiHanh": "maKeHoach: Ma, thoiDiem: DateTime"
+},
+"KhoanChiChuyenDi": {
+"taoKhoanChi": "maKeHoach: Ma, khoanChi: String"
+},
+"CoSoDichVu": {
+"apDungBan": "noiDung: String",
+"capNhatThongTin": "giaTriMoi: String",
+"capNhatVanHanh": "thongTin: CoSoDichVu",
+"demTheoNhaCungCap": "maNCC: Ma",
+"kiemTraDangCongBo": "",
+"layBanDangCongBo": "maCoSo: Ma",
+"layChiTiet": "ma: Ma",
+"layCoSoPhucVu": "maDichVu: Ma",
+"layNhaCungCap": "maCoSo: Ma",
+"layTheoNhaCungCap": "maNCC: Ma",
+"layThongTinHienTai": "maCoSo: Ma",
+"taoCoSo": "maNCC: Ma, coSo: CoSoDichVu, trangThaiMoi: TrangThaiCongBo",
+"timDaCongBo": "tieuChi: TieuChiTraCuu",
+"timGanViTri": "viTri: ToaDo",
+"kiemTraChuCoSo": "maCoSo: Ma, maTaiKhoan: Ma"
+},
+"DichVuDuLich": {
+"apDungBan": "noiDung: String",
+"capNhatVanHanh": "thongTin: DichVuDuLich",
+"demDangCongBo": "maNCC: Ma",
+"kiemTraDangTiepNhan": "",
+"layBanDangCongBo": "maDichVu: Ma",
+"layChiTiet": "ma: Ma",
+"layGiaThamKhao": "maDichVu: Ma",
+"layThongTin": "maDichVu: Ma",
+"layThongTinSoSanh": "dsMaDichVu: Ma[0..*]",
+"layTomTat": "dsMaDichVu: Ma[0..*]",
+"moLaiTiepNhan": "maNCC: Ma",
+"ngungTiepNhan": "maNCC: Ma",
+"taoDichVu": "maNCC: Ma, dsCoSo: Ma[0..*], trangThaiMoi: TrangThaiCongBo",
+"timDaCongBo": "tieuChi: TieuChiTraCuu",
+"kiemTraChuCoSo": "maDichVu: Ma, maTaiKhoan: Ma"
+},
+"BanCapNhat": {
+"capNhatKetQua": "ketQua: TrangThaiDuyet, lyDo: String",
+"layChiTiet": "maBan: Ma",
+"layChoDuyet": "",
+"layKetQua": "maCoSo: Ma",
+"taoBan": "maCoSo: Ma, noiDung: String, bangChung: Tep"
+},
+"BaiDangCoSo": {
+"taoBaiDang": "maCoSo: Ma, baiDang: String"
+},
+"YeuCauDatDichVu": {
+"apDungDeXuat": "dongY: Boolean",
+"apDungThayDoi": "dieuKienMoi: YeuCauDatDichVu",
+"capNhat": "thayDoi: YeuCauDatDichVu",
+"capNhatTrangThai": "trangThaiMoi: TrangThaiYeuCau, lyDo: String",
+"demDangMo": "maNCC: Ma",
+"ganKeHoach": "maKeHoach: Ma",
+"ghiDeXuat": "dieuKien: YeuCauDatDichVu, phienBanMoi: Integer",
+"kiemTraChoPhanHoi": "",
+"kiemTraDenNgaySuDung": "",
+"kiemTraPhienBan": "phienBan: Integer",
+"kiemTraTruocNgaySuDung": "",
+"layChiTiet": "maYeuCau: Ma",
+"layDaDatLienQuan": "maKeHoach: Ma",
+"layDaSuDungChuaDanhGia": "maKhach: Ma",
+"layTheoCoSo": "dsCoSo: Ma[0..*], trangThai: TrangThaiYeuCau",
+"taoYeuCau": "maKhach: Ma, yeuCau: YeuCauDatDichVu, trangThaiMoi: TrangThaiYeuCau",
+"timChuaChotQuaHan": "homNay: Date",
+"kiemTraThuocCoSo": "maYeuCau: Ma, maTaiKhoan: Ma"
+},
+"DeNghiDieuChinhDichVu": {
+"capNhatTrangThai": "ketQua: TrangThaiDeNghi",
+"taoDeNghi": "maYeuCau: Ma, dieuKienMoi: DeNghiDieuChinhDichVu"
+},
+"KhoanCoc": {
+"taoHoacCapNhat": "maYeuCau: Ma, soTien: Tien, trangThai: TrangThaiKhoanCoc"
+},
+"KetQuaCungCapDichVu": {
+"ghiKetQua": "maYeuCau: Ma, ketQua: KetQuaThucHien"
+},
+"DanhGiaDichVu": {
+"capNhatHienThi": "phan: String, hienThi: TrangThaiHienThi, lyDo: String",
+"ghiPhanHoi": "noiDung: String",
+"kiemTraDaDanhGia": "maYeuCau: Ma",
+"layDanhGiaHienThi": "ma: Ma",
+"taoDanhGia": "maYeuCau: Ma, soSao: Integer, noiDung: String",
+"kiemTraChuCoSo": "maDanhGia: Ma, maTaiKhoan: Ma"
+},
+"NhaCungCapDichVu": {
+"capNhatQuyenHoatDong": "trangThaiMoi: TrangThaiQuyenHoatDong",
+"capNhatTrangThaiXacMinh": "trangThai: TrangThaiXacMinh",
+"khoiPhucQuyenHoatDong": "",
+"kiemTraDangHoatDong": "",
+"kiemTraQuyenHoatDong": "",
+"locDangHoatDong": "dsMaNCC: Ma[0..*]"
+},
+"HoSoXacMinhNhaCungCap": {
+"capNhatTrangThai": "trangThaiMoi: TrangThaiHoSo",
+"kiemTraDangCho": "maNCC: Ma",
+"layChiTiet": "maHoSo: Ma",
+"taoHoSo": "maNCC: Ma, hoSo: HoSoXacMinhNhaCungCap, trangThaiMoi: TrangThaiHoSo",
+"demGuiGanDay": "maNguoiGui: Ma"
+},
+"TaiLieuXacMinh": {
+"layTheoHoSo": "maHoSo: Ma",
+"luuTep": "maHoSo: Ma, dsTep: Tep[1..*], lanNop: Integer"
+},
+"QuyetDinhXacMinh": {
+"taoQuyetDinh": "maHoSo: Ma, ketQua: KetQuaXacMinh, lyDo: String"
+},
+"QuyetDinhQuyenHoatDong": {
+"layQuyetDinh": "maQuyetDinh: Ma",
+"taoQuyetDinh": "maNCC: Ma, loai: TrangThaiQuyenHoatDong, lyDo: String, canCu: String, thoiHan: Date",
+"kiemTraChuHoSoXacMinh": "maQuyetDinh: Ma, maTaiKhoan: Ma"
+},
+"GiaiTrinhNhaCungCap": {
+"capNhatKetQua": "ketQua: KetQuaXemXet",
+"taoGiaiTrinh": "maQuyetDinh: Ma, noiDung: String, dsTaiLieu: Tep[0..*]"
+},
+"TaiLieuGiaiTrinh": {
+"luuTep": "maGiaiTrinh: Ma, dsTep: Tep[1..*]",
+"layTheoGiaiTrinh": "maGiaiTrinh: Ma"
+}
+}

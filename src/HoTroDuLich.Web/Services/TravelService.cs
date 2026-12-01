@@ -18,7 +18,7 @@ public partial class TravelService(AppDbContext context, IHttpContextAccessor ac
 {
     public Task<List<string>> Regions() => Resolve<IDanhMucService>().LayDanhMucKhuVuc();
     public Task<List<DiaDiemDuLich>> VisiblePlaces() => Resolve<IDanhMucService>().LayDiaDiemHienThiAsync();
-    public Task<DiaDiemDuLich> Place(long id) => Resolve<IDanhMucService>().LayChiTiet(id);
+    public Task<DiaDiemDuLich> Place(long id) => Resolve<IDanhMucService>().LayChiTiet(id).HoacLoi("Địa điểm không khả dụng.");
     public Task<(List<DichVuDuLich> Services, List<DiaDiemDuLich> Places)> Explore(string? q, string? region, string? type, decimal? min, decimal? max, int page = 1) => Resolve<ITimKiemThongTinService>().TraCuuAsync(q, region, type, min, max, page);
     public Task<NhaCungCapDichVu> ServiceProvider(long id) => Resolve<ITimKiemThongTinService>().LayNhaCungCapAsync(id);
     public Task<List<KeHoachChuyenDi>> Plans() => Resolve<ILapKeHoachService>().DanhSachAsync();
@@ -36,6 +36,8 @@ public partial class TravelService(AppDbContext context, IHttpContextAccessor ac
     public Task CreateIncident(IncidentInput i) => Resolve<IXuLyTinhHuongService>().GhiNhanTinhHuongAsync(i);
     public Task IncidentAction(CommandInput i) => Resolve<IXuLyTinhHuongService>().GhiKetQuaAsync(i);
     public Task<List<PhuongAnXuLy>> IncidentOptions(long id) => Resolve<IXuLyTinhHuongService>().XemTinhHuongAsync(id);
+    public Task<List<HoatDongLichTrinh>> IncidentActivities(long id) => Resolve<IXuLyTinhHuongService>().LayAnhHuongAsync(id);
+    public Task<List<YeuCauDatDichVu>> IncidentBookings(long planId) => Resolve<IXuLyTinhHuongService>().LayDaDatLienQuanAsync(planId);
     public Task<List<NhuCauDongHanh>> Needs(string? q, DateOnly? start, DateOnly? end, decimal? budget, string? style, int page = 1) => Resolve<ITimNguoiDongHanhService>().TimNhuCauAsync(q, start, end, budget, style, page);
     public Task<NhuCauDongHanh> Need(long id) => Resolve<ITimNguoiDongHanhService>().XemChiTietAsync(id);
     public IQueryable<NhuCauDongHanh> VisibleNeeds() => Resolve<ICongBoNhuCauService>().NguoiXemThayDuoc();
@@ -62,10 +64,10 @@ public partial class TravelService(AppDbContext context, IHttpContextAccessor ac
     public Task<DichVuDuLich> OwnService(long id) => Resolve<IQuanLyDichVuService>().XemDichVuAsync(id);
     public Task<List<BanCapNhatDichVu>> ServiceHistory(long id) => Resolve<IQuanLyDichVuService>().LayLichSuAsync(id);
     public Task SaveService(ServiceInput i) => Resolve<IQuanLyDichVuService>().GuiDangAsync(i);
-    public Task<DichVuDuLich> PublicService(long id) => Resolve<IQuanLyDichVuService>().LayChiTiet(id);
+    public Task<DichVuDuLich> PublicService(long id) => Resolve<IQuanLyDichVuService>().LayChiTiet(id).HoacLoi("Dịch vụ không còn được công bố.");
     public Task<List<BanCapNhatDichVu>> ReviewQueue() => Resolve<IXetDuyetDichVuService>().LayHangDoiAsync();
     public Task ReviewService(CommandInput i) => Resolve<IXetDuyetDichVuService>().DuyetAsync(i);
-    public Task<(BanCapNhatDichVu Pending, DichVuDuLich Current, NhaCungCapDichVu Provider)> ReviewDetail(long id) => Resolve<IXetDuyetDichVuService>().XemNoiDungAsync(id);
+    public Task<(BanCapNhatDichVu Pending, DichVuDuLich Current, NhaCungCapDichVu Provider)> ReviewDetail(long id) => Resolve<IXetDuyetDichVuService>().XemNoiDungAsync(id).HoacLoi("Không tìm thấy bản cập nhật.");
     public Task<FilteredPage<AdminReviewRow>> ServiceReviews(string? q, string status, int page) => Resolve<IXetDuyetDichVuService>().MoDanhSachChoDuyetAsync(q, status, page);
     public IQueryable<YeuCauDatDichVu> AccessibleBookings() => Resolve<IDatDichVuService>().TruyVanYeuCau();
     public Task<List<YeuCauDatDichVu>> Bookings() => Resolve<IDatDichVuService>().DanhSachCuaToiAsync();
@@ -96,12 +98,12 @@ public partial class TravelService(AppDbContext context, IHttpContextAccessor ac
     public Task Supplement(CommandInput i) => Resolve<IXacMinhNhaCungCapService>().NhanBoSungAsync(i);
     public Task<List<HoSoXacMinhNhaCungCap>> VerificationQueue() => Resolve<IXacMinhNhaCungCapService>().LayHangDoiAsync();
     public Task VerifyProvider(CommandInput i) => Resolve<IXacMinhNhaCungCapService>().XacMinhAsync(i);
-    public Task<(HoSoXacMinhNhaCungCap Profile, NhaCungCapDichVu Provider, List<TaiLieuXacMinh> Files, List<QuyetDinhXacMinh> Decisions)> VerificationDetail(long id) => Resolve<IXacMinhNhaCungCapService>().XemHoSoAsync(id);
+    public Task<(HoSoXacMinhNhaCungCap Profile, NhaCungCapDichVu Provider, List<TaiLieuXacMinh> Files, List<QuyetDinhXacMinh> Decisions)> VerificationDetail(long id) => Resolve<IXacMinhNhaCungCapService>().XemHoSoAsync(id).HoacLoi("Không tìm thấy hồ sơ xác minh.");
     public Task<FilteredPage<AdminVerificationRow>> Verifications(string? q, string status, int page) => Resolve<IXacMinhNhaCungCapService>().MoDanhSachAsync(q, status, page);
     public Task<TaiKhoan> Authenticate(LoginInput i) => Resolve<IDangNhapService>().DangNhapAsync(i);
     public Task<TaiKhoan> ChangePassword(PasswordChangeInput i) => Resolve<IDangNhapService>().DoiMatKhauAsync(i);
     public Task LogLogout() => Resolve<IDangNhapService>().DangXuatAsync();
-    public Task<HoSoNguoiDung> Profile() => Resolve<IHoSoNguoiDungService>().XemHoSoAsync();
+    public Task<HoSoNguoiDung> Profile() => Resolve<IHoSoNguoiDungService>().XemHoSoAsync().HoacLoi("Không tìm thấy hồ sơ.");
     public Task<ProfileInput> ProfileForm() => Resolve<IHoSoNguoiDungService>().MoBieuMauAsync();
     public Task SaveProfile(ProfileInput i) => Resolve<IHoSoNguoiDungService>().LuuThayDoiAsync(i);
     public Task<List<QuyetDinhQuyenHoatDong>> MyDecisions() => Resolve<IQuyenHoatDongService>().LayQuyetDinhCuaToiAsync();

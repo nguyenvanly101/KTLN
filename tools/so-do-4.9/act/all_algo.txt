@@ -1,0 +1,566 @@
+## Khách du lịch tự túc LuaChonDaLuuController
+ - 1.1 luuLuaChon | E: ['E1'] | A: []
+     1. Đọc LuaChonDaLuu để kiemTraDaLuu(maKhach, loai, ma) (1.2).
+     2. Nếu mục đã được lưu: trả lỗi UC02-E1.
+     3. Thêm LuaChonDaLuu – taoLuaChon(maKhach, loai, ma, tenMuc) (1.3).
+     4. Trả KetQua.
+ - 4.1 layDanhSach | E: [] | A: []
+     1. Đọc LuaChonDaLuu – layTheoKhach(maKhach) (4.2).
+     2. Đọc TuyenDuong – layTheoKhach(maKhach) (4.3).
+     3. Đọc DiaDiemDuLich – layTomTat(dsMaDiaDiem) (4.4).
+     4. Đọc DichVuDuLich – layTomTat(dsMaDichVu) (4.5).
+     5. Trả KetQua(dsLuaChon, dsTuyen).
+ - 6.1 soSanh | E: [] | A: []
+     1. Đọc DiaDiemDuLich – layThongTinSoSanh(dsMaDiaDiem) (6.2).
+     2. Đọc DichVuDuLich – layThongTinSoSanh(dsMaDichVu) (6.3).
+     3. Trả KetQua(bangSoSanh).
+ - A1.1 luuTuyen | E: [] | A: []
+     1. Thêm TuyenDuong – taoTuyen(maKhach, ten, dsDiem, phuongTien) (A1.2).
+     2. Trả KetQua(tuyen, banDo).
+ - A2.1 boLuu | E: [] | A: []
+     1. Xóa LuaChonDaLuu – xoa(maLuaChon) (A2.2).
+     2. Trả KetQua.
+## Khách du lịch tự túc HoiDapController
+ - 1.1 moDatCauHoi | E: [] | A: []
+     1. Trả KetQua.
+ - 3.1 guiCauHoi | E: ['E1'] | A: []
+     1. Kiểm tra noiDung (3.2).
+     2. Nếu nội dung không hợp lệ: trả lỗi UC03-E1.
+     3. Thêm CauHoi – taoCauHoi(maKhach, maMuc, noiDung) (3.3).
+     4. Trả KetQua(cauHoi).
+ - 8.1 layTraLoi | E: [] | A: []
+     1. Đọc TraLoi – layTheoCauHoi(maCauHoi) (8.2).
+     2. Trả KetQua(dsTraLoi).
+ - A1.1 dangKinhNghiem | E: [] | A: []
+     1. Thêm BaiKinhNghiem – taoBai(maKhach, maMuc, baiViet) (A1.2).
+     2. Trả KetQua(bai).
+## Nhà cung cấp dịch vụ HoiDapController
+ - 5.1 layCauHoi | E: ['E2'] | A: []
+     1. Đọc CauHoi – layCauHoi(maCauHoi) (5.2).
+     2. Nếu câu hỏi còn hiển thị: trả KetQua(cauHoi); ngược lại: trả lỗi UC03-E2.
+ - 6.1 traLoi | E: ['E1'] | A: []
+     1. Kiểm tra noiDung (6.2).
+     2. Nếu nội dung không hợp lệ: trả lỗi UC03-E1.
+     3. Thêm TraLoi – taoTraLoi(maCauHoi, maNguoiTraLoi, noiDung) (6.3).
+     4. Thêm ThongBao – taoThongBao(nguoiHoi, "Câu hỏi có trả lời mới") (6.4).
+     5. Trả KetQua(traLoi).
+## Khách du lịch tự túc BaoSaiController
+ - 1.1 moBaoSai | E: [] | A: []
+     1. Trả KetQua(dsMuc).
+ - 3.1 guiBaoSai | E: ['E1', 'E2', 'E3'] | A: []
+     1. Kiểm tra moTa (3.2).
+     2. Nếu thiếu mô tả: trả lỗi UC04-E1.
+     3. Nếu thông tin cơ sở:
+        3.1. Đọc CoSoDichVu để kiemTraDangCongBo(maCoSo) (3.3).
+        3.2. Nếu cơ sở không còn công bố: trả lỗi UC04-E3.
+        3.3. Đọc BaoSaiCoSo để kiemTraTrung(maKhach, maCoSo, muc) (3.4).
+        3.4. Nếu chưa có báo sai đang chờ: thêm BaoSaiCoSo – taoBaoSai(maKhach, maCoSo, muc, moTa) (3.5); ngược lại: trả lỗi UC04-E2.
+        Ngược lại:
+        3.5. Thêm BaoSaiThongTinChung – taoBaoSai(maKhach, maMuc, muc, moTa) (3.6).
+     4. Thêm ThongBao – taoThongBao(nguoiXuLy, "Có báo sai mới") (3.7).
+     5. Trả KetQua.
+## Nhà cung cấp dịch vụ BaoSaiController
+ - 6.1 xemBaoSaiCoSo | E: [] | A: []
+     1. Đọc BaoSaiCoSo – layChiTiet(maBaoSai) (6.2).
+     2. Đọc CoSoDichVu – layThongTinHienTai(maCoSo) (6.3).
+     3. Trả KetQua(baoSai, thongTinHienTai).
+ - 8.1 xuLyBaoSaiCoSo | E: [] | A: []
+     1. Nếu đã sửa: cập nhật CoSoDichVu – capNhatThongTin(maCoSo, giaTriMoi) (8.2).
+     2. Cập nhật BaoSaiCoSo – capNhatKetQua(ketQua, phanHoi) (8.3).
+     3. Thêm ThongBao – taoThongBao(maKhach, ketQua) (8.4).
+     4. Trả KetQua.
+## Quản trị viên BaoSaiController
+ - 6.1 xemBaoSaiChung | E: [] | A: []
+     1. Đọc BaoSaiThongTinChung – layChiTiet(maBaoSai) (6.2).
+     2. Đọc DiaDiemDuLich – layThongTinHienTai(maMuc) (6.3).
+     3. Trả KetQua(baoSai, thongTinHienTai).
+ - 8.1 xuLyBaoSaiChung | E: ['E4'] | A: []
+     1. Kiểm tra phanHoi (8.2).
+     2. Nếu thiếu phản hồi: trả lỗi UC04-E4.
+     3. Nếu đã sửa: cập nhật DiaDiemDuLich – capNhatThongTin(maMuc, giaTriMoi) (8.3).
+     4. Cập nhật BaoSaiThongTinChung – capNhatKetQua(ketQua, phanHoi) (8.4).
+     5. Thêm ThongBao – taoThongBao(maKhach, ketQua) (8.5).
+     6. Trả KetQua.
+## Khách du lịch tự túc LapKeHoachController
+ - 1.1 moKeHoachMoi | E: [] | A: []
+     1. Trả KetQua.
+ - 3.1 taoKeHoach | E: ['E1'] | A: []
+     1. Kiểm tra thongTin (3.2).
+     2. Nếu thông tin chung không hợp lệ: trả lỗi UC05-E1.
+     3. Thêm KeHoachChuyenDi – taoKeHoach(maKhach, thongTin, "Nháp") (3.3).
+     4. Trả KetQua(keHoach).
+ - 5.1 themHoatDong | E: ['E2'] | A: ['A1']
+     1. Nếu chọn từ lựa chọn đã lưu: đọc LuaChonDaLuu – layLuaChon(maLuaChon) (5.2); nếu có địa điểm: đọc DiaDiemDuLich – layViTri(maDiaDiem) (5.3); nếu có dịch vụ: đọc DichVuDuLich – layGiaThamKhao(maDichVu) (5.4).
+     2. Đọc KeHoachChuyenDi để kiemTraTrongKhoangNgay(maKeHoach, ngay) (5.5).
+     3. Nếu hoạt động ngoài khoảng ngày: trả lỗi UC05-E2.
+     4. Thêm HoatDongLichTrinh – taoHoatDong(maKeHoach, hoatDong) (5.6).
+     5. Đọc HoatDongLichTrinh để kiemTraTrungGio(maKeHoach, ngay) (5.7).
+     6. Đọc KeHoachChuyenDi để kiemTraNganSach(maKeHoach) (5.8).
+     7. Trả KetQua(dsHoatDong, banDo, dsCanhBao).
+ - 8.1 luuChuanBi | E: [] | A: []
+     1. Thêm MucChuanBi – taoMuc(maKeHoach, muc) (8.2).
+     2. Thêm GhiChuNgay – luu(maKeHoach, ngay, noiDung) (8.3).
+     3. Trả KetQua(dsMuc, dsGhiChu).
+ - 10.1 chapNhan | E: [] | A: []
+     1. Cập nhật KeHoachChuyenDi – capNhatTrangThai("Đã chấp nhận") (10.2).
+     2. Trả KetQua.
+ - A3.1 taoChiaSe | E: [] | A: []
+     1. Thêm ChiaSeChuyenDi – taoChiaSe(maKeHoach, maTruyCap, hanDung, phamVi) (A3.2).
+     2. Trả KetQua(duongDan).
+ - A5.1 suaHoatDong | E: [] | A: []
+     1. Cập nhật HoatDongLichTrinh – capNhat(maHoatDong, thayDoi) (A5.2).
+     2. Cập nhật KeHoachChuyenDi – capNhatTrangThai("Nháp") (A5.3).
+     3. Trả KetQua(dsHoatDong, banDo, dsCanhBao).
+## Khách du lịch tự túc (chủ chuyến đi) ThanhVienChuyenDiController
+ - 1.1 moMoi | E: [] | A: []
+     1. Đọc KeHoachChuyenDi để kiemTraChuChuyen(maKeHoach, maKhach) (1.2).
+     2. Đọc KetBan – layDanhSachBan(maKhach) (1.3).
+     3. Đọc CuocTroChuyen – layNguoiDaTroChuyen(maKhach) (1.4).
+     4. Trả KetQua(dsNguoi).
+ - 3.1 moiThanhVien | E: ['E1'] | A: []
+     1. Đọc KeHoachChuyenDi để kiemTraChuaKetThuc(maKeHoach) (3.2).
+     2. Đọc ThanhVienChuyenDi để kiemTraDaMoi(maKeHoach, maKhachDuocMoi) (3.3).
+     3. Nếu không mời được: trả lỗi UC06-E1.
+     4. Thêm ThanhVienChuyenDi – taoLoiMoi(maKeHoach, maKhachDuocMoi, nguoiMoi) (3.4).
+     5. Thêm ThongBao – taoThongBao(maKhachDuocMoi, "Lời mời tham gia chuyến đi") (3.5).
+     6. Trả KetQua.
+ - A3.1 goThanhVien | E: [] | A: []
+     1. Xóa ThanhVienChuyenDi – xoa(maKeHoach, maKhach) (A3.2).
+     2. Xóa CuocTroChuyen – boKhoiNhomChuyenDi(maKeHoach, maKhach) (A3.3).
+     3. Trả KetQua.
+## Khách du lịch tự túc (thành viên được mời) ThanhVienChuyenDiController
+ - 5.1 phanHoiLoiMoi | E: [] | A: []
+     1. Cập nhật ThanhVienChuyenDi – capNhatTrangThai("Đã tham gia") (5.2).
+     2. Thêm CuocTroChuyen – themVaoNhomChuyenDi(maKeHoach, maKhach) (5.3).
+     3. Thêm ThongBao – taoThongBao(chuChuyen, "Đã nhận lời") (5.4).
+     4. Trả KetQua(keHoach).
+ - 7.1 layKeHoach | E: [] | A: []
+     1. Đọc ThanhVienChuyenDi để kiemTraLaThanhVien(maKeHoach, maKhach) (7.2).
+     2. Đọc KeHoachChuyenDi – layKeHoach(maKeHoach) (7.3).
+     3. Trả KetQua(keHoach).
+ - 8.1 ghiKhoanChiChung | E: ['E2'] | A: []
+     1. Đọc ThanhVienChuyenDi để kiemTraLaThanhVien(nguoiTra, dsNguoiChia) (8.2).
+     2. Nếu có người không phải thành viên: trả lỗi UC06-E2.
+     3. Thêm KhoanChiChung – taoKhoanChi(maKeHoach, nguoiTra, noiDung, soTien, ngayChi) (8.3).
+     4. Thêm PhanChiaKhoanChi – taoPhanChia(maKhoanChi, dsNguoiChia, soTienMoiNguoi) (8.4).
+     5. Trả KetQua(tongChi, conNo).
+ - A1.1 phanHoiLoiMoi | E: [] | A: []
+     1. Xóa ThanhVienChuyenDi – xoaLoiMoi(maKeHoach, maKhach) (A1.2).
+     2. Trả KetQua.
+ - A2.1 roiChuyenDi | E: [] | A: []
+     1. Xóa ThanhVienChuyenDi – xoa(maKeHoach, maKhach) (A2.2).
+     2. Xóa CuocTroChuyen – boKhoiNhomChuyenDi(maKeHoach, maKhach) (A2.3).
+     3. Thêm ThongBao – taoThongBao(chuChuyen, "Thành viên đã rời chuyến đi") (A2.4).
+     4. Trả KetQua.
+## Khách du lịch tự túc (người tìm bạn) TimBanDongHanhController
+ - 1.1 layBaiConHan | E: [] | A: []
+     1. Đọc NhuCauDongHanh – timConHan(homNay) (1.2).
+     2. Đọc KetBan – layDanhSachBan(nguoiXem) (1.3).
+     3. Đọc NhuCauDongHanh – locTheoPhamVi(dsBai, dsBan) (1.4).
+     4. Trả KetQua(dsBai, boLoc).
+ - 3.1 locBai | E: [] | A: ['A2']
+     1. Đọc NhuCauDongHanh – timConHan(tieuChi, homNay) (3.2).
+     2. Đọc KhachDuLich – layThongTinChiaSe(dsNguoiDang) (3.3).
+     3. Trả KetQua(dsBai).
+ - 5.1 guiBinhLuan | E: ['E2'] | A: []
+     1. Nếu bình luận trống: trả lỗi UC07-E2.
+     2. Thêm DeNghiKetNoiDongHanh – taoBinhLuan(maNhuCau, nguoiGui, noiDung) (5.2).
+     3. Thêm ThongBao – taoThongBao(nguoiDang, "Có người muốn đi cùng") (5.3).
+     4. Trả KetQua(binhLuan).
+ - A1.1 dangNhuCau | E: [] | A: []
+     1. Kiểm tra nhuCau (A1.2).
+     2. Thêm NhuCauDongHanh – taoNhuCau(maKhach, nhuCau) (A1.3).
+     3. Trả KetQua(nhuCau).
+## Khách du lịch tự túc (người đăng bài) TimBanDongHanhController
+ - 7.1 layBinhLuan | E: [] | A: []
+     1. Đọc DeNghiKetNoiDongHanh – layTheoNhuCau(maNhuCau) (7.2).
+     2. Đọc KhachDuLich – layThongTinChiaSe(dsNguoiBinhLuan) (7.3).
+     3. Trả KetQua(dsBinhLuan).
+## Khách du lịch tự túc NhanTinController
+ - 1.1 moCuocTroChuyen | E: [] | A: []
+     1. Nếu nhắn với cơ sở: đọc CoSoDichVu – layNhaCungCap(maCoSo) (1.2).
+     2. Đọc CuocTroChuyen – timHoacTao(nguoiGui, doiTuong) (1.3).
+     3. Đọc TinNhan – layTinGanDay(maCuoc) (1.4).
+     4. Trả KetQua(dsTin).
+ - 3.1 guiTin | E: ['E1', 'E2'] | A: []
+     1. Đọc CuocTroChuyen để kiemTraBiChan(maCuoc) (3.2).
+     2. Nếu đang bị chặn: trả lỗi UC08-E1.
+     3. Nếu nội dung trống: trả lỗi UC08-E2.
+     4. Thêm TinNhan – taoTin(maCuoc, nguoiGui, noiDung) (3.3).
+     5. Cập nhật CuocTroChuyen – capNhatTinCuoi(maCuoc) (3.4).
+     6. Thêm ThongBao – taoThongBao(nguoiNhan, "Tin nhắn mới") (3.5).
+     7. Trả KetQua(tin).
+ - A3.1 chan | E: [] | A: []
+     1. Đọc CuocTroChuyen để kiemTraLaNhom(maCuoc) (A3.2).
+     2. Cập nhật CuocTroChuyen – ganNguoiChan(maCuoc, nguoiChan) (A3.3).
+     3. Trả KetQua.
+## Nhà cung cấp dịch vụ NhanTinController
+ - 5.1 docTin | E: [] | A: []
+     1. Đọc TinNhan – layTinGanDay(maCuoc) (5.2).
+     2. Cập nhật CuocTroChuyen – danhDauDaXem(maCuoc, nguoiDoc) (5.3).
+     3. Trả KetQua(dsTin).
+ - 7.1 guiTin | E: [] | A: []
+     1. Thêm TinNhan – taoTin(maCuoc, nguoiGui, noiDung) (7.2).
+     2. Thêm ThongBao – taoThongBao(nguoiNhan, "Tin nhắn mới") (7.3).
+     3. Trả KetQua(tin).
+## Khách du lịch tự túc (người gửi lời mời) KetBanController
+ - 1.1 guiLoiMoi | E: ['E1'] | A: []
+     1. Đọc KetBan để kiemTraQuanHe(nguoiGui, nguoiNhan) (1.2).
+     2. Nếu đã có quan hệ kết bạn: trả lỗi UC09-E1.
+     3. Thêm KetBan – taoLoiMoi(nguoiGui, nguoiNhan) (1.3).
+     4. Thêm ThongBao – taoThongBao(nguoiNhan, "Lời mời kết bạn") (1.4).
+     5. Trả KetQua.
+## Khách du lịch tự túc (người nhận lời mời) KetBanController
+ - 4.1 layLoiMoiDen | E: [] | A: []
+     1. Đọc KetBan – layChoChapNhan(nguoiNhan) (4.2).
+     2. Đọc KhachDuLich – layThongTinChiaSe(dsNguoiGui) (4.3).
+     3. Trả KetQua(dsLoiMoi).
+ - 6.1 phanHoi | E: [] | A: []
+     1. Cập nhật KetBan – capNhatTrangThai("Là bạn bè") (6.2).
+     2. Thêm ThongBao – taoThongBao(nguoiGui, "Đã chấp nhận kết bạn") (6.3).
+     3. Trả KetQua.
+ - A1.1 phanHoi | E: [] | A: []
+     1. Cập nhật KetBan – capNhatTrangThai("Đã từ chối") (A1.2).
+     2. Trả KetQua.
+## Khách du lịch tự túc HoSoCaNhanController
+ - 1.1 layHoSo | E: [] | A: []
+     1. Đọc TaiKhoan – layThongTinDangNhap(maTaiKhoan) (1.2).
+     2. Đọc KhachDuLich – layHoSo(maTaiKhoan) (1.3).
+     3. Trả KetQua(taiKhoan, hoSo).
+ - 4.1 capNhatHoSo | E: ['E1'] | A: []
+     1. Kiểm tra hoSo (4.2).
+     2. Nếu dữ liệu không hợp lệ: trả lỗi UC10-E1.
+     3. Cập nhật KhachDuLich – capNhat(hoSo) (4.3).
+     4. Nếu đổi số điện thoại: cập nhật TaiKhoan – capNhatSoDienThoai(soDienThoai) (4.4).
+     5. Trả KetQua.
+ - A1.1 taiAnh | E: [] | A: []
+     1. Kiểm tra tep (A1.2).
+     2. Cập nhật KhachDuLich – capNhatAnh(loaiAnh, duongDan) (A1.3).
+     3. Trả KetQua(duongDan).
+## Khách du lịch tự túc BaoCaoViPhamController
+ - 1.1 moBaoCao | E: [] | A: []
+     1. Trả KetQua(dsLyDo).
+ - 3.1 guiBaoCao | E: ['E1', 'E2'] | A: []
+     1. Nếu bài tìm bạn: đọc NhuCauDongHanh để kiemTraConHienThi(ma) (3.2); nếu bình luận: đọc DeNghiKetNoiDongHanh để kiemTraConHienThi(ma) (3.3); nếu tin nhắn: đọc TinNhan để kiemTraThuocCuoc(ma, maKhach) (3.4).
+     2. Nếu không báo cáo được nội dung: trả lỗi UC11-E1.
+     3. Đọc BaoCaoViPham để kiemTraTrung(maKhach, loai, ma) (3.5).
+     4. Nếu đã có báo cáo đang chờ: trả lỗi UC11-E2.
+     5. Thêm BaoCaoViPham – taoBaoCao(maKhach, loai, ma, lyDo, ghiChu) (3.6).
+     6. Trả KetQua.
+## Quản trị viên BaoCaoViPhamController
+ - 5.1 layHangDoi | E: [] | A: []
+     1. Đọc BaoCaoViPham – layTheoTrangThai("Chờ xử lý") (5.2).
+     2. Trả KetQua(dsBaoCao, noiDung).
+ - 7.1 xuLyBaoCao | E: [] | A: []
+     1. Nếu vi phạm – bài tìm bạn: cập nhật NhuCauDongHanh – anNoiDung(ma) (7.2); nếu vi phạm – bình luận: cập nhật DeNghiKetNoiDongHanh – anNoiDung(ma) (7.3); nếu vi phạm – tin nhắn: cập nhật TinNhan – anNoiDung(ma) (7.4).
+     2. Cập nhật BaoCaoViPham – capNhatKetQua(ketQua, ghiChu) (7.5).
+     3. Thêm ThongBao – taoThongBao(nguoiBaoCao, ketQua) (7.6).
+     4. Trả KetQua.
+ - A1.1 khoaTaiKhoan | E: [] | A: []
+     1. Kiểm tra lyDo (A1.2).
+     2. Cập nhật TaiKhoan – capNhatTrangThai("Đã ngừng", lyDo) (A1.3).
+     3. Trả KetQua.
+ - A2.1 dongBaoCao | E: [] | A: []
+     1. Cập nhật BaoCaoViPham – capNhatTrangThai("Đã đóng") (A2.2).
+     2. Trả KetQua.
+## Khách du lịch tự túc ChuyenDiHomNayController
+ - 1.1 khoiHanh | E: ['E1'] | A: []
+     1. Đọc KeHoachChuyenDi để kiemTraChuChuyenVaNgay(maKeHoach, homNay) (1.2).
+     2. Nếu ngoài thời gian chuyến đi: trả lỗi UC12-E1.
+     3. Thêm TienDoChuyenDi – ghiKhoiHanh(maKeHoach, thoiDiem) (1.3).
+     4. Đọc HoatDongLichTrinh – layTheoNgay(maKeHoach, homNay) (1.4).
+     5. Trả KetQua(dsHoatDong, tienDo).
+ - 4.1 danhDau | E: ['E2'] | A: []
+     1. Kiểm tra maHoatDong (4.2).
+     2. Nếu hoạt động của ngày sau hôm nay: trả lỗi UC12-E2.
+     3. Cập nhật HoatDongLichTrinh – capNhatTrangThai(ketQua) (4.3).
+     4. Trả KetQua(tienDo).
+ - 6.1 ghiKhoanChi | E: ['E3'] | A: []
+     1. Kiểm tra ngayChi (6.2).
+     2. Nếu ngày chi sau hôm nay: trả lỗi UC12-E3.
+     3. Thêm KhoanChiChuyenDi – taoKhoanChi(maKeHoach, khoanChi) (6.3).
+     4. Trả KetQua(tongChi).
+ - 8.1 ketThuc | E: [] | A: []
+     1. Cập nhật TienDoChuyenDi – ghiKetThuc(maKeHoach, thoiDiem) (8.2).
+     2. Trả KetQua.
+ - A1.1 layLichTrinhNgay | E: [] | A: []
+     1. Đọc HoatDongLichTrinh – layTheoNgay(maKeHoach, ngay) (A1.2).
+     2. Trả KetQua(dsHoatDong).
+ - A2.1 danhDau | E: [] | A: []
+     1. Cập nhật HoatDongLichTrinh – capNhatTrangThai("Chưa thực hiện") (A2.2).
+     2. Trả KetQua(tienDo).
+## Khách du lịch tự túc TinhHuongController
+ - 1.1 moGhiNhan | E: [] | A: []
+     1. Đọc ThanhVienChuyenDi để kiemTraThuocChuyenDi(maKeHoach, maKhach) (1.2).
+     2. Đọc HoatDongLichTrinh – layTheoKeHoach(maKeHoach) (1.3).
+     3. Trả KetQua(dsLoaiTinhHuong, dsHoatDong).
+ - 3.1 ghiNhan | E: ['E2'] | A: []
+     1. Đọc HoatDongLichTrinh để kiemTraThuocKeHoach(dsHoatDong, maKeHoach) (3.2).
+     2. Nếu hoạt động không thuộc kế hoạch: trả lỗi UC13-E2.
+     3. Thêm TinhHuongPhatSinh – taoTinhHuong(maKeHoach, tinhHuong, dsHoatDong) (3.3).
+     4. Trả KetQua(tinhHuong).
+ - 5.1 goiYPhuongAn | E: [] | A: []
+     1. Đọc DiaDiemDuLich – timGanViTri(viTri, loaiCanTim) (5.2).
+     2. Đọc HoatDongLichTrinh – layAnhHuong(maTinhHuong) (5.3).
+     3. Đọc YeuCauDatDichVu – layDaDatLienQuan(maKeHoach) (5.4).
+     4. Trả KetQua(dsNoiThayThe, dsHoatDong, dsDichVuDaDat).
+ - 7.1 luuPhuongAn | E: [] | A: []
+     1. Cập nhật PhuongAnXuLy – boHienHanh(maTinhHuong) (7.2).
+     2. Thêm PhuongAnXuLy – taoPhuongAn(maTinhHuong, noiDung, laHienHanh) (7.3).
+     3. Trả KetQua(phuongAn).
+ - 10.1 capNhatKetQua | E: [] | A: []
+     1. Cập nhật TinhHuongPhatSinh – capNhatKetQua(ketQua) (10.2).
+     2. Cập nhật HoatDongLichTrinh – capNhat(dsThayDoi) (10.3).
+     3. Cập nhật KeHoachChuyenDi – capNhatTrangThai("Nháp") (10.4).
+     4. Trả KetQua(tinhHuong, lichTrinh).
+ - A1.1 timTroGiupGan | E: [] | A: []
+     1. Đọc DiaDiemDuLich – timNoiGiupGan(viTri, dsLoai) (A1.2).
+     2. Trả KetQua(dsSo, dsNoi).
+ - A3.1 luuPhuongAn | E: [] | A: []
+     1. Cập nhật PhuongAnXuLy – boHienHanh(maTinhHuong) (A3.2).
+     2. Thêm PhuongAnXuLy – taoPhuongAn(maTinhHuong, noiDung, laHienHanh) (A3.3).
+     3. Trả KetQua(phuongAn).
+## Nhà cung cấp dịch vụ QuanLyCoSoController
+ - 1.1 moThemCoSo | E: [] | A: []
+     1. Đọc NhaCungCapDichVu để kiemTraQuyenHoatDong(maNCC) (1.2).
+     2. Trả KetQua(dsLoaiHinh).
+ - 4.1 guiCoSo | E: ['E1'] | A: []
+     1. Kiểm tra coSo (4.2).
+     2. Nếu thông tin không hợp lệ: trả lỗi UC14-E1.
+     3. Thêm CoSoDichVu – taoCoSo(maNCC, coSo, "Chờ duyệt") (4.3).
+     4. Thêm BanCapNhat – taoBan(maCoSo, noiDung, bangChung) (4.4).
+     5. Trả KetQua(coSo).
+ - 7.1 layKetQua | E: [] | A: []
+     1. Đọc BanCapNhat – layKetQua(maCoSo) (7.2).
+     2. Trả KetQua(ketQua, lyDo).
+ - 8.1 dangTin | E: [] | A: []
+     1. Thêm BaiDangCoSo – taoBaiDang(maCoSo, baiDang) (8.2).
+     2. Trả KetQua(baiDang).
+ - A1.1 nhanDiaDiem | E: [] | A: []
+     1. Đọc DiaDiemDuLich – layThongTin(maDiaDiem) (A1.2).
+     2. Trả KetQua(ten, diaChi, viTri).
+ - A2.1 guiLai | E: [] | A: []
+     1. Thêm BanCapNhat – taoBan(maCoSo, noiDungSua) (A2.2).
+     2. Trả KetQua(coSo).
+ - A3.1 capNhatVanHanh | E: [] | A: []
+     1. Cập nhật CoSoDichVu – capNhatVanHanh(maCoSo, thongTin) (A3.2).
+     2. Trả KetQua.
+ - A4.1 doiNoiDungChinh | E: [] | A: []
+     1. Thêm BanCapNhat – taoBan(maCoSo, noiDungMoi) (A4.2).
+     2. Trả KetQua.
+## Nhà cung cấp dịch vụ QuanLyDichVuController
+ - 1.1 moThemDichVu | E: ['E1'] | A: []
+     1. Đọc NhaCungCapDichVu để kiemTraDangHoatDong(maNCC) (1.2).
+     2. Nếu nhà cung cấp không hoạt động: trả lỗi UC15-E1.
+     3. Đọc CoSoDichVu – layTheoNhaCungCap(maNCC) (1.3).
+     4. Trả KetQua(dsLoaiDichVu, dsCoSo).
+ - 4.1 guiDichVu | E: ['E2'] | A: []
+     1. Kiểm tra dichVu (4.2).
+     2. Nếu thông tin không hợp lệ: trả lỗi UC15-E2.
+     3. Thêm DichVuDuLich – taoDichVu(maNCC, dsCoSo, "Chờ duyệt") (4.3).
+     4. Thêm BanCapNhat – taoBan(maDichVu, noiDung) (4.4).
+     5. Trả KetQua(dichVu).
+ - 7.1 layKetQua | E: [] | A: []
+     1. Đọc BanCapNhat – layKetQua(maDichVu) (7.2).
+     2. Trả KetQua(ketQua, lyDo).
+ - A1.1 guiLai | E: [] | A: []
+     1. Thêm BanCapNhat – taoBan(maDichVu, noiDungSua) (A1.2).
+     2. Trả KetQua(dichVu).
+ - A2.1 capNhatVanHanh | E: [] | A: []
+     1. Cập nhật DichVuDuLich – capNhatVanHanh(maDichVu, thongTin) (A2.2).
+     2. Trả KetQua.
+ - A3.1 doiNoiDungChinh | E: [] | A: []
+     1. Thêm BanCapNhat – taoBan(maDichVu, noiDungMoi) (A3.2).
+     2. Trả KetQua.
+## Quản trị viên XetDuyetController
+ - 1.1 layChoDuyet | E: [] | A: []
+     1. Đọc BanCapNhat – layChoDuyet() (1.2).
+     2. Trả KetQua(dsNoiDung).
+ - 3.1 xemChiTiet | E: [] | A: []
+     1. Đọc BanCapNhat – layChiTiet(maBan) (3.2).
+     2. Nếu loai = cơ sở: đọc CoSoDichVu – layBanDangCongBo(maCoSo) (3.3); ngược lại: đọc DichVuDuLich – layBanDangCongBo(maDichVu) (3.4).
+     3. Trả KetQua(banMoi, banCu, bangChung).
+ - 5.1 duyet | E: [] | A: []
+     1. Cập nhật BanCapNhat – capNhatKetQua("Đã duyệt") (5.2).
+     2. Nếu loai = cơ sở: cập nhật CoSoDichVu – apDungBan(maCoSo, noiDung) (5.3); ngược lại: cập nhật DichVuDuLich – apDungBan(maDichVu, noiDung) (5.4).
+     3. Thêm ThongBao – taoThongBao(maNCC, "Nội dung đã được duyệt") (5.5).
+     4. Trả KetQua.
+ - A1.1 tuChoi | E: [] | A: []
+     1. Kiểm tra lyDo (A1.2).
+     2. Cập nhật BanCapNhat – capNhatKetQua(ketQua, lyDo) (A1.3).
+     3. Thêm ThongBao – taoThongBao(maNCC, lyDo) (A1.4).
+     4. Nếu cơ sở đầu tiên của nhà cung cấp chờ xác minh: cập nhật NhaCungCapDichVu – capNhatTrangThaiXacMinh("Đã xác minh") (A2).
+     5. Trả KetQua.
+## Khách du lịch tự túc YeuCauDichVuController
+ - 1.1 moDat | E: ['E1'] | A: []
+     1. Đọc DichVuDuLich để kiemTraDangTiepNhan(maDichVu) (1.2).
+     2. Nếu dịch vụ không nhận yêu cầu: trả lỗi UC17-E1.
+     3. Đọc CoSoDichVu – layCoSoPhucVu(maDichVu) (1.3).
+     4. Trả KetQua(dsCoSo).
+ - 3.1 tinhChiPhi | E: [] | A: []
+     1. Đọc DichVuDuLich – layGiaThamKhao(maDichVu) (3.2).
+     2. Trả KetQua(chiPhi).
+ - 5.1 guiYeuCau | E: ['E2'] | A: []
+     1. Kiểm tra yeuCau (5.2).
+     2. Nếu thông tin không hợp lệ: trả lỗi UC17-E2.
+     3. Thêm YeuCauDatDichVu – taoYeuCau(maKhach, yeuCau, "Chờ phản hồi") (5.3).
+     4. Thêm ThongBao – taoThongBao(maNCC, "Có yêu cầu mới") (5.4).
+     5. Trả KetQua(yeuCau).
+ - 8.1 ganKeHoach | E: ['E5'] | A: []
+     1. Đọc KeHoachChuyenDi để kiemTraCuaKhach(maKeHoach, maKhach) (8.2).
+     2. Nếu kế hoạch không phải của khách: trả lỗi UC17-E5.
+     3. Cập nhật YeuCauDatDichVu – ganKeHoach(maYeuCau, maKeHoach) (8.3).
+     4. Thêm HoatDongLichTrinh – taoHoatDong(maKeHoach, dichVu) (8.4).
+     5. Trả KetQua.
+ - A2.1 capNhatYeuCau | E: [] | A: []
+     1. Đọc YeuCauDatDichVu để kiemTraChoPhanHoi(maYeuCau) (A2.2).
+     2. Cập nhật YeuCauDatDichVu – capNhat(thayDoi) (A2.3).
+     3. Thêm ThongBao – taoThongBao(maNCC, "Yêu cầu đã thay đổi") (A2.4).
+     4. Trả KetQua(yeuCau).
+ - A3.1 phanHoiDeXuat | E: [] | A: []
+     1. Đọc YeuCauDatDichVu để kiemTraPhienBan(maYeuCau, phienBan) (A3.2).
+     2. Cập nhật YeuCauDatDichVu – apDungDeXuat(dongY) (A3.3).
+     3. Thêm ThongBao – taoThongBao(maNCC, ketQua) (A3.4).
+     4. Trả KetQua(yeuCau).
+ - A5.1 deNghiDieuChinh | E: [] | A: []
+     1. Đọc YeuCauDatDichVu để kiemTraTruocNgaySuDung(maYeuCau) (A5.2).
+     2. Thêm DeNghiDieuChinhDichVu – taoDeNghi(maYeuCau, dieuKienMoi) (A5.3).
+     3. Cập nhật YeuCauDatDichVu – capNhatTrangThai("Chờ phản hồi") (A5.4).
+     4. Thêm ThongBao – taoThongBao(maNCC, "Có đề nghị điều chỉnh") (A5.5).
+     5. Trả KetQua(yeuCau).
+ - A6.1 huy | E: [] | A: []
+     1. Đọc YeuCauDatDichVu để kiemTraTruocNgaySuDung(maYeuCau) (A6.2).
+     2. Cập nhật YeuCauDatDichVu – capNhatTrangThai("Đã hủy", lyDo) (A6.3).
+     3. Thêm ThongBao – taoThongBao(maNCC, "Yêu cầu đã bị hủy") (A6.4).
+     4. Trả KetQua(yeuCau).
+## Nhà cung cấp dịch vụ XuLyYeuCauController
+ - 1.1 layYeuCau | E: [] | A: []
+     1. Đọc CoSoDichVu – layTheoNhaCungCap(maNCC) (1.2).
+     2. Đọc YeuCauDatDichVu – layTheoCoSo(dsCoSo, trangThai) (1.3).
+     3. Trả KetQua(dsYeuCau).
+ - 2.1 xemYeuCau | E: [] | A: []
+     1. Đọc YeuCauDatDichVu – layChiTiet(maYeuCau) (2.2).
+     2. Đọc DichVuDuLich – layThongTin(maDichVu) (2.3).
+     3. Trả KetQua(yeuCau, chiPhiTamTinh).
+ - 4.1 xacNhan | E: ['E2'] | A: []
+     1. Đọc YeuCauDatDichVu để kiemTraPhienBan(maYeuCau, phienBan) (4.2).
+     2. Nếu yêu cầu đã thay đổi: trả lỗi UC18-E2.
+     3. Cập nhật YeuCauDatDichVu – capNhatTrangThai("Đã xác nhận") (4.3).
+     4. Thêm ThongBao – taoThongBao(maKhach, "Yêu cầu đã được xác nhận") (4.4).
+     5. Trả KetQua.
+ - 6.1 ghiNhanSuDung | E: ['E3'] | A: []
+     1. Đọc YeuCauDatDichVu để kiemTraDenNgaySuDung(maYeuCau) (6.2).
+     2. Nếu chưa tới ngày sử dụng: trả lỗi UC18-E3.
+     3. Thêm KetQuaCungCapDichVu – ghiKetQua(maYeuCau, "Đã dùng") (6.3).
+     4. Cập nhật YeuCauDatDichVu – capNhatTrangThai("Đã sử dụng") (6.4).
+     5. Thêm ThongBao – taoThongBao(maKhach, "Mời đánh giá dịch vụ") (6.5).
+     6. Trả KetQua.
+ - A1.1 tuChoi | E: [] | A: []
+     1. Kiểm tra lyDo (A1.2).
+     2. Cập nhật YeuCauDatDichVu – capNhatTrangThai("Bị từ chối", lyDo) (A1.3).
+     3. Thêm ThongBao – taoThongBao(maKhach, lyDo) (A1.4).
+     4. Trả KetQua.
+ - A2.1 deXuat | E: [] | A: []
+     1. Cập nhật YeuCauDatDichVu – ghiDeXuat(dieuKien, phienBanMoi) (A2.2).
+     2. Thêm ThongBao – taoThongBao(maKhach, "Có đề xuất điều kiện khác") (A2.3).
+     3. Trả KetQua.
+ - A3.1 ghiNhanCoc | E: [] | A: []
+     1. Thêm KhoanCoc – taoHoacCapNhat(maYeuCau, soTien, trangThai) (A3.2).
+     2. Trả KetQua(khoanCoc).
+ - A4.1 xuLyDeNghi | E: [] | A: []
+     1. Cập nhật DeNghiDieuChinhDichVu – capNhatTrangThai(ketQua) (A4.2).
+     2. Nếu đồng ý: cập nhật YeuCauDatDichVu – apDungThayDoi(dieuKienMoi) (A4.3).
+     3. Thêm ThongBao – taoThongBao(maKhach, ketQua) (A4.4).
+     4. Trả KetQua.
+ - A5.1 huy | E: [] | A: []
+     1. Đọc YeuCauDatDichVu để kiemTraTruocNgaySuDung(maYeuCau) (A5.2).
+     2. Cập nhật YeuCauDatDichVu – capNhatTrangThai("Đã hủy", lyDo) (A5.3).
+     3. Thêm ThongBao – taoThongBao(maKhach, "Yêu cầu đã bị hủy") (A5.4).
+     4. Trả KetQua.
+ - A6.1 ghiNhanSuDung | E: [] | A: []
+     1. Thêm KetQuaCungCapDichVu – ghiKetQua(maYeuCau, "Không đến") (A6.2).
+     2. Cập nhật YeuCauDatDichVu – capNhatTrangThai("Khách không đến") (A6.3).
+     3. Trả KetQua.
+## Khách du lịch tự túc DanhGiaController
+ - 1.1 layDichVuChoDanhGia | E: ['E2'] | A: []
+     1. Đọc YeuCauDatDichVu – layDaSuDungChuaDanhGia(maKhach) (1.2).
+     2. Nếu lần sử dụng chưa được đánh giá: trả KetQua(dsYeuCau); ngược lại: trả lỗi UC19-E2.
+ - 3.1 moDanhGia | E: [] | A: []
+     1. Đọc DanhGiaDichVu để kiemTraDaDanhGia(maYeuCau) (3.2).
+     2. Trả KetQua.
+ - 4.1 guiDanhGia | E: ['E1'] | A: []
+     1. Kiểm tra soSao, noiDung (4.2).
+     2. Nếu đánh giá không hợp lệ: trả lỗi UC19-E1.
+     3. Thêm DanhGiaDichVu – taoDanhGia(maYeuCau, soSao, noiDung) (4.3).
+     4. Thêm ThongBao – taoThongBao(maNCC, "Có đánh giá mới") (4.4).
+     5. Trả KetQua(danhGia).
+## Nhà cung cấp dịch vụ DanhGiaController
+ - 6.1 phanHoi | E: [] | A: []
+     1. Cập nhật DanhGiaDichVu – ghiPhanHoi(maDanhGia, noiDung) (6.2).
+     2. Thêm ThongBao – taoThongBao(maKhach, "Nhà cung cấp đã phản hồi") (6.3).
+     3. Trả KetQua(phanHoi).
+## Quản trị viên DanhGiaController
+ - A1.1 kiemDuyet | E: [] | A: []
+     1. Kiểm tra lyDo (A1.2).
+     2. Cập nhật DanhGiaDichVu – capNhatHienThi(phan, "Ẩn", lyDo) (A1.3).
+     3. Thêm ThongBao – taoThongBao(nguoiViet, lyDo) (A1.4).
+     4. Trả KetQua.
+## Nhà cung cấp dịch vụ QuanLyNhaCungCapController
+ - 1.1 moNopHoSo | E: [] | A: []
+     1. Đọc HoSoXacMinhNhaCungCap để kiemTraDangCho(maNCC) (1.2).
+     2. Trả KetQua.
+ - 3.1 nopHoSo | E: ['E1'] | A: []
+     1. Kiểm tra hoSo, dsTep (3.2).
+     2. Nếu hồ sơ không hợp lệ: trả lỗi UC20-E1.
+     3. Thêm HoSoXacMinhNhaCungCap – taoHoSo(maNCC, hoSo, "Chờ xác minh") (3.3).
+     4. Thêm TaiLieuXacMinh – luuTep(maHoSo, dsTep, lanNop) (3.4).
+     5. Thêm ThongBao – taoThongBao(quanTriVien, "Có hồ sơ chờ xác minh") (3.5).
+     6. Trả KetQua.
+## Quản trị viên QuanLyNhaCungCapController
+ - 5.1 xemHoSo | E: [] | A: []
+     1. Đọc HoSoXacMinhNhaCungCap – layChiTiet(maHoSo) (5.2).
+     2. Đọc TaiLieuXacMinh – layTheoHoSo(maHoSo) (5.3).
+     3. Trả KetQua(hoSo, dsTaiLieu).
+ - 7.1 xuLyHoSo | E: [] | A: []
+     1. Thêm QuyetDinhXacMinh – taoQuyetDinh(maHoSo, "Xác minh") (7.2).
+     2. Cập nhật HoSoXacMinhNhaCungCap – capNhatTrangThai("Đã xác minh") (7.3).
+     3. Cập nhật NhaCungCapDichVu – capNhatTrangThaiXacMinh("Đã xác minh") (7.4).
+     4. Thêm ThongBao – taoThongBao(maNCC, "Đã được xác minh") (7.5).
+     5. Trả KetQua.
+ - A1.1 xuLyHoSo | E: [] | A: []
+     1. Kiểm tra lyDo (A1.2).
+     2. Thêm QuyetDinhXacMinh – taoQuyetDinh(maHoSo, "Bổ sung", lyDo) (A1.3).
+     3. Cập nhật HoSoXacMinhNhaCungCap – capNhatTrangThai("Cần bổ sung") (A1.4).
+     4. Thêm ThongBao – taoThongBao(maNCC, lyDo) (A1.5).
+     5. Trả KetQua.
+ - A2.1 xuLyHoSo | E: [] | A: []
+     1. Thêm QuyetDinhXacMinh – taoQuyetDinh(maHoSo, "Từ chối", lyDo) (A2.2).
+     2. Cập nhật HoSoXacMinhNhaCungCap – capNhatTrangThai("Bị từ chối") (A2.3).
+     3. Thêm ThongBao – taoThongBao(maNCC, lyDo) (A2.4).
+     4. Trả KetQua.
+## Quản trị viên QuanLyNhaCungCapController
+ - 9.1 xemAnhHuong | E: [] | A: []
+     1. Đọc CoSoDichVu – demTheoNhaCungCap(maNCC) (9.2).
+     2. Đọc DichVuDuLich – demDangCongBo(maNCC) (9.3).
+     3. Đọc YeuCauDatDichVu – demDangMo(maNCC) (9.4).
+     4. Trả KetQua(anhHuong).
+ - 11.1 raQuyetDinh | E: [] | A: []
+     1. Kiểm tra lyDo (11.2).
+     2. Thêm QuyetDinhQuyenHoatDong – taoQuyetDinh(maNCC, loai, lyDo, canCu, thoiHan) (11.3).
+     3. Cập nhật NhaCungCapDichVu – capNhatQuyenHoatDong(trangThaiMoi) (11.4).
+     4. Cập nhật DichVuDuLich – ngungTiepNhan(maNCC) (11.5).
+     5. Thêm ThongBao – taoThongBao(maNCC, quyetDinh) (11.6).
+     6. Trả KetQua.
+ - 14.1 xemXet | E: [] | A: []
+     1. Cập nhật GiaiTrinhNhaCungCap – capNhatKetQua(ketQua) (14.2).
+     2. Nếu khôi phục:
+        2.1. Cập nhật NhaCungCapDichVu – khoiPhucQuyenHoatDong() (14.3).
+        2.2. Cập nhật DichVuDuLich – moLaiTiepNhan(maNCC) (14.4).
+     3. Thêm ThongBao – taoThongBao(maNCC, ketQua) (14.5).
+     4. Trả KetQua.
+## Nhà cung cấp dịch vụ QuanLyNhaCungCapController
+ - 13.1 guiGiaiTrinh | E: [] | A: []
+     1. Đọc QuyetDinhQuyenHoatDong – layQuyetDinh(maQuyetDinh) (13.2).
+     2. Thêm GiaiTrinhNhaCungCap – taoGiaiTrinh(maQuyetDinh, noiDung, dsTaiLieu) (13.3).
+     3. Thêm ThongBao – taoThongBao(quanTriVien, "Có giải trình mới") (13.4).
+     4. Trả KetQua.

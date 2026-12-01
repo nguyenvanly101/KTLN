@@ -5,7 +5,7 @@
  <div class="page-head"><div><span class="eyebrow">Chuyến đi / chi tiêu nhóm</span><h1>Chia tiền nhóm</h1><p>Ghi ai đã trả khoản gì và chia cho ai. Hệ thống tính ai cần gửi lại cho ai với ít lần chuyển nhất. Trang này chỉ ghi nhận, tiền do các bạn tự chuyển cho nhau.</p></div><span class="count-pill">Tổng @Labels.Money(Model.Total)</span></div>
  <div class="split-grid">
   <section class="panel"><h2>Ghi khoản chi</h2>
-   <form action="/Plans/Split/@plan.MaKeHoach" method="post">@Html.AntiForgeryToken()<div asp-validation-summary="All"></div>
+   <form action="/Plans/Split/@plan.MaKeHoach" method="post">@Html.AntiForgeryToken()<input type="hidden" name="SubmissionId" value="@Guid.NewGuid()"/><div asp-validation-summary="All"></div>
     <div class="field"><label for="sp-title">Nội dung</label><input class="form-control" id="sp-title" name="Title" maxlength="200" required placeholder="Ví dụ: Ăn tối hải sản"/></div>
     <div class="form-grid"><div class="field"><label for="sp-amount">Số tiền (₫)</label><input class="form-control" id="sp-amount" name="Amount" type="number" min="1" max="1000000000" step="1" required/></div>
      <div class="field"><label for="sp-date">Ngày chi</label><input class="form-control" id="sp-date" name="SpentOn" type="date" value="@TravelService.Today.ToString("yyyy-MM-dd")" required/></div></div>
@@ -22,6 +22,6 @@
  </div>
  <section class="panel"><h2>Các khoản chi</h2>
   @if(Model.Expenses.Count==0){<p class="help">Chưa có khoản chi nào.</p>}
-  @foreach(var e in Model.Expenses){<article class="split-expense"><div><strong>@e.Title</strong><small class="help">@e.SpentOn.ToString("dd/MM/yyyy") · @e.PaidByName trả · chia @e.Shares.Count người (@string.Join(", ",e.Shares.Select(s=>s.Name+" "+Labels.Money(s.Share))))</small></div><span class="split-amount">@Labels.Money(e.Amount)</span>@if(e.CanDelete){<form action="/Plans/Split/@plan.MaKeHoach/xoa" method="post" onsubmit="return confirm('Xóa khoản chi này?')">@Html.AntiForgeryToken()<input type="hidden" name="expenseId" value="@e.Id"/><button class="btn btn-outline" type="submit">Xóa</button></form>}</article>}
+  @foreach(var e in Model.Expenses){<article class="split-expense"><div><strong>@e.Title</strong><small class="help">@e.SpentOn.ToString("dd/MM/yyyy") · @e.PaidByName trả · chia @e.Shares.Count người (@string.Join(", ",e.Shares.Select(s=>s.Name+" "+Labels.Money(s.Share))))</small></div><span class="split-amount">@Labels.Money(e.Amount)</span>@if(e.CanDelete){<form action="/Plans/Split/@plan.MaKeHoach/xoa" method="post" data-confirm="Xóa khoản chi này?">@Html.AntiForgeryToken()<input type="hidden" name="expenseId" value="@e.Id"/><button class="btn btn-outline" type="submit">Xóa</button></form>}</article>}
  </section>
 </div>

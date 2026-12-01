@@ -41,7 +41,7 @@ public partial class DangNhapService(AppDbContext context, IHttpContextAccessor 
         Ensure(a.TrangThai == HoTroDuLich.Web.Domain.TrangThaiTaiKhoan.HoatDong, "1101-03");
         await Execute(async () =>
         {
-            a=await Resolve<ITaiKhoan>().LayTaiKhoan(a!.MaTaiKhoan);
+            a=await Resolve<ITaiKhoan>().LayTaiKhoan(a!.MaTaiKhoan).HoacLoi("Không tìm thấy dữ liệu.");
             Ensure(a.TrangThai==TrangThaiTaiKhoan.HoatDong,"1101-03");
             Ensure(hasher.VerifyHashedPassword(a,a.MatKhauBam,i.Password)!=PasswordVerificationResult.Failed,"1101-02");
             if (check == PasswordVerificationResult.SuccessRehashNeeded)
@@ -61,7 +61,7 @@ public partial class DangNhapService(AppDbContext context, IHttpContextAccessor 
         Ensure(ValidPassword(i.NewPassword, a.Email) && i.NewPassword == i.ConfirmPassword && i.NewPassword != i.OldPassword, "1001-03", "NewPassword");
         await Execute(async () =>
         {
-            a=await Resolve<ITaiKhoan>().LayTaiKhoan(UserId);
+            a=await Resolve<ITaiKhoan>().LayTaiKhoan(UserId).HoacLoi("Không tìm thấy dữ liệu.");
             Ensure(hasher.VerifyHashedPassword(a,a.MatKhauBam,i.OldPassword)!=PasswordVerificationResult.Failed,"1101-02");
             a.MatKhauBam = hasher.HashPassword(a, i.NewPassword);
             a.PhaiDoiMatKhau = false;

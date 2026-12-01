@@ -38,8 +38,13 @@ public sealed class PostsApiController(PostService posts):ControllerBase
   try{return Ok(await work());}
   catch(BusinessException e){return StatusCode(e.Status,new{message=e.Message});}
  }
+ [HttpGet("diem-den"),EnableRateLimiting("discovery")] public Task<IActionResult> Destinations(string? q)=>Run(async()=>await posts.DestinationSuggest(q));
+ [HttpPost("bai-viet/{id:long}/muon-di-cung"),EnableRateLimiting("chat")] public Task<IActionResult> Interest(long id,[FromForm]bool on)=>Run(async()=>await posts.ToggleInterest(id,on));
+ [HttpGet("bai-viet/{id:long}/muon-di-cung")] public Task<IActionResult> Interested(long id)=>Run(async()=>await posts.Interested(id));
+ [HttpPost("bai-viet/{id:long}/du-nguoi")] public Task<IActionResult> Full(long id,[FromForm]bool full)=>Run(async()=>await posts.SetFull(id,full));
+ [HttpGet("gan-the"),EnableRateLimiting("discovery")] public Task<IActionResult> TagSearch(string? q)=>Run(async()=>await posts.TagSearch(q));
  [HttpGet("bai-viet")] public Task<IActionResult> Feed(string? scope,long? before,long? branchId,string? q)=>Run(async()=>await posts.Feed(scope is "all" or "public" or "branch" or "companion" or "home" or "saved" or "friends"?scope:"all",before,branchId,q));
- [HttpPost("bao-cao"),EnableRateLimiting("chat")] public Task<IActionResult> Report([FromForm]long postId,[FromForm]long? commentId,[FromForm]string reason,[FromForm]string? note)=>Run(async()=>{await posts.Report(postId,commentId,reason,note);return new{ok=true};});
+ [HttpPost("bao-cao"),EnableRateLimiting("chat")] public Task<IActionResult> Report([FromForm]long postId,[FromForm]long? commentId,[FromForm]string reason,[FromForm]string? note,[FromForm]Guid? submissionId)=>Run(async()=>{await posts.Report(postId,commentId,reason,note,submissionId);return new{ok=true};});
  [HttpGet("nguoi/{id:long}/anh")] public Task<IActionResult> PhotosOf(long id)=>Run(async()=>await posts.PhotosOf(id));
  [HttpGet("nguoi/{id:long}/bai-viet")] public Task<IActionResult> ByAuthor(long id,long? before)=>Run(async()=>await posts.ByAuthor(id,before));
  [HttpGet("bai-viet/{id:long}")] public Task<IActionResult> Get(long id)=>Run(async()=>await posts.Get(id));
@@ -66,7 +71,7 @@ public sealed class SocialPagesController(TravelService travel,FriendService fri
  public async Task<IActionResult> PostPhoto(long id,int index)
  {
   var path=await posts.PhotoFile(id,index);Response.Headers.CacheControl="private, max-age=300";
-  return PhysicalFile(path,Path.GetExtension(path).Equals(".png",StringComparison.OrdinalIgnoreCase)?"image/png":"image/jpeg");
+  return await this.TepTrongKho(path,Path.GetExtension(path).Equals(".png",StringComparison.OrdinalIgnoreCase)?"image/png":"image/jpeg");
  }
  [HttpGet("/ban-be"),Authorize(Roles=TravelService.Traveler)] public IActionResult Friends(string? tab)=>V("Social/Friends",tab??"ban-be");
  [HttpGet("/nguoi/{id:long}"),Authorize(Roles=TravelService.Traveler)] public async Task<IActionResult> Profile(long id)=>V("Social/Profile",await friends.Profile(id));
@@ -74,13 +79,13 @@ public sealed class SocialPagesController(TravelService travel,FriendService fri
  public async Task<IActionResult> Cover(long id)
  {
   var path=await friends.CoverPath(id);Response.Headers.CacheControl="private, max-age=300";
-  return PhysicalFile(path,Path.GetExtension(path).Equals(".png",StringComparison.OrdinalIgnoreCase)?"image/png":"image/jpeg");
+  return await this.TepTrongKho(path,Path.GetExtension(path).Equals(".png",StringComparison.OrdinalIgnoreCase)?"image/png":"image/jpeg");
  }
  [HttpGet("/mxh/anh/{id:long}"),Authorize(Roles=TravelService.Traveler)]
  public async Task<IActionResult> Avatar(long id)
  {
   var path=await friends.AvatarPath(id);Response.Headers.CacheControl="private, max-age=300";
-  return PhysicalFile(path,Path.GetExtension(path).Equals(".png",StringComparison.OrdinalIgnoreCase)?"image/png":"image/jpeg");
+  return await this.TepTrongKho(path,Path.GetExtension(path).Equals(".png",StringComparison.OrdinalIgnoreCase)?"image/png":"image/jpeg");
  }
 }
 

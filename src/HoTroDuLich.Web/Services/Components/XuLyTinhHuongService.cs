@@ -84,5 +84,23 @@ public partial class XuLyTinhHuongService(AppDbContext context, IHttpContextAcce
         await serviceLapKeHoach.XemKeHoachAsync(t.MaKeHoach);
         return await db.PhuongAnXuLy.Where(x => x.MaTinhHuong == id).OrderByDescending(x => x.ThoiDiemChon).ThenByDescending(x => x.MaPhuongAn).ToListAsync();
     }
+
+    /// <summary>Đặc tả 4.326 layAnhHuong: các hoạt động lịch trình bị tình huống ảnh hưởng (qua TinhHuongHoatDong).</summary>
+    public async Task<List<HoatDongLichTrinh>> LayAnhHuongAsync(long maTinhHuong)
+    {
+        var t = await db.TinhHuongPhatSinh.AsNoTracking().SingleOrDefaultAsync(x => x.MaTinhHuong == maTinhHuong);
+        if (t == null) return [];
+        await serviceLapKeHoach.XemKeHoachAsync(t.MaKeHoach);
+        return await db.HoatDongLichTrinh.AsNoTracking().Where(a => db.TinhHuongHoatDong.Any(x => x.MaTinhHuong == maTinhHuong && x.MaHoatDong == a.MaHoatDong))
+            .OrderBy(a => a.Ngay).ThenBy(a => a.Gio == null).ThenBy(a => a.Gio).ThenBy(a => a.ThuTu).ToListAsync();
+    }
+
+    /// <summary>Đặc tả 4.327 layDaDatLienQuan: yêu cầu dịch vụ "Đã xác nhận" gắn với kế hoạch, để liên hệ nhà cung cấp khi xử lý tình huống.</summary>
+    public async Task<List<YeuCauDatDichVu>> LayDaDatLienQuanAsync(long maKeHoach)
+    {
+        await serviceLapKeHoach.XemKeHoachAsync(maKeHoach);
+        return await db.YeuCauDatDichVu.AsNoTracking().Where(x => x.MaKeHoach == maKeHoach && x.TrangThai == TrangThaiYeuCau.DaXacNhan)
+            .OrderBy(x => x.NgayBatDau).ThenBy(x => x.MaYeuCau).ToListAsync();
+    }
 }
 

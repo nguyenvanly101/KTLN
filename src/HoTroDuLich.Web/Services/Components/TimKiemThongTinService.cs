@@ -26,7 +26,7 @@ public partial class TimKiemThongTinService(AppDbContext context, IHttpContextAc
 
     public async Task<NhaCungCapDichVu> LayNhaCungCapAsync(long id)
     {
-        var s = await serviceQuanLyDichVu.LayChiTiet(id);
+        var s = await serviceQuanLyDichVu.LayChiTiet(id).HoacLoi("Dịch vụ không còn được công bố.");
         return await Find<NhaCungCapDichVu>(s.MaNhaCungCap);
     }
 }

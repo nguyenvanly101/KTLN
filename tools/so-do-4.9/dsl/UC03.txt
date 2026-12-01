@@ -35,7 +35,13 @@ alt
   [câu hỏi không còn hiển thị]
     err baoLoi("Không trả lời được") | UC03-E2
   [hợp lệ]
-    ok hienThiCauHoi(cauHoi)
+    call CoSoDichVu.kiemTraChuCoSo(maCoSo, maTaiKhoan)
+    alt
+      [cơ sở không thuộc nhà cung cấp]
+        err baoLoi("Không tìm thấy") | C03
+      [hợp lệ]
+        ok hienThiCauHoi(cauHoi)
+    end
 end
 actor traLoi(maCauHoi, noiDung)
 req traLoi(maCauHoi, noiDung)

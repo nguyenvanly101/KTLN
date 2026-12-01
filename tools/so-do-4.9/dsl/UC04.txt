@@ -13,18 +13,18 @@ alt
   [thiếu mô tả]
     err baoLoi(moTa) | UC04-E1
   [hợp lệ]
-    call BaoSaiCoSo.timTheoLuotGui(nguoiGui, maLuotGui)
     alt
-      [đã gửi trước đó]
-        redirect thongBaoDaGui()
-      [chưa có]
-        call BaoSaiCoSo.demGuiGanDay(nguoiGui)
+      [loai = thông tin cơ sở]
+        call BaoSaiCoSo.timTheoLuotGui(nguoiGui, maLuotGui)
         alt
-          [vượt giới hạn tần suất]
-            err baoLoi("Thao tác quá nhanh") | C07
-          [hợp lệ]
+          [đã gửi trước đó]
+            redirect thongBaoDaGui()
+          [chưa có]
+            call BaoSaiCoSo.demGuiGanDay(nguoiGui)
             alt
-              [loai = thông tin cơ sở]
+              [vượt giới hạn tần suất]
+                err baoLoi("Thao tác quá nhanh") | C07
+              [hợp lệ]
                 call CoSoDichVu.kiemTraDangCongBo()
                 alt
                   [cơ sở không còn công bố]
@@ -40,7 +40,19 @@ alt
                         redirect thongBaoDaGui()
                     end
                 end
-              [loai = thông tin chung]
+            end
+        end
+      [loai = thông tin chung]
+        call BaoSaiThongTinChung.timTheoLuotGui(nguoiGui, maLuotGui)
+        alt
+          [đã gửi trước đó]
+            redirect thongBaoDaGui()
+          [chưa có]
+            call BaoSaiThongTinChung.demGuiGanDay(nguoiGui)
+            alt
+              [vượt giới hạn tần suất]
+                err baoLoi("Thao tác quá nhanh") | C07
+              [hợp lệ]
                 call BaoSaiThongTinChung.taoBaoSai(maKhach, maMuc, muc, moTa) write
                 call ThongBao.taoThongBao(nguoiXuLy, "Có báo sai mới") write
                 redirect thongBaoDaGui()
