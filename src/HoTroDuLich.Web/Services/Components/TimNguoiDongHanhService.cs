@@ -40,6 +40,10 @@ public partial class TimNguoiDongHanhService(AppDbContext context, IHttpContextA
             n = n.Where(x => x.HinhThucDi == style || x.HinhThucDi == legacy);
         }
 
+        // Đặc tả 4.251 locTheoPhamVi: kết quả tìm chỉ giữ bài "Công khai"; bài "Khi kết nối" chỉ hiện với chủ bài, bạn bè và người đã được chấp nhận kết nối.
+        n = n.Where(x => x.PhamViChiaSe != PhamViChiaSe.KhiKetNoi || x.MaTaiKhoan == viewer
+            || db.Set<KetBan>().Any(f => f.Status == "Accepted" && ((f.RequesterId == viewer && f.AddresseeId == x.MaTaiKhoan) || (f.AddresseeId == viewer && f.RequesterId == x.MaTaiKhoan)))
+            || db.DeNghiKetNoiDongHanh.Any(c => c.MaNhuCau == x.MaNhuCau && c.MaNguoiGui == viewer && c.TrangThai == TrangThaiDeNghiKetNoi.DaChapNhan));
         return await SharedNeeds(n.OrderByDescending(x => x.ThoiDiemDang).ThenByDescending(x => x.MaNhuCau).Skip((page - 1) * 20).Take(20)).ToListAsync();
     }
 

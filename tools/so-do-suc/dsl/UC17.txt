@@ -1,0 +1,56 @@
+# UC17 – Quản lý yêu cầu sử dụng dịch vụ
+lanes: K=Khách du lịch tự túc | S=Hệ thống
+s0 K s
+da1 K d Gửi từ đâu? > n1 [trang dịch vụ]; a1 [A1: cuộc trò chuyện]
+n1 K a 1. Khách đang xem một dịch vụ (UC01) và chọn đặt dịch vụ
+~a1 K1 a A1: Khách gửi yêu cầu ngay trong cuộc trò chuyện với cơ sở (UC08); tiếp tục bước 2 > m2
+m2 K m
+d2 S d 2. Dịch vụ đang công bố, cơ sở đang nhận yêu cầu? > n2 [có]; e1 [E1: không]
+~e1 S1 a E1: Hệ thống thông báo không đặt được > fe1
+n2 S a 2. Hệ thống hiển thị biểu mẫu: cơ sở, ngày bắt đầu, ngày kết thúc, giờ đến, giờ đi, số người, số lượng, ghi chú
+~fe1 S1 e
+m3 K m
+n3 K a 3. Khách nhập thông tin yêu cầu
+n4 S a 4. Hệ thống tính chi phí dự kiến tạm tính theo giá tham khảo và hiển thị
+n5 K a 5. Khách gửi yêu cầu
+d6 S d 6. Thông tin hợp lệ, thời gian sử dụng chưa qua? > n6 [hợp lệ]; e2 [E2: không]
+~e2 S1 a E2: Hệ thống báo lỗi; quay lại bước 3 > m3
+n6 S a 6. Hệ thống lưu yêu cầu ở trạng thái chờ phản hồi và thông báo cho nhà cung cấp
+m7 K m
+da2 K d Sửa hoặc rút khi đang chờ? > d7 [không]; a2 [A2: có]
+~a2 K1 a A2: Khách sửa thông tin yêu cầu hoặc rút yêu cầu > a2d
++a2d S1 d Sửa hay rút? > a2u [sửa]; a2r [rút]
++a2u S1 a A2: Hệ thống cập nhật yêu cầu và thông báo cho nhà cung cấp > m7
+~a2r S2 a A2: Hệ thống đóng yêu cầu và thông báo cho nhà cung cấp > fa2
++fa2 S2 e
+d7 S d 7. Phản hồi của nhà cung cấp (UC18)? > n7 [xác nhận]; ma3 [A3: đề xuất khác]; a4 [A4: từ chối]
+~ma3 S1 m > a3
++a4 K1 a A4: Khách nhận thông báo kèm lý do; yêu cầu kết thúc > fa4
+~a3 K2 a A3: Khách xem đề xuất > da3
++fa4 K1 e
+~da3 K2 d Đồng ý đúng bản đề xuất? > de3 [đồng ý]; a3n [không đồng ý hoặc rút]
++de3 S2 d Đề xuất đã thay đổi? > a3y [không]; e3 [E3: có]
+~a3n K3 a A3: Yêu cầu không tiếp tục > fa3n
+~e3 S3 a E3: Hệ thống thông báo và hiển thị bản đề xuất mới để khách xem lại > ma3
++a3y S2 a A3: Yêu cầu được xác nhận > m8
+~fa3n K3 e
+n7 S a 7. Nhà cung cấp xác nhận (UC18), hệ thống thông báo cho khách (BR17-1)
+m8 S m
+da5 K d Sửa yêu cầu đã xác nhận? > da6 [không]; a5 [A5: có]
+~a5 K1 a A5: Khách nhập điều kiện mới > de4a
+da6 K d Hủy yêu cầu? > m9 [không]; a6 [A6: có]
+~de4a S1 d Đã tới ngày sử dụng? > a5s [chưa]; e4a [E4: đã tới]
+~a6 K1 a A6: Khách nhập lý do hủy (BR17-2) > de4b
++a5s S1 a A5: Yêu cầu quay lại chờ nhà cung cấp xác nhận lại > m7
+~e4a S2 a E4: Hệ thống không cho sửa > m9
++de4b S1 d Đã tới ngày sử dụng? > a6s [chưa]; e4b [E4: đã tới]
+~e4b S2 a E4: Hệ thống không cho hủy > m9
++a6s S1 a A6: Hệ thống hủy yêu cầu ngay và thông báo cho nhà cung cấp > fa6
+m9 K m
+~fa6 S1 e
+n8 K a 8. Khách chọn gắn dịch vụ đã xác nhận vào một kế hoạch chuyến đi
+d9 S d 9. Kế hoạch là của khách? > n9 [đúng]; e5 [E5: không]
+~e5 S1 a E5: Hệ thống báo không có quyền > fe5
+n9 S a 9. Hệ thống thêm dịch vụ vào lịch trình của kế hoạch
+~fe5 S1 e
+f K e

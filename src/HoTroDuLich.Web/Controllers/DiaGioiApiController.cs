@@ -20,7 +20,7 @@ public sealed class DiaGioiApiController(DiaGioiService geo) : Controller
     {
         var path = await geo.Path(id);
         if (path.Count == 0) return NotFound(new { message = "Không tìm thấy đơn vị hành chính." });
-        return Json(new { items = path.Select(x => new { id = x.Id, name = x.Name, fullName = x.FullName, kind = x.Kind, level = x.Level }), text = string.Join(", ", path.AsEnumerable().Reverse().Select(x => x.FullName)) });
+        return Json(new { items = path.Select(x => new { id = x.Id, name = x.Name, fullName = x.FullName, kind = x.Kind, level = x.Level }), text = string.Join(", ", path.AsEnumerable().Reverse().Select(x => x.FullName)), center = await geo.ApproxCenter(path) is { } c ? new { lat = c.Lat, lng = c.Lng, level = c.Level } : null });
     }
 
     [HttpGet("tra-cuu")]

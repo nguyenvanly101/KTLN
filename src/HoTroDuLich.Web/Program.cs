@@ -54,12 +54,12 @@ builder.Services.AddScoped<FriendService>();
 builder.Services.AddScoped<PostService>();
 builder.Services.AddScoped<TravelerAdminService>();
 builder.Services.AddScoped<TripShareService>();
-builder.Services.AddScoped<GuideService>();
 builder.Services.AddScoped<TripSplitService>();
 builder.Services.AddSingleton<MapSettings>();
 builder.Services.AddScoped<PlanBoardService>();
 builder.Services.AddHttpClient<GoongPlacesService>(c=>{c.BaseAddress=new Uri("https://rsapi.goong.io/");c.Timeout=TimeSpan.FromSeconds(6);});
 builder.Services.AddScoped<QaService>();
+builder.Services.AddScoped<ServiceReportService>();
 builder.Services.AddScoped<ServiceKindAdminService>();
 builder.Services.AddScoped<PlaceSearchService>();
 builder.Services.AddSingleton<GoogleMapsClient>();
@@ -75,6 +75,7 @@ builder.Services.AddFullTextContracts();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IDongHo, DongHo>();
 builder.Services.AddScoped<IGiaoDich, GiaoDich>();
+builder.Services.AddSingleton<MaHoaTep>();
 builder.Services.AddScoped<ILuuTep>(sp => (LuuTepService)sp.GetRequiredService<ILuuTepService>());
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(o =>
 {
@@ -120,6 +121,7 @@ builder.Services.AddRateLimiter(o =>
 builder.Services.AddHostedService<NhacDenHanDinhChiService>();
 builder.Services.AddHostedService<PreparationReminderService>();
 var app = builder.Build();
+NghiepVuService.DongHoChung = app.Services.GetRequiredService<IDongHo>();
 // Configure the HTTP request pipeline.
 // Trang loi than thien ca khi chay Development (ban demo tren may): stack trace chi hien khi bat ro Diagnostics:DetailedErrors.
 if (app.Environment.IsDevelopment() && !app.Configuration.GetValue<bool>("Diagnostics:DetailedErrors"))

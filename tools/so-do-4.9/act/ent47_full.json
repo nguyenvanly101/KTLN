@@ -1,0 +1,1413 @@
+{
+"DiaDiemDuLich": {
+"capNhatThongTin": {
+"params": [
+"maMuc",
+"giaTriMoi"
+],
+"static": false
+},
+"layChiTiet": {
+"params": [
+"ma"
+],
+"static": true
+},
+"layThongTin": {
+"params": [
+"maDiaDiem"
+],
+"static": true
+},
+"layThongTinHienTai": {
+"params": [
+"maMuc"
+],
+"static": true
+},
+"layThongTinSoSanh": {
+"params": [
+"dsMaDiaDiem"
+],
+"static": true
+},
+"layTomTat": {
+"params": [
+"dsMaDiaDiem"
+],
+"static": true
+},
+"layViTri": {
+"params": [
+"maDiaDiem"
+],
+"static": true
+},
+"timGanViTri": {
+"params": [
+"viTri",
+"loaiCanTim"
+],
+"static": true
+},
+"timNoiGiupGan": {
+"params": [
+"viTri",
+"dsLoai"
+],
+"static": true
+},
+"timTheoTieuChi": {
+"params": [
+"tieuChi"
+],
+"static": true
+},
+"layDanhSachDiemDen": {
+"params": [],
+"static": true
+}
+},
+"LuaChonDaLuu": {
+"kiemTraDaLuu": {
+"params": [
+"maKhach",
+"loai",
+"ma"
+],
+"static": true
+},
+"layLuaChon": {
+"params": [
+"maLuaChon"
+],
+"static": true
+},
+"layTheoKhach": {
+"params": [
+"maKhach"
+],
+"static": true
+},
+"taoLuaChon": {
+"params": [
+"maKhach",
+"loai",
+"ma",
+"tenMuc"
+],
+"static": true
+},
+"xoa": {
+"params": [],
+"static": false
+}
+},
+"TuyenDuong": {
+"layTheoKhach": {
+"params": [
+"maKhach"
+],
+"static": true
+},
+"taoTuyen": {
+"params": [
+"maKhach",
+"ten",
+"dsDiem",
+"phuongTien"
+],
+"static": true
+}
+},
+"CauHoi": {
+"layCauHoi": {
+"params": [
+"maCauHoi"
+],
+"static": true
+},
+"layTheoMuc": {
+"params": [
+"ma"
+],
+"static": true
+},
+"taoCauHoi": {
+"params": [
+"maKhach",
+"maMuc",
+"noiDung"
+],
+"static": true
+}
+},
+"TraLoi": {
+"layTheoCauHoi": {
+"params": [
+"maCauHoi"
+],
+"static": true
+},
+"taoTraLoi": {
+"params": [
+"maCauHoi",
+"maNguoiTraLoi",
+"noiDung"
+],
+"static": true
+}
+},
+"BaiKinhNghiem": {
+"layTheoMuc": {
+"params": [
+"ma"
+],
+"static": true
+},
+"taoBai": {
+"params": [
+"maKhach",
+"maMuc",
+"baiViet"
+],
+"static": true
+}
+},
+"BaoSaiCoSo": {
+"capNhatKetQua": {
+"params": [
+"ketQua",
+"phanHoi"
+],
+"static": false
+},
+"kiemTraTrung": {
+"params": [
+"maKhach",
+"maCoSo",
+"muc"
+],
+"static": true
+},
+"layChiTiet": {
+"params": [
+"maBaoSai"
+],
+"static": true
+},
+"taoBaoSai": {
+"params": [
+"maKhach",
+"maCoSo",
+"muc",
+"moTa"
+],
+"static": true
+},
+"demGuiGanDay": {
+"params": [
+"maNguoiGui"
+],
+"static": true
+}
+},
+"BaoSaiThongTinChung": {
+"capNhatKetQua": {
+"params": [
+"ketQua",
+"phanHoi"
+],
+"static": false
+},
+"layChiTiet": {
+"params": [
+"maBaoSai"
+],
+"static": true
+},
+"taoBaoSai": {
+"params": [
+"maKhach",
+"maMuc",
+"muc",
+"moTa"
+],
+"static": true
+}
+},
+"KeHoachChuyenDi": {
+"capNhatTrangThai": {
+"params": [
+"trangThai"
+],
+"static": false
+},
+"kiemTraChuChuyen": {
+"params": [
+"maKhach"
+],
+"static": true
+},
+"kiemTraChuChuyenVaNgay": {
+"params": [
+"homNay"
+],
+"static": false
+},
+"kiemTraChuaKetThuc": {
+"params": [],
+"static": false
+},
+"kiemTraCuaKhach": {
+"params": [
+"maKhach"
+],
+"static": true
+},
+"kiemTraNganSach": {
+"params": [],
+"static": false
+},
+"kiemTraTrongKhoangNgay": {
+"params": [
+"ngay"
+],
+"static": false
+},
+"layKeHoach": {
+"params": [
+"maKeHoach"
+],
+"static": true
+},
+"taoKeHoach": {
+"params": [
+"maKhach",
+"thongTin",
+"trangThaiMoi"
+],
+"static": true
+}
+},
+"HoatDongLichTrinh": {
+"capNhat": {
+"params": [
+"dsThayDoi"
+],
+"static": false
+},
+"capNhatTrangThai": {
+"params": [
+"trangThai"
+],
+"static": false
+},
+"kiemTraThuocKeHoach": {
+"params": [
+"dsHoatDong",
+"maKeHoach"
+],
+"static": true
+},
+"kiemTraTrungGio": {
+"params": [
+"maKeHoach",
+"ngay"
+],
+"static": true
+},
+"layAnhHuong": {
+"params": [
+"maTinhHuong"
+],
+"static": true
+},
+"layTheoKeHoach": {
+"params": [
+"maKeHoach"
+],
+"static": true
+},
+"layTheoNgay": {
+"params": [
+"maKeHoach",
+"ngay"
+],
+"static": true
+},
+"taoHoatDong": {
+"params": [
+"maKeHoach",
+"dichVu"
+],
+"static": true
+}
+},
+"ThanhVienChuyenDi": {
+"capNhatTrangThai": {
+"params": [
+"trangThaiMoi"
+],
+"static": false
+},
+"kiemTraDaMoi": {
+"params": [
+"maKeHoach",
+"maKhachDuocMoi"
+],
+"static": true
+},
+"kiemTraLaThanhVien": {
+"params": [
+"maKeHoach",
+"maKhach"
+],
+"static": true
+},
+"kiemTraThuocChuyenDi": {
+"params": [
+"maKeHoach",
+"maKhach"
+],
+"static": true
+},
+"taoLoiMoi": {
+"params": [
+"maKeHoach",
+"maKhachDuocMoi",
+"nguoiMoi"
+],
+"static": true
+},
+"xoa": {
+"params": [
+"maKeHoach",
+"maKhach"
+],
+"static": false
+},
+"xoaLoiMoi": {
+"params": [
+"maKeHoach",
+"maKhach"
+],
+"static": false
+}
+},
+"GhiChuNgay": {
+"luu": {
+"params": [
+"maKeHoach",
+"ngay",
+"noiDung"
+],
+"static": false
+}
+},
+"MucChuanBi": {
+"taoMuc": {
+"params": [
+"maKeHoach",
+"muc"
+],
+"static": true
+}
+},
+"ChiaSeChuyenDi": {
+"taoChiaSe": {
+"params": [
+"maKeHoach",
+"maTruyCap",
+"hanDung",
+"phamVi"
+],
+"static": true
+}
+},
+"KhoanChiChung": {
+"taoKhoanChi": {
+"params": [
+"maKeHoach",
+"nguoiTra",
+"noiDung",
+"soTien",
+"ngayChi"
+],
+"static": true
+}
+},
+"PhanChiaKhoanChi": {
+"taoPhanChia": {
+"params": [
+"maKhoanChi",
+"dsNguoiChia",
+"soTienMoiNguoi"
+],
+"static": true
+}
+},
+"PhienDangNhap": {
+"taoPhien": {
+"params": [
+"maTaiKhoan",
+"diaChiIP"
+],
+"static": false
+},
+"timTheoMa": {
+"params": [
+"maPhienBam"
+],
+"static": false
+},
+"kiemTraConHan": {
+"params": [],
+"static": false
+},
+"ghiHoatDong": {
+"params": [],
+"static": false
+},
+"huy": {
+"params": [],
+"static": false
+},
+"huyTheoTaiKhoan": {
+"params": [
+"maTaiKhoan"
+],
+"static": false
+}
+},
+"TaiKhoan": {
+"capNhatSoDienThoai": {
+"params": [
+"soDienThoai"
+],
+"static": false
+},
+"capNhatTrangThai": {
+"params": [
+"trangThaiMoi",
+"lyDo"
+],
+"static": false
+},
+"layThongTinDangNhap": {
+"params": [
+"maTaiKhoan"
+],
+"static": true
+}
+},
+"NhatKyAnToan": {
+"ghi": {
+"params": [
+"suKien",
+"maTaiKhoan",
+"doiTuong",
+"ketQua",
+"lyDo"
+],
+"static": false
+},
+"demThatBai": {
+"params": [
+"diaChiIP",
+"khoang"
+],
+"static": false
+}
+},
+"ThongBao": {
+"taoThongBao": {
+"params": [
+"nguoiNhan",
+"noiDung"
+],
+"static": true
+}
+},
+"HoSoNguoiDung": {
+"kiemTraChuHoSo": {
+"params": [
+"maHoSo",
+"maTaiKhoan"
+],
+"static": false
+}
+},
+"KhachDuLich": {
+"capNhat": {
+"params": [
+"hoSo"
+],
+"static": false
+},
+"capNhatAnh": {
+"params": [
+"loaiAnh",
+"duongDan"
+],
+"static": false
+},
+"layHoSo": {
+"params": [
+"maTaiKhoan"
+],
+"static": true
+},
+"layThongTinChiaSe": {
+"params": [
+"dsNguoiDang"
+],
+"static": true
+}
+},
+"CuocTroChuyen": {
+"boKhoiNhomChuyenDi": {
+"params": [
+"maKeHoach",
+"maKhach"
+],
+"static": false
+},
+"capNhatTinCuoi": {
+"params": [],
+"static": false
+},
+"danhDauDaXem": {
+"params": [
+"nguoiDoc"
+],
+"static": false
+},
+"ganNguoiChan": {
+"params": [
+"nguoiChan"
+],
+"static": false
+},
+"kiemTraBiChan": {
+"params": [],
+"static": false
+},
+"kiemTraLaNhom": {
+"params": [],
+"static": false
+},
+"layNguoiDaTroChuyen": {
+"params": [
+"maKhach"
+],
+"static": true
+},
+"themVaoNhomChuyenDi": {
+"params": [
+"maKeHoach",
+"maKhach"
+],
+"static": false
+},
+"timHoacTao": {
+"params": [
+"nguoiGui",
+"doiTuong"
+],
+"static": true
+}
+},
+"KetBan": {
+"capNhatTrangThai": {
+"params": [
+"trangThaiMoi"
+],
+"static": false
+},
+"kiemTraQuanHe": {
+"params": [
+"nguoiGui",
+"nguoiNhan"
+],
+"static": true
+},
+"layChoChapNhan": {
+"params": [
+"nguoiNhan"
+],
+"static": true
+},
+"layDanhSachBan": {
+"params": [
+"maKhach"
+],
+"static": true
+},
+"taoLoiMoi": {
+"params": [
+"nguoiGui",
+"nguoiNhan"
+],
+"static": true
+}
+},
+"NhuCauDongHanh": {
+"anNoiDung": {
+"params": [],
+"static": false
+},
+"kiemTraConHienThi": {
+"params": [],
+"static": false
+},
+"locTheoPhamVi": {
+"params": [
+"dsBai",
+"dsBan"
+],
+"static": true
+},
+"taoNhuCau": {
+"params": [
+"maKhach",
+"nhuCau"
+],
+"static": true
+},
+"timConHan": {
+"params": [
+"tieuChi",
+"homNay"
+],
+"static": true
+}
+},
+"TinNhan": {
+"anNoiDung": {
+"params": [],
+"static": false
+},
+"kiemTraThuocCuoc": {
+"params": [
+"maKhach"
+],
+"static": true
+},
+"layTinGanDay": {
+"params": [
+"maCuoc"
+],
+"static": true
+},
+"taoTin": {
+"params": [
+"maCuoc",
+"nguoiGui",
+"noiDung"
+],
+"static": true
+},
+"demGuiGanDay": {
+"params": [
+"maNguoiGui"
+],
+"static": true
+}
+},
+"BaoCaoViPham": {
+"capNhatKetQua": {
+"params": [
+"ketQua",
+"ghiChu"
+],
+"static": false
+},
+"capNhatTrangThai": {
+"params": [
+"trangThaiMoi"
+],
+"static": false
+},
+"kiemTraTrung": {
+"params": [
+"maKhach",
+"loai",
+"ma"
+],
+"static": true
+},
+"layTheoTrangThai": {
+"params": [
+"trangThai"
+],
+"static": true
+},
+"taoBaoCao": {
+"params": [
+"maKhach",
+"loai",
+"ma",
+"lyDo",
+"ghiChu"
+],
+"static": true
+},
+"demGuiGanDay": {
+"params": [
+"maNguoiGui"
+],
+"static": true
+}
+},
+"DeNghiKetNoiDongHanh": {
+"anNoiDung": {
+"params": [],
+"static": false
+},
+"kiemTraConHienThi": {
+"params": [],
+"static": false
+},
+"layTheoNhuCau": {
+"params": [
+"maNhuCau"
+],
+"static": true
+},
+"taoBinhLuan": {
+"params": [
+"maNhuCau",
+"nguoiGui",
+"noiDung"
+],
+"static": true
+}
+},
+"TinhHuongPhatSinh": {
+"capNhatKetQua": {
+"params": [
+"ketQua"
+],
+"static": false
+},
+"taoTinhHuong": {
+"params": [
+"maKeHoach",
+"tinhHuong",
+"dsHoatDong"
+],
+"static": true
+},
+"layDeGhi": {
+"params": [
+"maTinhHuong"
+],
+"static": true
+}
+},
+"PhuongAnXuLy": {
+"boHienHanh": {
+"params": [
+"maTinhHuong"
+],
+"static": false
+},
+"taoPhuongAn": {
+"params": [
+"maTinhHuong",
+"noiDung",
+"laHienHanh"
+],
+"static": true
+}
+},
+"TienDoChuyenDi": {
+"ghiKetThuc": {
+"params": [
+"maKeHoach",
+"thoiDiem"
+],
+"static": false
+},
+"ghiKhoiHanh": {
+"params": [
+"maKeHoach",
+"thoiDiem"
+],
+"static": false
+}
+},
+"KhoanChiChuyenDi": {
+"taoKhoanChi": {
+"params": [
+"maKeHoach",
+"khoanChi"
+],
+"static": true
+}
+},
+"CoSoDichVu": {
+"apDungBan": {
+"params": [
+"noiDung"
+],
+"static": false
+},
+"capNhatThongTin": {
+"params": [
+"giaTriMoi"
+],
+"static": false
+},
+"capNhatVanHanh": {
+"params": [
+"thongTin"
+],
+"static": false
+},
+"demTheoNhaCungCap": {
+"params": [
+"maNCC"
+],
+"static": true
+},
+"kiemTraDangCongBo": {
+"params": [],
+"static": false
+},
+"layBanDangCongBo": {
+"params": [
+"maCoSo"
+],
+"static": true
+},
+"layChiTiet": {
+"params": [
+"ma"
+],
+"static": true
+},
+"layCoSoPhucVu": {
+"params": [
+"maDichVu"
+],
+"static": true
+},
+"layNhaCungCap": {
+"params": [
+"maCoSo"
+],
+"static": true
+},
+"layTheoNhaCungCap": {
+"params": [
+"maNCC"
+],
+"static": true
+},
+"layThongTinHienTai": {
+"params": [
+"maCoSo"
+],
+"static": true
+},
+"taoCoSo": {
+"params": [
+"maNCC",
+"coSo",
+"trangThaiMoi"
+],
+"static": true
+},
+"timDaCongBo": {
+"params": [
+"tieuChi"
+],
+"static": true
+},
+"timGanViTri": {
+"params": [
+"viTri"
+],
+"static": true
+},
+"kiemTraChuCoSo": {
+"params": [
+"maCoSo",
+"maTaiKhoan"
+],
+"static": false
+}
+},
+"DichVuDuLich": {
+"apDungBan": {
+"params": [
+"noiDung"
+],
+"static": false
+},
+"capNhatVanHanh": {
+"params": [
+"thongTin"
+],
+"static": false
+},
+"demDangCongBo": {
+"params": [
+"maNCC"
+],
+"static": true
+},
+"kiemTraDangTiepNhan": {
+"params": [],
+"static": false
+},
+"layBanDangCongBo": {
+"params": [
+"maDichVu"
+],
+"static": true
+},
+"layChiTiet": {
+"params": [
+"ma"
+],
+"static": true
+},
+"layGiaThamKhao": {
+"params": [
+"maDichVu"
+],
+"static": true
+},
+"layThongTin": {
+"params": [
+"maDichVu"
+],
+"static": true
+},
+"layThongTinSoSanh": {
+"params": [
+"dsMaDichVu"
+],
+"static": true
+},
+"layTomTat": {
+"params": [
+"dsMaDichVu"
+],
+"static": true
+},
+"moLaiTiepNhan": {
+"params": [
+"maNCC"
+],
+"static": true
+},
+"ngungTiepNhan": {
+"params": [
+"maNCC"
+],
+"static": true
+},
+"taoDichVu": {
+"params": [
+"maNCC",
+"dsCoSo",
+"trangThaiMoi"
+],
+"static": true
+},
+"timDaCongBo": {
+"params": [
+"tieuChi"
+],
+"static": true
+},
+"kiemTraChuCoSo": {
+"params": [
+"maDichVu",
+"maTaiKhoan"
+],
+"static": false
+}
+},
+"BanCapNhat": {
+"capNhatKetQua": {
+"params": [
+"ketQua",
+"lyDo"
+],
+"static": false
+},
+"layChiTiet": {
+"params": [
+"maBan"
+],
+"static": true
+},
+"layChoDuyet": {
+"params": [],
+"static": true
+},
+"layKetQua": {
+"params": [
+"maCoSo"
+],
+"static": true
+},
+"taoBan": {
+"params": [
+"maCoSo",
+"noiDung",
+"bangChung"
+],
+"static": true
+}
+},
+"BaiDangCoSo": {
+"taoBaiDang": {
+"params": [
+"maCoSo",
+"baiDang"
+],
+"static": true
+}
+},
+"YeuCauDatDichVu": {
+"apDungDeXuat": {
+"params": [
+"dongY"
+],
+"static": false
+},
+"apDungThayDoi": {
+"params": [
+"dieuKienMoi"
+],
+"static": false
+},
+"capNhat": {
+"params": [
+"thayDoi"
+],
+"static": false
+},
+"capNhatTrangThai": {
+"params": [
+"trangThaiMoi",
+"lyDo"
+],
+"static": false
+},
+"demDangMo": {
+"params": [
+"maNCC"
+],
+"static": true
+},
+"ganKeHoach": {
+"params": [
+"maKeHoach"
+],
+"static": false
+},
+"ghiDeXuat": {
+"params": [
+"dieuKien",
+"phienBanMoi"
+],
+"static": false
+},
+"kiemTraChoPhanHoi": {
+"params": [],
+"static": false
+},
+"kiemTraDenNgaySuDung": {
+"params": [],
+"static": false
+},
+"kiemTraPhienBan": {
+"params": [
+"phienBan"
+],
+"static": false
+},
+"kiemTraTruocNgaySuDung": {
+"params": [],
+"static": false
+},
+"layChiTiet": {
+"params": [
+"maYeuCau"
+],
+"static": true
+},
+"layDaDatLienQuan": {
+"params": [
+"maKeHoach"
+],
+"static": true
+},
+"layDaSuDungChuaDanhGia": {
+"params": [
+"maKhach"
+],
+"static": true
+},
+"layTheoCoSo": {
+"params": [
+"dsCoSo",
+"trangThai"
+],
+"static": true
+},
+"taoYeuCau": {
+"params": [
+"maKhach",
+"yeuCau",
+"trangThaiMoi"
+],
+"static": true
+},
+"timChuaChotQuaHan": {
+"params": [
+"homNay"
+],
+"static": true
+},
+"kiemTraThuocCoSo": {
+"params": [
+"maYeuCau",
+"maTaiKhoan"
+],
+"static": false
+}
+},
+"DeNghiDieuChinhDichVu": {
+"capNhatTrangThai": {
+"params": [
+"ketQua"
+],
+"static": false
+},
+"taoDeNghi": {
+"params": [
+"maYeuCau",
+"dieuKienMoi"
+],
+"static": true
+}
+},
+"KhoanCoc": {
+"taoHoacCapNhat": {
+"params": [
+"maYeuCau",
+"soTien",
+"trangThai"
+],
+"static": true
+}
+},
+"KetQuaCungCapDichVu": {
+"ghiKetQua": {
+"params": [
+"maYeuCau",
+"ketQua"
+],
+"static": false
+}
+},
+"DanhGiaDichVu": {
+"capNhatHienThi": {
+"params": [
+"phan",
+"hienThi",
+"lyDo"
+],
+"static": false
+},
+"ghiPhanHoi": {
+"params": [
+"noiDung"
+],
+"static": false
+},
+"kiemTraDaDanhGia": {
+"params": [
+"maYeuCau"
+],
+"static": true
+},
+"layDanhGiaHienThi": {
+"params": [
+"ma"
+],
+"static": true
+},
+"taoDanhGia": {
+"params": [
+"maYeuCau",
+"soSao",
+"noiDung"
+],
+"static": true
+},
+"kiemTraChuCoSo": {
+"params": [
+"maDanhGia",
+"maTaiKhoan"
+],
+"static": false
+}
+},
+"NhaCungCapDichVu": {
+"capNhatQuyenHoatDong": {
+"params": [
+"trangThaiMoi"
+],
+"static": false
+},
+"capNhatTrangThaiXacMinh": {
+"params": [
+"trangThai"
+],
+"static": false
+},
+"khoiPhucQuyenHoatDong": {
+"params": [],
+"static": false
+},
+"kiemTraDangHoatDong": {
+"params": [],
+"static": false
+},
+"kiemTraQuyenHoatDong": {
+"params": [],
+"static": false
+},
+"locDangHoatDong": {
+"params": [
+"dsMaNCC"
+],
+"static": true
+}
+},
+"HoSoXacMinhNhaCungCap": {
+"capNhatTrangThai": {
+"params": [
+"trangThaiMoi"
+],
+"static": false
+},
+"kiemTraDangCho": {
+"params": [
+"maNCC"
+],
+"static": true
+},
+"layChiTiet": {
+"params": [
+"maHoSo"
+],
+"static": true
+},
+"taoHoSo": {
+"params": [
+"maNCC",
+"hoSo",
+"trangThaiMoi"
+],
+"static": true
+},
+"demGuiGanDay": {
+"params": [
+"maNguoiGui"
+],
+"static": true
+}
+},
+"TaiLieuXacMinh": {
+"layTheoHoSo": {
+"params": [
+"maHoSo"
+],
+"static": true
+},
+"luuTep": {
+"params": [
+"maHoSo",
+"dsTep",
+"lanNop"
+],
+"static": false
+}
+},
+"QuyetDinhXacMinh": {
+"taoQuyetDinh": {
+"params": [
+"maHoSo",
+"ketQua",
+"lyDo"
+],
+"static": true
+}
+},
+"QuyetDinhQuyenHoatDong": {
+"layQuyetDinh": {
+"params": [
+"maQuyetDinh"
+],
+"static": true
+},
+"taoQuyetDinh": {
+"params": [
+"maNCC",
+"loai",
+"lyDo",
+"canCu",
+"thoiHan"
+],
+"static": true
+},
+"kiemTraChuHoSoXacMinh": {
+"params": [
+"maQuyetDinh",
+"maTaiKhoan"
+],
+"static": false
+}
+},
+"GiaiTrinhNhaCungCap": {
+"capNhatKetQua": {
+"params": [
+"ketQua"
+],
+"static": false
+},
+"taoGiaiTrinh": {
+"params": [
+"maQuyetDinh",
+"noiDung",
+"dsTaiLieu"
+],
+"static": true
+}
+},
+"TaiLieuGiaiTrinh": {
+"luuTep": {
+"params": [
+"maGiaiTrinh",
+"dsTep"
+],
+"static": false
+},
+"layTheoGiaiTrinh": {
+"params": [
+"maGiaiTrinh"
+],
+"static": false
+}
+}
+}

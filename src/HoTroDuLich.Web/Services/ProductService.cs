@@ -47,8 +47,7 @@ public sealed class ProductService(AppDbContext db, TravelService travel)
     {
         Traveler();travel.Require(ids.Distinct().Count() is >=2 and <=3,"Chọn từ 2 đến 3 dịch vụ đã lưu để so sánh.",400);
         var selected=(await Saved()).Where(x=>ids.Contains(x.Entry.MaLuaChon)).ToList();
-        travel.Require(selected.Count==ids.Distinct().Count()&&selected.All(x=>x.Service!=null),"Chỉ so sánh dịch vụ bạn đã lưu và còn được công bố.",404);
-        return selected;
+        return selected.Where(x=>x.Service!=null).ToList(); // đặc tả 4.179: chỉ dịch vụ còn công bố; không có thì trả rỗng
     }
     public async Task<PreparationPage> Preparation(long planId, ChecklistInput? input=null)
     {

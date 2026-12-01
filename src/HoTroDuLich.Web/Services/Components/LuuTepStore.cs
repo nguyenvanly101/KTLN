@@ -1,6 +1,9 @@
 namespace HoTroDuLich.Web.Services;
 public partial class LuuTepService {
-    public async Task<List<(string Name, string Path, string Type, int Size)>> LuuAsync(List<IFormFile> files)
+    public Task<List<(string Name, string Path, string Type, int Size)>> LuuAsync(List<IFormFile> files) => LuuAsync(files, true);
+
+    /// <summary>Lưu tệp vào kho; maHoa = true thì ghi bản mã AES-256-GCM (mặc định).</summary>
+    public async Task<List<(string Name, string Path, string Type, int Size)>> LuuAsync(List<IFormFile> files, bool maHoa)
     {
         Require(files.Count <= 5, "Tối đa 5 tệp.", 400);
         var result = new List<(string, string, string, int)>();
@@ -25,7 +28,7 @@ public partial class LuuTepService {
                 var name = Guid.NewGuid() + "." + f.Extension;
                 var path = Path.Combine(directory, name);
                 pendingFiles.Add(path);
-                await File.WriteAllBytesAsync(path, f.Data);
+                await File.WriteAllBytesAsync(path, maHoa ? Resolve<MaHoaTep>().MaHoa(f.Data) : f.Data);
                 result.Add((Path.GetFileName(f.File.FileName), Clock.BayGioUtc.Year + "/" + name, f.Extension, f.Data.Length));
             }
         }

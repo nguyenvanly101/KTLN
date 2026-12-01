@@ -26,6 +26,11 @@ alt
   [hoạt động thuộc ngày sau hôm nay]
     err baoLoi("Chỉ đánh dấu hoạt động đến hôm nay") | UC12-E2
   [hợp lệ]
+    call KeHoachChuyenDi.kiemTraChuChuyen(maKhach)
+    alt
+      [kế hoạch không thuộc khách]
+        err baoLoi("Không tìm thấy") | C03
+    end
     call HoatDongLichTrinh.capNhatTrangThai(ketQua) write
     ok capNhatTienDo(tienDo)
 end
@@ -41,6 +46,11 @@ alt
       [đã gửi trước đó]
         redirect capNhatTongChi(tongChi)
       [chưa có]
+        call KeHoachChuyenDi.kiemTraChuChuyen(maKhach)
+        alt
+          [kế hoạch không thuộc khách]
+            err baoLoi("Không tìm thấy") | C03
+        end
         call KhoanChiChuyenDi.taoKhoanChi(maKeHoach, khoanChi) write
         redirect capNhatTongChi(tongChi)
     end
@@ -71,6 +81,11 @@ opt
       [hoạt động thuộc ngày sau hôm nay]
         err baoLoi("Chỉ đánh dấu hoạt động đến hôm nay") | UC12-E2
       [hợp lệ]
+        call KeHoachChuyenDi.kiemTraChuChuyen(maKhach)
+        alt
+          [kế hoạch không thuộc khách]
+            err baoLoi("Không tìm thấy") | C03
+        end
         call HoatDongLichTrinh.capNhatTrangThai("Chưa thực hiện") write
         ok capNhatTienDo(tienDo)
     end

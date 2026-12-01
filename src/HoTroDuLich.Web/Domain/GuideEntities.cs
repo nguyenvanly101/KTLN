@@ -1,32 +1,5 @@
 namespace HoTroDuLich.Web.Domain;
 
-public sealed class LichTrinhMau
-{
- public long Id { get; set; }
- public long DonViId { get; set; }
- public string Title { get; set; } = "";
- public int Days { get; set; }
- public string Style { get; set; } = "CanBang";
- public string? Summary { get; set; }
- public string Status { get; set; } = "Draft";
- public int Uses { get; set; }
- public DateTime CreatedAt { get; set; }
- public DateTime UpdatedAt { get; set; }
- public long CreatedBy { get; set; }
-}
-public sealed class LichTrinhMauMuc
-{
- public long Id { get; set; }
- public long TemplateId { get; set; }
- public int DayNo { get; set; }
- public int SortOrder { get; set; }
- public TimeOnly? Time { get; set; }
- public string Content { get; set; } = "";
- public decimal? Cost { get; set; }
- public long? ServiceId { get; set; }
- public long? PlaceId { get; set; }
-}
-
 /// <summary>Dong danh muc loai dich vu (xem ServiceKinds).</summary>
 public sealed class LoaiDichVuRow
 {

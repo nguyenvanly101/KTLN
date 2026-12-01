@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace HoTroDuLich.Web.Data.Configurations;
 public sealed class NhuCauDongHanhConfiguration : IEntityTypeConfiguration<NhuCauDongHanh> {
  public void Configure(EntityTypeBuilder<NhuCauDongHanh> e) {
+ e.Property(x=>x.TrangThaiHienThi).HasColumnType("varchar(10)").HasMaxLength(10).IsUnicode(false).HasDefaultValue("HienThi");
  e.ToTable("NhuCauDongHanh");
  e.HasKey(x => x.MaNhuCau);
  e.HasOne(x=>x.TaiKhoan).WithMany(x=>x.NhuCauDongHanh).HasForeignKey(x => x.MaTaiKhoan).OnDelete(DeleteBehavior.Restrict);

@@ -17,6 +17,6 @@ public partial interface IXetDuyetDichVuService
 {
     Task<List<BanCapNhatDichVu>> LayHangDoiAsync();
     Task DuyetAsync(CommandInput i);
-    Task<(BanCapNhatDichVu Pending, DichVuDuLich Current, NhaCungCapDichVu Provider)> XemNoiDungAsync(long id);
+    Task<(BanCapNhatDichVu Pending, DichVuDuLich Current, NhaCungCapDichVu Provider)?> XemNoiDungAsync(long id);
     Task<FilteredPage<AdminReviewRow>> MoDanhSachChoDuyetAsync(string? q, string status, int page);
 }

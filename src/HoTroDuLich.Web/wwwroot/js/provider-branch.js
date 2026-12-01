@@ -22,7 +22,7 @@
     add(val('Name').length > 0, 10, 'Tên cơ sở');
     add(val('DonViId').length > 0, 15, 'Khu vực đến cấp xã/phường');
     add(val('Address').length > 0, 10, 'Địa chỉ');
-    add(val('Latitude').length > 0, 10, 'Ghim vị trí trên bản đồ');
+    add(val('Latitude').length > 0, 10, 'Ghim vị trí trên bản đồ (bắt buộc)');
     add(val('Summary').length >= 40, 10, 'Giới thiệu ít nhất 40 ký tự');
     var days = form.querySelectorAll('[data-pv-day]:checked').length;
     add(days > 0 && val('OpenTime') && val('CloseTime'), 10, 'Giờ mở cửa');

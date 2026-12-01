@@ -1,0 +1,21 @@
+# UC16 – Xét duyệt nội dung công bố
+lanes: Q=Quản trị viên | S=Hệ thống
+s0 Q s
+n1 Q a 1. Quản trị viên mở danh sách nội dung chờ duyệt
+n2 S a 2. Hệ thống hiển thị các cơ sở, dịch vụ chờ duyệt, phân biệt nội dung mới và thay đổi của nội dung đã công bố
+n3 Q a 3. Quản trị viên chọn một nội dung
+n4 S a 4. Hệ thống hiển thị chi tiết, phần thay đổi so với bản đang công bố và bằng chứng sở hữu
+n5 Q a 5. Quản trị viên kiểm tra
+da1 Q d Kết quả? > n5b [duyệt]; ma1 [A1: yêu cầu sửa hoặc từ chối]
+~ma1 Q1 m > a1
+n5b Q a 5. Quản trị viên chọn duyệt
+~a1 Q1 a A1: Quản trị viên chọn yêu cầu sửa hoặc từ chối và nhập lý do > d1
+n6 S a 6. Hệ thống công bố nội dung (thay bản đang công bố nếu có) và thông báo cho nhà cung cấp
+~d1 S1 d Có lý do? (BR16-1) > a1s [có]; e1 [E1: thiếu lý do]
+da2 S d Cơ sở đầu tiên của nhà cung cấp đang chờ xác minh? > m7 [không]; a2 [A2: có]
+~a1s S1 a A1: Hệ thống lưu kết quả, gửi lý do cho nhà cung cấp; bản đang công bố (nếu có) giữ nguyên > fa1
+~e1 S2 a E1: Hệ thống báo lỗi, yêu cầu nhập lý do > ma1
++a2 S1 a A2: Hệ thống xác minh nhà cung cấp cùng lúc với việc công bố cơ sở (UC20) > m7
+~fa1 S2 e
+m7 S m
+f S e

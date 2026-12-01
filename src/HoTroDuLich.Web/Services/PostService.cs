@@ -16,13 +16,26 @@ public sealed class PostInput
  public DateOnly? TripStart { get; set; }
  public DateOnly? TripEnd { get; set; }
  public long? ServiceId { get; set; }
+ /// <summary>Địa điểm du lịch gắn thẻ (một bài gắn một địa điểm hoặc một dịch vụ).</summary>
+ public long? PlaceId { get; set; }
+ /// <summary>Danh sách thẻ, dạng "place:12,service:3" (tối đa 5). null = không gửi (khi sửa: giữ nguyên thẻ).</summary>
+ [System.ComponentModel.DataAnnotations.DisplayFormat(ConvertEmptyStringToNull=false)] public string? Tags { get; set; }
+ /// <summary>Khi sửa: chỉ số các ảnh cũ giữ lại theo thứ tự, ví dụ "0,2"; chuỗi rỗng = bỏ hết; null = giữ nguyên.</summary>
+ [System.ComponentModel.DataAnnotations.DisplayFormat(ConvertEmptyStringToNull=false)] public string? KeepPhotos { get; set; }
+ public Guid? SubmissionId { get; set; }
+ /// <summary>Tin tìm bạn đồng hành: ngân sách dự kiến mỗi người (đồng), hình thức đi (TuTuc/Phuot/NghiDuong/Khac), số người cần tìm thêm (1–10).</summary>
+ public decimal? Budget { get; set; }
+ public string? Style { get; set; }
+ public int? Seats { get; set; }
 }
 public sealed class CommentInput
 {
  [System.ComponentModel.DataAnnotations.MaxLength(1500)] public string? Content { get; set; }
  public long? ParentId { get; set; }
 }
-public sealed record PostDto(long Id,long AuthorId,string Author,string? Avatar,string Content,string Visibility,int Photos,DateTime CreatedAt,DateTime? UpdatedAt,int Likes,int Comments,string? MyReaction,bool Mine,string Kind="Share",long? BranchId=null,string? BranchName=null,string? Destination=null,DateOnly? TripStart=null,DateOnly? TripEnd=null,long? ServiceId=null,string? ServiceName=null,Dictionary<string,int>? Reactions=null,int Shares=0,bool Saved=false,SharedPostDto? Shared=null,bool Following=false);
+public sealed record PostDto(long Id,long AuthorId,string Author,string? Avatar,string Content,string Visibility,int Photos,DateTime CreatedAt,DateTime? UpdatedAt,int Likes,int Comments,string? MyReaction,bool Mine,string Kind="Share",long? BranchId=null,string? BranchName=null,string? Destination=null,DateOnly? TripStart=null,DateOnly? TripEnd=null,long? ServiceId=null,string? ServiceName=null,Dictionary<string,int>? Reactions=null,int Shares=0,bool Saved=false,SharedPostDto? Shared=null,bool Following=false,long? PlaceId=null,string? PlaceName=null,List<PostTagDto>? Tags=null,decimal? Budget=null,string? Style=null,string? StyleName=null,int? Seats=null,bool Full=false,int Interested=0,bool MeInterested=false);
+public sealed record InterestedDto(long Id,string Name,DateTime At,string ChatUrl);
+public sealed record PostTagDto(string Type,long Id,string Name,string? Note);
 public sealed record SharedPostDto(long Id,long AuthorId,string Author,string Content,string Kind,int Photos,DateTime CreatedAt,long? BranchId,bool Gone);
 public sealed record ReactorDto(long Id,string Name,string Emoji,string? Avatar);
 public sealed record CommentDto(long Id,long PostId,long? ParentId,long AuthorId,string Author,string? Avatar,string Content,DateTime CreatedAt,DateTime? UpdatedAt,int Likes,bool Liked,bool Mine,bool CanDelete,bool Deleted,string? Link=null);
@@ -73,6 +86,20 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
   foreach(var a in withAvatar)canSee[a]=await friends.CanSeeDetails(a);
   var serviceIds=posts.Where(p=>p.ServiceId!=null).Select(p=>p.ServiceId!.Value).Distinct().ToList();
   var serviceNames=serviceIds.Count==0?new Dictionary<long,string>():await db.DichVuDuLich.AsNoTracking().Where(d=>serviceIds.Contains(d.MaDichVu)).ToDictionaryAsync(d=>d.MaDichVu,d=>d.TenDichVu);
+  var tagRows=await db.Set<BaiVietGanThe>().AsNoTracking().Where(t=>ids.Contains(t.PostId)).ToListAsync();
+  var tagPlaceIds=tagRows.Where(t=>t.LoaiThe=="place").Select(t=>t.MaThe).Distinct().ToList();
+  var tagServiceIds=tagRows.Where(t=>t.LoaiThe=="service").Select(t=>t.MaThe).Distinct().ToList();
+  var tagPlaces=tagPlaceIds.Count==0?new Dictionary<long,PostTagDto>():(await db.DiaDiemDuLich.AsNoTracking().Where(d=>tagPlaceIds.Contains(d.MaDiaDiem)&&d.DangHienThi).Select(d=>new{d.MaDiaDiem,d.TenDiaDiem,d.LoaiDiaDiem,d.KhuVuc}).ToListAsync())
+   .ToDictionary(d=>d.MaDiaDiem,d=>new PostTagDto("place",d.MaDiaDiem,d.TenDiaDiem,d.LoaiDiaDiem+(string.IsNullOrWhiteSpace(d.KhuVuc)?"":" · "+d.KhuVuc)));
+  var tagServices=tagServiceIds.Count==0?new Dictionary<long,PostTagDto>():(await PublicServices().AsNoTracking().Where(d=>tagServiceIds.Contains(d.MaDichVu)).Select(d=>new{d.MaDichVu,d.TenDichVu,d.LoaiDichVu,d.KhuVucPhucVu}).ToListAsync())
+   .ToDictionary(d=>d.MaDichVu,d=>new PostTagDto("service",d.MaDichVu,d.TenDichVu,DanhMuc.Ten(d.LoaiDichVu)+(string.IsNullOrWhiteSpace(d.KhuVucPhucVu)?"":" · "+d.KhuVucPhucVu)));
+  // Thẻ không còn hiển thị (địa điểm bị ẩn, dịch vụ ngừng công bố) thì không hiện trên bài.
+  var tagsByPost=tagRows.GroupBy(t=>t.PostId).ToDictionary(g=>g.Key,g=>g.OrderBy(t=>t.ThuTu)
+   .Select(t=>t.LoaiThe=="place"?tagPlaces.GetValueOrDefault(t.MaThe):tagServices.GetValueOrDefault(t.MaThe)).Where(t=>t!=null).Select(t=>t!).ToList());
+  var companionIds=posts.Where(p=>p.Kind=="Companion").Select(p=>p.Id).ToList();
+  var interestRows=await db.Set<BaiVietMuonDiCung>().AsNoTracking().Where(x=>companionIds.Contains(x.PostId)).Select(x=>new{x.PostId,x.AccountId}).ToListAsync();
+  var placeIds=posts.Where(p=>p.PlaceId!=null).Select(p=>p.PlaceId!.Value).Distinct().ToList();
+  var placeNames=placeIds.Count==0?new Dictionary<long,string>():await db.DiaDiemDuLich.AsNoTracking().Where(d=>placeIds.Contains(d.MaDiaDiem)&&d.DangHienThi).ToDictionaryAsync(d=>d.MaDiaDiem,d=>d.TenDiaDiem);
   var reactionRows=await db.Set<CamXuc>().AsNoTracking().Where(c=>c.TargetType=="Post"&&ids.Contains(c.TargetId)).GroupBy(c=>new{c.TargetId,c.Emoji}).Select(g=>new{g.Key.TargetId,g.Key.Emoji,N=g.Count()}).ToListAsync();
   var shareRows=await db.Set<BaiViet>().AsNoTracking().Where(b=>b.SharedPostId!=null&&ids.Contains(b.SharedPostId.Value)&&b.DeletedAt==null).GroupBy(b=>b.SharedPostId!.Value).Select(g=>new{Id=g.Key,N=g.Count()}).ToListAsync();
   var savedSet=(await db.Set<BaiVietDaLuu>().AsNoTracking().Where(s=>s.AccountId==UserId&&ids.Contains(s.PostId)).Select(s=>s.PostId).ToListAsync()).ToHashSet();
@@ -85,7 +112,7 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
   return posts.Select(p=>new PostDto(p.Id,p.AuthorId,p.Kind=="Branch"&&p.BranchId!=null?branchNames.GetValueOrDefault(p.BranchId.Value,"Cơ sở"):names.GetValueOrDefault(p.AuthorId,"Người dùng"),canSee.GetValueOrDefault(p.AuthorId)?"/mxh/anh/"+p.AuthorId:null,p.Content,p.Visibility,Ui.ServicePhotos(p.PhotosJson).Length,Utc(p.CreatedAt),Utc(p.UpdatedAt),likes.FirstOrDefault(x=>x.Id==p.Id)?.N??0,comments.FirstOrDefault(x=>x.Id==p.Id)?.N??0,mine.FirstOrDefault(x=>x.TargetId==p.Id)?.Emoji,p.AuthorId==UserId,p.Kind,p.BranchId,p.BranchId==null?null:branchNames.GetValueOrDefault(p.BranchId.Value),p.Destination,p.TripStart,p.TripEnd,p.ServiceId,p.ServiceId==null?null:serviceNames.GetValueOrDefault(p.ServiceId.Value),
    reactionRows.Where(r=>r.TargetId==p.Id).ToDictionary(r=>r.Emoji,r=>r.N),shareRows.FirstOrDefault(r=>r.Id==p.Id)?.N??0,savedSet.Contains(p.Id),
    p.SharedPostId==null?null:(originals.TryGetValue(p.SharedPostId.Value,out var o)&&o.DeletedAt==null?new SharedPostDto(o.Id,o.AuthorId,o.Kind=="Branch"&&o.BranchId!=null?branchNames.GetValueOrDefault(o.BranchId.Value,"Cơ sở"):originalNames.GetValueOrDefault(o.AuthorId,"Người dùng"),Cut(o.Content,600),o.Kind,Ui.ServicePhotos(o.PhotosJson).Length,Utc(o.CreatedAt),o.BranchId,false):new SharedPostDto(p.SharedPostId.Value,0,"","","Share",0,Utc(p.CreatedAt),null,true)),
-   p.BranchId!=null&&followed.Contains(p.BranchId.Value))).ToList();
+   p.BranchId!=null&&followed.Contains(p.BranchId.Value)) with{PlaceId=p.PlaceId!=null&&placeNames.ContainsKey(p.PlaceId.Value)?p.PlaceId:null,PlaceName=p.PlaceId==null?null:placeNames.GetValueOrDefault(p.PlaceId.Value),Tags=tagsByPost.GetValueOrDefault(p.Id)??[],Budget=p.NganSach,Style=p.HinhThucDi,StyleName=p.HinhThucDi==null?null:DanhMuc.Ten(p.HinhThucDi),Seats=p.SoNguoiCan,Full=p.DaDuNguoi,Interested=interestRows.Count(x=>x.PostId==p.Id),MeInterested=interestRows.Any(x=>x.PostId==p.Id&&x.AccountId==UserId)}).ToList();
  }
  /// <summary>Bang tin: "friends" = minh + ban be; "public" = bai cong khai cua moi nguoi. Phan trang bang moc <paramref name="before"/>.</summary>
  /// <summary>Truy van bai viet theo pham vi: home (ban be + co so dang theo doi + cua toi), friends, public, companion, branch, saved.</summary>
@@ -159,12 +186,44 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
   foreach(var r in rows){var n=Ui.ServicePhotos(r.PhotosJson).Length;for(var i=0;i<n&&urls.Count<60;i++)urls.Add("/mxh/bai-viet/"+r.Id+"/anh/"+i);}
   return urls;
  }
+ /// <summary>Tìm địa điểm du lịch và dịch vụ để gắn thẻ bài viết (không dấu, không phân biệt hoa thường).</summary>
+ public async Task<object> TagSearch(string? q)
+ {
+  RoleRequired(Traveler);
+  q=(q??"").Trim();if(q.Length<2)return Array.Empty<object>();if(q.Length>100)q=q[..100];
+  var word=DiscoveryText.Fold(q);const string ci="Latin1_General_100_CI_AI";
+  // Lấy tối đa 30 ứng viên cột hẹp, không ORDER BY trong SQL (tránh xin bộ nhớ sắp xếp trên LocalDB), xếp hạng trong ứng dụng.
+  var places=await db.DiaDiemDuLich.AsNoTracking().Where(d=>d.DangHienThi&&EF.Functions.Collate((d.TenDiaDiem+" "+d.KhuVuc).Replace("đ","d").Replace("Đ","D"),ci).Contains(word))
+   .Select(d=>new{d.MaDiaDiem,d.TenDiaDiem,d.LoaiDiaDiem,d.KhuVuc}).Take(30).ToListAsync();
+  var services=await PublicServices().AsNoTracking().Where(d=>EF.Functions.Collate((d.TenDichVu+" "+d.KhuVucPhucVu).Replace("đ","d").Replace("Đ","D"),ci).Contains(word))
+   .Select(d=>new{d.MaDichVu,d.TenDichVu,d.LoaiDichVu,d.KhuVucPhucVu}).Take(30).ToListAsync();
+  int Rank(string name){var f=DiscoveryText.Fold(name);return f.StartsWith(word)?0:f.Contains(" "+word)?1:f.Contains(word)?2:3;}
+  var p=places.OrderBy(x=>Rank(x.TenDiaDiem)).ThenBy(x=>x.TenDiaDiem.Length).Take(8)
+   .Select(x=>(object)new{type="place",id=x.MaDiaDiem,name=x.TenDiaDiem,note=x.LoaiDiaDiem+(string.IsNullOrWhiteSpace(x.KhuVuc)?"":" · "+x.KhuVuc)});
+  var sv=services.OrderBy(x=>Rank(x.TenDichVu)).ThenBy(x=>x.TenDichVu.Length).Take(5)
+   .Select(x=>(object)new{type="service",id=x.MaDichVu,name=x.TenDichVu,note=DanhMuc.Ten(x.LoaiDichVu)+(string.IsNullOrWhiteSpace(x.KhuVucPhucVu)?"":" · "+x.KhuVucPhucVu)});
+  return p.Concat(sv).ToList();
+ }
  public async Task<PostDto> Get(long id){Me();return (await Project([await ViewablePost(id)]))[0];}
 
  // ------------------------------------------------------------------ tao / sua / xoa
  public async Task<PostDto> Create(PostInput i)
  {
   Me();
+  // Đã nhận lượt gửi này (bấm Đăng hai lần, mạng chậm gửi lại): trả về bài đã đăng, không tạo bài trùng.
+  if(await BySubmission(i.SubmissionId) is BaiViet existing)return (await Project([existing]))[0];
+  try{return await CreateNew(i);}
+  // Hai yêu cầu cùng mã lượt gửi đến cùng lúc: yêu cầu sau vấp chỉ mục duy nhất UX_BaiViet_MaLuotGui, trả về bài của yêu cầu trước.
+  catch(Exception e) when(i.SubmissionId!=null&&LoiCsdl.So(e) is 2601 or 2627)
+  {
+   db.ChangeTracker.Clear();
+   var saved=await BySubmission(i.SubmissionId)??throw new BusinessException("Bài viết đang được đăng. Hãy tải lại bảng tin.",409);
+   return (await Project([saved]))[0];
+  }
+ }
+ Task<BaiViet?> BySubmission(Guid? id)=>id is Guid g?db.Set<BaiViet>().AsNoTracking().FirstOrDefaultAsync(p=>p.AuthorId==UserId&&p.MaLuotGui==g&&p.DeletedAt==null):Task.FromResult<BaiViet?>(null);
+ async Task<PostDto> CreateNew(PostInput i)
+ {
   if(Role==ProviderRole)
   {
    Require(i.Kind=="Branch"&&i.BranchId!=null,"Nhà cung cấp đăng tin giới thiệu cho một cơ sở của mình.",400);
@@ -177,6 +236,7 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
    destination=(i.Destination??"").Trim();
    Require(destination.Length is >=2 and <=200,"Nhập điểm đến (2–200 ký tự) để tìm bạn đồng hành.",422);
    Require(i.TripStart!=null&&i.TripEnd!=null&&i.TripStart>=TravelService.Today&&i.TripEnd>=i.TripStart&&i.TripEnd<=TravelService.Today.AddYears(2),"Ngày đi phải từ hôm nay và ngày về không trước ngày đi.",422);
+   CheckTripDetails(i);
   }
   var content=(i.Content??"").Replace("\r\n","\n").Trim();
   Require(content.Length<=4000,"Bài viết tối đa 4000 ký tự.",400);
@@ -184,7 +244,7 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
   Require(i.Photos.Count<=MaxPhotos,"Tối đa "+MaxPhotos+" ảnh cho mỗi bài viết.",400);
   Require(content.Length>0||i.Photos.Count>0||destination!=null,"Hãy viết nội dung hoặc chọn ảnh.",422);
   foreach(var f in i.Photos)Require(Path.GetExtension(f.FileName).ToLowerInvariant() is ".jpg" or ".jpeg" or ".png"&&f.Length is >0 and <=5*1024*1024,"Chỉ đăng ảnh JPG hoặc PNG, mỗi ảnh tối đa 5 MB.",422);
-  if(i.ServiceId!=null)Require(await PublicServices().AnyAsync(d=>d.MaDichVu==i.ServiceId),"Dịch vụ gắn thẻ không còn được công bố.",422);
+  var tags=ParseTags(i)??[];await ValidateTags(tags);
   var since=Clock.BayGioUtc.AddHours(-1);
   Require(await db.Set<BaiViet>().CountAsync(p=>p.AuthorId==UserId&&p.CreatedAt>since)<10,"Bạn đăng quá nhiều bài trong một giờ. Hãy thử lại sau.",429);
   BaiViet post=null!;
@@ -192,10 +252,105 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
   {
    string? photos=null;
    if(i.Photos.Count>0)photos=System.Text.Json.JsonSerializer.Serialize((await StoreFiles(i.Photos)).Select(x=>x.Path));
-   post=new BaiViet{AuthorId=UserId,Content=content,Visibility=i.Visibility,PhotosJson=photos,CreatedAt=Clock.BayGioUtc,Kind=i.Kind,ServiceId=i.ServiceId,Destination=destination,TripStart=destination==null?null:i.TripStart,TripEnd=destination==null?null:i.TripEnd};
+   post=new BaiViet{AuthorId=UserId,Content=content,Visibility=i.Visibility,PhotosJson=photos,CreatedAt=Clock.BayGioUtc,Kind=i.Kind,Destination=destination,NganSach=destination==null?null:i.Budget,HinhThucDi=destination==null?null:i.Style,SoNguoiCan=destination==null||i.Seats==null?null:(byte)i.Seats,TripStart=destination==null?null:i.TripStart,TripEnd=destination==null?null:i.TripEnd,MaLuotGui=i.SubmissionId};
    db.Add(post);await db.SaveChangesAsync();
+   await SaveTags(post.Id,tags);
   });
   return (await Project([post]))[0];
+ }
+
+ // ------------------------------------------------------------------ the gan bai viet
+ public const int MaxTags=5;
+ /// <summary>Đọc thẻ từ Tags ("place:1,service:3") và hai trường cũ PlaceId/ServiceId; null khi không gửi gì.</summary>
+ List<(string Type,long Id)>? ParseTags(PostInput i)
+ {
+  if(i.Tags==null&&i.PlaceId==null&&i.ServiceId==null)return null;
+  var list=new List<(string,long)>();
+  foreach(var raw in (i.Tags??"").Split(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
+  {
+   var parts=raw.Split(':');
+   Require(parts.Length==2&&parts[0] is "place" or "service"&&long.TryParse(parts[1],out var id)&&id>0,"Thẻ gắn không hợp lệ.",400);
+   list.Add((parts[0],long.Parse(parts[1])));
+  }
+  if(i.PlaceId is long pl)list.Add(("place",pl));
+  if(i.ServiceId is long sv)list.Add(("service",sv));
+  return list.Distinct().ToList();
+ }
+ async Task ValidateTags(List<(string Type,long Id)> tags)
+ {
+  Require(tags.Count<=MaxTags,"Mỗi bài gắn tối đa "+MaxTags+" địa điểm hoặc dịch vụ.",422);
+  var placeIds=tags.Where(t=>t.Type=="place").Select(t=>t.Id).ToList();var serviceIds=tags.Where(t=>t.Type=="service").Select(t=>t.Id).ToList();
+  if(placeIds.Count>0)Require(await db.DiaDiemDuLich.CountAsync(d=>placeIds.Contains(d.MaDiaDiem)&&d.DangHienThi)==placeIds.Count,"Có địa điểm gắn thẻ không còn hiển thị.",422);
+  if(serviceIds.Count>0)Require(await PublicServices().CountAsync(d=>serviceIds.Contains(d.MaDichVu))==serviceIds.Count,"Có dịch vụ gắn thẻ không còn được công bố.",422);
+ }
+ async Task SaveTags(long postId,List<(string Type,long Id)> tags)
+ {
+  db.Set<BaiVietGanThe>().RemoveRange(await db.Set<BaiVietGanThe>().Where(t=>t.PostId==postId).ToListAsync());
+  for(var n=0;n<tags.Count;n++)db.Add(new BaiVietGanThe{PostId=postId,LoaiThe=tags[n].Type,MaThe=tags[n].Id,ThuTu=(byte)n});
+  await db.SaveChangesAsync();
+ }
+
+ // ------------------------------------------------------------------ tin tim ban dong hanh
+ void CheckTripDetails(PostInput i)
+ {
+  Require(i.Budget==null||i.Budget is >=0 and <=1_000_000_000,"Ngân sách dự kiến từ 0 đến 1 tỷ đồng.",422);
+  Require(i.Style==null||DanhMuc.HinhThucDi.Contains(i.Style),"Hình thức đi không hợp lệ.",422);
+  Require(i.Seats==null||i.Seats is >=1 and <=10,"Số người cần tìm từ 1 đến 10.",422);
+ }
+ async Task<BaiViet> CompanionPost(long id,bool track=false)
+ {
+  var p=await ViewablePost(id,track);
+  Require(p.Kind=="Companion","Đây không phải tin tìm bạn đồng hành.",422);
+  return p;
+ }
+ /// <summary>Bấm/bỏ "Muốn đi cùng": lần bấm đầu báo cho người đăng; trả về trạng thái và số người quan tâm.</summary>
+ public async Task<object> ToggleInterest(long id,bool on)
+ {
+  RoleRequired(Traveler);
+  var p=await CompanionPost(id);
+  Require(p.AuthorId!=UserId,"Đây là tin của bạn.",422);
+  var row=await db.Set<BaiVietMuonDiCung>().SingleOrDefaultAsync(x=>x.PostId==id&&x.AccountId==UserId);
+  if(on&&row==null)
+  {
+   Require(!p.DaDuNguoi,"Người đăng đã tìm đủ bạn đồng hành.",409);
+   Require(p.TripEnd==null||p.TripEnd>=TravelService.Today,"Chuyến đi này đã qua.",409);
+   db.Add(new BaiVietMuonDiCung{PostId=id,AccountId=UserId,CreatedAt=Clock.BayGioUtc});
+   var who=(await friends.Names([UserId])).GetValueOrDefault(UserId,"Một người dùng");
+   notifications.Tao(p.AuthorId,"MuonDiCung",who+" muốn đi cùng bạn tới "+p.Destination+(p.TripStart!=null?" ("+p.TripStart.Value.ToString("dd/MM")+"–"+p.TripEnd?.ToString("dd/MM")+")":"")+".","/bai-viet/"+id);
+   await db.SaveChangesAsync();
+  }
+  else if(!on&&row!=null){db.Remove(row);await db.SaveChangesAsync();}
+  return new{interested=on,count=await db.Set<BaiVietMuonDiCung>().CountAsync(x=>x.PostId==id)};
+ }
+ /// <summary>Danh sách người muốn đi cùng (chỉ người đăng xem).</summary>
+ public async Task<List<InterestedDto>> Interested(long id)
+ {
+  Me();var p=await CompanionPost(id);
+  Require(p.AuthorId==UserId,"Chỉ người đăng xem được danh sách này.",403);
+  var rows=await db.Set<BaiVietMuonDiCung>().AsNoTracking().Where(x=>x.PostId==id).OrderByDescending(x=>x.CreatedAt).Take(100).ToListAsync();
+  var names=await friends.Names(rows.Select(x=>x.AccountId));
+  return rows.Select(x=>new InterestedDto(x.AccountId,names.GetValueOrDefault(x.AccountId,"Người dùng"),Utc(x.CreatedAt),"/tin-nhan/nguoi/"+x.AccountId)).ToList();
+ }
+ /// <summary>Người đăng đánh dấu đã đủ người (đóng tin) hoặc mở lại.</summary>
+ public async Task<PostDto> SetFull(long id,bool full)
+ {
+  Me();var p=await CompanionPost(id,true);
+  Require(p.AuthorId==UserId,"Chỉ người đăng đổi được trạng thái tin.",403);
+  p.DaDuNguoi=full;await db.SaveChangesAsync();
+  return (await Project([p]))[0];
+ }
+ /// <summary>Gợi ý điểm đến khi đăng tin tìm bạn đồng hành: tỉnh/thành, quận/huyện và địa điểm du lịch.</summary>
+ public async Task<object> DestinationSuggest(string? q)
+ {
+  RoleRequired(Traveler);
+  q=(q??"").Trim();if(q.Length<2)return Array.Empty<object>();if(q.Length>100)q=q[..100];
+  var units=(await Resolve<DiaGioiService>().Search(q,6)).Where(h=>h.Level<=2).Take(4).Select(h=>(object)new{name=h.Name,note=h.Level==1?"Tỉnh, thành phố":h.Path});
+  var word=DiscoveryText.Fold(q);
+  var places=(await db.DiaDiemDuLich.AsNoTracking().Where(d=>d.DangHienThi&&EF.Functions.Collate(d.TenDiaDiem.Replace("đ","d").Replace("Đ","D"),"Latin1_General_100_CI_AI").Contains(word))
+   .Select(d=>new{d.TenDiaDiem,d.KhuVuc}).Take(20).ToListAsync())
+   .OrderBy(x=>DiscoveryText.Fold(x.TenDiaDiem).StartsWith(word)?0:1).ThenBy(x=>x.TenDiaDiem.Length).Take(4)
+   .Select(x=>(object)new{name=x.TenDiaDiem,note=x.KhuVuc});
+  return units.Concat(places).ToList();
  }
 
  // ------------------------------------------------------------------ tin gioi thieu co so (nha cung cap)
@@ -224,7 +379,7 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
   {
    string? photos=null;
    if(i.Photos.Count>0)photos=System.Text.Json.JsonSerializer.Serialize((await StoreFiles(i.Photos)).Select(x=>x.Path));
-   created=new BaiViet{AuthorId=UserId,Content=content,Visibility="Public",PhotosJson=photos,CreatedAt=Clock.BayGioUtc,Kind="Branch",BranchId=branchId};
+   created=new BaiViet{AuthorId=UserId,Content=content,Visibility="Public",PhotosJson=photos,CreatedAt=Clock.BayGioUtc,Kind="Branch",BranchId=branchId,MaLuotGui=i.SubmissionId};
    db.Add(created);
    await db.SaveChangesAsync();
   });
@@ -239,17 +394,56 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
  /// <summary>Tin gioi thieu moi nhat cua co so, hien cho moi nguoi o trang co so.</summary>
  public async Task<List<BaiViet>> PublicBranchPosts(long branchId,int take=3)=>await db.Set<BaiViet>().AsNoTracking().Where(x=>x.Kind=="Branch"&&x.BranchId==branchId&&x.DeletedAt==null).OrderByDescending(x=>x.Id).Take(take).ToListAsync();
 
+ /// <summary>Sửa bài: nội dung, người xem, ảnh (giữ/bỏ từng ảnh, thêm ảnh mới), thẻ gắn, điểm đến và ngày đi (bài tìm bạn đồng hành).</summary>
  public async Task<PostDto> Edit(long id,PostInput i)
  {
   Me();var p=await ViewablePost(id,true);
   Require(p.AuthorId==UserId,"Chỉ tác giả mới sửa được bài viết.",403);
   var content=(i.Content??"").Replace("\r\n","\n").Trim();
   Require(content.Length<=4000,"Bài viết tối đa 4000 ký tự.",400);
-  Require(Visibilities.Contains(i.Visibility),"Chọn ai được xem bài viết.",400);
-  var photos=i.RemovePhotos?null:p.PhotosJson;
-  Require(content.Length>0||photos!=null,"Bài viết cần có nội dung hoặc ảnh.",422);
-  p.Content=content;p.Visibility=i.Visibility;p.PhotosJson=photos;p.UpdatedAt=Clock.BayGioUtc;
-  await db.SaveChangesAsync();
+  // Tin của cơ sở luôn công khai; bài chia sẻ lại chỉ sửa lời giới thiệu và người xem.
+  var visibility=p.Kind=="Branch"?"Public":i.Visibility;
+  Require(Visibilities.Contains(visibility),"Chọn ai được xem bài viết.",400);
+  var shared=p.SharedPostId!=null;
+  // Ảnh: giữ các ảnh cũ theo KeepPhotos (null = giữ nguyên), rồi thêm ảnh mới vào sau.
+  var old=Ui.ServicePhotos(p.PhotosJson).ToList();var keep=old;
+  if(i.KeepPhotos!=null)
+  {
+   keep=[];
+   foreach(var raw in i.KeepPhotos.Split(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries))
+   {Require(int.TryParse(raw,out var n)&&n>=0&&n<old.Count,"Ảnh cần giữ không hợp lệ. Hãy tải lại bài viết.",409);if(!keep.Contains(old[n]))keep.Add(old[n]);}
+  }
+  Require(!shared||i.Photos.Count==0,"Bài chia sẻ lại không thêm ảnh được.",422);
+  Require(keep.Count+i.Photos.Count<=MaxPhotos,"Tối đa "+MaxPhotos+" ảnh cho mỗi bài viết.",422);
+  foreach(var f in i.Photos)Require(Path.GetExtension(f.FileName).ToLowerInvariant() is ".jpg" or ".jpeg" or ".png"&&f.Length is >0 and <=5*1024*1024,"Chỉ đăng ảnh JPG hoặc PNG, mỗi ảnh tối đa 5 MB.",422);
+  // Thẻ: chỉ bài của khách (không phải tin cơ sở, không phải bài chia sẻ lại); null = giữ nguyên.
+  var tags=ParseTags(i);
+  if(tags!=null){Require((p.Kind!="Branch"&&!shared)||tags.Count==0,"Bài này không gắn thẻ được.",422);await ValidateTags(tags);}
+  // Bài tìm bạn đồng hành: sửa được điểm đến và ngày; ngày đi cũ đã qua thì được giữ nguyên.
+  string? destination=p.Destination;DateOnly? tripStart=p.TripStart,tripEnd=p.TripEnd;
+  if(p.Kind=="Companion"&&(i.Destination!=null||i.TripStart!=null||i.TripEnd!=null))
+  {
+   destination=(i.Destination??"").Trim();
+   Require(destination.Length is >=2 and <=200,"Nhập điểm đến (2–200 ký tự) để tìm bạn đồng hành.",422);
+   tripStart=i.TripStart;tripEnd=i.TripEnd;
+   Require(tripStart!=null&&tripEnd!=null&&(tripStart>=TravelService.Today||tripStart==p.TripStart)&&tripEnd>=tripStart&&tripEnd<=TravelService.Today.AddYears(2),"Ngày đi phải từ hôm nay và ngày về không trước ngày đi.",422);
+   CheckTripDetails(i);
+   p.NganSach=i.Budget;p.HinhThucDi=i.Style;p.SoNguoiCan=i.Seats==null?null:(byte)i.Seats;
+  }
+  Require(content.Length>0||keep.Count+i.Photos.Count>0||p.Kind=="Companion"||shared,"Bài viết cần có nội dung hoặc ảnh.",422);
+  var removed=old.Where(x=>!keep.Contains(x)).ToList();
+  await Execute(async()=>
+  {
+   var added=i.Photos.Count==0?new List<string>():(await StoreFiles(i.Photos)).Select(x=>x.Path).ToList();
+   var all=keep.Concat(added).ToList();
+   p.Content=content;p.Visibility=visibility;p.PhotosJson=all.Count==0?null:System.Text.Json.JsonSerializer.Serialize(all);
+   p.Destination=destination;p.TripStart=tripStart;p.TripEnd=tripEnd;p.UpdatedAt=Clock.BayGioUtc;
+   if(tags!=null){p.PlaceId=null;p.ServiceId=null;}
+   await db.SaveChangesAsync();
+   if(tags!=null)await SaveTags(p.Id,tags);
+  });
+  // Xóa tệp ảnh đã bỏ sau khi lưu thành công.
+  foreach(var path in removed){try{var full=Resolve<ILuuTepService>().DuongDanAnToan(path);if(System.IO.File.Exists(full))System.IO.File.Delete(full);}catch(Exception){}}
   return (await Project([p]))[0];
  }
  public async Task Delete(long id)
@@ -323,9 +517,12 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
 
  // ------------------------------------------------------------------ bao cao bai viet / binh luan
  static readonly string[] ReportReasons=["Spam","QuayRoi","LuaDao","NoiDungXau","Khac"];
- public async Task Report(long postId,long? commentId,string reason,string? note)
+ /// <summary>Đặc tả 4.294 timTheoLuotGui: báo cáo vi phạm của chính người đang đăng nhập có mã lượt gửi này.</summary>
+ public Task<BaoCaoBaiViet?> TimLuotGuiAsync(Guid luotGui)=>db.Set<BaoCaoBaiViet>().AsNoTracking().FirstOrDefaultAsync(r=>r.ReporterId==UserId&&r.MaLuotGui==luotGui);
+ public async Task Report(long postId,long? commentId,string reason,string? note,Guid? luotGui=null)
  {
-  Me();var post=await ViewablePost(postId);
+  Me();
+  if(luotGui is Guid g&&await TimLuotGuiAsync(g)!=null)return;var post=await ViewablePost(postId);
   Require(ReportReasons.Contains(reason),"Chọn lý do báo cáo.",400);
   note=string.IsNullOrWhiteSpace(note)?null:note.Trim();Require(note==null||note.Length<=500,"Ghi chú tối đa 500 ký tự.",400);
   if(commentId!=null)Require(await db.Set<BinhLuan>().AnyAsync(c=>c.Id==commentId&&c.PostId==postId&&c.DeletedAt==null),"Không tìm thấy bình luận.",404);
@@ -333,7 +530,7 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
   Require(!await db.Set<BaoCaoBaiViet>().AnyAsync(r=>r.ReporterId==UserId&&r.PostId==postId&&r.CommentId==commentId&&r.Status=="Open"),"Bạn đã báo cáo nội dung này, quản trị viên đang xem xét.",409);
   var since=Clock.BayGioUtc.AddHours(-1);
   Require(await db.Set<BaoCaoBaiViet>().CountAsync(r=>r.ReporterId==UserId&&r.CreatedAt>since)<10,"Bạn báo cáo quá nhiều trong một giờ.",429);
-  db.Add(new BaoCaoBaiViet{ReporterId=UserId,PostId=postId,CommentId=commentId,Reason=reason,Note=note,CreatedAt=Clock.BayGioUtc});
+  db.Add(new BaoCaoBaiViet{ReporterId=UserId,PostId=postId,CommentId=commentId,Reason=reason,Note=note,CreatedAt=Clock.BayGioUtc,MaLuotGui=luotGui});
   await db.SaveChangesAsync();
  }
  public async Task<List<PostReportDto>> ReportQueue(string status)

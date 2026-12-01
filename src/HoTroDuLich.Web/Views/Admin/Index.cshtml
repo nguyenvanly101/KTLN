@@ -28,5 +28,5 @@
  }
  <h2 class="admin-home-title">@(open.Count>0?"Không có việc chờ":"Các hàng việc")</h2>
  <div class="admin-tasks admin-tasks-quiet">@foreach(var t in done){<a class="admin-task" href="@t.Href"><span class="admin-task-icon">@Ui.Icon(t.Icon)</span><span class="admin-task-copy"><strong>@t.Title</strong><small>@t.Hint</small></span><b class="admin-task-count">0</b></a>}</div>
- <p class="admin-home-foot">@Model.Providers nhà cung cấp trên hệ thống · <a href="/Admin/Providers">Quản lý nhà cung cấp</a> · <a href="/quan-tri/khach-du-lich">Khách du lịch</a> · <a href="/quan-tri/loai-dich-vu">Loại dịch vụ</a> · <a href="/quan-tri/lich-mau">Lịch trình mẫu</a> · <a href="/Reviews/Moderation">Đánh giá dịch vụ</a></p>
+ <p class="admin-home-foot">@Model.Providers nhà cung cấp trên hệ thống · <a href="/Admin/Providers">Quản lý nhà cung cấp</a> · <a href="/quan-tri/khach-du-lich">Khách du lịch</a> · <a href="/quan-tri/loai-dich-vu">Loại dịch vụ</a> · <a href="/Reviews/Moderation">Đánh giá dịch vụ</a></p>
 </div>

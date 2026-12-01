@@ -102,6 +102,6 @@ public class AccountController(TravelService s, IConfiguration config, BranchSer
     public async Task<IActionResult> Download(string kind, long id)
     {
         var f = await S.AuthorizedFile(kind, id);
-        return PhysicalFile(f.Path, f.ContentType, f.Name);
+        return await this.TepTrongKho(f.Path, f.ContentType, f.Name);
     }
 }

@@ -20,5 +20,5 @@ public partial interface IQuanLyDichVuService
     Task<DichVuDuLich> XemDichVuAsync(long id);
     Task<List<BanCapNhatDichVu>> LayLichSuAsync(long id);
     Task GuiDangAsync(ServiceInput i);
-    Task<DichVuDuLich> LayChiTiet(long id);
+    Task<DichVuDuLich?> LayChiTiet(long id);
 }

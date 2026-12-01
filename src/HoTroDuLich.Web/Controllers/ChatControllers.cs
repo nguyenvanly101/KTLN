@@ -71,7 +71,7 @@ public sealed class ChatApiController(ChatService chat,ChatBroker broker):Contro
  [HttpGet("{id:long}/tep/{messageId:long}")]
  public async Task<IActionResult> File(long id,long messageId)
  {
-  try{var (path,name)=await chat.FileOf(id,messageId);Response.Headers.CacheControl="private, max-age=3600";return PhysicalFile(path,"application/pdf",name);}
+  try{var (path,name)=await chat.FileOf(id,messageId);Response.Headers.CacheControl="private, max-age=3600";return await this.TepTrongKho(path,"application/pdf",name);}
   catch(BusinessException e){return StatusCode(e.Status,new{message=e.Message});}
  }
  [HttpGet("{id:long}/thoa-thuan")] public Task<IActionResult> Agreements(long id)=>Run(async()=>await chat.AgreementCards(id));
@@ -89,7 +89,7 @@ public sealed class ChatApiController(ChatService chat,ChatBroker broker):Contro
  [HttpGet("{id:long}/anh/{messageId:long}")]
  public async Task<IActionResult> Image(long id,long messageId)
  {
-  try{var path=await chat.ImageFile(id,messageId);Response.Headers.CacheControl="private, max-age=3600";return PhysicalFile(path,Path.GetExtension(path).Equals(".png",StringComparison.OrdinalIgnoreCase)?"image/png":"image/jpeg");}
+  try{var path=await chat.ImageFile(id,messageId);Response.Headers.CacheControl="private, max-age=3600";return await this.TepTrongKho(path,Path.GetExtension(path).Equals(".png",StringComparison.OrdinalIgnoreCase)?"image/png":"image/jpeg");}
   catch(BusinessException e){return StatusCode(e.Status,new{message=e.Message});}
  }
 }
@@ -154,5 +154,5 @@ public sealed class ChatPagesController(TravelService travel,ChatService chat):A
 public sealed class ChatReportsController(TravelService travel,ChatService chat):AppController(travel)
 {
  [HttpGet("/quan-tri/bao-cao-chat")] public async Task<IActionResult> Index(string? status)=>V("Chat/Reports",(status=="Done"?"Done":"Open",await chat.ReportQueue(status=="Done"?"Done":"Open")));
- [HttpPost("/quan-tri/bao-cao-chat/xu-ly")] public async Task<IActionResult> Close(long id){await chat.CloseReport(id);return Done("/quan-tri/bao-cao-chat","Đã đánh dấu đã xử lý.");}
+ [HttpPost("/quan-tri/bao-cao-chat/xu-ly")] public async Task<IActionResult> Close(long id,bool anTin=true){await chat.CloseReport(id,anTin);return Done("/quan-tri/bao-cao-chat",anTin?"Đã ẩn tin nhắn bị báo cáo và đánh dấu đã xử lý.":"Đã đánh dấu đã xử lý.");}
 }

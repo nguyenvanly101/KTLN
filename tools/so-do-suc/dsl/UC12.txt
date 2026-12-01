@@ -1,0 +1,30 @@
+# UC12 – Theo dõi chuyến đi trong ngày
+lanes: K=Khách du lịch tự túc (chủ chuyến) | S=Hệ thống
+s0 K s
+n1 K a 1. Đến thời gian chuyến đi, chủ chuyến mở kế hoạch và chọn khởi hành (BR12-2)
+d2 S d 2. Thời gian khởi hành hợp lệ? > n2 [hợp lệ]; e1 [E1: chưa tới hoặc đã qua]
+~e1 S1 a E1: Hệ thống thông báo chưa khởi hành được > fe1
+n2 S a 2. Hệ thống ghi nhận chuyến đi bắt đầu
+~fe1 S1 e
+n3 S a 3. Hệ thống hiển thị lịch trình của ngày hôm nay
+da1 K d Xem ngày khác? > m4 [không]; a1 [A1: có]
+~a1 K1 a A1: Khách chọn một ngày khác > a1s
+m4 K m
+~a1s S1 a A1: Hệ thống hiển thị lịch trình của ngày đó > m4
+da3 K d Phát sinh sự cố? > da2 [không]; a3 [A3: có]
+~a3 K1 a A3: Khách chọn ghi nhận tình huống; thực hiện UC13 > m4
+da2 K d Hoàn tác đánh dấu? > n4 [không]; a2 [A2: có]
+~a2 K1 a A2: Khách hoàn tác > a2s
+n4 K a 4. Khách đánh dấu hoạt động đã xong hoặc bỏ qua
+~a2s S1 a A2: Hệ thống đưa hoạt động về chưa thực hiện > m4
+d5 S d 5. Hoạt động thuộc ngày sau hôm nay? > n5 [không]; e2 [E2: có]
+~e2 S1 a E2: Hệ thống không cho đánh dấu (BR12-1) > m4
+n5 S a 5. Hệ thống cập nhật trạng thái hoạt động và tiến độ của ngày
+m6 K m
+n6 K a 6. Khách ghi khoản chi thực tế: nội dung, loại chi, số tiền, ngày chi
+d7 S d 7. Ngày chi sau hôm nay? > n7 [không]; e3 [E3: có]
+~e3 S1 a E3: Hệ thống báo lỗi; quay lại bước 6 > m6
+n7 S a 7. Hệ thống lưu khoản chi và cập nhật tổng chi thực tế của chuyến đi
+n8 K a 8. Hết chuyến, chủ chuyến chọn kết thúc chuyến đi (BR12-2)
+n9 S a 9. Hệ thống ghi nhận chuyến đi kết thúc
+f K e

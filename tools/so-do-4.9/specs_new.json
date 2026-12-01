@@ -2140,5 +2140,23 @@
   "Dữ liệu": "Đọc DiaDiemDuLich (MaDiaDiem).",
   "Thuật toán": "1. Đọc DiaDiemDuLich theo MaDiaDiem = maMuc. / 2. Trả kết quả.",
   "Ngoại lệ": "Không có."
+ },
+ "BaoSaiThongTinChung.timTheoLuotGui": {
+  "Tên, chữ ký": "BaoSaiThongTinChung.timTheoLuotGui(nguoiGui: Ma, maLuotGui: String): BaoSaiThongTinChung",
+  "Chức năng": "BaoSaiThongTinChung có MaNguoiBao = maNguoiGui và MaLuotGui = maLuotGui.",
+  "Đầu vào": "nguoiGui: Ma; maLuotGui: String.",
+  "Đầu ra": "BaoSaiThongTinChung. Không đổi dữ liệu; trả kết quả, có thể rỗng",
+  "Dữ liệu": "Đọc BaoSaiThongTinChung (MaLuotGui, MaNguoiBao).",
+  "Thuật toán": "1. Đọc BaoSaiThongTinChung có MaNguoiBao = maNguoiGui và MaLuotGui = maLuotGui. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không ném lỗi; hàm điều phối đổi kết quả không thỏa thành đã có → trả kết quả lần đầu."
+ },
+ "BaoSaiThongTinChung.demGuiGanDay": {
+  "Tên, chữ ký": "BaoSaiThongTinChung.demGuiGanDay(maNguoiGui: Ma): Integer",
+  "Chức năng": "Đếm báo sai thông tin chung gửi gần đây theo mã người gửi.",
+  "Đầu vào": "maNguoiGui: Ma.",
+  "Đầu ra": "Integer.",
+  "Dữ liệu": "Đọc BaoSaiThongTinChung.",
+  "Thuật toán": "1. Đếm báo sai thông tin chung gửi gần đây theo mã người gửi. / 2. Trả kết quả.",
+  "Ngoại lệ": "Không có."
  }
 }

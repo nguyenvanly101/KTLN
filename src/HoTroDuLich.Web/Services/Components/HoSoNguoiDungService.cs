@@ -15,10 +15,10 @@ using System.Security.Cryptography;
 namespace HoTroDuLich.Web.Services;
 public partial class HoSoNguoiDungService(AppDbContext context, IHttpContextAccessor accessor, IWebHostEnvironment environment, IConfiguration configuration, IServiceProvider provider, ILuuTepService serviceLuuTep) : NghiepVuService(context, accessor, environment, configuration, provider), IHoSoNguoiDungService
 {
-    public Task<HoSoNguoiDung> XemHoSoAsync()=>Resolve<IHoSoNguoiDung>().LayHoSo(UserId);
+    public Task<HoSoNguoiDung?> XemHoSoAsync()=>db.HoSoNguoiDung.SingleOrDefaultAsync(x=>x.MaTaiKhoan==UserId);
     public async Task<ProfileInput> MoBieuMauAsync()
     {
-        var p = await XemHoSoAsync();
+        var p = await XemHoSoAsync().HoacLoi("Không tìm thấy hồ sơ.");
         var a = await Find<TaiKhoan>(UserId);
         var n = await db.NhaCungCapDichVu.SingleOrDefaultAsync(x => x.MaTaiKhoan == UserId);
         return new()
@@ -62,7 +62,7 @@ public partial class HoSoNguoiDungService(AppDbContext context, IHttpContextAcce
         string? previousAvatar = null;
         await Execute(async () =>
         {
-            var p = await XemHoSoAsync();
+            var p = await XemHoSoAsync().HoacLoi("Không tìm thấy hồ sơ.");
             CheckVersion(p, i.Version, "1201-03");
             var a = await Find<TaiKhoan>(UserId);
             Ensure(i.Phone == null || !await db.TaiKhoan.AnyAsync(x => x.MaTaiKhoan != UserId && x.SoDienThoai == i.Phone), "1201-02", "Phone");

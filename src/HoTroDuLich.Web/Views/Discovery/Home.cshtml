@@ -12,6 +12,9 @@
   ("Xem bản đồ","Mọi nơi trên một bản đồ","compass","/diem-den?viec=ban-do"),
   ("Lên lịch trình","Gom lựa chọn thành chuyến đi","calendar","/Plans")
  };
+ // Lap chuyen di chi danh cho khach du lich; khach chua dang nhap van thay (bam vao se duoc dua toi dang nhap).
+ var canPlan=User.Identity?.IsAuthenticated!=true||User.IsInRole(TravelService.Traveler);
+ if(!canPlan)intents=intents.Where(t=>t.Href!="/Plans").ToArray();
 }
 <div data-discovery-search>
  <section class="hm-hero" data-enter>
@@ -55,11 +58,11 @@
      <li><b aria-hidden="true">02</b><span><strong>Xếp lịch theo từng ngày</strong>Thêm dịch vụ, hoạt động tự nhập và ghi chú cho mỗi ngày.</span></li>
      <li><b aria-hidden="true">03</b><span><strong>Đặt chỗ và rủ bạn đi cùng</strong>Gửi yêu cầu cho cơ sở và trao đổi với bạn đồng hành qua tin nhắn.</span></li>
     </ol>
-    <a class="btn btn-dark" href="/lapkehoach">Lên kế hoạch chuyến đi @Ui.Icon("arrow")</a>
+    @if(canPlan){<a class="btn btn-dark" href="/lapkehoach">Lên kế hoạch chuyến đi @Ui.Icon("arrow")</a>}
    </div>
   </section>
 
-  <p class="hm-links"><a href="/Discovery?Sort=relevance">Tìm nâng cao với bộ lọc</a><a href="/kham-pha">Bản đồ cơ sở quanh một mốc</a>@if(User.IsInRole(TravelService.Traveler)){<a href="/Saved">Đã lưu</a>}<a href="/lich-mau">Lịch trình mẫu</a></p>
+  <p class="hm-links"><a href="/Discovery?Sort=relevance">Tìm nâng cao với bộ lọc</a><a href="/kham-pha">Bản đồ cơ sở quanh một mốc</a>@if(User.IsInRole(TravelService.Traveler)){<a href="/Saved">Đã lưu</a>}</p>
   <div hidden data-ds-csrf>@Html.AntiForgeryToken()</div>
  </div>
 </div>

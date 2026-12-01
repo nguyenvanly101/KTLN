@@ -1,0 +1,32 @@
+# UC07 – Tìm bạn đồng hành
+lanes: K=Khách du lịch tự túc | S=Hệ thống | P=Người đăng bài
+s0 K s
+n1 K a 1. Khách chọn mục tìm bạn đồng hành
+n2 S a 2. Hệ thống hiển thị bộ lọc điểm đến, khoảng thời gian và danh sách bài tìm bạn còn hạn trong phạm vi người đăng cho phép (BR07-3)
+da1 K d Khách tự đăng bài? > m3 [không]; ma1 [A1: có]
+~ma1 K1 m > a1
+m3 K m
+~a1 K1 a A1: Khách chọn đăng bài; nhập điểm đến, ngày đi, ngày về, mong muốn và chọn phạm vi (công khai, chỉ bạn bè, riêng tư) > da1v
+n3 K a 3. Khách chọn điểm đến, thời gian để lọc
+~da1v S1 d Thông tin bài hợp lệ? > a1s [hợp lệ]; e1 [E1: không hợp lệ]
+d4 S d Có bài phù hợp? > n4 [có]; a2 [A2: không có]
+~a1s S1 a A1: Hệ thống kiểm tra, lưu bài và hiển thị cho những người thuộc phạm vi đã chọn (BR07-1) > fa1
+~e1 S2 a E1: Thiếu thông tin hoặc ngày về trước ngày đi: hệ thống báo lỗi, yêu cầu sửa > ma1
+n4 S a 4. Hệ thống hiển thị các bài phù hợp, kèm thông tin người đăng trong phạm vi họ cho phép chia sẻ
+~fa1 S1 e
++a2 S1 a A2: Hệ thống thông báo không có bài phù hợp > a2d
++a2d K1 d A2: Khách đổi bộ lọc hay tự đăng bài? > m3 [đổi bộ lọc – bước 3]; ma1 [tự đăng bài – A1]
+n5 K a 5. Khách chọn một bài để xem chi tiết
+da3 K d Nhắn tin trực tiếp? > da4 [không]; a3 [A3: có]
+~a3 K1 a A3: Khách chọn nhắn tin cho người đăng; thực hiện UC08 > fa3
+da4 K d Bài hoặc bình luận vi phạm? > m5 [không]; a4 [A4: có]
+~fa3 K1 e
++a4 K1 a A4: Khách chọn báo cáo; thực hiện UC11 > fa4
+m5 K m
+~fa4 K1 e
+n5b K a 5. Khách bình luận xin đi cùng
+d6 S d 6. Bình luận trống? > n6 [không]; e2 [E2: trống]
+~e2 S1 a E2: Hệ thống báo lỗi; quay lại bước 5 > m5
+n6 S a 6. Hệ thống lưu bình luận, hiển thị dưới bài và thông báo cho người đăng
+n7 P a 7. Người đăng xem bình luận và quyết định trả lời, bỏ qua hoặc nhắn tin trao đổi (UC08); chưa trả lời không được coi là đồng ý (BR07-2)
+f P e

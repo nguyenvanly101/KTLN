@@ -1,0 +1,32 @@
+# UC01 – Tra cứu thông tin du lịch
+lanes: K=Khách du lịch tự túc | S=Hệ thống
+s0 K s
+n1 K a 1. Khách chọn chức năng tra cứu thông tin du lịch
+n2 S a 2. Hệ thống hiển thị ô từ khóa, danh sách điểm đến (tỉnh, thành, khu du lịch) và các loại thông tin: tham quan, lưu trú, ăn uống, di chuyển, dịch vụ khác
+m3 K m
+d3 K d Cách tìm? > n3 [từ khóa, điểm đến]; a1 [A1: tìm theo vị trí]
+n3 K a 3. Khách nhập từ khóa hoặc chọn điểm đến, loại thông tin và gửi yêu cầu tìm
+~a1 K1 a A1: Khách chọn một vị trí trên bản đồ > a1s
+d4 S d 4. Tiêu chí hợp lệ? > n4 [hợp lệ]; e1 [E1: không hợp lệ]
+~e1 S1 a E1: Hệ thống báo lỗi tại tiêu chí sai > m3
+n4 S a 4. Hệ thống tìm các địa điểm, cơ sở, dịch vụ đã được duyệt của nhà cung cấp đã xác minh và đang hoạt động (BR01-1)
++a1s S1 a A1: Hệ thống hiển thị các nơi gần vị trí đó > m6
+d4b S d Có kết quả phù hợp? > n5 [có]; a2 [A2: không có]
+~a2 S1 a A2: Hệ thống thông báo chưa tìm thấy kết quả > a2d
+n5 S a 5. Hệ thống hiển thị danh sách kết quả (tên, loại, khu vực, giá tham khảo) và vị trí các kết quả trên bản đồ
++a2d K1 d A2: Khách đổi tiêu chí? > m3 [đổi tiêu chí – bước 3]; fa [kết thúc tra cứu]
+m6 K m
+~fa K1 e
+n6 K a 6. Khách chọn một kết quả để xem chi tiết
+d7 S d Mục còn được công bố? > n7 [còn]; e2 [E2: không còn]
+~e2 S1 a E2: Hệ thống thông báo mục này không còn hiển thị; khách quay lại danh sách kết quả > m6
+n7 S a 7. Hệ thống hiển thị chi tiết: mô tả, địa chỉ và vị trí, giờ phục vụ, giá tham khảo, điều kiện sử dụng, đánh giá, câu hỏi và kinh nghiệm của người đã đi
+da3 K d Lưu, so sánh lựa chọn? > da4 [không]; x2 [A3: có]
+~x2 K1 a A3: Khách chọn lưu; thực hiện UC02 > m8
+da4 K d Thông tin chưa rõ? > da5 [không]; x3 [A4: có]
+~x3 K1 a A4: Khách chọn đặt câu hỏi; thực hiện UC03 > m8
+da5 K d Thông tin sai? > m8 [không]; x4 [A5: có]
+~x4 K1 a A5: Khách chọn báo thông tin sai; thực hiện UC04 > m8
+m8 K m
+d8 K d 8. Khách tìm tiếp? > f [kết thúc tra cứu]; m3 [quay lại bước 3]
+f K e

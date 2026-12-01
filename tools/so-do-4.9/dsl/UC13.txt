@@ -30,12 +30,22 @@ alt
 end
 actor timPhuongAn(maTinhHuong)
 req goiYPhuongAn(maTinhHuong)
+call ThanhVienChuyenDi.kiemTraThuocChuyenDi(maKeHoach, maKhach)
+alt
+  [khách không thuộc chuyến đi]
+    err baoLoi("Không có quyền") | UC13-E1
+end
 call DiaDiemDuLich.timGanViTri(viTri, loaiCanTim) read
 call HoatDongLichTrinh.layAnhHuong(maTinhHuong) read
 call YeuCauDatDichVu.layDaDatLienQuan(maKeHoach) read
 ok hienThiPhuongAn(dsNoiThayThe, dsHoatDong, dsDichVuDaDat)
 actor chonPhuongAn(noiDung)
 req luuPhuongAn(maTinhHuong, noiDung)
+call ThanhVienChuyenDi.kiemTraThuocChuyenDi(maKeHoach, maKhach)
+alt
+  [khách không thuộc chuyến đi]
+    err baoLoi("Không có quyền") | UC13-E1
+end
 call TinhHuongPhatSinh.layDeGhi(maTinhHuong) lockread
 call PhuongAnXuLy.boHienHanh(maTinhHuong) write
 call PhuongAnXuLy.taoPhuongAn(maTinhHuong, noiDung, laHienHanh) write
@@ -43,6 +53,11 @@ ok hienThiPhuongAn(phuongAn)
 actor ghiKetQua(ketQua)
 actor dieuChinhHoatDong(dsThayDoi)
 req capNhatKetQua(maTinhHuong, ketQua, dsThayDoi)
+call ThanhVienChuyenDi.kiemTraThuocChuyenDi(maKeHoach, maKhach)
+alt
+  [khách không thuộc chuyến đi]
+    err baoLoi("Không có quyền") | UC13-E1
+end
 call TinhHuongPhatSinh.capNhatKetQua(ketQua) cwrite
 alt
   [0 dòng được ghi: tình huống đã thay đổi]

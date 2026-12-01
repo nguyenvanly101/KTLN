@@ -30,8 +30,11 @@ public class RegisterInput : IValidatableObject {
 }
 public class CommandInput {
  public long Id {get;set;} public string Version {get;set;}="";
+ /// <summary>Mã lượt gửi do biểu mẫu sinh sẵn (M5).</summary>
+ public Guid? SubmissionId {get;set;}
  [MaxLength(4000)] [Display(Name="Nội dung")] public string Text {get;set;}="";
- [MaxLength(500)] [Display(Name="Lý do")] public string Reason {get;set;}="";
+ // Lý do không bắt buộc ở tầng mô hình (vd. ghi chú khi duyệt); mỗi dịch vụ tự bắt buộc khi cần (từ chối, yêu cầu sửa, hủy...).
+ [MaxLength(500)] [Display(Name="Lý do")] [Required(AllowEmptyStrings=true)] [DisplayFormat(ConvertEmptyStringToNull=false)] public string Reason {get;set;}="";
  [MaxLength(500)] [Display(Name="Căn cứ")] public string Evidence {get;set;}="";
  [MaxLength(40)] public string Decision {get;set;}="";
  public int? BusinessVersion {get;set;}
@@ -141,6 +144,7 @@ public class BookingInput {
 }
 public class ChangeInput {
  public long Id {get;set;} public string Version {get;set;}="";
+ public Guid? SubmissionId {get;set;}
  public DateOnly? Start {get;set;} public DateOnly? End {get;set;}
  [Range(1,100)] public int? People {get;set;}
  [Range(1,100)] public int? Quantity {get;set;}
@@ -159,8 +163,8 @@ public class IncidentInput {
 public class ProfileInput {
  public string Version {get;set;}="";
  [Required,MaxLength(100)] [Display(Name="Tên")] public string Name {get;set;}="";
- [RegularExpression("^0[0-9]{9,10}$")] [Display(Name="Số điện thoại")] public string? Phone {get;set;}
- [MaxLength(1000)] [Display(Name="Giới thiệu")] public string? Bio {get;set;}
+ [RegularExpression("^0[0-9]{9}$")] [Display(Name="Số điện thoại")] public string? Phone {get;set;}
+ [MaxLength(500)] [Display(Name="Giới thiệu")] public string? Bio {get;set;}
  [MaxLength(200)] [Display(Name="Nơi sinh sống")] public string? City {get;set;}
  [MaxLength(500)] [Display(Name="Sở thích")] public string? Interests {get;set;}
  public string Privacy {get;set;}="RiengTu";

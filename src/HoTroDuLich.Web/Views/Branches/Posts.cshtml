@@ -21,6 +21,6 @@
  @foreach(var p in Model.Posts)
  {
   <article class="panel"><small class="soc-meta">@Ui.LocalTime(p.CreatedAt).ToString("dd/MM/yyyy HH:mm")@(string.IsNullOrEmpty(p.PhotosJson)?"":" · có ảnh")</small><p class="post-body">@p.Content</p>
-   <form action="/nha-cung-cap/co-so/@Model.Branch.Id/tin/@p.Id/xoa" method="post" onsubmit="return confirm('Xóa tin này?')">@Html.AntiForgeryToken()<button class="btn btn-outline" type="submit">Xóa tin</button></form></article>
+   <form action="/nha-cung-cap/co-so/@Model.Branch.Id/tin/@p.Id/xoa" method="post" data-confirm="Xóa tin này?">@Html.AntiForgeryToken()<button class="btn btn-outline" type="submit">Xóa tin</button></form></article>
  }
 </div>

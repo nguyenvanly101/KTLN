@@ -1,0 +1,15 @@
+# UC09 – Kết bạn
+lanes: G=Khách gửi lời mời | S=Hệ thống | N=Khách nhận lời mời
+s0 G s
+n1 G a 1. Khách xem hồ sơ của một khách khác và chọn kết bạn
+d2 S d 2. Hai người đã là bạn hoặc có lời mời đang chờ? > n3 [không]; e1 [E1: có]
+~e1 S1 a E1: Hệ thống thông báo, không tạo lời mời mới > fe1
+n3 S a 3. Hệ thống tạo lời mời kết bạn và thông báo cho người nhận
+~fe1 S1 e
+n4 N a 4. Người nhận mở danh sách lời mời kết bạn
+n5 S a 5. Hệ thống hiển thị các lời mời kèm thông tin người gửi trong phạm vi họ cho phép chia sẻ
+d6 N d 6. Người nhận chấp nhận? > n7 [chấp nhận]; a1 [A1: từ chối]
+n7 S a 7. Hệ thống ghi nhận hai người là bạn bè và thông báo cho người gửi (BR09-1)
+~a1 S1 a A1: Hệ thống ghi nhận lời mời bị từ chối; hai người không trở thành bạn bè > fa1
+f S e
+~fa1 S1 e

@@ -255,9 +255,12 @@ class SeqMVC:
                     f = dict(type=ftype, depth=depth)
                     self.seq.append(('fstart', f, it.operands[0]['guard']))
                     outs = []
+                    main0 = self.main
                     for j, op in enumerate(it.operands):
                         if j:
                             self.seq.append(('fsep', f, op['guard']))
+                            if ftype == 'alt':
+                                self.main = main0     # nhánh song song: số con tính từ bước đứng trước khung
                         st2 = dict(st)
                         st2['sel'] = set(st.get('sel', set()))
                         st2['inloop'] = st.get('inloop') or ftype == 'loop'

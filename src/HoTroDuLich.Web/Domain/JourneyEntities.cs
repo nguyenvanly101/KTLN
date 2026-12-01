@@ -36,6 +36,8 @@ public sealed class DanhGiaDichVu
     public DateTime ThoiDiemTao { get; set; } = DateTime.UtcNow;
     public DateTime ThoiDiemCapNhat { get; set; } = DateTime.UtcNow;
     public byte[] RowVersion { get; set; } = [];
+    /// <summary>Mã lượt gửi (M5, chống gửi trùng khi bấm lại hoặc mạng chậm).</summary>
+    public Guid? MaLuotGui { get; set; }
 }
 
 public sealed class LichPhucVuDichVu

@@ -12,7 +12,7 @@ public sealed class SavedController(TravelService travel,ProductService product,
     [HttpPost] public async Task<IActionResult> RemoveEntry(CommandInput input){await discovery.QuickRemove(input.Id);return Done("/Saved","Đã bỏ khỏi danh sách đã lưu.");}
     [HttpPost] public async Task<IActionResult> Add(SavedInput input){await product.Save(input);return Done(Url.IsLocalUrl(input.ReturnUrl)?input.ReturnUrl!:"/Saved","Đã lưu lựa chọn của bạn.");}
     [HttpPost] public async Task<IActionResult> Remove(CommandInput input){await product.RemoveSaved(input.Id);return Done("/Saved","Đã bỏ mục khỏi danh sách lưu.");}
-    [HttpGet] public async Task<IActionResult> Compare(long[] ids)=>View(await product.Compare(ids));
+    [HttpGet] public async Task<IActionResult> Compare(long[] ids){var rows=await product.Compare(ids);if(rows.Count<2){TempData["Success"]="Chỉ so sánh dịch vụ bạn đã lưu và còn được công bố.";return RedirectToAction("Index");}return View(rows);}
 }
 [Authorize(Roles=TravelService.Traveler)]
 [SucAuthorize(SucAccess.TripPlan)]

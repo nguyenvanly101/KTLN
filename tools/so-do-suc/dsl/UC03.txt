@@ -1,0 +1,25 @@
+# UC03 – Trao đổi thông tin du lịch
+lanes: K=Khách du lịch tự túc (người hỏi) | S=Hệ thống | R=Người trả lời (người đã đi, người địa phương, nhà cung cấp)
+s0 K s
+d1 K d Khách chọn? > n1 [đặt câu hỏi]; a1 [A1: chia sẻ kinh nghiệm]
+n1 K a 1. Khách đang xem một điểm đến hoặc cơ sở (UC01) và chọn đặt câu hỏi
+~a1 K1 a A1: Khách chọn chia sẻ kinh nghiệm, nhập tiêu đề, nội dung và thời gian đã đi > a1s
+n2 S a 2. Hệ thống hiển thị ô nhập câu hỏi
+~a1s S1 a A1: Hệ thống lưu bài và hiển thị gắn với địa điểm (BR03-1) > fa1
+m3 K m
+~fa1 S1 e
+n3 K a 3. Khách nhập nội dung câu hỏi và gửi
+d4 S d 4. Nội dung hợp lệ? > n4 [hợp lệ]; e1 [E1: trống hoặc quá dài]
+~e1 S1 a E1: Hệ thống báo lỗi; người dùng nhập lại > m3
+n4 S a 4. Hệ thống lưu câu hỏi gắn với điểm đến hoặc cơ sở và hiển thị trong mục hỏi đáp
+n5 R a 5. Người đã đi, người địa phương hoặc nhà cung cấp mở câu hỏi và chọn trả lời
+m6 R m
+n6 R a 6. Người trả lời nhập nội dung và gửi
+d6 S d Câu hỏi còn hiển thị? > d7 [còn]; e2 [E2: không còn]
+~e2 S1 a E2: Hệ thống thông báo không trả lời được câu hỏi này > fe2
+d7 S d 7. Nội dung hợp lệ? > n7 [hợp lệ]; e1b [E1: trống hoặc quá dài]
+~fe2 S1 e
++e1b S1 a E1: Hệ thống báo lỗi; người dùng nhập lại > m6
+n7 S a 7. Hệ thống lưu câu trả lời, hiển thị dưới câu hỏi và thông báo cho người hỏi
+n8 K a 8. Người hỏi xem câu trả lời
+f K e

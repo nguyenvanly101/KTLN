@@ -29,7 +29,7 @@ public partial class KetNoiDongHanhService(AppDbContext context, IHttpContextAcc
     public async Task GuiDeNghiAsync(CommandInput i)
     {
         RoleRequired(Traveler);
-        Require(i.Text.Length <= 1000, "Lời giới thiệu tối đa 1000 ký tự.", 400);
+        Require((i.Text ?? "").Trim().Length is >= 1 and <= 2000, "Lời giới thiệu từ 1 đến 2000 ký tự.", 400);
         await Execute(async () =>
         {
             await MoDeNghiAsync(i.Id);
@@ -54,6 +54,7 @@ public partial class KetNoiDongHanhService(AppDbContext context, IHttpContextAcc
         {
             var c = await XemDeNghiAsync(i.Id);
             CheckVersion(c, i.Version, "0401-07");
+            Require(c.TrangThaiHienThi == "HienThi", "Đề nghị này đã bị ẩn do vi phạm quy định.", 409);
             Ensure(c.TrangThai == HoTroDuLich.Web.Domain.TrangThaiDeNghiKetNoi.ChoPhanHoi, "0401-07");
             var n = await Find<NhuCauDongHanh>(c.MaNhuCau);
             if (i.Decision == "DaRut")
@@ -81,6 +82,24 @@ public partial class KetNoiDongHanhService(AppDbContext context, IHttpContextAcc
     {
         var c = await XemDeNghiAsync(id);
         return (await Find<NhuCauDongHanh>(c.MaNhuCau)).MaTaiKhoan;
+    }
+
+    /// <summary>Đặc tả 4.296 kiemTraConHienThi: đề nghị kết nối còn hiển thị (chưa bị quản trị ẩn).</summary>
+    public Task<bool> KiemTraConHienThiAsync(long maDeNghi) => db.DeNghiKetNoiDongHanh.AnyAsync(x => x.MaDeNghi == maDeNghi && x.TrangThaiHienThi == "HienThi");
+
+    /// <summary>Đặc tả 4.302 anNoiDung: quản trị ẩn đề nghị kết nối vi phạm; nội dung đã ẩn thì báo UC11-E1.</summary>
+    public async Task AnNoiDungAsync(long maDeNghi, string lyDo)
+    {
+        RoleRequired(AdminRole);
+        KiemTraLyDo(lyDo);
+        Require(await KiemTraConHienThiAsync(maDeNghi), "Nội dung không còn hiển thị.", 409);
+        await Execute(async () =>
+        {
+            var c = await db.DeNghiKetNoiDongHanh.SingleAsync(x => x.MaDeNghi == maDeNghi);
+            c.TrangThaiHienThi = "DaAn";
+            Resolve<INhatKyService>().Ghi("AnNoiDung", "DeNghiKetNoiDongHanh", c.MaDeNghi, "HienThi", "DaAn", lyDo);
+            Resolve<IThongBaoService>().Tao(c.MaNguoiGui, "AnDeNghiKetNoi", "Lời đề nghị kết nối của bạn đã bị ẩn: " + lyDo.Trim(), "/dong-hanh/de-nghi");
+        });
     }
 }
 

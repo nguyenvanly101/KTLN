@@ -16,6 +16,10 @@ public sealed class BaiVietConfiguration:IEntityTypeConfiguration<BaiViet>
  public void Configure(EntityTypeBuilder<BaiViet> e)
  {
   e.ToTable("BaiViet");e.HasKey(x=>x.Id);
+  e.HasIndex(x=>new{x.AuthorId,x.MaLuotGui},"UX_BaiViet_MaLuotGui").IsUnique().HasFilter("MaLuotGui IS NOT NULL");
+  e.Property(x=>x.NganSach).HasColumnType("decimal(14,0)");
+  e.Property(x=>x.HinhThucDi).HasColumnType("varchar(12)").HasMaxLength(12).IsUnicode(false);
+  e.Property(x=>x.DaDuNguoi).HasDefaultValue(false);
   e.Property(x=>x.Content).HasColumnType("nvarchar(4000)").HasMaxLength(4000).IsRequired();
   e.Property(x=>x.Visibility).HasColumnType("varchar(10)").HasMaxLength(10).IsUnicode(false).IsRequired();
   e.Property(x=>x.PhotosJson).HasColumnType("nvarchar(1500)").HasMaxLength(1500);
@@ -49,6 +53,26 @@ public sealed class ThanhVienChatConfiguration:IEntityTypeConfiguration<ThanhVie
   e.ToTable("ThanhVienChat");e.HasKey(x=>new{x.ConversationId,x.AccountId});
   e.Property(x=>x.Role).HasColumnType("varchar(10)").HasMaxLength(10).IsUnicode(false).IsRequired();
   e.Property(x=>x.JoinedAt).HasColumnType("datetime2(0)").HasDefaultValueSql("SYSUTCDATETIME()");e.Property(x=>x.LeftAt).HasColumnType("datetime2(0)");
+ }
+}
+public sealed class BaiVietGanTheConfiguration:IEntityTypeConfiguration<BaiVietGanThe>
+{
+ public void Configure(EntityTypeBuilder<BaiVietGanThe> e)
+ {
+  e.ToTable("BaiVietGanThe",t=>{t.HasCheckConstraint("CK_BaiVietGanThe_Loai","LoaiThe IN ('place','service')");t.HasCheckConstraint("CK_BaiVietGanThe_ThuTu","ThuTu BETWEEN 0 AND 4");});
+  e.HasKey(x=>new{x.PostId,x.LoaiThe,x.MaThe});
+  e.Property(x=>x.LoaiThe).HasColumnType("varchar(7)").HasMaxLength(7).IsUnicode(false).IsRequired();
+  e.Property(x=>x.ThuTu).HasDefaultValue((byte)0);
+  e.HasOne<BaiViet>().WithMany().HasForeignKey(x=>x.PostId).OnDelete(DeleteBehavior.NoAction);
+ }
+}
+public sealed class BaiVietMuonDiCungConfiguration:IEntityTypeConfiguration<BaiVietMuonDiCung>
+{
+ public void Configure(EntityTypeBuilder<BaiVietMuonDiCung> e)
+ {
+  e.ToTable("BaiVietMuonDiCung");e.HasKey(x=>new{x.PostId,x.AccountId});
+  e.Property(x=>x.CreatedAt).HasColumnType("datetime2(0)").HasDefaultValueSql("SYSUTCDATETIME()");
+  e.HasOne<BaiViet>().WithMany().HasForeignKey(x=>x.PostId).OnDelete(DeleteBehavior.NoAction);
  }
 }
 public sealed class BaoCaoBaiVietConfiguration:IEntityTypeConfiguration<BaoCaoBaiViet>

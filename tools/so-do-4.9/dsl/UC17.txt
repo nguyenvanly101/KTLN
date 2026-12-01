@@ -167,15 +167,12 @@ proc YeuCauDichVuService.tuKetThucQuaHan(): homNay ← ngày hiện tại; dem �
 call YeuCauDatDichVu.timChuaChotQuaHan(homNay, 100) read
 loop
   [mỗi yêu cầu y trong danh sách]
-    tx Bắt đầu giao dịch
     call YeuCauDatDichVu.capNhatTrangThai("Không tiếp tục", null) cwrite
     alt
       [1 dòng được ghi]
         call ThongBao.taoThongBao(maKhach, "Yêu cầu đã tự kết thúc") write
         call ThongBao.taoThongBao(maNCC, "Yêu cầu đã tự kết thúc") write
-        tx Xác nhận giao dịch; dem ← dem + 1
-      [ngược lại]
-        tx Hủy giao dịch, bỏ qua y
+        proc dem ← dem + 1
     end
 end
 out Trả dem (số yêu cầu đã tự kết thúc)

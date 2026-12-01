@@ -1,0 +1,36 @@
+# UC05 – Lập kế hoạch chuyến đi
+lanes: K=Khách du lịch tự túc | S=Hệ thống
+s0 K s
+n1 K a 1. Khách chọn lập kế hoạch chuyến đi
+n2 S a 2. Hệ thống hiển thị các thông tin cần nhập: tên kế hoạch, nơi đến, ngày bắt đầu, ngày kết thúc, ngân sách dự kiến
+m3 K m
+n3 K a 3. Khách nhập thông tin chung và lưu
+d4 S d 4. Thông tin chung hợp lệ? > n4 [hợp lệ]; e1 [E1: không hợp lệ]
+~e1 S1 a E1: Thiếu thông tin bắt buộc hoặc ngày kết thúc trước ngày bắt đầu: hệ thống báo lỗi; quay lại bước 3 > m3
+n4 S a 4. Hệ thống tạo kế hoạch ở bản nháp và hiển thị lịch trình trống theo từng ngày
+m5 K m
+n5 K a 5. Khách thêm hoạt động vào từng ngày: chọn từ lựa chọn đã lưu hoặc tự nhập, kèm giờ, thứ tự và chi phí dự kiến
+da2 K d Hoạt động cần dịch vụ? > m6 [không]; a2 [A2: có]
+~a2 K1 a A2: Khách chọn đặt dịch vụ cho hoạt động; thực hiện UC17 > m6
+m6 K m
+d6 S d Hoạt động trong khoảng ngày của chuyến đi? > n6 [có]; e2 [E2: ngoài khoảng ngày]
+~e2 S1 a E2: Hệ thống báo lỗi, không thêm hoạt động; quay lại bước 5 > m5
+n6 S a 6. Hệ thống lưu hoạt động, sắp xếp lịch trình theo ngày và giờ, hiển thị các điểm và đường đi trên bản đồ
+n7 S a 7. Hệ thống kiểm tra trùng giờ, tính tổng chi phí dự kiến so với ngân sách và hiển thị cảnh báo nếu có (BR05-1)
+da1 K d Còn cảnh báo? > m8 [không]; a1 [A1: còn cảnh báo]
+~a1 K1 d A1: Khách điều chỉnh hay giữ nguyên? > m8 [giữ nguyên]; m5 [điều chỉnh – bước 5]
+m8 K m
+n8 K a 8. Khách lập danh sách đồ cần mang và ghi chú cho từng ngày
+n9 S a 9. Hệ thống lưu danh sách chuẩn bị và ghi chú
+m10 K m
+da3 K d Chia sẻ lịch trình? > da4 [không]; a3 [A3: có]
+~a3 K1 a A3: Khách chọn chia sẻ > a3s
+da4 K d Đi cùng người khác? > n10 [không]; a4 [A4: có]
+~a3s S1 a A3: Hệ thống tạo bản xem lịch trình (đường dẫn chỉ xem) để khách gửi người thân; người thân mở để xem và in, không sửa được > m10
+~a4 K1 a A4: Khách chọn mời người đi cùng; thực hiện UC06 > m10
+n10 K a 10. Khách xem lại kế hoạch và chọn chấp nhận
+n11 S a 11. Hệ thống chuyển kế hoạch sang trạng thái đã chấp nhận và thông báo (BR05-2)
+da5 K d Sửa kế hoạch đã chấp nhận? > f [không]; a5 [A5: có]
+~a5 K1 a A5: Khách sửa lịch trình > a5s
+f K e
+~a5s S1 a A5: Hệ thống đưa kế hoạch trở lại bản nháp; khách xem lại và chấp nhận lần nữa ở bước 10 > m10

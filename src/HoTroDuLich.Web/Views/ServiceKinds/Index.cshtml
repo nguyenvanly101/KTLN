@@ -8,6 +8,6 @@
   <td>@ServiceKinds.GroupLabel(k.Group)</td>
   <td><small>@string.Join(" · ",new[]{k.Bookable?"đặt được":null,k.ProviderPostable?"nhà cung cấp đăng":"quản trị soạn",k.ForBranch?"cơ sở":null,k.HasPrice?"có giá":null,k.HasHours?"có giờ":null,k.HasLocation?"có vị trí":null,k.TimeBound?"theo thời hạn":null}.Where(x=>x!=null))</small></td>
   <td>@k.Fields.Length trường</td><td>@r.Services dịch vụ · @r.Branches cơ sở</td>
-  <td class="actions"><a class="btn btn-outline" href="/quan-tri/loai-dich-vu/soan?code=@k.Code">Sửa</a>@if(!k.Builtin){<form action="/quan-tri/loai-dich-vu/xoa" method="post" onsubmit="return confirm('Xóa loại này?')">@Html.AntiForgeryToken()<input type="hidden" name="code" value="@k.Code"/><button class="btn btn-outline" type="submit">Xóa</button></form>}</td></tr>}
+  <td class="actions"><a class="btn btn-outline" href="/quan-tri/loai-dich-vu/soan?code=@k.Code">Sửa</a>@if(!k.Builtin){<form action="/quan-tri/loai-dich-vu/xoa" method="post" data-confirm="Xóa loại này?">@Html.AntiForgeryToken()<input type="hidden" name="code" value="@k.Code"/><button class="btn btn-outline" type="submit">Xóa</button></form>}</td></tr>}
  </tbody></table></div>
 </div>

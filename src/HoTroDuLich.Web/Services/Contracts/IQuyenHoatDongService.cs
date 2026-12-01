@@ -17,6 +17,7 @@ public partial interface IQuyenHoatDongService
 {
     Task<List<QuyetDinhQuyenHoatDong>> LayQuyetDinhCuaToiAsync();
     Task NhanGiaiTrinhAsync(CommandInput i);
+    Task<GiaiTrinhNhaCungCap?> TimLuotGuiAsync(Guid luotGui);
     Task<List<NhaCungCapDichVu>> LayDanhSachAsync();
     Task<RightsConsequences> XemHeQuaAsync(long id, string decision);
     Task TamDinhChiAsync(CommandInput i);

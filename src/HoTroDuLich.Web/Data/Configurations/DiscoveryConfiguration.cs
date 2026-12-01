@@ -61,6 +61,7 @@ public sealed class DiscoveryEntryConfiguration : IEntityTypeConfiguration<Disco
  e.HasIndex(x=>new{x.Status,x.Kind,x.Region},"IX_DS_Search");
  e.HasIndex(x=>new{x.ParentId,x.Status},"IX_DS_Parent");
  e.HasIndex(x=>new{x.ValidFrom,x.ValidTo},"IX_DS_Dates");
+ e.HasIndex(x=>x.UpdatedAt,"IX_DS_UpdatedAt").IsDescending();
  }
 }
 
@@ -164,7 +165,7 @@ public sealed class DiscoveryReportConfiguration : IEntityTypeConfiguration<Disc
  e.Property(x=>x.Body).HasColumnType("nvarchar(2000)");
  e.Property(x=>x.EvidenceUrl).HasColumnType("nvarchar(1000)");
  e.Property(x=>x.Status).HasColumnType("varchar(20)");
- e.Property(x=>x.Response).HasColumnType("nvarchar(1000)");
+ e.Property(x=>x.Response).HasColumnType("nvarchar(2000)");
  e.Property(x=>x.HandledBy).HasColumnType("bigint");
  e.Property(x=>x.SubmissionId).HasColumnType("uniqueidentifier");
  e.Property(x=>x.CreatedAt).HasColumnType("datetime2(0)");

@@ -63,8 +63,6 @@ IF OBJECT_ID(N'dbo.TheoDoiCoSo',N'U') IS NOT NULL GRANT DELETE ON OBJECT::dbo.Th
 IF OBJECT_ID(N'dbo.DichVuCoSo',N'U') IS NOT NULL GRANT DELETE ON OBJECT::dbo.DichVuCoSo TO [r_ungdung];
 IF OBJECT_ID(N'dbo.DichVuDuLich',N'U') IS NOT NULL GRANT DELETE ON OBJECT::dbo.DichVuDuLich TO [r_ungdung];
 IF OBJECT_ID(N'dbo.LoaiDichVu',N'U') IS NOT NULL GRANT DELETE ON OBJECT::dbo.LoaiDichVu TO [r_ungdung];
-IF OBJECT_ID(N'dbo.LichTrinhMau',N'U') IS NOT NULL GRANT DELETE ON OBJECT::dbo.LichTrinhMau TO [r_ungdung];
-IF OBJECT_ID(N'dbo.LichTrinhMauMuc',N'U') IS NOT NULL GRANT DELETE ON OBJECT::dbo.LichTrinhMauMuc TO [r_ungdung];
 IF OBJECT_ID(N'dbo.KhoanChiChung',N'U') IS NOT NULL GRANT DELETE ON OBJECT::dbo.KhoanChiChung TO [r_ungdung];
 IF OBJECT_ID(N'dbo.KhoanChiChungChia',N'U') IS NOT NULL GRANT DELETE ON OBJECT::dbo.KhoanChiChungChia TO [r_ungdung];
 IF OBJECT_ID(N'dbo.KeHoachChuyenDi',N'U') IS NOT NULL GRANT DELETE ON OBJECT::dbo.KeHoachChuyenDi TO [r_ungdung];

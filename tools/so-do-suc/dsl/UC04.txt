@@ -1,0 +1,25 @@
+# UC04 – Phản ánh thông tin sai
+lanes: K=Khách du lịch tự túc | S=Hệ thống | X=Người xử lý (nhà cung cấp của cơ sở / quản trị viên)
+s0 K s
+n1 K a 1. Khách đang xem chi tiết một thông tin (UC01) và chọn báo thông tin sai
+n2 S a 2. Hệ thống hiển thị các mục có thể báo sai (tên, địa chỉ, vị trí, giờ phục vụ, giá, mô tả…) và ô mô tả
+m3 K m
+n3 K a 3. Khách chọn mục bị sai, mô tả chỗ sai và gửi
+d4a S d 4. Có mô tả? > d4b [có]; e1 [E1: thiếu mô tả]
+~e1 S1 a E1: Hệ thống báo lỗi; quay lại bước 3 > m3
+d4b S d Đã báo cùng mục, chưa được xử lý? > d4c [không]; e2 [E2: có]
+~e2 S1 a E2: Hệ thống thông báo đã báo, không tạo báo sai mới > fe2
+d4c S d Cơ sở còn công bố? > n4 [còn]; e3 [E3: không còn]
+~fe2 S1 e
++e3 S1 a E3: Hệ thống thông báo không báo sai được > fe3
+n4 S a 4. Hệ thống lưu báo sai
+~fe3 S1 e
+n5 S a 5. Hệ thống chuyển báo sai tới người xử lý: thông tin của cơ sở chuyển cho nhà cung cấp của cơ sở, thông tin tra cứu chung chuyển cho quản trị viên (BR04-1); thông báo cho khách đã gửi
+n6 X a 6. Người xử lý mở danh sách báo sai đang chờ và chọn một báo sai
+n7 S a 7. Hệ thống hiển thị nội dung báo sai và thông tin hiện tại của mục bị báo
+m8 X m
+n8 X a 8. Người xử lý sửa thông tin, hoặc ghi phản hồi rằng thông tin vẫn đúng
+d9 S d 9. Có phản hồi? > n9 [có]; e4 [E4: thiếu phản hồi]
+~e4 S1 a E4: Hệ thống báo lỗi; quay lại bước 8 > m8
+n9 S a 9. Hệ thống lưu kết quả xử lý và thông báo kết quả cho khách
+f K e

@@ -16,7 +16,8 @@ public sealed class ReviewService(AppDbContext db,TravelService travel,IDongHo c
     {
         travel.RoleRequired(TravelService.Traveler);var bookings=await Eligible().OrderByDescending(x=>x.NgayBatDau).ThenByDescending(x=>x.MaYeuCau).ToListAsync();
         var ids=bookings.Select(x=>x.MaYeuCau).ToList();var serviceIds=bookings.Select(x=>x.MaDichVu).Distinct().ToList();
-        return new(bookings,await db.DichVuDuLich.Where(x=>serviceIds.Contains(x.MaDichVu)).ToDictionaryAsync(x=>x.MaDichVu,x=>x.TenDichVu),await db.DanhGiaDichVu.Where(x=>ids.Contains(x.MaYeuCau)).ToDictionaryAsync(x=>x.MaYeuCau));
+        var reviews=await db.DanhGiaDichVu.Where(x=>ids.Contains(x.MaYeuCau)).ToDictionaryAsync(x=>x.MaYeuCau);
+        return new(bookings.Where(b=>!reviews.ContainsKey(b.MaYeuCau)).ToList(),await db.DichVuDuLich.Where(x=>serviceIds.Contains(x.MaDichVu)).ToDictionaryAsync(x=>x.MaDichVu,x=>x.TenDichVu),reviews,bookings.Where(b=>reviews.ContainsKey(b.MaYeuCau)).ToList());
     }
     public async Task<ReviewWritePage> Write(long bookingId,ServiceReviewInput? input=null)
     {
@@ -24,14 +25,17 @@ public sealed class ReviewService(AppDbContext db,TravelService travel,IDongHo c
         var entry=await db.DanhGiaDichVu.SingleOrDefaultAsync(x=>x.MaYeuCau==bookingId);
         return new(booking,(await db.DichVuDuLich.SingleAsync(x=>x.MaDichVu==booking.MaDichVu)).TenDichVu,input??(entry==null?new(){BookingId=bookingId}:new(){Id=entry.MaDanhGia,BookingId=bookingId,Version=TravelService.Token(entry.RowVersion),Stars=entry.SoSao,Content=entry.NoiDung}));
     }
+    /// <summary>Đặc tả 4.402 timTheoLuotGui: đánh giá của chính khách đang đăng nhập có mã lượt gửi này.</summary>
+    public Task<DanhGiaDichVu?> TimLuotGuiAsync(Guid luotGui)=>db.DanhGiaDichVu.AsNoTracking().FirstOrDefaultAsync(x=>x.MaLuotGui==luotGui&&db.YeuCauDatDichVu.Any(y=>y.MaYeuCau==x.MaYeuCau&&y.MaTaiKhoan==travel.UserId));
     public async Task Save(ServiceReviewInput input)
     {
         travel.RoleRequired(TravelService.Traveler);
+        if(input.SubmissionId is Guid g&&await TimLuotGuiAsync(g)!=null)return;
         var validation=new List<ValidationResult>();travel.Require(Validator.TryValidateObject(input,new(input),validation,true),validation.FirstOrDefault()?.ErrorMessage??"Kiểm tra đánh giá.",400);
         await travel.Execute(async()=>
         {
             await Write(input.BookingId);var entry=await db.DanhGiaDichVu.SingleOrDefaultAsync(x=>x.MaYeuCau==input.BookingId);string? before=null;
-            if(entry==null){travel.Require(input.Id==0,"Không tìm thấy đánh giá.",404);entry=new(){MaYeuCau=input.BookingId,ThoiDiemTao=clock.BayGioUtc};db.Add(entry);}
+            if(entry==null){travel.Require(input.Id==0,"Không tìm thấy đánh giá.",404);entry=new(){MaYeuCau=input.BookingId,ThoiDiemTao=clock.BayGioUtc,MaLuotGui=input.SubmissionId};db.Add(entry);}
             else {if(input.Id==0&&entry.SoSao==input.Stars&&entry.NoiDung==input.Content.Trim())return;travel.Require(entry.MaDanhGia==input.Id,"Đánh giá đã tồn tại. Mở bản hiện tại để chỉnh sửa.",409);travel.CheckVersion(entry,input.Version);before=JsonSerializer.Serialize(new{entry.SoSao,entry.NoiDung,entry.TrangThai});}
             travel.Require(input.Content.Trim().Length>0,"Chia sẻ trải nghiệm của bạn.",400);
             // Hien ngay, khong cho quan tri duyet. Neu truoc do bi an, khach sua lai thi hien lai (quan tri van an duoc).
@@ -95,10 +99,12 @@ public sealed class ReviewService(AppDbContext db,TravelService travel,IDongHo c
     {
         travel.RoleRequired(TravelService.AdminRole);travel.Require((input.Part is "Review" or "Reply")&&(input.Decision is "DaDuyet" or "An"),"Quyết định không hợp lệ.",400);
         if(input.Decision=="An"&&string.IsNullOrWhiteSpace(input.Reason))throw new BusinessException("Nhập lý do ẩn nội dung.",422,field:"Reason");
+        if(input.Decision=="An")NghiepVuService.KiemTraLyDo(input.Reason);
         await travel.Execute(async()=>
         {
             var entry=await db.DanhGiaDichVu.SingleOrDefaultAsync(x=>x.MaDanhGia==input.Id)??throw new BusinessException("Không tìm thấy đánh giá.",404);travel.CheckVersion(entry,input.Version);
             var before=JsonSerializer.Serialize(new{entry.TrangThai,entry.TrangThaiPhanHoi,entry.LyDoKiemDuyet,entry.LyDoPhanHoi});
+            travel.Require((input.Part=="Reply"?entry.TrangThaiPhanHoi:entry.TrangThai)!=input.Decision,"Nội dung đã ở trạng thái này. Vui lòng tải lại.",409);
             if(input.Part=="Reply"){travel.Require(entry.PhanHoiNCC!=null,"Chưa có phản hồi để xét duyệt.");entry.TrangThaiPhanHoi=input.Decision;entry.LyDoPhanHoi=input.Reason?.Trim();}
             else {entry.TrangThai=input.Decision;entry.LyDoKiemDuyet=input.Reason?.Trim();}
             entry.ThoiDiemCapNhat=clock.BayGioUtc;travel.Audit("KiemDuyetDanhGia","DanhGiaDichVu",entry.MaDanhGia,before,JsonSerializer.Serialize(new{input.Part,input.Decision,input.Reason}));

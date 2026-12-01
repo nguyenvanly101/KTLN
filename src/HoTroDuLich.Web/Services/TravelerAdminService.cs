@@ -30,6 +30,7 @@ public sealed class TravelerAdminService(AppDbContext context,IHttpContextAccess
  {
   RoleRequired(AdminRole);
   Require(active||!string.IsNullOrWhiteSpace(reason),"Nhập lý do khóa tài khoản.",422);
+  if(!active)KiemTraLyDo(reason);
   await Execute(async()=>
   {
    var a=await db.TaiKhoan.SingleOrDefaultAsync(x=>x.MaTaiKhoan==id&&x.VaiTro==VaiTro.KHACH_DU_LICH)??throw new BusinessException("Không tìm thấy tài khoản khách du lịch.",404);

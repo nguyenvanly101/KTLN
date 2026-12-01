@@ -1,0 +1,48 @@
+# UC18 – Xử lý yêu cầu sử dụng dịch vụ
+lanes: P=Nhà cung cấp dịch vụ | S=Hệ thống
+s0 P s
+n1 P a 1. Nhà cung cấp mở danh sách yêu cầu của các cơ sở
+n2 S a 2. Hệ thống hiển thị các yêu cầu theo trạng thái; nhà cung cấp chọn một yêu cầu chờ phản hồi
+m3 S m
+n3 S a 3. Hệ thống hiển thị chi tiết: dịch vụ, cơ sở, thời gian, số người, số lượng, ghi chú, chi phí tạm tính
+m4 P m
+n4 P a 4. Nhà cung cấp kiểm tra khả năng đáp ứng
+da1 P d Nhà cung cấp chọn? > d5 [xác nhận]; ma1 [A1: từ chối]; a2 [A2: đề xuất khác]
+~ma1 P1 m > a1
+d5 S d 5. Yêu cầu còn đúng bản đang xem? > n5 [đúng]; e2 [E2: đã thay đổi]
+~a1 P1 a A1: Nhà cung cấp chọn từ chối và nhập lý do > d1
+~a2 P2 a A2: Nhà cung cấp nhập điều kiện đề xuất > a2s
+~e2 S1 a E2: Khách vừa sửa hoặc rút yêu cầu: hệ thống thông báo và hiển thị lại yêu cầu > m3
+n5 S a 5. Hệ thống chuyển yêu cầu sang đã xác nhận và thông báo cho khách
++d1 S2 d Có lý do? (BR18-1) > a1s [có]; e1 [E1: thiếu lý do]
++a1s S2 a A1: Hệ thống đóng yêu cầu và thông báo cho khách > fa1
+~e1 S3 a E1: Hệ thống báo lỗi, yêu cầu nhập lý do > ma1
++a2s S1 a A2: Hệ thống lưu đề xuất thành phiên bản mới và thông báo để khách phản hồi (UC17) > fa2
+~fa1 S2 e
++fa2 S1 e
+m6 P m
+da3 P d Khoản cọc? > da4 [không]; a3 [A3: có]
+~a3 P1 a A3: Nhà cung cấp đề nghị số tiền cọc khi trao đổi với khách, rồi xác nhận khi đã nhận > a3s
+da4 S d Khách sửa yêu cầu đã xác nhận? > da5 [không]; a4 [A4: có]
+~a3s S1 a A3: Hệ thống ghi nhận khoản cọc; việc trả tiền diễn ra ngoài hệ thống (BR18-2) > m6
++a4 S1 a A4: Yêu cầu quay lại chờ phản hồi; nhà cung cấp xác nhận lại theo bước 4 > m4
+da5 P d Hủy yêu cầu trước ngày sử dụng? > n6 [không]; ma5 [A5: có]
+~ma5 P1 m > a5
+n6 P a 6. Từ ngày sử dụng, nhà cung cấp mở yêu cầu đã xác nhận
+~a5 P1 a A5: Nhà cung cấp nhập lý do hủy > d4
++d4 S1 d Đã tới ngày sử dụng? > d1b [chưa]; e4 [E4: đã tới]
+~e4 S2 a E4: Hệ thống không cho hủy > m6
++d1b S1 d Có lý do? > a5s [có]; e1b [E1: thiếu lý do]
++a5s S1 a A5: Hệ thống hủy yêu cầu ngay và thông báo cho khách > fa5
+~e1b S2 a E1: Hệ thống báo lỗi, yêu cầu nhập lý do > ma5
++fa5 S1 e
+da6 P d Khách đã dùng dịch vụ? > n6b [đã dùng]; a6 [A6: khách không đến]
+~a6 P1 a A6: Nhà cung cấp ghi nhận khách không đến > a6s
+n6b P a 6. Nhà cung cấp ghi nhận khách đã dùng dịch vụ
+~a6s S1 a A6: Hệ thống lưu kết quả > fa6
+d7 S d 7. Đã tới ngày sử dụng? > n7 [đã tới]; e3 [E3: chưa tới]
+~fa6 S1 e
++e3 S1 a E3: Hệ thống không cho ghi nhận > fe3
+n7 S a 7. Hệ thống ghi nhận đã sử dụng và cho khách đánh giá (UC19)
+~fe3 S1 e
+f P e

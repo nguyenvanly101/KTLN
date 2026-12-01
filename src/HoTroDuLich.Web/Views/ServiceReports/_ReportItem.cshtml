@@ -1,0 +1,9 @@
+@model ServiceReportRow
+@{var r=Model.Report;var files=ServiceReportService.Evidence(r);}
+<article class="panel pv-section">
+ <h3>#@r.Id · @ServiceReportService.ReasonLabel(r.LyDo)</h3>
+ <p><strong>@Model.Reporter</strong> · @Ui.LocalTime(r.ThoiDiemGui).ToString("dd/MM/yyyy HH:mm")@if(r.DaSuDung){<span> · <span class="badge">Đã sử dụng dịch vụ</span></span>}</p>
+ <p class="prose">@r.MoTa</p>
+ @if(files.Count>0){<p>@for(var i=0;i<files.Count;i++){<a href="/bao-cao-dich-vu/@r.Id/bang-chung/@i" target="_blank" rel="noopener"><img src="/bao-cao-dich-vu/@r.Id/bang-chung/@i" alt="Ảnh bằng chứng @(i+1)" width="120" height="90" loading="lazy" style="object-fit:cover;border-radius:8px;margin-right:8px"/></a>}</p>}
+ @if(r.KetQua!=null){<div class="notice">@ServiceReportService.ResultLabel(r.KetQua) · @Ui.LocalTime(r.ThoiDiemXuLy!.Value).ToString("dd/MM/yyyy HH:mm") · @r.PhanHoi</div>}
+</article>

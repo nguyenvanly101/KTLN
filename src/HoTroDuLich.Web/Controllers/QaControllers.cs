@@ -19,7 +19,7 @@ public sealed class QaController(TravelService travel,QaService qa):AppControlle
 
 public sealed class WrongInfoController(TravelService travel,QaService qa):AppController(travel)
 {
- [Authorize(Roles=TravelService.Traveler),HttpPost("/co-so/{id:long}/bao-sai")] public async Task<IActionResult> Report(long id,string? field,string? detail){await qa.Report(id,field,detail);return Done("/co-so/"+id,"Cảm ơn bạn. Nhà cung cấp đã nhận thông tin bạn báo.");}
+ [Authorize(Roles=TravelService.Traveler),HttpPost("/co-so/{id:long}/bao-sai")] public async Task<IActionResult> Report(long id,string? field,string? detail,Guid? submissionId){await qa.Report(id,field,detail,submissionId);return Done("/co-so/"+id,"Cảm ơn bạn. Nhà cung cấp đã nhận thông tin bạn báo.");}
  [Authorize(Roles=TravelService.ProviderRole),HttpGet("/nha-cung-cap/co-so/{id:long}/bao-sai")] public async Task<IActionResult> Index(long id)=>V("Qa/WrongInfo",await qa.WrongInfoPage(id));
  [Authorize(Roles=TravelService.ProviderRole),HttpPost("/nha-cung-cap/co-so/{id:long}/bao-sai/{reportId:long}")] public async Task<IActionResult> Resolve(long id,long reportId,bool fixedIt,string? note){await qa.ResolveWrong(id,reportId,fixedIt,note);return Done("/nha-cung-cap/co-so/"+id+"/bao-sai","Đã phản hồi báo cáo.");}
 }

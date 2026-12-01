@@ -10,8 +10,9 @@ public sealed partial class DiscoveryService
  void Validate(object input){var errors=new List<ValidationResult>();if(!Validator.TryValidateObject(input,new(input),errors,true))throw new BusinessException(errors[0].ErrorMessage??"Kiểm tra dữ liệu đã nhập.",400,field:errors[0].MemberNames.FirstOrDefault());}
  public Task<List<DiscoveryEntry>> ParentChoices()=>db.Set<DiscoveryEntry>().AsNoTracking().Where(e=>(e.Kind=="Destination"||e.Kind=="Area")&&(Admin||e.Status=="Published")).OrderBy(e=>e.Title).Take(300).ToListAsync();
  async Task<DiscoveryEntry> Editable(long id){Signed();var e=await db.Set<DiscoveryEntry>().SingleOrDefaultAsync(x=>x.Id==id)??throw new BusinessException("Không tìm thấy thông tin.",404);if(!Admin)Need(e.ServiceId!=null&&await db.DichVuDuLich.AnyAsync(s=>s.MaDichVu==e.ServiceId&&db.NhaCungCapDichVu.Any(p=>p.MaNhaCungCap==s.MaNhaCungCap&&p.MaTaiKhoan==Me)),"Chỉ đề nghị bổ sung thông tin cho dịch vụ của bạn.",403);return e;}
- public async Task<DiscoveryEditInput> EditForm(long id=0)
+ public async Task<DiscoveryEditInput?> EditForm(long id=0)
  {
+  if(id>0&&!await db.Set<DiscoveryEntry>().AnyAsync(x=>x.Id==id)){Signed();return null;}
   if(id==0){travel.RoleRequired(TravelService.AdminRole);return new(){FeatureRows=DiscoveryText.Features.Select(x=>new DiscoveryFeatureInput{Code=x.Key}).ToList(),Prices=[new()]};}
   var e=await Editable(id);var result=new DiscoveryEditInput{Id=e.Id,EntryId=e.Id,Version=TravelService.Token(e.RowVersion),LinkedKind=e.ServiceId!=null?"Service":e.PlaceId!=null?"Place":null,AttributesJson=e.AttributesJson,CurrentPhoto=e.ImagePath,CurrentPhotoCredit=e.ImageCredit};
   var display=JsonSerializer.Deserialize<DiscoveryEntry>(JsonSerializer.Serialize(e))!;await Hydrate([display]);
@@ -37,6 +38,16 @@ public sealed partial class DiscoveryService
   var before=JsonSerializer.Serialize(new{Entry=e,Features=await db.Set<DiscoveryFeature>().AsNoTracking().Where(x=>x.EntryId==e.Id).ToListAsync(),Prices=await db.Set<DiscoveryPrice>().AsNoTracking().Where(x=>x.EntryId==e.Id&&x.Active).ToListAsync()});
   var originalFields=e.ServiceId!=null?new[]{"Title","Region","DonViId","Summary","PriceFrom","PriceTo","PriceUnit","Includes","Hours"}:e.PlaceId!=null?new[]{"Title","Region","DonViId","Summary"}:Array.Empty<string>();
   foreach(var name in new[]{"Title","Kind","Region","DonViId","Summary","ParentId","Address","Latitude","Longitude","LocationNote","SourceName","SourceUrl","CheckedOn","ValidFrom","ValidTo","PriceFrom","PriceTo","PriceUnit","Includes","Excludes","Hours","OpenDays","OpenTime","CloseTime","DurationMinutes","Tags","TransportMode","Origin","Destination","Contact","AttributesJson","Status"})if(!originalFields.Contains(name))typeof(DiscoveryEntry).GetProperty(name)!.SetValue(e,typeof(DiscoveryEditInput).GetProperty(name)!.GetValue(i));
+  // Mục gắn địa điểm: tên, khu vực, mô tả, địa chỉ thuộc DiaDiemDuLich nên ghi thẳng vào địa điểm (đặc tả 4.213).
+  if(e.PlaceId is long placeId&&e.ServiceId==null)
+  {
+   var place=await db.DiaDiemDuLich.SingleOrDefaultAsync(x=>x.MaDiaDiem==placeId)??throw new BusinessException("Không tìm thấy địa điểm gắn với mục này.",404);
+   Need(!string.IsNullOrWhiteSpace(i.Title),"Nhập tên địa điểm.");
+   place.TenDiaDiem=i.Title.Trim();place.MoTa=Clean(i.Summary);if(!string.IsNullOrWhiteSpace(i.Address))place.DiaChi=i.Address.Trim();
+   if(e.Latitude!=null&&e.Longitude!=null){place.ViDo=e.Latitude;place.KinhDo=e.Longitude;}
+   if(i.DonViId is long placeUnit){var unit=await geo.RequireAny(placeUnit);place.DonViId=unit.Id;place.KhuVuc=await geo.RegionLabel(unit.Id);}
+   else if(!string.IsNullOrWhiteSpace(i.Region))place.KhuVuc=i.Region.Trim();
+  }
   if(!originalFields.Contains("DonViId")){e.Region=e.Region??"";if(i.DonViId is long unitId){var unit=await geo.RequireAny(unitId);e.DonViId=unit.Id;e.Region=await geo.RegionLabel(unit.Id);}Need(!string.IsNullOrWhiteSpace(e.Region),"Chọn khu vực.");}
   e.Body=i.Content;e.UpdatedAt=clock.BayGioUtc;e.UpdatedBy=Me;e.SourceUrl=Clean(e.SourceUrl);e.OpenDays=Clean(e.OpenDays);e.Title=e.Title.Trim();e.Region=e.Region.Trim();
   await db.SaveChangesAsync();
@@ -71,6 +82,9 @@ public sealed partial class DiscoveryService
   var experiences=Admin?await db.Set<DiscoveryExperience>().AsNoTracking().OrderByDescending(x=>x.Status=="Pending").ThenByDescending(x=>x.Id).Take(100).ToListAsync():[];
   var proposals=await db.Set<DiscoveryProposal>().AsNoTracking().Where(x=>Admin||x.OwnerId==Me).OrderByDescending(x=>x.Status=="Pending").ThenByDescending(x=>x.Id).Take(100).ToListAsync();
   var refs=questions.Select(x=>x.EntryId).Concat(reports.Select(x=>x.EntryId)).Concat(experiences.Select(x=>x.EntryId)).Concat(proposals.Select(x=>x.EntryId)).Distinct().ToList();
-  return new(await entries.OrderByDescending(x=>x.UpdatedAt).Take(200).ToListAsync(),questions,experiences,reports,proposals,await Names(questions.Select(x=>x.OwnerId).Concat(experiences.Select(x=>x.OwnerId)).Distinct().ToList()),await db.Set<DiscoveryEntry>().AsNoTracking().Where(x=>refs.Contains(x.Id)).ToDictionaryAsync(x=>x.Id),tab,input??new());
+  // Lay ma 200 muc moi nhat qua chi muc IX_DS_UpdatedAt roi moi tai du lieu: sap xep ca dong rong (nhieu cot nvarchar) bat SQL Server xin ~27 MB bo nho, LocalDB it bo nho se cho toi qua gio.
+  var latestIds=await entries.OrderByDescending(x=>x.UpdatedAt).ThenByDescending(x=>x.Id).Select(x=>x.Id).Take(200).ToListAsync();
+  var latest=(await db.Set<DiscoveryEntry>().AsNoTracking().Where(x=>latestIds.Contains(x.Id)).ToListAsync()).OrderByDescending(x=>x.UpdatedAt).ThenByDescending(x=>x.Id).ToList();
+  return new(latest,questions,experiences,reports,proposals,await Names(questions.Select(x=>x.OwnerId).Concat(experiences.Select(x=>x.OwnerId)).Distinct().ToList()),await db.Set<DiscoveryEntry>().AsNoTracking().Where(x=>refs.Contains(x.Id)).ToDictionaryAsync(x=>x.Id),tab,input??new());
  }
 }

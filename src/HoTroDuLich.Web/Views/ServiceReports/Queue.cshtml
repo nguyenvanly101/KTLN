@@ -1,0 +1,17 @@
+@model (string Status,List<ServiceReportGroup> Items)
+@{ViewData["Title"]="Báo cáo dịch vụ";var open=Model.Status=="ChoXuLy";}
+<div class="container-wide pl-manage">
+ <div class="page-head"><div><span class="eyebrow">Kiểm duyệt</span><h1>Báo cáo dịch vụ</h1><p>Dịch vụ bị khách du lịch hoặc nhà cung cấp báo cáo vi phạm. Báo cáo được gom theo dịch vụ, xử lý một lần cho tất cả.</p></div>
+  <div class="soc-tabs"><a class="btn @(open?"btn-dark":"btn-outline")" href="/quan-tri/bao-cao-dich-vu">Đang chờ</a> <a class="btn @(!open?"btn-dark":"btn-outline")" href="/quan-tri/bao-cao-dich-vu?status=DaXuLy">Đã xử lý</a></div></div>
+ @if(Model.Items.Count==0){<div class="empty"><h3>Không có báo cáo nào</h3></div>}
+ @foreach(var g in Model.Items)
+ {
+  <article class="panel pv-section">
+   <h2><a class="text-link" href="/quan-tri/bao-cao-dich-vu/@g.ServiceId">@g.ServiceName</a></h2>
+   <p>@g.Provider · <span class="badge @Labels.Badge(g.State.ToString())">@Labels.Status(g.State.ToString())</span></p>
+   <p><strong>@g.Count báo cáo</strong> · @string.Join(", ",g.Reasons.Select(ServiceReportService.ReasonLabel)) · @(open?"mới nhất":"xử lý") lúc @Ui.LocalTime(g.Latest).ToString("dd/MM/yyyy HH:mm")</p>
+   @if(!open){<p>Kết quả: <strong>@ServiceReportService.ResultLabel(g.Result)</strong></p>}
+   <a class="btn @(open?"btn-dark":"btn-outline")" href="/quan-tri/bao-cao-dich-vu/@g.ServiceId">@(open?"Xem và xử lý":"Xem chi tiết")</a>
+  </article>
+ }
+</div>

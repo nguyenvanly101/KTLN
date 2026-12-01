@@ -198,8 +198,8 @@ body.experience-refresh {font:16px/1.65 'Segoe UI',Arial,sans-serif;color:var(--
 
 /* Role-based workspaces. Secondary actions live within their owning group. */
 .experience-refresh.is-workspace {background:var(--canvas)}
-.experience-refresh .app-frame {min-height:calc(100vh - 80px)}
-.experience-refresh .workspace-sidebar {display:flex;flex-direction:column;width:252px;height:calc(100vh - 80px);position:sticky;top:80px;background:#fff;padding:25px 16px 16px;border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;flex-shrink:0;scrollbar-width:thin;scrollbar-color:#d6ddec transparent}
+.experience-refresh .app-frame {min-height:calc(calc(100vh/var(--pz,1)) - 80px)}
+.experience-refresh .workspace-sidebar {display:flex;flex-direction:column;width:252px;height:calc(calc(100vh/var(--pz,1)) - 80px);position:sticky;top:80px;background:#fff;padding:25px 16px 16px;border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;flex-shrink:0;scrollbar-width:thin;scrollbar-color:#d6ddec transparent}
 .experience-refresh .sidebar-intro {padding:0 12px 21px;border:0}
 .experience-refresh .sidebar-eyebrow {font-size:13px;letter-spacing:.5px;color:var(--muted);margin-bottom:6px}
 .experience-refresh .sidebar-intro strong {font-size:15px;font-weight:700;letter-spacing:-.3px}
@@ -565,7 +565,7 @@ body.experience-refresh {font:16px/1.65 'Segoe UI',Arial,sans-serif;color:var(--
 }
 @media(max-width:1000px) {
  .experience-refresh .menu-toggle {display:grid}
- .experience-refresh .mainnav,.experience-refresh.is-workspace .mainnav {display:flex;position:fixed;left:auto;right:0;top:80px;bottom:0;width:min(360px,100%);height:calc(100dvh - 80px);background:#fff;padding:24px;flex-direction:column;align-items:stretch;gap:8px;transform:translateX(105%);visibility:hidden;transition:transform var(--motion-enter) var(--ease-out);border-left:1px solid var(--line);overflow:auto;z-index:55;box-shadow:none}
+ .experience-refresh .mainnav,.experience-refresh.is-workspace .mainnav {display:flex;position:fixed;left:auto;right:0;top:80px;bottom:0;width:min(360px,100%);height:calc(calc(100dvh/var(--pz,1)) - 80px);background:#fff;padding:24px;flex-direction:column;align-items:stretch;gap:8px;transform:translateX(105%);visibility:hidden;transition:transform var(--motion-enter) var(--ease-out);border-left:1px solid var(--line);overflow:auto;z-index:55;box-shadow:none}
  .experience-refresh .mainnav.open {transform:translateX(0);visibility:visible}
  .experience-refresh.is-workspace .mainnav {display:none}
  .nav-disclosure {align-self:stretch}
@@ -573,7 +573,7 @@ body.experience-refresh {font:16px/1.65 'Segoe UI',Arial,sans-serif;color:var(--
  .nav-dropdown {position:static;width:auto;box-shadow:none;border:0;padding:6px 0 8px 12px;background:transparent;border-radius:0;margin:0 0 10px 14px;border-left:1px solid var(--line)}
  .nav-dropdown .dropdown-label {display:none}
  .nav-dropdown>a {padding:11px 14px;min-height:58px;font-size:14px}
- .experience-refresh .workspace-sidebar {position:fixed;left:0;top:80px;bottom:0;width:278px;height:calc(100dvh - 80px);z-index:55;transform:translateX(-105%);visibility:hidden;transition:transform var(--motion-enter) var(--ease-out);box-shadow:none;padding:23px 18px}
+ .experience-refresh .workspace-sidebar {position:fixed;left:0;top:80px;bottom:0;width:278px;height:calc(calc(100dvh/var(--pz,1)) - 80px);z-index:55;transform:translateX(-105%);visibility:hidden;transition:transform var(--motion-enter) var(--ease-out);box-shadow:none;padding:23px 18px}
  .experience-refresh .workspace-sidebar.open {transform:translateX(0);visibility:visible;box-shadow:15px 0 50px #17202b12}
  .experience-refresh.is-workspace .container-wide {padding:10px 30px 50px;max-width:1100px}
  .experience-refresh .workspace-topline {padding:0 30px}
@@ -801,10 +801,10 @@ body.experience-refresh {font:16px/1.65 'Segoe UI',Arial,sans-serif;color:var(--
  .experience-refresh .account-menu>summary {min-width:36px;justify-content:center}
  .experience-refresh .account-nav .notification-link {background:transparent;border:0;width:36px}
  .experience-refresh .account-nav .avatar {width:33px;height:33px;min-width:33px;font-size:12px}
- .experience-refresh .mainnav,.experience-refresh.is-workspace .mainnav {top:72px;height:calc(100dvh - 72px)}
- .experience-refresh .workspace-sidebar {top:72px;height:calc(100dvh - 72px)}
+ .experience-refresh .mainnav,.experience-refresh.is-workspace .mainnav {top:72px;height:calc(calc(100dvh/var(--pz,1)) - 72px)}
+ .experience-refresh .workspace-sidebar {top:72px;height:calc(calc(100dvh/var(--pz,1)) - 72px)}
  .experience-refresh .nav-scrim {inset:72px 0 0}
- .experience-refresh .app-frame {min-height:calc(100vh - 72px)}
+ .experience-refresh .app-frame {min-height:calc(calc(100vh/var(--pz,1)) - 72px)}
  .experience-refresh .discovery-hero {padding:27px 20px 65px;gap:26px}
  .experience-refresh .hero-kicker {font-size:13px!important;letter-spacing:1.05px!important;margin-bottom:18px}
  .experience-refresh .discovery-hero h1 {font-size:36px;line-height:1.17;letter-spacing:-1.65px;margin-bottom:17px}
@@ -1105,3 +1105,91 @@ body.experience-refresh {font:16px/1.65 'Segoe UI',Arial,sans-serif;color:var(--
  .plan-card .plan-date-tile{transform:scale(.8);transform-origin:top right}
  .plan-card .plan-card-blank .icon{width:26px;height:26px}
 }
+
+/* Dong tieu de cua khong gian lam viec: boi canh nho + ten trang dam; ngay hien thanh chip co thu */
+.experience-refresh .workspace-topline{height:auto;min-height:64px;padding:12px 34px;align-items:center}
+.ws-heading{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ws-context{font-size:12px;color:var(--muted,#667085);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws-context:hover{color:var(--teal,#0f766e)}
+.ws-title{font-size:18px;font-weight:700;color:var(--ink,#17202b);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.experience-refresh .workspace-date{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 12px;border-radius:999px;background:#fff;border:1px solid var(--line,#e4e7ec);font-size:12px;font-weight:600;color:var(--ink,#17202b)}
+.experience-refresh .workspace-date .icon{width:14px;height:14px;color:var(--teal,#0f766e)}
+@media(max-width:760px){.experience-refresh .workspace-topline{padding:10px 18px}.ws-title{font-size:16px}.experience-refresh .workspace-date{display:none}}
+
+/* Nha cung cap: khong thanh ben; o chon co so nam o dong tieu de */
+.ws-tools{display:flex;align-items:center;gap:10px;flex:none}
+.ws-branch{position:relative;border:0;margin:0;padding:0}
+.ws-branch>summary{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 12px;border:1px solid var(--line,#e4e7ec);border-radius:12px;background:#fff;cursor:pointer;list-style:none;max-width:320px}
+.ws-branch>summary::-webkit-details-marker{display:none}
+.ws-branch>summary:hover{border-color:var(--teal,#0f766e)}
+.ws-branch>summary>.icon{width:16px;height:16px;color:var(--teal,#0f766e);flex:none}
+.ws-branch>summary>.icon:last-child{color:var(--muted,#667085);transform:rotate(90deg);transition:transform .15s}
+.ws-branch[open]>summary>.icon:last-child{transform:rotate(-90deg)}
+.ws-branch>summary>span{display:flex;flex-direction:column;min-width:0;font-size:13px;font-weight:600;color:var(--ink,#17202b);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws-branch>summary small{font-size:11px;font-weight:500;color:var(--muted,#667085)}
+.ws-branch-list{position:absolute;right:0;top:calc(100% + 6px);z-index:40;min-width:280px;padding:6px;background:#fff;border:1px solid var(--line,#e4e7ec);border-radius:12px;box-shadow:0 14px 36px #17202b1f;display:grid;gap:2px}
+.ws-branch-list form{margin:0}
+.ws-branch-list button,.ws-branch-list a{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;font:inherit;font-size:14px;text-align:left;color:var(--ink,#17202b);text-decoration:none;cursor:pointer}
+.ws-branch-list button:hover,.ws-branch-list a:hover{background:var(--teal-light,#e6f4f1)}
+.ws-branch-list button.active{font-weight:700}
+.ws-branch-list .icon{width:15px;height:15px;color:var(--teal,#0f766e);flex:none}
+.ws-branch-list a{border-top:1px solid var(--line,#e4e7ec);border-radius:0 0 8px 8px;margin-top:4px;color:var(--teal,#0f766e);font-weight:600}
+.ws-branch-dot{width:15px;flex:none}
+.ws-branch-add{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:12px;background:var(--teal,#0f766e);color:#fff;font-size:13px;font-weight:600;text-decoration:none}
+.ws-branch-add .icon{width:15px;height:15px}
+@media(max-width:1000px){.experience-refresh.is-workspace.no-sidebar .mainnav{display:flex}}
+@media(max-width:760px){.ws-tools{gap:6px}.ws-branch>summary{max-width:200px}.ws-branch>summary small{display:none}}
+
+/* ===== Khong gian nha cung cap: mot thanh tren, luoi bang tin can giua, the ben phai gon ===== */
+.topbar-branch{display:flex;align-items:center;margin:0 8px 0 0;flex:none}
+.topbar-branch .ws-branch{min-width:0}
+.topbar-branch .ws-branch>summary{height:40px;padding:0 10px 0 12px;border-radius:12px;background:var(--canvas,#f5f7fc);border-color:transparent;max-width:280px}
+.topbar-branch .ws-branch>summary:hover{background:#fff;border-color:var(--line,#e4e7ec)}
+.topbar-branch .ws-branch>summary small{display:none}
+.topbar-branch .ws-branch-list{left:0;right:auto}
+.topbar-branch .ws-branch-add{height:40px}
+@media(max-width:1200px){.topbar-branch .ws-branch>summary{max-width:200px}}
+@media(max-width:550px){.topbar-branch .ws-branch>summary{max-width:132px;padding:0 8px}.topbar-branch .ws-branch>summary>.icon:last-child{display:none}}
+
+/* luoi bang tin cua nha cung cap: 680 + 320, can giua, mep thang hang */
+.no-sidebar .soc-page{max-width:1048px;margin:0 auto;padding-top:24px}
+.no-sidebar .fb-provider{grid-template-columns:minmax(0,680px) 320px;gap:24px;justify-content:center}
+.no-sidebar .fb-provider .fb-right{top:100px;gap:16px}
+@media(max-width:1100px){.no-sidebar .fb-provider{grid-template-columns:minmax(0,1fr) 300px}}
+@media(max-width:900px){.no-sidebar .fb-provider{grid-template-columns:1fr}.no-sidebar .soc-page{padding-top:12px}}
+
+/* the ben phai: tieu de ro, chu 14px, khoang cach deu */
+.fb-provider .fb-right .fb-card{padding:20px;gap:12px;border-radius:16px}
+.pv-setup-head strong,.pv-today-head strong{font-size:15px;font-weight:700;color:var(--ink,#17202b)}
+.pv-setup .help{font-size:14px;line-height:1.45;color:var(--muted,#667085)}
+.pv-setup .help strong{color:var(--ink,#17202b);font-weight:600}
+.experience-refresh .pv-setup .btn,.experience-refresh .pv-setup .btn:hover{background:none;border:0;padding:0;color:var(--teal,#0f766e);font-weight:700;font-size:14px;box-shadow:none}
+.experience-refresh .pv-setup .btn:hover{color:var(--ink,#17202b);transform:none}
+.pv-setup .btn .icon{transition:transform .15s}
+.pv-setup .btn:hover .icon{transform:translateX(3px)}
+.pv-today-head small{font-size:13px}
+.pv-stats{gap:0;margin:0 -8px}
+.pv-stats a{padding:9px 8px}
+.pv-stat-icon{width:32px;height:32px}
+.pv-stat-count{font-size:15px}
+.pv-clear{font-size:13px;padding-top:4px;border-top:1px solid var(--line,#e4e7ec)}
+/* thanh tren cua nha cung cap: logo khong giu cho 207px, tab sat hon, ten tai khoan chi hien khi man rong */
+.experience-refresh.no-sidebar .brand{min-width:0}
+.experience-refresh.no-sidebar .mainnav{gap:2px;margin-right:12px}
+.experience-refresh.no-sidebar .mainnav>a{padding:0 12px}
+@media(max-width:1500px){.experience-refresh.no-sidebar .account-name{display:none}}
+
+/* tab ngan: man 1001-1280px bo bieu tuong va dung nhan ngan de thanh tren vua mot hang */
+.mainnav .tab-short{display:none}
+@media(max-width:1280px){
+ .experience-refresh.no-sidebar .mainnav>a .icon{display:none}
+ .experience-refresh.no-sidebar .mainnav>a .tab-long{display:none}
+ .experience-refresh.no-sidebar .mainnav>a .tab-short{display:inline}
+ .topbar-branch .ws-branch>summary{max-width:180px}
+}
+@media(max-width:1000px){
+ .experience-refresh.no-sidebar .mainnav>a .icon{display:inline-block}
+ .experience-refresh.no-sidebar .mainnav>a .tab-long{display:inline}
+ .experience-refresh.no-sidebar .mainnav>a .tab-short{display:none}
+}
+

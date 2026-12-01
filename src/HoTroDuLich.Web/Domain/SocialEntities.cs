@@ -26,6 +26,28 @@ public sealed class BaiViet
  public long? ServiceId { get; set; }
  public long? PlaceId { get; set; }
  public long? SharedPostId { get; set; }
+ /// <summary>Mã lượt gửi (chống đăng trùng khi bấm lại hoặc mạng chậm).</summary>
+ public Guid? MaLuotGui { get; set; }
+ /// <summary>Tin tìm bạn đồng hành: ngân sách dự kiến mỗi người (đồng), hình thức đi, số người cần tìm thêm, đã đủ người.</summary>
+ public decimal? NganSach { get; set; }
+ public string? HinhThucDi { get; set; }
+ public byte? SoNguoiCan { get; set; }
+ public bool DaDuNguoi { get; set; }
+}
+/// <summary>Người bấm "Muốn đi cùng" một tin tìm bạn đồng hành.</summary>
+public sealed class BaiVietMuonDiCung
+{
+ public long PostId { get; set; }
+ public long AccountId { get; set; }
+ public DateTime CreatedAt { get; set; }
+}
+/// <summary>Thẻ gắn trên bài viết: địa điểm du lịch (place) hoặc dịch vụ (service); một bài tối đa 5 thẻ.</summary>
+public sealed class BaiVietGanThe
+{
+ public long PostId { get; set; }
+ public string LoaiThe { get; set; } = "place";
+ public long MaThe { get; set; }
+ public byte ThuTu { get; set; }
 }
 public sealed class BaoCaoBaiViet
 {
@@ -38,6 +60,8 @@ public sealed class BaoCaoBaiViet
  public string Status { get; set; } = "Open";
  public DateTime CreatedAt { get; set; }
  public DateTime? HandledAt { get; set; }
+ /// <summary>Mã lượt gửi (M5, chống gửi trùng khi bấm lại hoặc mạng chậm).</summary>
+ public Guid? MaLuotGui { get; set; }
 }
 public sealed class BinhLuan
 {

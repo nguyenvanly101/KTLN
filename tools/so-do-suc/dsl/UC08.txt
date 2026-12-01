@@ -1,0 +1,32 @@
+# UC08 – Nhắn tin
+lanes: G=Người gửi | S=Hệ thống | N=Người nhận (khách, nhóm chuyến đi, cơ sở)
+s0 G s
+n1 G a 1. Người dùng chọn nhắn tin với một khách khác, với nhóm chuyến đi hoặc với một cơ sở
+n2 S a 2. Hệ thống tìm cuộc trò chuyện đã có hoặc tạo cuộc trò chuyện mới và hiển thị các tin nhắn trước đó
+m3 G m
+da1 G d Gửi yêu cầu đặt dịch vụ (trò chuyện với cơ sở)? > n3 [không]; a1 [A1: có]
+~a1 G1 a A1: Khách chọn gửi yêu cầu đặt dịch vụ; thực hiện UC17 > m3
+n3 G a 3. Người dùng nhập nội dung và gửi tin nhắn
+d4a S d 4. Nội dung trống? > d4b [không]; e2 [E2: trống]
+~e2 S1 a E2: Hệ thống không gửi tin nhắn > fe2
+d4b S d Cuộc trò chuyện bị chặn? > n4 [không]; e1 [E1: bị chặn]
+~fe2 S1 e
++e1 S1 a E1: Hệ thống không gửi tin nhắn và thông báo cho người gửi > fe1
+n4 S a 4. Hệ thống lưu tin nhắn và thông báo cho người nhận (BR08-2)
+~fe1 S1 e
+n5 N a 5. Người nhận mở cuộc trò chuyện
+da3 N d Người nhận chặn? > da2 [không]; a3 [A3: có]
+~a3 N1 a A3: Người nhận chọn chặn > d3
+da2 N d Người nhận trả lời? > n6 [có]; a2 [A2: không]
+~d3 S1 d Cuộc trò chuyện nhóm? > a3s [hai người]; e3 [E3: nhóm]
+~a2 N1 a A2: Người nhận không trả lời; chưa trả lời không được coi là đồng ý (BR08-1) > fa2
+n6 S a 6. Hệ thống hiển thị tin nhắn mới và đánh dấu đã xem
+~a3s S1 a A3: Hệ thống ghi nhận người chặn; người bị chặn không gửi tin được nữa; chỉ người đã chặn mới bỏ chặn được > fa3
+~e3 S2 a E3: Hệ thống thông báo không chặn được trong nhóm, người dùng có thể rời nhóm > fe3
+~fa2 N1 e
+da4 N d Tin nhắn vi phạm? > n7 [không]; a4 [A4: có]
+~fa3 S1 e
+~fe3 S2 e
+~a4 N1 a A4: Người nhận chọn báo cáo tin nhắn; thực hiện UC11 > fa4
+n7 N a 7. Người nhận trả lời; hai bên tiếp tục trao đổi (lặp lại bước 3 đến 6) > m3
+~fa4 N1 e

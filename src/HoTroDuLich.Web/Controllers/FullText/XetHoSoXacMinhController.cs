@@ -11,7 +11,7 @@ public class XetHoSoXacMinhController(IXacMinhNhaCungCapService component,Travel
  [Authorize(Policy="LaQuanTriVien"),HttpGet("/quan-tri/xac-minh/mo-danh-sach")]
  public async Task<IActionResult> MoDanhSach([ValidateNever] XetHoSoXacMinhViewModel query) { var tab=query.Tab;var trang=query.Trang;S.Require(tab is "cho" or "bo-sung","Bộ lọc không hợp lệ.",400);return V("Admin/Verifications",await C.MoDanhSachAsync(null,tab=="cho"?"ChoXacMinh":"CanBoSung",trang)); }
  [Authorize(Policy="LaQuanTriVien"),HttpGet("/quan-tri/xac-minh/xem-ho-so/{maHoSo}")]
- public async Task<IActionResult> XemHoSo([ValidateNever] XetHoSoXacMinhViewModel query) { var maHoSo=query.MaHoSo;return V("Admin/Verification",await C.XemHoSoAsync(maHoSo)); }
+ public async Task<IActionResult> XemHoSo([ValidateNever] XetHoSoXacMinhViewModel query) { var maHoSo=query.MaHoSo;return V("Admin/Verification",await C.XemHoSoAsync(maHoSo).HoacLoi("Không tìm thấy hồ sơ xác minh.")); }
  [Authorize(Policy="LaQuanTriVien"),HttpPost("/quan-tri/xac-minh/xac-minh")]
  public async Task<IActionResult> XacMinh(XetHoSoXacMinhViewModel i) { await C.XacMinhAsync(i);return Done("/quan-tri/xac-minh/mo-danh-sach"); }
 }

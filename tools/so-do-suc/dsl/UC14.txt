@@ -1,0 +1,33 @@
+# UC14 – Quản lý cơ sở
+lanes: P=Nhà cung cấp dịch vụ | S=Hệ thống
+s0 P s
+d0 P d Nhà cung cấp chọn? > n1 [thêm cơ sở]; d0b [cơ sở đã công bố]
+~d0b P1 d Thay đổi gì? > a3 [A3: thông tin vận hành]; a4 [A4: nội dung chính]
+n1 P a 1. Nhà cung cấp chọn thêm cơ sở
+~a3 P1 a A3: Nhà cung cấp đổi giờ mở cửa, liên hệ hoặc tạm ngừng > a3s
+~a4 P2 a A4: Nhà cung cấp đổi tên, loại, mô tả, địa chỉ hoặc ảnh > a4s
+d1 S d Bị đình chỉ hoặc thu hồi quyền hoạt động? > n2 [không]; e2 [E2: có]
+~a3s S1 a A3: Hệ thống áp dụng ngay, không chờ duyệt (BR14-2) > fa3
+~a4s S2 a A4: Hệ thống tạo bản gửi duyệt mới; bản đang công bố vẫn hiển thị cho tới khi bản mới được duyệt (BR14-1) > m7
++e2 S1 a E2: Hệ thống không cho thêm hoặc cập nhật cơ sở > fe2
+~fa3 S2 e
+n2 S a 2. Hệ thống hiển thị các thông tin cần khai báo: tên, loại hình, địa chỉ, vị trí trên bản đồ, giờ mở cửa, ảnh, liên hệ và bằng chứng sở hữu hoặc quyền kinh doanh
+~fe2 S1 e
+da1 P d Nhận địa điểm có sẵn? > m3 [không]; a1 [A1: có]
+~a1 P1 a A1: Nhà cung cấp chọn một địa điểm đã có trong thông tin tra cứu chung > a1s
++a1s S1 a A1: Hệ thống điền lại tên, địa chỉ, vị trí > m3
+m3 P m
+n3 P a 3. Nhà cung cấp nhập thông tin cơ sở và bằng chứng
+m4 P m
+n4 P a 4. Nhà cung cấp chọn gửi duyệt
+d5 S d 5. Đủ thông tin bắt buộc? > n5 [đủ]; e1 [E1: thiếu hoặc sai]
+~e1 S1 a E1: Hệ thống báo lỗi, yêu cầu bổ sung; quay lại bước 3 > m3
+n5 S a 5. Hệ thống lưu bản gửi duyệt ở trạng thái chờ duyệt và chuyển quản trị viên xét duyệt (UC16)
+n6 S a 6. Hệ thống thông báo đã gửi và hiển thị cơ sở trong danh sách với trạng thái chờ duyệt
+m7 P m
+n7 P a 7. Khi có kết quả duyệt, nhà cung cấp xem kết quả và lý do (nếu có)
+da2 P d Kết quả duyệt? > n8 [được duyệt]; a2 [A2: yêu cầu sửa hoặc từ chối]
+~a2 P1 a A2: Nhà cung cấp sửa theo lý do và gửi lại; quay lại bước 4 > m4
+n8 P a 8. Trong quá trình hoạt động, nhà cung cấp đăng tin của cơ sở (giới thiệu, ưu đãi, sự kiện)
+n9 S a 9. Hệ thống lưu tin và hiển thị cho khách khi xem cơ sở
+f P e

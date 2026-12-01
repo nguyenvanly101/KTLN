@@ -39,7 +39,8 @@ public sealed class ReviewModerationInput : CommandInput
 public sealed record ReviewEntry(DanhGiaDichVu Review,string ServiceName,long ServiceId);
 public sealed record ReviewFeed(DichVuDuLich Service,List<DanhGiaDichVu> Items,int Total,double? Average,int Page);
 public sealed record ReviewWritePage(YeuCauDatDichVu Booking,string ServiceName,ServiceReviewInput Input);
-public sealed record MyReviewsPage(List<YeuCauDatDichVu> Bookings,Dictionary<long,string> Names,Dictionary<long,DanhGiaDichVu> Reviews);
+/// <summary>Bookings: yêu cầu đã sử dụng chưa có đánh giá (đặc tả 4.399); Reviewed: yêu cầu đã đánh giá, để sửa lại.</summary>
+public sealed record MyReviewsPage(List<YeuCauDatDichVu> Bookings,Dictionary<long,string> Names,Dictionary<long,DanhGiaDichVu> Reviews,List<YeuCauDatDichVu> Reviewed);
 public sealed record ReviewManagementPage(List<ReviewEntry> Items,int Total,int Page,string Status,long ServiceId=0);
 
 public sealed class AvailabilityInput : CommandInput

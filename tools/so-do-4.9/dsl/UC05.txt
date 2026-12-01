@@ -93,6 +93,11 @@ opt
       [kế hoạch không thuộc khách]
         err baoLoi("Không tìm thấy") | C03
       [hợp lệ]
+        call KeHoachChuyenDi.kiemTraTrongKhoangNgay(ngay)
+        alt
+          [hoạt động ngoài khoảng ngày]
+            err baoLoi("Ngày hoạt động nằm ngoài chuyến đi") | UC05-E2
+        end
         call HoatDongLichTrinh.capNhat(thayDoi, phienBan) cwrite
         alt
           [0 dòng được ghi: phiên bản đã thay đổi]

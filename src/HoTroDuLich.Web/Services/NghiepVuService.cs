@@ -24,7 +24,9 @@ public abstract class NghiepVuService(AppDbContext context, IHttpContextAccessor
     public const string Traveler = "KHACH_DU_LICH", ProviderRole = "NHA_CUNG_CAP", AdminRole = "QUAN_TRI_VIEN";
     public long UserId => long.TryParse(http.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : 0;
     public string Role => http.HttpContext?.User.FindFirstValue(ClaimTypes.Role) ?? "";
-    public static DateOnly Today => DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "SE Asia Standard Time"));
+    /// <summary>Đồng hồ chung của ứng dụng (gán lúc khởi động): mọi chỗ dùng ngày tĩnh Today cùng theo IDongHo, kể cả đồng hồ giả khi kiểm thử.</summary>
+    public static IDongHo? DongHoChung { get; set; }
+    public static DateOnly Today => DongHoChung?.HomNay ?? DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTime.UtcNow, "SE Asia Standard Time"));
     protected IDongHo Clock => Resolve<IDongHo>();
     protected DateOnly HomNay => Clock.HomNay;
 
@@ -47,6 +49,14 @@ public abstract class NghiepVuService(AppDbContext context, IHttpContextAccessor
     {
         var errors = new List<ValidationResult>();
         Ensure(Validator.TryValidateObject(input, new ValidationContext(input), errors, true), code, errors.FirstOrDefault()?.MemberNames.FirstOrDefault());
+    }
+
+    /// <summary>Lý do hủy, từ chối, khóa, đình chỉ, ẩn nội dung: sau khi bỏ khoảng trắng hai đầu dài 10–500 ký tự (đặc tả 4.306, 4.363, 4.382, 4.391, 4.406, 4.418).</summary>
+    public const int LyDoToiThieu = 10, LyDoToiDa = 500;
+    public static bool LyDoHopLe(string? lyDo) => (lyDo?.Trim().Length ?? 0) is >= LyDoToiThieu and <= LyDoToiDa;
+    public static void KiemTraLyDo(string? lyDo)
+    {
+        if (!LyDoHopLe(lyDo)) throw new BusinessException($"Lý do cần từ {LyDoToiThieu} đến {LyDoToiDa} ký tự.", 422, field: "Reason");
     }
 
     public void RoleRequired(params string[] roles) => Require(UserId > 0 && roles.Contains(Role), "Bạn không có quyền thực hiện thao tác này.", 403);
@@ -81,7 +91,8 @@ public abstract class NghiepVuService(AppDbContext context, IHttpContextAccessor
     protected static int? SqlError(Exception e) => e is SqlException s ? s.Number : e.InnerException == null ? null : SqlError(e.InnerException);
     public Task<NhaCungCapDichVu> MyProvider()=>Resolve<INhaCungCap>().LayNhaCungCapCuaTaiKhoan(UserId);
     public Task<bool> ProviderActive(long id)=>Resolve<INhaCungCap>().DangHoatDong(id);
-    public IQueryable<DichVuDuLich> PublicServices() => db.DichVuDuLich.Where(x => x.TrangThaiCongBo == HoTroDuLich.Web.Domain.TrangThaiCongBo.DaDuyet && db.NhaCungCapDichVu.Any(p => p.MaNhaCungCap == x.MaNhaCungCap && p.TrangThaiQuyenHoatDong != HoTroDuLich.Web.Domain.TrangThaiQuyenHoatDong.DaThuHoi) && (!db.Set<DichVuCoSo>().Any(l=>l.ServiceId==x.MaDichVu)||db.Set<DichVuCoSo>().Any(l=>l.ServiceId==x.MaDichVu&&db.Set<CoSoDichVu>().Any(b=>b.Id==l.BranchId&&b.ProviderId==x.MaNhaCungCap&&b.Status=="Approved"&&db.NhaCungCapDichVu.Any(p=>p.MaNhaCungCap==b.ProviderId&&p.TrangThaiQuyenHoatDong==TrangThaiQuyenHoatDong.DangHoatDong&&db.TaiKhoan.Any(a=>a.MaTaiKhoan==p.MaTaiKhoan&&a.TrangThai==TrangThaiTaiKhoan.HoatDong))))));
+    // Chỉ công bố dịch vụ của NCC đã xác minh, đang hoạt động và tài khoản còn hoạt động (đặc tả 4.160, cùng điều kiện với PublicBranches).
+    public IQueryable<DichVuDuLich> PublicServices() => db.DichVuDuLich.Where(x => x.TrangThaiCongBo == HoTroDuLich.Web.Domain.TrangThaiCongBo.DaDuyet && db.NhaCungCapDichVu.Any(p => p.MaNhaCungCap == x.MaNhaCungCap && p.TrangThaiXacMinh == HoTroDuLich.Web.Domain.TrangThaiXacMinh.DaXacMinh && p.TrangThaiQuyenHoatDong == HoTroDuLich.Web.Domain.TrangThaiQuyenHoatDong.DangHoatDong && db.TaiKhoan.Any(a => a.MaTaiKhoan == p.MaTaiKhoan && a.TrangThai == TrangThaiTaiKhoan.HoatDong)) && (!db.Set<DichVuCoSo>().Any(l=>l.ServiceId==x.MaDichVu)||db.Set<DichVuCoSo>().Any(l=>l.ServiceId==x.MaDichVu&&db.Set<CoSoDichVu>().Any(b=>b.Id==l.BranchId&&b.ProviderId==x.MaNhaCungCap&&b.Status=="Approved"&&db.NhaCungCapDichVu.Any(p=>p.MaNhaCungCap==b.ProviderId&&p.TrangThaiQuyenHoatDong==TrangThaiQuyenHoatDong.DangHoatDong&&db.TaiKhoan.Any(a=>a.MaTaiKhoan==p.MaTaiKhoan&&a.TrangThai==TrangThaiTaiKhoan.HoatDong))))));
     protected Task<List<(string Name, string Path, string Type, int Size)>> StoreFiles(List<IFormFile> files) => Resolve<ILuuTep>().LuuAsync(files);
     protected long CompanionViewer => Role == Traveler ? UserId : 0;
 

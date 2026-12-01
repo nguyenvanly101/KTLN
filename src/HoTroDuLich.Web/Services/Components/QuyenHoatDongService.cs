@@ -21,9 +21,12 @@ public partial class QuyenHoatDongService(AppDbContext context, IHttpContextAcce
         return await db.QuyetDinhQuyenHoatDong.Where(x => x.MaNhaCungCap == p.MaNhaCungCap).OrderByDescending(x => x.ThoiDiem).ThenByDescending(x=>x.MaQuyetDinh).ToListAsync();
     }
 
+    /// <summary>Đặc tả 4.428 timTheoLuotGui: giải trình do chính nhà cung cấp đang đăng nhập gửi với mã lượt gửi này.</summary>
+    public Task<GiaiTrinhNhaCungCap?> TimLuotGuiAsync(Guid luotGui) => db.GiaiTrinhNhaCungCap.AsNoTracking().FirstOrDefaultAsync(x => x.MaLuotGui == luotGui && db.QuyetDinhQuyenHoatDong.Any(d => d.MaQuyetDinh == x.MaQuyetDinh && db.NhaCungCapDichVu.Any(p => p.MaNhaCungCap == d.MaNhaCungCap && p.MaTaiKhoan == UserId)));
     public async Task NhanGiaiTrinhAsync(CommandInput i)
     {
         RoleRequired(ProviderRole);
+        if (i.SubmissionId is Guid g && await TimLuotGuiAsync(g) != null) return;
         Require(!string.IsNullOrWhiteSpace(i.Text) && i.Text.Length <= 2000, "Vui lòng nhập giải trình, tối đa 2000 ký tự.", 400);
         var files = await StoreFiles(i.Documents);
         await Execute(async () =>
@@ -35,6 +38,7 @@ public partial class QuyenHoatDongService(AppDbContext context, IHttpContextAcce
             Ensure(!await db.GiaiTrinhNhaCungCap.AnyAsync(x => x.MaQuyetDinh == i.Id && x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiGiaiTrinh.ChoXemXet), "1301-08");
             var g = new GiaiTrinhNhaCungCap
             {
+                MaLuotGui = i.SubmissionId,
                 MaQuyetDinh = i.Id,
                 NoiDung = i.Text.Trim(),
                 TrangThai = HoTroDuLich.Web.Domain.TrangThaiGiaiTrinh.ChoXemXet
@@ -62,13 +66,14 @@ public partial class QuyenHoatDongService(AppDbContext context, IHttpContextAcce
         var services = db.DichVuDuLich.Where(x => x.MaNhaCungCap == id);
         var booking = db.YeuCauDatDichVu.Where(x => services.Any(s => s.MaDichVu == x.MaDichVu));
         var latest = await db.QuyetDinhQuyenHoatDong.Where(x => x.MaNhaCungCap == id && x.TrangThaiSau == HoTroDuLich.Web.Domain.TrangThaiQuyenHoatDong.TamDinhChi).OrderByDescending(x => x.MaQuyetDinh).FirstOrDefaultAsync();
-        return new(p, decision, await services.CountAsync(x => decision == "DangHoatDong" ? latest != null && x.MaQuyetDinhKhongTiepNhan == latest.MaQuyetDinh : decision == "DaThuHoi" || x.TrangThaiTiepNhan == HoTroDuLich.Web.Domain.TrangThaiTiepNhan.TiepNhan), decision == "DaThuHoi" ? await services.CountAsync(x => x.TrangThaiCongBo == HoTroDuLich.Web.Domain.TrangThaiCongBo.DaDuyet) : 0, decision == "DangHoatDong" ? 0 : await booking.CountAsync(x => x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.ChoPhanHoi || x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DeXuatKhac), await booking.CountAsync(x => x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan || x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.ChoKiemTra));
+        return new(p, decision, await services.CountAsync(x => decision == "DangHoatDong" ? latest != null && x.MaQuyetDinhKhongTiepNhan == latest.MaQuyetDinh : decision == "DaThuHoi" || x.TrangThaiTiepNhan == HoTroDuLich.Web.Domain.TrangThaiTiepNhan.TiepNhan), decision == "DaThuHoi" ? await services.CountAsync(x => x.TrangThaiCongBo == HoTroDuLich.Web.Domain.TrangThaiCongBo.DaDuyet) : 0, decision == "DangHoatDong" ? 0 : await booking.CountAsync(x => x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.ChoPhanHoi || x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DeXuatKhac), await booking.CountAsync(x => x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan || x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.ChoKiemTra),
+            await db.Set<CoSoDichVu>().CountAsync(b => b.ProviderId == id && b.Status == "Approved" && b.PublishedVersion != null));
     }
 
     public async Task TamDinhChiAsync(CommandInput i)
     {
         RoleRequired(AdminRole);
-        Ensure(!string.IsNullOrWhiteSpace(i.Reason) && i.Reason.Length <= 500 && !string.IsNullOrWhiteSpace(i.Evidence) && i.Evidence.Length <= 500 && (i.Decision != "TamDinhChi" || i.Until == null || i.Until > HomNay), "1301-02");
+        Ensure(LyDoHopLe(i.Reason) && !string.IsNullOrWhiteSpace(i.Evidence) && i.Evidence.Length <= 500 && (i.Decision != "TamDinhChi" || i.Until == null || i.Until > HomNay), "1301-02");
         await Execute(async () =>
         {
             var p = await Find<NhaCungCapDichVu>(i.Id);

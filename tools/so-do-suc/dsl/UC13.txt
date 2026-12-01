@@ -1,0 +1,34 @@
+# UC13 – Xử lý tình huống phát sinh
+lanes: K=Khách du lịch tự túc | S=Hệ thống
+s0 K s
+da1 K d Tình huống khẩn cấp? > n1 [không]; a1 [A1: có]
+~a1 K1 a A1: Khách chọn trợ giúp khẩn cấp > a1s
+n1 K a 1. Trong chuyến đi, khách chọn ghi nhận tình huống phát sinh
+~a1s S1 a A1: Hệ thống hiển thị số khẩn cấp và nơi giúp gần vị trí hiện tại (bệnh viện, nhà thuốc, công an, ATM, tiệm sửa xe); khách gọi số khẩn cấp ngoài hệ thống > fa1
+d1 S d Khách thuộc chuyến đi? > n2 [có]; e1 [E1: không]
+~fa1 S1 e
++e1 S1 a E1: Hệ thống thông báo không có quyền ghi nhận tình huống > fe1
+n2 S a 2. Hệ thống hiển thị các loại tình huống (thời tiết, điểm đến không phục vụ, dịch vụ có vấn đề, sức khỏe, mất giấy tờ, an toàn, vấn đề trong nhóm) và các hoạt động của chuyến đi
+~fe1 S1 e
+m3 K m
+n3 K a 3. Khách chọn loại tình huống, nhập mô tả, vị trí, ràng buộc về thời gian, ngân sách và chọn các hoạt động bị ảnh hưởng
+d4 S d 4. Hoạt động thuộc kế hoạch? > n4 [có]; e2 [E2: không]
+~e2 S1 a E2: Hệ thống báo lỗi; quay lại bước 3 > m3
+n4 S a 4. Hệ thống lưu tình huống vào chuyến đi
+n5 K a 5. Khách chọn tìm phương án
+n6 S a 6. Hệ thống hiển thị các nơi thay thế gần vị trí, các hoạt động bị ảnh hưởng và dịch vụ đã đặt liên quan
+m7 K m
+n7 K a 7. Khách so sánh, chọn một phương án và nhập nội dung phương án
+da2 K d Phương án cần nhà cung cấp đồng ý? > m8 [không]; a2 [A2: có]
+~a2 K1 a A2: Khách đặt, đổi hoặc hủy dịch vụ qua UC17 > a2d
++a2d K1 d Nhà cung cấp đồng ý? > m8 [đồng ý]; m7 [bị từ chối – bước 7]
+m8 K m
+n8 S a 8. Hệ thống lưu phương án đã chọn là phương án hiện hành của tình huống
+da3 K d Đổi phương án? > m9 [không]; a3 [A3: có]
+~a3 K1 a A3: Khách chọn phương án khác > a3s
+m9 K m
+~a3s S1 a A3: Hệ thống giữ phương án trước làm lịch sử, phương án mới là phương án hiện hành > m9
+n9 K a 9. Sau khi thực hiện, khách ghi kết quả: đã giải quyết, giải quyết một phần, chưa giải quyết hoặc dừng xử lý
+n10 K a 10. Khách điều chỉnh các hoạt động bị ảnh hưởng
+n11 S a 11. Hệ thống lưu kết quả, cập nhật lịch trình và đưa kế hoạch về bản nháp để khách xem lại (BR13-1)
+f K e

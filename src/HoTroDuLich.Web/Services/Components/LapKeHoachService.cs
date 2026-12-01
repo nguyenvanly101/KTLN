@@ -84,6 +84,7 @@ public partial class LapKeHoachService(AppDbContext context, IHttpContextAccesso
             var p = await XemKeHoachAsync(i.Id);
             CheckVersion(p, i.Version, "0201-05");
             Require(new[] { "Nhap", "DaChapNhan" }.Contains(i.Decision), "Trạng thái kế hoạch không hợp lệ.", 400);
+            Require(p.TrangThai.ToString() != i.Decision, "Kế hoạch đã ở trạng thái này. Vui lòng tải lại.", 409);
             p.TrangThai = System.Enum.Parse<HoTroDuLich.Web.Domain.TrangThaiKeHoach>(i.Decision);
             p.ThoiDiemCapNhat = Clock.BayGioUtc;
         });
@@ -161,5 +162,13 @@ public partial class LapKeHoachService(AppDbContext context, IHttpContextAccesso
             p.TrangThai = HoTroDuLich.Web.Domain.TrangThaiKeHoach.Nhap;
             p.ThoiDiemCapNhat = Clock.BayGioUtc;
         });
+    }
+
+    /// <summary>Đặc tả 4.225 kiemTraNganSach: đúng khi tổng chi phí dự kiến của các hoạt động vượt ngân sách dự kiến (chỉ để cảnh báo, không chặn lưu).</summary>
+    public static bool VuotNganSach(decimal? nganSach, IEnumerable<HoatDongLichTrinh> hoatDong) => nganSach is decimal n && hoatDong.Sum(x => x.ChiPhiDuKien ?? 0) > n;
+    public async Task<bool> KiemTraNganSachAsync(long maKeHoach)
+    {
+        var k = await XemKeHoachAsync(maKeHoach);
+        return VuotNganSach(k.NganSachDuKien, await db.HoatDongLichTrinh.AsNoTracking().Where(x => x.MaKeHoach == maKeHoach).ToListAsync());
     }
 }

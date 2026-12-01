@@ -14,6 +14,8 @@ public sealed class GroupExpense
  public DateOnly SpentOn { get; set; }
  public long CreatedBy { get; set; }
  public DateTime CreatedAt { get; set; }
+ /// <summary>Mã lượt gửi (M5, chống gửi trùng khi bấm lại hoặc mạng chậm).</summary>
+ public Guid? MaLuotGui { get; set; }
 }
 public sealed class GroupExpenseShare
 {
@@ -23,6 +25,7 @@ public sealed class GroupExpenseShare
 }
 public sealed class GroupExpenseInput
 {
+ public Guid? SubmissionId { get; set; }
  public long PlanId { get; set; }
  [System.ComponentModel.DataAnnotations.MaxLength(200)] public string Title { get; set; }="";
  public decimal Amount { get; set; }
@@ -81,9 +84,12 @@ public sealed class TripSplitService(AppDbContext context,IHttpContextAccessor a
   return new(plan,accepted,rows,balances,transfers,expenses.Sum(e=>e.Amount));
  }
 
+ /// <summary>Đặc tả 4.244 timTheoLuotGui: khoản chi do chính người đang đăng nhập ghi với mã lượt gửi này.</summary>
+ public Task<GroupExpense?> TimLuotGuiAsync(Guid luotGui)=>db.Set<GroupExpense>().AsNoTracking().FirstOrDefaultAsync(e=>e.CreatedBy==UserId&&e.MaLuotGui==luotGui);
  public async Task Add(GroupExpenseInput i)
  {
   RoleRequired(Traveler);
+  if(i.SubmissionId is Guid g&&await TimLuotGuiAsync(g)!=null)return;
   var members=await share.Members(i.PlanId);
   var accepted=members.Members.Where(m=>m.IsOwner||m.Accepted).Select(m=>m.AccountId).ToList();
   var title=(i.Title??"").Trim();Require(title.Length is >=1 and <=200,"Nhập nội dung khoản chi (tối đa 200 ký tự).",422);
@@ -93,7 +99,7 @@ public sealed class TripSplitService(AppDbContext context,IHttpContextAccessor a
   Require(await db.Set<GroupExpense>().CountAsync(e=>e.PlanId==i.PlanId)<200,"Mỗi chuyến đi ghi tối đa 200 khoản chi nhóm.",422);
   await Execute(async()=>
   {
-   var e=new GroupExpense{PlanId=i.PlanId,PaidBy=i.PaidBy,Title=title,Amount=i.Amount,SpentOn=i.SpentOn,CreatedBy=UserId,CreatedAt=Clock.BayGioUtc};
+   var e=new GroupExpense{PlanId=i.PlanId,PaidBy=i.PaidBy,Title=title,Amount=i.Amount,SpentOn=i.SpentOn,CreatedBy=UserId,CreatedAt=Clock.BayGioUtc,MaLuotGui=i.SubmissionId};
    db.Add(e);await db.SaveChangesAsync();
    var parts=who.OrderBy(x=>x).ToList();var amounts=EqualShares(i.Amount,parts.Count);
    for(var n=0;n<parts.Count;n++)db.Add(new GroupExpenseShare{ExpenseId=e.Id,AccountId=parts[n],Share=amounts[n]});

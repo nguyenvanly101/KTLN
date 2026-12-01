@@ -10,7 +10,7 @@ public sealed class BranchesController(TravelService travel,BranchService branch
 {
  [HttpGet("/nha-cung-cap/co-so")] public async Task<IActionResult> Index()=>V("Branches/Index",await branches.OwnerPage());
  [HttpGet("/nha-cung-cap/co-so/them")] public async Task<IActionResult> New(long? tu=null){var draft=tu is long entry?await branches.ClaimDraft(entry):null;if(draft!=null)ViewData["ClaimedFrom"]=draft.Name;return V("Branches/Edit",await branches.EditPage(0,draft));}
- [HttpGet("/nha-cung-cap/co-so/{id:long}")] public async Task<IActionResult> Edit(long id)=>V("Branches/Edit",await branches.EditPage(id));
+ [HttpGet("/nha-cung-cap/co-so/{id:long}")] public async Task<IActionResult> Edit(long id)=>V("Branches/Edit",await branches.EditPage(id).HoacLoi("Không tìm thấy cơ sở của bạn."));
  [HttpPost("/nha-cung-cap/co-so/luu")] public async Task<IActionResult> Save(BranchInput input,CancellationToken ct)
  {input.AttributesJson=BranchTemplates.Collect(Request.Form,input.Type);var id=await branches.Save(input,ct);return Done("/nha-cung-cap/co-so/"+id,input.AppliedNow?"Đã cập nhật ngay: giờ mở cửa, giá, liên hệ và tiện ích không cần chờ duyệt.":input.Operation=="Draft"?"Đã lưu bản nháp cơ sở. Hãy bổ sung giờ, giá, ảnh để khách dễ chọn.":"Đã gửi cơ sở chờ duyệt. Thông tin đang công bố được giữ đến khi bản cập nhật được chấp thuận.");}
  [HttpPost("/nha-cung-cap/co-so/chon")] public async Task<IActionResult> Choose(long id,string? returnUrl){await branches.SetCurrentBranch(id);return LocalRedirect(Url.IsLocalUrl(returnUrl)?returnUrl!:"/bang-tin");}
@@ -18,7 +18,7 @@ public sealed class BranchesController(TravelService travel,BranchService branch
  [HttpGet("/nha-cung-cap/co-so/{id:long}/tin")] public async Task<IActionResult> Posts(long id)=>V("Branches/Posts",await posts.BranchPostsPage(id));
  [HttpPost("/nha-cung-cap/co-so/{id:long}/tin"),RequestSizeLimit(24*1024*1024)] public async Task<IActionResult> AddPost(long id,PostInput input){await posts.CreateBranchPost(id,input);return Done("/nha-cung-cap/co-so/"+id+"/tin","Đã đăng tin giới thiệu. Khách thấy tin này trên bảng tin cộng đồng và trang cơ sở.");}
  [HttpPost("/nha-cung-cap/co-so/{id:long}/tin/{postId:long}/xoa")] public async Task<IActionResult> DeletePost(long id,long postId){await posts.DeleteBranchPost(postId);return Done("/nha-cung-cap/co-so/"+id+"/tin","Đã xóa tin.");}
- public async Task<IActionResult> Invalid(BranchInput input)=>V("Branches/Edit",await branches.EditPage(input.Id,input));
+ public async Task<IActionResult> Invalid(BranchInput input)=>V("Branches/Edit",await branches.EditPage(input.Id,input).HoacLoi("Không tìm thấy cơ sở của bạn."));
 }
 
 [Authorize(Roles=TravelService.AdminRole)]

@@ -8,8 +8,9 @@ namespace HoTroDuLich.Web.Services;
 // Journey composition is an extension of the FullText components, not a second booking workflow.
 public sealed class TripWorkspaceService(AppDbContext db, TravelService travel)
 {
-    public async Task<TripWorkspace> Open(long id)
+    public async Task<TripWorkspace?> Open(long id)
     {
+        if (!await db.KeHoachChuyenDi.AnyAsync(x => x.MaKeHoach == id)) { travel.RoleRequired(TravelService.Traveler); return null; }
         var plan = await travel.SharedPlan(id);
         var activities = await travel.Activities(id);
         var bookings = await db.YeuCauDatDichVu.AsNoTracking()
@@ -36,7 +37,7 @@ public sealed class TripWorkspaceService(AppDbContext db, TravelService travel)
         if (activities.Where(x => x.Gio != null).GroupBy(x => new { x.Ngay, x.Gio }).Any(x => x.Count() > 1))
             tasks.Add(new("Có hoạt động trùng giờ", "Kiểm tra lại thứ tự và thời gian trong lịch trình.", "#itinerary", "Xem lịch trình", true));
         var total = activities.Sum(x => x.ChiPhiDuKien ?? 0);
-        if (plan.NganSachDuKien is decimal budget && total > budget)
+        if (LapKeHoachService.VuotNganSach(plan.NganSachDuKien, activities) && plan.NganSachDuKien is decimal budget)
             tasks.Add(new("Dự trù đang vượt ngân sách", "Vượt " + Labels.Money(total - budget) + ". Bạn vẫn có thể lưu và điều chỉnh.",
                 "#trip-budget", "Xem ngân sách", true));
         if (activities.Count > 0 && plan.TrangThai == TrangThaiKeHoach.Nhap)
@@ -67,7 +68,9 @@ public sealed class TripWorkspaceService(AppDbContext db, TravelService travel)
             var service = services.FirstOrDefault(x => x.MaDichVu == activity.MaDichVu);
             var placeId = activity.MaDiaDiem ?? service?.MaDiaDiem;
             if (placeId is long key && places.TryGetValue(key, out var place))
-                result[activity.MaHoatDong] = new(Ui.PlaceQuery(place), !string.IsNullOrWhiteSpace(place.DiaChi));
+                result[activity.MaHoatDong] = place.ViDo is decimal vd && place.KinhDo is decimal kd
+                    ? new(FormattableString.Invariant($"{vd},{kd}"), true, vd, kd) // có tọa độ: chỉ đường đúng điểm
+                    : new(Ui.PlaceQuery(place), !string.IsNullOrWhiteSpace(place.DiaChi));
             else if (service != null)
                 result[activity.MaHoatDong] = !string.IsNullOrWhiteSpace(service.DiaChiPhucVu) ? new(service.DiaChiPhucVu+", "+service.KhuVucPhucVu+", Việt Nam",true) : new(service.KhuVucPhucVu + ", Việt Nam", false);
         }
@@ -135,5 +138,18 @@ public sealed class TripWorkspaceService(AppDbContext db, TravelService travel)
             booking.MaKeHoach = planId;
             travel.Audit("GanYeuCauVaoChuyenDi", "YeuCauDatDichVu", id, before?.ToString(), planId?.ToString());
         });
+    }
+
+    /// <summary>Loại địa điểm trợ giúp khẩn cấp: y tế, công an, cứu hộ.</summary>
+    public static readonly string[] LoaiNoiGiup = ["Y tế", "Công an", "Cứu hộ"];
+    /// <summary>Đặc tả 4.332 timNoiGiupGan: tối đa 5 địa điểm đang hiển thị có loại thuộc dsLoai, gần vị trí nhất (khoảng cách xấp xỉ trên mặt phẳng, đã hiệu chỉnh theo vĩ độ).</summary>
+    public async Task<List<DiaDiemDuLich>> TimNoiGiupGanAsync(decimal viDo, decimal kinhDo, IEnumerable<string>? dsLoai = null)
+    {
+        var loai = (dsLoai ?? LoaiNoiGiup).ToList();
+        var heSo = (decimal)Math.Cos((double)viDo * Math.PI / 180);
+        var k2 = heSo * heSo;
+        return await db.DiaDiemDuLich.AsNoTracking().Where(x => x.DangHienThi && x.ViDo != null && x.KinhDo != null && loai.Contains(x.LoaiDiaDiem))
+            .OrderBy(x => (x.ViDo!.Value - viDo) * (x.ViDo!.Value - viDo) + k2 * (x.KinhDo!.Value - kinhDo) * (x.KinhDo!.Value - kinhDo)).ThenBy(x => x.MaDiaDiem)
+            .Take(5).ToListAsync();
     }
 }

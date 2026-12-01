@@ -33,7 +33,10 @@ public partial class XetDuyetDichVuService(AppDbContext context, IHttpContextAcc
             if (i.Decision == "DaDuyet")
                 Ensure(await ProviderActive(s.MaNhaCungCap), "0602-04");
             else
+            {
                 Ensure(!string.IsNullOrWhiteSpace(i.Reason), "0602-02", "Reason");
+                KiemTraLyDo(i.Reason);
+            }
             v.TrangThaiDuyet = System.Enum.Parse<HoTroDuLich.Web.Domain.TrangThaiDuyet>(i.Decision);
             v.LyDo = string.IsNullOrWhiteSpace(i.Reason) ? null : i.Reason;
             v.MaAdminDuyet = UserId;
@@ -61,10 +64,11 @@ public partial class XetDuyetDichVuService(AppDbContext context, IHttpContextAcc
         });
     }
 
-    public async Task<(BanCapNhatDichVu Pending, DichVuDuLich Current, NhaCungCapDichVu Provider)> XemNoiDungAsync(long id)
+    public async Task<(BanCapNhatDichVu Pending, DichVuDuLich Current, NhaCungCapDichVu Provider)?> XemNoiDungAsync(long id)
     {
         RoleRequired(AdminRole);
-        var v = await Find<BanCapNhatDichVu>(id);
+        var v = await db.BanCapNhatDichVu.SingleOrDefaultAsync(x => x.MaBanCapNhat == id);
+        if (v == null) return null;
         var s = await Find<DichVuDuLich>(v.MaDichVu);
         return (v, s, await Find<NhaCungCapDichVu>(s.MaNhaCungCap));
     }

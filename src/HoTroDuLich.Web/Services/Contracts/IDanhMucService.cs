@@ -17,5 +17,5 @@ public partial interface IDanhMucService
 {
     Task<List<string>> LayDanhMucKhuVuc();
     Task<List<DiaDiemDuLich>> LayDiaDiemHienThiAsync();
-    Task<DiaDiemDuLich> LayChiTiet(long id);
+    Task<DiaDiemDuLich?> LayChiTiet(long id);
 }

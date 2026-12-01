@@ -11,6 +11,6 @@ public sealed class BranchPhotosController(TravelService travel,BranchService br
  {
   var path=await branches.PhotoFile(id,index,revision);
   Response.Headers.CacheControl=revision==null?"public, max-age=300":"private, no-store";
-  return PhysicalFile(path,Path.GetExtension(path).Equals(".png",StringComparison.OrdinalIgnoreCase)?"image/png":"image/jpeg");
+  return await this.TepTrongKho(path,Path.GetExtension(path).Equals(".png",StringComparison.OrdinalIgnoreCase)?"image/png":"image/jpeg");
  }
 }

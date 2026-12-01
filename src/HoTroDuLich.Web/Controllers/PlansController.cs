@@ -31,15 +31,15 @@ public class PlansController(TravelService s, TripWorkspaceService trips) : AppC
     }
 
     [HttpPost]
-    public async Task<IActionResult> RemoveMember(long planId, long accountId)
+    public async Task<IActionResult> RemoveMember(long planId, long accountId, string? trangThai)
     {
-        await HttpContext.RequestServices.GetRequiredService<TripShareService>().Remove(planId, accountId);
+        await HttpContext.RequestServices.GetRequiredService<TripShareService>().Remove(planId, accountId, trangThai);
         var left = accountId == S.UserId;
         return Done(left ? "/Plans" : "/Plans/Detail/" + planId + "#trip-members", left ? "Bạn đã rời chuyến đi." : "Đã gỡ thành viên.");
     }
     public async Task<IActionResult> Detail(long id)
     {
-        return View(await trips.Open(id));
+        return View(await trips.Open(id).HoacLoi(MaLoi.TatCa["0201-02"].Message,"0201-02"));
     }
 
     [HttpGet]

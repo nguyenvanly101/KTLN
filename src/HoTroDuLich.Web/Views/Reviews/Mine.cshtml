@@ -1,12 +1,12 @@
 @model MyReviewsPage
 @{
  ViewData["Title"]="Đánh giá của tôi";
- var todo=Model.Bookings.Where(b=>!Model.Reviews.ContainsKey(b.MaYeuCau)).ToList();
- var done=Model.Bookings.Where(b=>Model.Reviews.ContainsKey(b.MaYeuCau)).OrderByDescending(b=>Model.Reviews[b.MaYeuCau].ThoiDiemCapNhat).ToList();
+ var todo=Model.Bookings;
+ var done=Model.Reviewed.OrderByDescending(b=>Model.Reviews[b.MaYeuCau].ThoiDiemCapNhat).ToList();
 }
 <div class="container-narrow journey-page reviews-mine">
  <header class="page-head"><div><h1>Đánh giá của tôi</h1><p>Đánh giá giúp người đi sau chọn dịch vụ. Bạn đánh giá được sau ngày dùng dịch vụ.</p></div></header>
- @if(Model.Bookings.Count==0){<div class="empty"><h2>Chưa có dịch vụ để đánh giá</h2><p>Sau ngày dùng một dịch vụ đã đặt, bạn sẽ thấy nó ở đây.</p><a class="btn btn-outline" href="/Bookings">Xem dịch vụ đã đặt</a></div>}
+ @if(todo.Count==0&&done.Count==0){<div class="empty"><h2>Chưa có dịch vụ để đánh giá</h2><p>Sau ngày dùng một dịch vụ đã đặt, bạn sẽ thấy nó ở đây.</p><a class="btn btn-outline" href="/Bookings">Xem dịch vụ đã đặt</a></div>}
  @if(todo.Count>0)
  {
   <h2 class="reviews-title">Chờ bạn đánh giá <small>@todo.Count</small></h2>

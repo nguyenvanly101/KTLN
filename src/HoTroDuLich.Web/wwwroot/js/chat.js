@@ -52,6 +52,7 @@
   function api(path, opts) {
     opts = opts || {}; opts.credentials = 'same-origin'; opts.headers = opts.headers || {};
     if (opts.method && opts.method !== 'GET') opts.headers['RequestVerificationToken'] = token;
+    if (path === '/chat/gui' && opts.body instanceof FormData && !opts.body.has('SubmissionId') && window.crypto && crypto.randomUUID) opts.body.append('SubmissionId', crypto.randomUUID()); // M5: chống gửi trùng
     return fetch(path, opts).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (!r.ok) { var e = new Error(d.message || 'Không thực hiện được. Hãy thử lại.'); e.status = r.status; throw e; }
@@ -343,7 +344,9 @@
   // ban nhap tin theo tung cuoc tro chuyen
   function draftKey() { return 'chat-draft:' + (st.openId ? 'c' + st.openId : st.startBranch ? 'b' + st.startBranch : st.startPeer ? 'p' + st.startPeer : ''); }
   function saveDraft() { var k = draftKey(); if (!k.endsWith(':')) { try { if (el.input.value) localStorage.setItem(k, el.input.value); else localStorage.removeItem(k); } catch (e) { /* bo qua */ } } }
-  function loadDraft() { try { var v = localStorage.getItem(draftKey()); el.input.value = v || ''; autosize(); } catch (e) { /* bo qua */ } }
+  // Loi nhan soan san truyen qua ?loi-nhan= (vi du tu nut "Nhan tin" cua tin tim ban dong hanh): chi dien khi o nhap dang trong, dung mot lan.
+  var prefill = (function () { try { var q = new URLSearchParams(location.search), v = q.get('loi-nhan'); if (v) { q.delete('loi-nhan'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } return v ? v.slice(0, 1000) : null; } catch (e) { return null; } })();
+  function loadDraft() { try { var v = localStorage.getItem(draftKey()); el.input.value = v || ''; if (!el.input.value && prefill) { el.input.value = prefill; prefill = null; } autosize(); } catch (e) { /* bo qua */ } }
   function jumpTo(id) {
     var n = el.messages.querySelector('[data-id="' + id + '"]'); if (!n) { toastLite('Tin gốc nằm ngoài phần đang hiển thị.'); return; }
     n.scrollIntoView({ block: 'center', behavior: 'smooth' }); n.classList.add('chat-flash'); setTimeout(function () { n.classList.remove('chat-flash'); }, 1600);
