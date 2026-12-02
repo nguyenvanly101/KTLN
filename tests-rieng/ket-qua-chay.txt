@@ -1,0 +1,3234 @@
+
+Đang chạy test () ... lần đầu có thể chậm vì phải tạo cơ sở dữ liệu.
+
+==========================================================================================
+ Nhóm tích hợp: Tài khoản và hồ sơ  (DangKyService, DangNhapService, HoSoNguoiDungService)
+==========================================================================================
+
+ [PASS] IT_ACC_001
+        Tình huống  : Đăng ký rồi xem hồ sơ
+        Mong đợi    : tên hiển thị đúng, chia sẻ Riêng tư; mật khẩu trong CSDL đã băm
+        Dữ liệu vào  : Email ngẫu nhiên, mật khẩu Matkhau123, tên Nguyen Van An
+        [Ham 1] DangKyAsync(Email=it766189168f8e492da32dbed03710d650@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=6, Email=it766189168f8e492da32dbed03710d650@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 2] LayHoSo(maTaiKhoan=6)
+        [Ket qua] HoSoNguoiDung { TenHienThi=Nguyen Van An, ThongTinChiaSe=RiengTu }
+        Mong đợi     : tên hiển thị đúng, chia sẻ Riêng tư; mật khẩu trong CSDL đã băm
+        Thực tế      : HoSoNguoiDung { TenHienThi=Nguyen Van An, ThongTinChiaSe=RiengTu }
+        So sánh      : KHỚP
+        Thời gian   : 0.092 giây
+
+ [PASS] IT_ACC_002
+        Tình huống  : Đăng ký rồi đăng nhập bằng email viết hoa
+        Mong đợi    : đăng nhập thành công, đúng mã tài khoản
+        Dữ liệu vào  : Email viết hoa, mật khẩu đúng
+        [Ham 1] DangKyAsync(Email=itdd78cda037a248228f1680f7e15367a3@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=5, Email=itdd78cda037a248228f1680f7e15367a3@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 2] DangNhapAsync(Email=ITDD78CDA037A248228F1680F7E15367A3@TEST.VN, MatKhau=****)
+        [Ket qua] dang nhap thanh cong, MaTaiKhoan=5
+        Mong đợi     : đăng nhập thành công, đúng mã tài khoản
+        Thực tế      : dang nhap thanh cong, MaTaiKhoan=5
+        So sánh      : KHỚP
+        Thời gian   : 0.232 giây
+
+ [PASS] IT_ACC_003
+        Tình huống  : Đăng ký SĐT +84 rồi đăng nhập bằng SĐT 0…
+        Mong đợi    : SĐT lưu trong CSDL dạng 0…; đăng nhập thành công, đúng mã tài khoản
+        Dữ liệu vào  : SĐT +84 + 9 số; đăng nhập bằng 0 + 9 số, mật khẩu đúng
+        [Ham 1] DangKyAsync(Email=it684bf1537b1c4cb3912e3406d47a1c98@test.vn, SDT=+84998995527, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=7, Email=it684bf1537b1c4cb3912e3406d47a1c98@test.vn, SoDienThoai=0998995527, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 2] DangNhapAsync(Email=0998995527, MatKhau=****)
+        [Ket qua] dang nhap thanh cong, MaTaiKhoan=7
+        Mong đợi     : SĐT lưu trong CSDL dạng 0…; đăng nhập thành công, đúng mã tài khoản
+        Thực tế      : dang nhap thanh cong, MaTaiKhoan=7
+        So sánh      : KHỚP
+        Thời gian   : 0.238 giây
+
+ [PASS] IT_ACC_004
+        Tình huống  : Đăng ký lần hai trùng email
+        Mong đợi    : lỗi 1001-04; CSDL chỉ có một tài khoản
+        Dữ liệu vào  : Cùng email, viết hoa lần hai
+        [Ham 1] DangKyAsync(Email=it4a12cca17ba846b7b86e8994ac3769ca@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=10, Email=it4a12cca17ba846b7b86e8994ac3769ca@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 2] DangKyAsync(Email=IT4A12CCA17BA846B7B86E8994AC3769CA@TEST.VN) - email da ton tai
+        [Ket qua] BusinessException Code=1001-04, Status=409, Message=Email hoặc số điện thoại đã được dùng cho tài khoản khác
+        [CSDL]  so dong TaiKhoan co email nay = 1
+        Mong đợi     : lỗi 1001-04; CSDL chỉ có một tài khoản
+        Thực tế      : BusinessException Code=1001-04, Status=409, Message=Email hoặc số điện thoại đã được dùng cho tài khoản khác
+        So sánh      : KHỚP
+        Thời gian   : 0.197 giây
+
+ [PASS] IT_ACC_005
+        Tình huống  : Đăng ký nhà cung cấp rồi đăng nhập
+        Mong đợi    : có dòng NhaCungCapDichVu (ChoXacMinh) và HoSoXacMinhNhaCungCap; đăng nhập thành công
+        Dữ liệu vào  : Vai trò NHA_CUNG_CAP, SĐT hợp lệ, đơn vị Homestay Kiem Thu
+        [Ham 1] DangKyAsync(Email=itb2329409841f4b119c8e273c544fa1eb@test.vn, SDT=0987350731, VaiTro=NHA_CUNG_CAP, DonVi=Homestay Kiem Thu)
+        [CSDL]  TaiKhoan { Ma=8, Email=itb2329409841f4b119c8e273c544fa1eb@test.vn, SoDienThoai=0987350731, VaiTro=NHA_CUNG_CAP, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [CSDL]  NhaCungCapDichVu { Ma=1, TenDonVi=Homestay Kiem Thu, TrangThaiXacMinh=ChoXacMinh }
+        [CSDL]  HoSoXacMinhNhaCungCap cua nha cung cap nay: co
+        [Ham 2] DangNhapAsync(Email=itb2329409841f4b119c8e273c544fa1eb@test.vn, MatKhau=****)
+        [Ket qua] dang nhap thanh cong, MaTaiKhoan=8
+        Mong đợi     : có dòng NhaCungCapDichVu (ChoXacMinh) và HoSoXacMinhNhaCungCap; đăng nhập thành công
+        Thực tế      : dang nhap thanh cong, MaTaiKhoan=8
+        So sánh      : KHỚP
+        Thời gian   : 0.449 giây
+
+ [PASS] IT_ACC_006
+        Tình huống  : Đổi mật khẩu hợp lệ rồi đăng nhập lại
+        Mong đợi    : đăng nhập bằng mật khẩu mới thành công; bằng mật khẩu cũ lỗi 1101-02
+        Dữ liệu vào  : Mật khẩu cũ Matkhau123, mới Moi456789
+        [Ham 1] DangKyAsync(Email=it56bdbe8b7e784b8f80115ebc0fdab6e4@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=9, Email=it56bdbe8b7e784b8f80115ebc0fdab6e4@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 2] DoiMatKhauAsync(MatKhauCu=****, MatKhauMoi=****) voi tai khoan 9
+        [Ket qua] dang nhap bang mat khau MOI: thanh cong, MaTaiKhoan=9
+        [Ket qua] dang nhap bang mat khau CU: bi tu choi, Code=1101-02
+        Mong đợi     : đăng nhập bằng mật khẩu mới thành công; bằng mật khẩu cũ lỗi 1101-02
+        Thực tế      : dang nhap bang mat khau MOI: thanh cong, MaTaiKhoan=9 | dang nhap bang mat khau CU: bi tu choi, Code=1101-02
+        So sánh      : KHỚP
+        Thời gian   : 0.615 giây
+
+ [PASS] IT_ACC_007
+        Tình huống  : Mật khẩu mới trùng mật khẩu cũ
+        Mong đợi    : lỗi 1001-03; mật khẩu cũ vẫn đăng nhập được
+        Dữ liệu vào  : Mật khẩu mới = mật khẩu cũ
+        [Ham 1] DangKyAsync(Email=it189018f590964a09a00df79f366628ab@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=4, Email=it189018f590964a09a00df79f366628ab@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 1] DoiMatKhauAsync(MatKhauCu=****, MatKhauMoi=**** giong mat khau cu)
+        [Ket qua] BusinessException Code=1001-03, Message=Mật khẩu chưa đạt yêu cầu hoặc xác nhận không khớp
+        [Ham 2] DangNhapAsync bang mat khau CU -> van thanh cong
+        Mong đợi     : lỗi 1001-03; mật khẩu cũ vẫn đăng nhập được
+        Thực tế      : BusinessException Code=1001-03, Message=Mật khẩu chưa đạt yêu cầu hoặc xác nhận không khớp
+        So sánh      : KHỚP
+        Thời gian   : 0.324 giây
+
+ [PASS] IT_ACC_008
+        Tình huống  : Đăng nhập sai mật khẩu
+        Mong đợi    : lỗi 1101-02
+        Dữ liệu vào  : Mật khẩu SaiMatKhau1
+        [Ham 1] DangKyAsync(Email=it5083f3b04ded4140a3e58bc2d0b5bc41@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=3, Email=it5083f3b04ded4140a3e58bc2d0b5bc41@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 2] DangNhapAsync(Email=it5083f3b04ded4140a3e58bc2d0b5bc41@test.vn, MatKhau=SaiMatKhau1)
+        [Ket qua] BusinessException Code=1101-02, Message=Thông tin đăng nhập không đúng
+        Mong đợi     : lỗi 1101-02
+        Thực tế      : BusinessException Code=1101-02, Message=Thông tin đăng nhập không đúng
+        So sánh      : KHỚP
+        Thời gian   : 0.202 giây
+
+ [PASS] IT_ACC_009
+        Tình huống  : Đăng nhập tài khoản không tồn tại
+        Mong đợi    : lỗi 1101-02 (không lộ tài khoản có tồn tại)
+        Dữ liệu vào  : Email chưa đăng ký
+        [Ham 1] DangNhapAsync(tai khoan chua dang ky)
+        [Ket qua] BusinessException Code=1101-02 (cung ma voi sai mat khau, khong lo tai khoan co ton tai)
+        Mong đợi     : lỗi 1101-02 (không lộ tài khoản có tồn tại)
+        Thực tế      : BusinessException Code=1101-02 (cung ma voi sai mat khau, khong lo tai khoan co ton tai)
+        So sánh      : KHỚP
+        Thời gian   : 0.095 giây
+
+ [PASS] IT_ACC_010
+        Tình huống  : Sai 5 lần thì khóa, kể cả khi nhập đúng
+        Mong đợi    : 5 lần đầu lỗi 1101-02; lần 6 lỗi trạng thái 429
+        Dữ liệu vào  : 5 lần sai, lần 6 nhập đúng mật khẩu
+        [Ham 1] DangKyAsync(Email=itd1ffa3a5313e45388a697d0bdea7e86e@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=11, Email=itd1ffa3a5313e45388a697d0bdea7e86e@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 2] lan dang nhap sai thu 1: Code=1101-02
+        [Ham 2] lan dang nhap sai thu 2: Code=1101-02
+        [Ham 2] lan dang nhap sai thu 3: Code=1101-02
+        [Ham 2] lan dang nhap sai thu 4: Code=1101-02
+        [Ham 2] lan dang nhap sai thu 5: Code=1101-02
+        [Ket qua] lan thu 6 (nhap DUNG mat khau): Status=429, Message=Bạn đã nhập sai mật khẩu nhiều lần. Tài khoản tạm khóa đăng nhập 15 phút, thử lại sau.
+        Mong đợi     : 5 lần đầu lỗi 1101-02; lần 6 lỗi trạng thái 429
+        Thực tế      : lan thu 6 (nhap DUNG mat khau): Status=429, Message=Bạn đã nhập sai mật khẩu nhiều lần. Tài khoản tạm khóa đăng nhập 15 phút, thử lại sau.
+        So sánh      : KHỚP
+        Thời gian   : 0.709 giây
+
+ [PASS] IT_ACC_011
+        Tình huống  : Mật khẩu không có chữ số
+        Mong đợi    : lỗi 1001-02; CSDL không có tài khoản
+        Dữ liệu vào  : Mật khẩu Matkhauyeu
+        [Ham 1] DangKyAsync(Email=it825223ce55a54911977a823c932d6ae3@test.vn, MatKhau=Matkhauyeu - khong co chu so)
+        [Ket qua] Code=1001-02; [CSDL] so dong TaiKhoan voi email nay = 0
+        Mong đợi     : lỗi 1001-02; CSDL không có tài khoản
+        Thực tế      : Code=1001-02; [CSDL] so dong TaiKhoan voi email nay = 0
+        So sánh      : KHỚP
+        Thời gian   : 0.016 giây
+
+ [PASS] IT_ACC_012
+        Tình huống  : Vai trò không hợp lệ
+        Mong đợi    : lỗi 1001-01
+        Dữ liệu vào  : Vai trò QUAN_TRI_VIEN
+        [Ham 1] DangKyAsync(VaiTro=QUAN_TRI_VIEN) - khong duoc tu dang ky quan tri
+        [Ket qua] BusinessException Code=1001-01, Message=Loại tài khoản không hợp lệ
+        Mong đợi     : lỗi 1001-01
+        Thực tế      : BusinessException Code=1001-01, Message=Loại tài khoản không hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.007 giây
+
+ [PASS] IT_ACC_013
+        Tình huống  : Cập nhật hồ sơ rồi xem lại
+        Mong đợi    : hồ sơ đúng tên và giới thiệu; SĐT lưu dạng 0…
+        Dữ liệu vào  : Tên Tran Thi Binh, SĐT +84 + 9 số, giới thiệu Thich di bien
+        [Ham 1] DangKyAsync(Email=it3bcc68277c4b40c1afee3d5dd0025ca0@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=2, Email=it3bcc68277c4b40c1afee3d5dd0025ca0@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 1] LuuThayDoiAsync(Ten=Tran Thi Binh, SDT=+84 998526687, GioiThieu=Thich di bien)
+        [Ham 2] XemHoSoAsync() -> TenHienThi=Tran Thi Binh, GioiThieu=Thich di bien
+        [CSDL]  TaiKhoan { Ma=2, Email=it3bcc68277c4b40c1afee3d5dd0025ca0@test.vn, SoDienThoai=0998526687, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        Mong đợi     : hồ sơ đúng tên và giới thiệu; SĐT lưu dạng 0…
+        Thực tế      : TaiKhoan { Ma=2, Email=it3bcc68277c4b40c1afee3d5dd0025ca0@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... } | TaiKhoan { Ma=2, Email=it3bcc68277c4b40c1afee3d5dd0025ca0@test.vn, SoDienThoai=0998526687, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        So sánh      : KHỚP
+        Thời gian   : 0.789 giây
+
+==========================================================================================
+ Nhóm tích hợp: Tìm bạn đồng hành  (CongBoNhuCauService, KetNoiDongHanhService)
+==========================================================================================
+
+ [PASS] IT_DH_001
+        Tình huống  : Công bố nhu cầu hợp lệ rồi xem danh sách
+        Mong đợi    : danh sách có nhu cầu, trạng thái Đang công bố, các trường đúng
+        Dữ liệu vào  : Đà Lạt, bắt đầu sau 10 ngày, kết thúc sau 15 ngày, ngân sách 3.000.000, Privacy CongKhai
+        [Ham 1] CongBoAsync(Da Lat, 11/12/2026 -> 16/12/2026, ngan sach 3.000.000, CongKhai)
+        [Ham 2] DanhSachCuaToiAsync()
+        [Ket qua] 1 nhu cau; dau tien: Da Lat, DangCongBo, ngan sach 3000000,00
+        Mong đợi     : danh sách có nhu cầu, trạng thái Đang công bố, các trường đúng
+        Thực tế      : 1 nhu cau; dau tien: Da Lat, DangCongBo, ngan sach 3000000,00
+        So sánh      : KHỚP
+        Thời gian   : 0.110 giây
+
+ [PASS] IT_DH_002
+        Tình huống  : Ngày bắt đầu trong quá khứ
+        Mong đợi    : lỗi 0302-01; không có bản ghi mới
+        Dữ liệu vào  : Start = hôm qua
+        [Ham 1] CongBoAsync(Start=30/11/2026 la hom qua)
+        [Ket qua] BusinessException Code=0302-01
+        Mong đợi     : lỗi 0302-01; không có bản ghi mới
+        Thực tế      : BusinessException Code=0302-01
+        So sánh      : KHỚP
+        Thời gian   : 0.111 giây
+
+ [PASS] IT_DH_003
+        Tình huống  : Ngày kết thúc trước ngày bắt đầu
+        Mong đợi    : lỗi 0302-01
+        Dữ liệu vào  : End = Start − 1 ngày
+        [Ham 1] CongBoAsync(Start=11/12/2026, End=10/12/2026)
+        [Ket qua] BusinessException Code=0302-01
+        Mong đợi     : lỗi 0302-01
+        Thực tế      : BusinessException Code=0302-01
+        So sánh      : KHỚP
+        Thời gian   : 0.110 giây
+
+ [PASS] IT_DH_004
+        Tình huống  : Phạm vi chia sẻ không có trong danh sách
+        Mong đợi    : lỗi 0302-01
+        Dữ liệu vào  : Privacy = KhongCo
+        [Ham 1] CongBoAsync(Privacy = KhongCo)
+        [Ket qua] BusinessException Code=0302-01
+        Mong đợi     : lỗi 0302-01
+        Thực tế      : BusinessException Code=0302-01
+        So sánh      : KHỚP
+        Thời gian   : 0.112 giây
+
+ [PASS] IT_DH_005
+        Tình huống  : Hình thức đi không thuộc danh mục
+        Mong đợi    : lỗi 0302-01 (U06)
+        Dữ liệu vào  : Style = Bay (không phải TuTuc, Phuot, NghiDuong, Khac)
+        [Ham 1] CongBoAsync(Style = Bay)
+        [Ket qua] BusinessException Code=0302-01
+        Mong đợi     : lỗi 0302-01 (U06)
+        Thực tế      : BusinessException Code=0302-01
+        So sánh      : KHỚP
+        Thời gian   : 0.083 giây
+
+ [PASS] IT_DH_006
+        Tình huống  : Hình thức đi viết tiếng Việt được chuẩn hóa
+        Mong đợi    : lưu là Phuot (U06)
+        Dữ liệu vào  : Style = "Phượt"
+        [Ham 1] CongBoAsync(Style = "Phượt")
+        [Ham 2] DanhSachCuaToiAsync()
+        [Ket qua] HinhThucDi da luu = Phuot
+        Mong đợi     : lưu là Phuot (U06)
+        Thực tế      : HinhThucDi da luu = Phuot
+        So sánh      : KHỚP
+        Thời gian   : 0.105 giây
+
+ [PASS] IT_DH_007
+        Tình huống  : Công bố rồi mở biểu mẫu và sửa lại
+        Mong đợi    : dữ liệu mới được lưu; không có bản ghi thứ hai
+        Dữ liệu vào  : Công bố, mở biểu mẫu, đổi Destination, công bố lại với Version vừa mở
+        [Ham 1] CongBoAsync -> MaNhuCau=4
+        [Ham 2] MoBieuMauAsync(ma)
+        [Ham 3] CongBoAsync(Destination = Nha Trang, Version vua mo)
+        [CSDL]  DiemDen=Nha Trang; so ban ghi = 1
+        Mong đợi     : dữ liệu mới được lưu; không có bản ghi thứ hai
+        Thực tế      : DiemDen=Nha Trang; so ban ghi = 1
+        So sánh      : KHỚP
+        Thời gian   : 0.161 giây
+
+ [PASS] IT_DH_008
+        Tình huống  : Sửa bằng phiên bản cũ
+        Mong đợi    : lần 2 lỗi trạng thái 409
+        Dữ liệu vào  : Công bố, sửa lần 1, sửa lần 2 vẫn dùng Version ban đầu
+        [Ham 1] CongBoAsync lan 1 voi Version=AAAAAAAAROw=
+        [Ham 2] CongBoAsync lan 2 van dung Version ban dau
+        [Ket qua] Status=409; CSDL DiemDen=Nha Trang
+        Mong đợi     : lần 2 lỗi trạng thái 409
+        Thực tế      : Status=409; CSDL DiemDen=Nha Trang
+        So sánh      : KHỚP
+        Thời gian   : 0.145 giây
+
+ [PASS] IT_DH_009
+        Tình huống  : Dừng công bố thì người khác không thấy nữa
+        Mong đợi    : người xem khác không còn thấy nhu cầu
+        Dữ liệu vào  : Công bố CongKhai, dừng công bố
+        [Ham 1] CongBoAsync (CongKhai) -> MaNhuCau=10
+        [Kiem tra] nguoi xem thay nhu cau truoc khi dung = True
+        [Ham 2] DungCongBoAsync(ma) boi chu nhu cau
+        [Ket qua] nguoi xem thay nhu cau sau khi dung = False
+        Mong đợi     : người xem khác không còn thấy nhu cầu
+        Thực tế      : nguoi xem thay nhu cau sau khi dung = False
+        So sánh      : KHỚP
+        Thời gian   : 0.212 giây
+
+ [PASS] IT_DH_010
+        Tình huống  : Gửi đề nghị hợp lệ rồi xem
+        Mong đợi    : đề nghị Chờ phản hồi; chủ nhu cầu nhận thông báo DeNghiKetNoiMoi
+        Dữ liệu vào  : Người gửi khác chủ nhu cầu, lời giới thiệu 100 ký tự
+        [Ham 1] GuiDeNghiAsync(nhu cau 6, loi gioi thieu 100 ky tu) boi nguoi khac chu
+        [Ham 2] XemDeNghiAsync(4)
+        [Ket qua] TrangThai=ChoPhanHoi; thong bao DeNghiKetNoiMoi cua chu = 1
+        Mong đợi     : đề nghị Chờ phản hồi; chủ nhu cầu nhận thông báo DeNghiKetNoiMoi
+        Thực tế      : TrangThai=ChoPhanHoi; thong bao DeNghiKetNoiMoi cua chu = 1
+        So sánh      : KHỚP
+        Thời gian   : 0.283 giây
+
+ [PASS] IT_DH_011
+        Tình huống  : Gửi cho nhu cầu của chính mình
+        Mong đợi    : lỗi 0401-02
+        Dữ liệu vào  : Người gửi là chủ nhu cầu
+        [Ham 1] GuiDeNghiAsync(nhu cau cua chinh nguoi gui)
+        [Ket qua] BusinessException Code=0401-02
+        Mong đợi     : lỗi 0401-02
+        Thực tế      : BusinessException Code=0401-02
+        So sánh      : KHỚP
+        Thời gian   : 0.189 giây
+
+ [PASS] IT_DH_012
+        Tình huống  : Gửi lần hai khi đang chờ phản hồi
+        Mong đợi    : lần hai lỗi 0401-03; CSDL chỉ có một đề nghị
+        Dữ liệu vào  : Hai lần cùng nhu cầu
+        [Ham 1] GuiDeNghiAsync lan 1
+        [Ham 2] GuiDeNghiAsync lan 2 (de nghi cu van ChoPhanHoi)
+        [Ket qua] Code=0401-03; CSDL co 1 de nghi
+        Mong đợi     : lần hai lỗi 0401-03; CSDL chỉ có một đề nghị
+        Thực tế      : Code=0401-03; CSDL co 1 de nghi
+        So sánh      : KHỚP
+        Thời gian   : 0.361 giây
+
+ [PASS] IT_DH_013
+        Tình huống  : Nhu cầu không còn công bố
+        Mong đợi    : lỗi 0401-01
+        Dữ liệu vào  : Nhu cầu đã dừng công bố
+        [Ham 1] DungCongBoAsync(ma)
+        [Ham 2] GuiDeNghiAsync(ma)
+        [Ket qua] BusinessException Code=0401-01
+        Mong đợi     : lỗi 0401-01
+        Thực tế      : BusinessException Code=0401-01
+        So sánh      : KHỚP
+        Thời gian   : 0.213 giây
+
+ [FAIL] IT_DH_014
+        Tình huống  : Lời giới thiệu 1001 ký tự
+        Mong đợi    : lỗi trạng thái 400; không có đề nghị mới
+        Dữ liệu vào  : Text = 1001 ký tự
+        [Ham 1] GuiDeNghiAsync(Text = 1001 ky tu)
+        Lỗi         : [IT_DH_014] mong doi BusinessException, thuc te khong co ngoai le
+        Thời gian   : 0.249 giây
+
+ [PASS] IT_DH_015
+        Tình huống  : Chủ nhu cầu thấy đề nghị trong danh sách
+        Mong đợi    : danh sách của chủ nhu cầu có đề nghị đó
+        Dữ liệu vào  : Gửi đề nghị rồi chủ nhu cầu mở danh sách
+        [Ham 1] GuiDeNghiAsync boi nguoi gui
+        [Ham 2] DanhSachAsync() boi chu nhu cau
+        [Ket qua] 1 de nghi; nguoi gui dau tien = 41
+        Mong đợi     : danh sách của chủ nhu cầu có đề nghị đó
+        Thực tế      : 1 de nghi; nguoi gui dau tien = 41
+        So sánh      : KHỚP
+        Thời gian   : 0.265 giây
+
+ [PASS] IT_DH_016
+        Tình huống  : Chủ nhu cầu chấp nhận đề nghị
+        Mong đợi    : trạng thái Đã chấp nhận; người gửi nhận thông báo DeNghiDuocChapNhan
+        Dữ liệu vào  : Decision = DaChapNhan
+        [Ham 1] GuiDeNghiAsync -> MaDeNghi=6
+        [Ham 2] PhanHoiAsync(Decision=DaChapNhan) boi chu nhu cau
+        [CSDL]  TrangThai=DaChapNhan; thong bao DeNghiDuocChapNhan cua nguoi gui = 1
+        Mong đợi     : trạng thái Đã chấp nhận; người gửi nhận thông báo DeNghiDuocChapNhan
+        Thực tế      : TrangThai=DaChapNhan; thong bao DeNghiDuocChapNhan cua nguoi gui = 1
+        So sánh      : KHỚP
+        Thời gian   : 0.236 giây
+
+ [PASS] IT_DH_017
+        Tình huống  : Người gửi tự chấp nhận đề nghị của mình
+        Mong đợi    : lỗi 0401-06
+        Dữ liệu vào  : Người gửi phản hồi DaChapNhan
+        [Ham 2] PhanHoiAsync(Decision=DaChapNhan) boi chinh nguoi gui
+        [Ket qua] Code=0401-06; CSDL TrangThai=ChoPhanHoi
+        Mong đợi     : lỗi 0401-06
+        Thực tế      : Code=0401-06; CSDL TrangThai=ChoPhanHoi
+        So sánh      : KHỚP
+        Thời gian   : 0.211 giây
+
+ [PASS] IT_DH_018
+        Tình huống  : Phản hồi lần hai cho đề nghị đã xử lý
+        Mong đợi    : lần hai lỗi 0401-07
+        Dữ liệu vào  : Chấp nhận rồi từ chối lại
+        [Ham 1] PhanHoiAsync(DaChapNhan) lan 1
+        [Ham 2] PhanHoiAsync(TuChoi) lan 2 voi phien ban moi nhat
+        [Ket qua] Code=0401-07; CSDL TrangThai=DaChapNhan
+        Mong đợi     : lần hai lỗi 0401-07
+        Thực tế      : Code=0401-07; CSDL TrangThai=DaChapNhan
+        So sánh      : KHỚP
+        Thời gian   : 0.261 giây
+
+==========================================================================================
+ Nhóm tích hợp: Đặt dịch vụ  (DatDichVuService)
+==========================================================================================
+
+ [FAIL] IT_DV_001
+        Tình huống  : Gửi yêu cầu hợp lệ rồi xem chi tiết
+        Mong đợi    : trạng thái Chờ phản hồi, PhienBan = 1; nhà cung cấp nhận 1 thông báo YeuCauDatMoi
+        Dữ liệu vào  : Dịch vụ đang tiếp nhận, ngày bắt đầu sau 5 ngày, 2 người, SubmissionId mới
+        [Chuan bi] khach Ma=71; nha cung cap (tai khoan Ma=72) da xac minh; dich vu Ma=7 dang tiep nhan=True
+        [Ham 1] GuiYeuCauAsync(DichVu=7, Start=06/12/2026, 2 nguoi)
+        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
+        Thời gian   : 0.195 giây
+
+ [FAIL] IT_DV_002
+        Tình huống  : Gửi lại với cùng SubmissionId
+        Mong đợi    : hai lần trả cùng một mã yêu cầu; CSDL chỉ có một bản ghi
+        Dữ liệu vào  : Gọi hai lần cùng SubmissionId
+        [Chuan bi] khach Ma=89; nha cung cap (tai khoan Ma=90) da xac minh; dich vu Ma=16 dang tiep nhan=True
+        [Ham 1] GuiYeuCauAsync lan 1 (SubmissionId=45823151-2499-4645-a729-af6a468709e9)
+        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
+        Thời gian   : 0.226 giây
+
+ [PASS] IT_DV_003
+        Tình huống  : Ngày bắt đầu trong quá khứ
+        Mong đợi    : lỗi 0701-03; không có bản ghi mới
+        Dữ liệu vào  : Start = hôm qua
+        [Chuan bi] khach Ma=91; nha cung cap (tai khoan Ma=92) da xac minh; dich vu Ma=17 dang tiep nhan=True
+        [Ham 1] GuiYeuCauAsync(Start=30/11/2026 la hom qua)
+        [Ket qua] BusinessException Code=0701-03
+        Mong đợi     : lỗi 0701-03; không có bản ghi mới
+        Thực tế      : BusinessException Code=0701-03
+        So sánh      : KHỚP
+        Thời gian   : 0.238 giây
+
+ [PASS] IT_DV_004
+        Tình huống  : Ngày kết thúc trước ngày bắt đầu
+        Mong đợi    : lỗi 0701-03
+        Dữ liệu vào  : End = Start − 1 ngày
+        [Chuan bi] khach Ma=65; nha cung cap (tai khoan Ma=66) da xac minh; dich vu Ma=4 dang tiep nhan=True
+        [Ham 1] GuiYeuCauAsync(Start=06/12/2026, End=05/12/2026)
+        [Ket qua] BusinessException Code=0701-03
+        Mong đợi     : lỗi 0701-03
+        Thực tế      : BusinessException Code=0701-03
+        So sánh      : KHỚP
+        Thời gian   : 0.230 giây
+
+ [PASS] IT_DV_005
+        Tình huống  : SubmissionId rỗng
+        Mong đợi    : lỗi 0701-03
+        Dữ liệu vào  : SubmissionId = Guid.Empty
+        [Chuan bi] khach Ma=85; nha cung cap (tai khoan Ma=86) da xac minh; dich vu Ma=14 dang tiep nhan=True
+        [Ham 1] GuiYeuCauAsync(SubmissionId = Guid.Empty)
+        [Ket qua] BusinessException Code=0701-03
+        Mong đợi     : lỗi 0701-03
+        Thực tế      : BusinessException Code=0701-03
+        So sánh      : KHỚP
+        Thời gian   : 0.339 giây
+
+ [FAIL] IT_DV_006
+        Tình huống  : Dịch vụ không tồn tại
+        Mong đợi    : lỗi 0701-01
+        Dữ liệu vào  : ServiceId không có trong CSDL
+        [Chuan bi] khach Ma=75; nha cung cap (tai khoan Ma=76) da xac minh; dich vu Ma=9 dang tiep nhan=True
+        [Ham 1] GuiYeuCauAsync(ServiceId = 999999999)
+        [Ket qua] BusinessException Code=0701-03
+        Mong đợi     : lỗi 0701-01
+        Thực tế      : BusinessException Code=0701-03 | LỖI: [IT_DV_006] ma loi: mong doi 0701-01, thuc te 0701-03
+        So sánh      : KHÁC
+        Lỗi         : [IT_DV_006] ma loi: mong doi 0701-01, thuc te 0701-03
+        Thời gian   : 0.254 giây
+
+ [FAIL] IT_DV_007
+        Tình huống  : Dịch vụ đã ngừng tiếp nhận
+        Mong đợi    : lỗi 0701-02
+        Dữ liệu vào  : TrangThaiTiepNhan khác TiepNhan
+        [Chuan bi] khach Ma=87; nha cung cap (tai khoan Ma=88) da xac minh; dich vu Ma=15 dang tiep nhan=False
+        [Ham 1] GuiYeuCauAsync(dich vu o trang thai KhongTiepNhanMoi)
+        [Ket qua] BusinessException Code=0701-03
+        Mong đợi     : lỗi 0701-02
+        Thực tế      : BusinessException Code=0701-03 | LỖI: [IT_DV_007] ma loi: mong doi 0701-02, thuc te 0701-03
+        So sánh      : KHÁC
+        Lỗi         : [IT_DV_007] ma loi: mong doi 0701-02, thuc te 0701-03
+        Thời gian   : 0.261 giây
+
+ [PASS] IT_DV_008
+        Tình huống  : Nhà cung cấp gửi yêu cầu đặt
+        Mong đợi    : lỗi trạng thái 403
+        Dữ liệu vào  : Phiên có vai trò NHA_CUNG_CAP
+        [Chuan bi] khach Ma=59; nha cung cap (tai khoan Ma=60) da xac minh; dich vu Ma=1 dang tiep nhan=True
+        [Ham 1] GuiYeuCauAsync(phien co vai tro NHA_CUNG_CAP)
+        [Ket qua] BusinessException Status=403, Message=Bạn không có quyền thực hiện thao tác này.
+        Mong đợi     : lỗi trạng thái 403
+        Thực tế      : BusinessException Status=403, Message=Bạn không có quyền thực hiện thao tác này.
+        So sánh      : KHỚP
+        Thời gian   : 0.342 giây
+
+ [FAIL] IT_DV_009
+        Tình huống  : Cảnh báo ngày ngoài kế hoạch
+        Mong đợi    : có cảnh báo ngày nằm ngoài khoảng ngày chuyến đi
+        Dữ liệu vào  : Có PlanId, ngày yêu cầu sau ngày kết thúc kế hoạch
+        [Chuan bi] khach Ma=81; nha cung cap (tai khoan Ma=82) da xac minh; dich vu Ma=12 dang tiep nhan=True
+        [Chuan bi] ke hoach Ma=17 tu 11/12/2026 den 13/12/2026
+        [Ham 1] KiemTraTruocGuiAsync(PlanId=17, Start=21/12/2026 sau ngay ket thuc ke hoach)
+        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
+        Thời gian   : 0.225 giây
+
+ [FAIL] IT_DV_010
+        Tình huống  : Nhà cung cấp xác nhận yêu cầu
+        Mong đợi    : trạng thái Đã xác nhận, PhienBan = 2; khách nhận thông báo
+        Dữ liệu vào  : Decision = DaXacNhan, đúng Version
+        [Chuan bi] khach Ma=73; nha cung cap (tai khoan Ma=74) da xac minh; dich vu Ma=8 dang tiep nhan=True
+        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
+        Thời gian   : 0.185 giây
+
+ [FAIL] IT_DV_011
+        Tình huống  : Nhà cung cấp từ chối nhưng không ghi lý do
+        Mong đợi    : lỗi 0701-06; trạng thái vẫn Chờ phản hồi
+        Dữ liệu vào  : Decision = TuChoi, Reason rỗng
+        [Chuan bi] khach Ma=77; nha cung cap (tai khoan Ma=78) da xac minh; dich vu Ma=10 dang tiep nhan=True
+        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
+        Thời gian   : 0.211 giây
+
+ [FAIL] IT_DV_012
+        Tình huống  : Nhà cung cấp đề xuất không đổi gì
+        Mong đợi    : lỗi 0701-07
+        Dữ liệu vào  : Decision = DeXuatKhac, mọi điều kiện giữ nguyên
+        [Chuan bi] khach Ma=63; nha cung cap (tai khoan Ma=64) da xac minh; dich vu Ma=3 dang tiep nhan=True
+        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
+        Thời gian   : 0.194 giây
+
+ [FAIL] IT_DV_013
+        Tình huống  : Xác nhận bằng phiên bản cũ
+        Mong đợi    : lỗi 0701-05; yêu cầu không đổi
+        Dữ liệu vào  : Version hoặc BusinessVersion không khớp
+        [Chuan bi] khach Ma=61; nha cung cap (tai khoan Ma=62) da xac minh; dich vu Ma=2 dang tiep nhan=True
+        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
+        Thời gian   : 0.232 giây
+
+ [FAIL] IT_DV_014
+        Tình huống  : Khách hủy có lý do
+        Mong đợi    : trạng thái Đã hủy, lý do chứa nội dung đã nhập
+        Dữ liệu vào  : Decision = Huy, Reason có nội dung
+        [Chuan bi] khach Ma=83; nha cung cap (tai khoan Ma=84) da xac minh; dich vu Ma=13 dang tiep nhan=True
+        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
+        Thời gian   : 0.190 giây
+
+ [FAIL] IT_DV_015
+        Tình huống  : Khách hủy nhưng không ghi lý do
+        Mong đợi    : lỗi trạng thái 422; yêu cầu còn nguyên
+        Dữ liệu vào  : Decision = Huy, Reason rỗng
+        [Chuan bi] khach Ma=93; nha cung cap (tai khoan Ma=94) da xac minh; dich vu Ma=18 dang tiep nhan=True
+        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
+        Thời gian   : 0.254 giây
+
+ [FAIL] IT_DV_016
+        Tình huống  : Khách rút yêu cầu đang chờ
+        Mong đợi    : trạng thái Không tiếp tục
+        Dữ liệu vào  : Decision = Rut khi Chờ phản hồi
+        [Chuan bi] khach Ma=69; nha cung cap (tai khoan Ma=70) da xac minh; dich vu Ma=6 dang tiep nhan=True
+        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
+        Thời gian   : 0.213 giây
+
+ [FAIL] IT_DV_017
+        Tình huống  : Người không liên quan xem chi tiết
+        Mong đợi    : lỗi 0701-04, trạng thái 404
+        Dữ liệu vào  : Tài khoản khác khách và nhà cung cấp
+        [Chuan bi] khach Ma=67; nha cung cap (tai khoan Ma=68) da xac minh; dich vu Ma=5 dang tiep nhan=True
+        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
+        Thời gian   : 0.206 giây
+
+ [FAIL] IT_DV_018
+        Tình huống  : Danh sách yêu cầu của tôi
+        Mong đợi    : danh sách có hai yêu cầu, mới nhất trước
+        Dữ liệu vào  : Khách gửi hai yêu cầu
+        [Chuan bi] khach Ma=79; nha cung cap (tai khoan Ma=80) da xac minh; dich vu Ma=11 dang tiep nhan=True
+        [Ham 1] GuiYeuCauAsync x2 (hai SubmissionId khac nhau)
+        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
+        Thời gian   : 0.214 giây
+
+==========================================================================================
+ Nhóm tích hợp: Lập kế hoạch chuyến đi  (LapKeHoachService)
+==========================================================================================
+
+ [PASS] IT_PLN_001
+        Tình huống  : Tạo kế hoạch hợp lệ rồi xem chi tiết
+        Mong đợi    : dữ liệu đúng, trạng thái Nháp
+        Dữ liệu vào  : Tên Chuyen di Da Lat, điểm đến Da Lat, 3 ngày bắt đầu sau 10 ngày, ngân sách 5.000.000
+        [Chuan bi] tai khoan khach du lich Ma=18
+        [Ham 1] CapNhatThongTinAsync(Ten=Chuyen di Da Lat, DiemDen=Da Lat, 11/12/2026..13/12/2026, NganSach=5000000)
+        [Ket qua] MaKeHoach=6
+        [Ham 2] XemKeHoachAsync(6)
+        [Ket qua] KeHoach { Ten=Chuyen di Da Lat, NoiDen=Da Lat, 11/12/2026..13/12/2026, NganSach=5000000,00, TrangThai=Nhap }
+        Mong đợi     : dữ liệu đúng, trạng thái Nháp
+        Thực tế      : MaKeHoach=6 | KeHoach { Ten=Chuyen di Da Lat, NoiDen=Da Lat, 11/12/2026..13/12/2026, NganSach=5000000,00, TrangThai=Nhap }
+        So sánh      : KHỚP
+        Thời gian   : 0.106 giây
+
+ [PASS] IT_PLN_002
+        Tình huống  : Ngân sách để trống
+        Mong đợi    : nganSachDuKien = null
+        Dữ liệu vào  : Budget = null
+        [Chuan bi] tai khoan khach du lich Ma=29
+        [Ham 1] CapNhatThongTinAsync(NganSach = null)
+        [Ham 2] XemKeHoachAsync(14)
+        [Ket qua] NganSachDuKien=null
+        Mong đợi     : nganSachDuKien = null
+        Thực tế      : NganSachDuKien=null
+        So sánh      : KHỚP
+        Thời gian   : 0.105 giây
+
+ [PASS] IT_PLN_003
+        Tình huống  : Biên: ngân sách đúng 1 tỷ
+        Mong đợi    : lưu đúng 1.000.000.000
+        Dữ liệu vào  : Budget = 1.000.000.000
+        [Chuan bi] tai khoan khach du lich Ma=16
+        [Ham 1] CapNhatThongTinAsync(NganSach = 1.000.000.000)
+        [Ham 2] XemKeHoachAsync(4)
+        [Ket qua] NganSachDuKien=1000000000,00
+        Mong đợi     : lưu đúng 1.000.000.000
+        Thực tế      : NganSachDuKien=1000000000,00
+        So sánh      : KHỚP
+        Thời gian   : 0.109 giây
+
+ [PASS] IT_PLN_004
+        Tình huống  : Ngân sách vượt 1 tỷ
+        Mong đợi    : lỗi 0201-01; không có kế hoạch mới
+        Dữ liệu vào  : Budget = 1.000.000.001
+        [Chuan bi] tai khoan khach du lich Ma=24
+        [Ham 1] CapNhatThongTinAsync(NganSach = 1.000.000.001)
+        [Ket qua] BusinessException Code=0201-01, Message=Thông tin kế hoạch chưa hợp lệ
+        [CSDL]  so ke hoach cua tai khoan = 0
+        Mong đợi     : lỗi 0201-01; không có kế hoạch mới
+        Thực tế      : BusinessException Code=0201-01, Message=Thông tin kế hoạch chưa hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.096 giây
+
+ [PASS] IT_PLN_005
+        Tình huống  : Tên kế hoạch rỗng
+        Mong đợi    : lỗi 0201-01; không có kế hoạch mới
+        Dữ liệu vào  : Name rỗng
+        [Chuan bi] tai khoan khach du lich Ma=19
+        [Ham 1] CapNhatThongTinAsync(Ten = "")
+        [Ket qua] BusinessException Code=0201-01
+        Mong đợi     : lỗi 0201-01; không có kế hoạch mới
+        Thực tế      : BusinessException Code=0201-01
+        So sánh      : KHỚP
+        Thời gian   : 0.104 giây
+
+ [PASS] IT_PLN_006
+        Tình huống  : Biên: tên đúng 150 ký tự
+        Mong đợi    : lưu đủ 150 ký tự
+        Dữ liệu vào  : Name 150 ký tự
+        [Chuan bi] tai khoan khach du lich Ma=25
+        [Ham 1] CapNhatThongTinAsync(Ten = 150 ky tu)
+        [Ham 2] XemKeHoachAsync(11)
+        [Ket qua] do dai ten luu = 150
+        Mong đợi     : lưu đủ 150 ký tự
+        Thực tế      : do dai ten luu = 150
+        So sánh      : KHỚP
+        Thời gian   : 0.097 giây
+
+ [PASS] IT_PLN_007
+        Tình huống  : Tên 151 ký tự
+        Mong đợi    : lỗi 0201-01; không có kế hoạch mới
+        Dữ liệu vào  : Name 151 ký tự
+        [Chuan bi] tai khoan khach du lich Ma=27
+        [Ham 1] CapNhatThongTinAsync(Ten = 151 ky tu)
+        [Ket qua] BusinessException Code=0201-01
+        Mong đợi     : lỗi 0201-01; không có kế hoạch mới
+        Thực tế      : BusinessException Code=0201-01
+        So sánh      : KHỚP
+        Thời gian   : 0.097 giây
+
+ [PASS] IT_PLN_008
+        Tình huống  : Ngày kết thúc trước ngày bắt đầu
+        Mong đợi    : lỗi 0201-01; không có kế hoạch mới
+        Dữ liệu vào  : End = Start − 1 ngày
+        [Chuan bi] tai khoan khach du lich Ma=14
+        [Ham 1] CapNhatThongTinAsync(Start=11/12/2026, End=10/12/2026)
+        [Ket qua] BusinessException Code=0201-01
+        Mong đợi     : lỗi 0201-01; không có kế hoạch mới
+        Thực tế      : BusinessException Code=0201-01
+        So sánh      : KHỚP
+        Thời gian   : 0.138 giây
+
+ [PASS] IT_PLN_009
+        Tình huống  : Tạo kế hoạch rồi xem danh sách
+        Mong đợi    : danh sách có đúng 1 kế hoạch vừa tạo
+        Dữ liệu vào  : Một kế hoạch hợp lệ
+        [Chuan bi] tai khoan khach du lich Ma=20
+        [Ham 1] CapNhatThongTinAsync(ke hoach hop le)
+        [Ham 2] DanhSachAsync()
+        [Ket qua] danh sach co 1 ke hoach: Ma = 7
+        Mong đợi     : danh sách có đúng 1 kế hoạch vừa tạo
+        Thực tế      : danh sach co 1 ke hoach: Ma = 7
+        So sánh      : KHỚP
+        Thời gian   : 0.163 giây
+
+ [PASS] IT_PLN_010
+        Tình huống  : Sửa bằng phiên bản cũ
+        Mong đợi    : lần 2 lỗi 0201-05; CSDL giữ tên của lần 1
+        Dữ liệu vào  : Sửa lần 1 đúng Version; sửa lần 2 vẫn dùng Version cũ
+        [Chuan bi] tai khoan khach du lich Ma=12
+        [Ham 1] CapNhatThongTinAsync(sua lan 1, Version hien tai)
+        [Ket qua] lan 1 thanh cong, phien ban doi
+        [Ham 2] CapNhatThongTinAsync(sua lan 2, van dung Version CU)
+        [Ket qua] BusinessException Code=0201-05
+        [CSDL]  TenKeHoach=Ten sua lan 1
+        Mong đợi     : lần 2 lỗi 0201-05; CSDL giữ tên của lần 1
+        Thực tế      : lan 1 thanh cong, phien ban doi | BusinessException Code=0201-05
+        So sánh      : KHỚP
+        Thời gian   : 0.488 giây
+
+ [PASS] IT_PLN_011
+        Tình huống  : Rút ngắn ngày khi đã có hoạt động ngoài khoảng
+        Mong đợi    : lỗi 0201-07; ngày kết thúc không đổi
+        Dữ liệu vào  : Có hoạt động ở ngày cuối; sửa End lùi 1 ngày
+        [Chuan bi] tai khoan khach du lich Ma=26
+        [Chuan bi] them hoat dong vao ngay cuoi 13/12/2026
+        [Ham 2] CapNhatThongTinAsync(End doi tu 13/12/2026 xuong 12/12/2026)
+        [Ket qua] BusinessException Code=0201-07
+        [CSDL]  NgayKetThuc=13/12/2026
+        Mong đợi     : lỗi 0201-07; ngày kết thúc không đổi
+        Thực tế      : BusinessException Code=0201-07
+        So sánh      : KHỚP
+        Thời gian   : 0.154 giây
+
+ [PASS] IT_PLN_012
+        Tình huống  : Thêm hoạt động hợp lệ rồi xem danh sách
+        Mong đợi    : danh sách có 1 hoạt động đúng ngày, giờ, nội dung, chi phí
+        Dữ liệu vào  : Ngày đầu kế hoạch, 08:00, An sang, chi phí 50.000
+        [Chuan bi] tai khoan khach du lich Ma=23
+        [Ham 1] ThemHoatDongAsync(Ngay=11/12/2026, Gio=08:00, NoiDung=An sang, ChiPhi=50000)
+        [Ham 2] LayHoatDong(10)
+        [Ket qua] 1 hoat dong: 11/12/2026 8:00 SA An sang 50000,00
+        Mong đợi     : danh sách có 1 hoạt động đúng ngày, giờ, nội dung, chi phí
+        Thực tế      : 1 hoat dong: 11/12/2026 8:00 SA An sang 50000,00
+        So sánh      : KHỚP
+        Thời gian   : 0.188 giây
+
+ [PASS] IT_PLN_013
+        Tình huống  : Ngày hoạt động trước ngày bắt đầu
+        Mong đợi    : lỗi 0201-03; không có hoạt động mới
+        Dữ liệu vào  : Ngày = Start − 1
+        [Chuan bi] tai khoan khach du lich Ma=30
+        [Ham 1] ThemHoatDongAsync(Ngay=10/12/2026, ke hoach bat dau 11/12/2026)
+        [Ket qua] BusinessException Code=0201-03
+        Mong đợi     : lỗi 0201-03; không có hoạt động mới
+        Thực tế      : BusinessException Code=0201-03
+        So sánh      : KHỚP
+        Thời gian   : 0.144 giây
+
+ [PASS] IT_PLN_014
+        Tình huống  : Ngày hoạt động sau ngày kết thúc
+        Mong đợi    : lỗi 0201-03; không có hoạt động mới
+        Dữ liệu vào  : Ngày = End + 1
+        [Chuan bi] tai khoan khach du lich Ma=28
+        [Ham 1] ThemHoatDongAsync(Ngay=14/12/2026, ke hoach ket thuc 13/12/2026)
+        [Ket qua] BusinessException Code=0201-03
+        Mong đợi     : lỗi 0201-03; không có hoạt động mới
+        Thực tế      : BusinessException Code=0201-03
+        So sánh      : KHỚP
+        Thời gian   : 0.164 giây
+
+ [PASS] IT_PLN_015
+        Tình huống  : Nội dung hoạt động rỗng
+        Mong đợi    : lỗi 0201-01; không có hoạt động mới
+        Dữ liệu vào  : Content rỗng
+        [Chuan bi] tai khoan khach du lich Ma=31
+        [Ham 1] ThemHoatDongAsync(NoiDung = "")
+        [Ket qua] BusinessException Code=0201-01
+        Mong đợi     : lỗi 0201-01; không có hoạt động mới
+        Thực tế      : BusinessException Code=0201-01
+        So sánh      : KHỚP
+        Thời gian   : 0.100 giây
+
+ [PASS] IT_PLN_016
+        Tình huống  : Dịch vụ không tồn tại
+        Mong đợi    : lỗi 0201-04; không có hoạt động mới
+        Dữ liệu vào  : ServiceId = 999999999
+        [Chuan bi] tai khoan khach du lich Ma=15
+        [Ham 1] ThemHoatDongAsync(ServiceId = 999999999)
+        [Ket qua] BusinessException Code=0201-04
+        Mong đợi     : lỗi 0201-04; không có hoạt động mới
+        Thực tế      : BusinessException Code=0201-04
+        So sánh      : KHỚP
+        Thời gian   : 0.210 giây
+
+ [PASS] IT_PLN_017
+        Tình huống  : Thứ tự tự tăng trong cùng một ngày
+        Mong đợi    : thuTu lần lượt 1 và 2
+        Dữ liệu vào  : Hai hoạt động cùng ngày: An sang, Tham quan
+        [Chuan bi] tai khoan khach du lich Ma=13
+        [Ham 1] ThemHoatDongAsync lan 1: An sang; lan 2: Tham quan (cung ngay)
+        [Ham 2] LayHoatDong(2)
+        [Ket qua] ThuTu=1 An sang; ThuTu=2 Tham quan
+        Mong đợi     : thuTu lần lượt 1 và 2
+        Thực tế      : ThuTu=1 An sang; ThuTu=2 Tham quan
+        So sánh      : KHỚP
+        Thời gian   : 0.526 giây
+
+ [PASS] IT_PLN_018
+        Tình huống  : Đổi thứ tự hai hoạt động
+        Mong đợi    : thứ tự thành Tham quan, An sang; ThuTu đánh lại 1, 2
+        Dữ liệu vào  : Hai hoạt động cùng ngày; Decision = Xuong cho hoạt động đầu
+        [Chuan bi] tai khoan khach du lich Ma=17
+        [Ham 1] ThemHoatDongAsync x2: An sang, Tham quan (cung ngay)
+        [Ham 2] SapXepHoatDongAsync(Id=3, huong Xuong)
+        [Ket qua] truoc: An sang, Tham quan -> sau: Tham quan, An sang
+        Mong đợi     : thứ tự thành Tham quan, An sang; ThuTu đánh lại 1, 2
+        Thực tế      : truoc: An sang, Tham quan -> sau: Tham quan, An sang
+        So sánh      : KHỚP
+        Thời gian   : 0.255 giây
+
+ [PASS] IT_PLN_019
+        Tình huống  : Xóa hoạt động rồi xem lại
+        Mong đợi    : danh sách còn 0 hoạt động
+        Dữ liệu vào  : Một hoạt động, đúng Version
+        [Chuan bi] tai khoan khach du lich Ma=22
+        [Chuan bi] co 1 hoat dong, Ma=5
+        [Ham 1] XoaHoatDongAsync(Id=5)
+        [Ham 2] LayHoatDong(9)
+        [Ket qua] con 0 hoat dong
+        Mong đợi     : danh sách còn 0 hoạt động
+        Thực tế      : con 0 hoat dong
+        So sánh      : KHỚP
+        Thời gian   : 0.205 giây
+
+ [PASS] IT_PLN_020
+        Tình huống  : Xóa hoạt động không tồn tại
+        Mong đợi    : lỗi trạng thái 404
+        Dữ liệu vào  : Id = 999999999
+        [Chuan bi] tai khoan khach du lich Ma=21
+        [Ham 1] XoaHoatDongAsync(Id = 999999999)
+        [Ket qua] BusinessException Status=404, Message=Không tìm thấy dữ liệu.
+        Mong đợi     : lỗi trạng thái 404
+        Thực tế      : BusinessException Status=404, Message=Không tìm thấy dữ liệu.
+        So sánh      : KHỚP
+        Thời gian   : 0.130 giây
+
+==========================================================================================
+ HÀM KIỂM THỬ (U01): PlanInput.Validate  (kiểm tra ngày bắt đầu, ngày kết thúc của kế hoạch)
+==========================================================================================
+
+ [PASS] U01-01
+        Tình huống  : Tất cả hợp lệ (Start = T+10, End = T+12)
+        Mong đợi    : không có lỗi
+        Dữ liệu vào  : Id = 0, Start = T+10, End = T+12
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U01-02
+        Tình huống  : Chưa nhập ngày bắt đầu (Start = mặc định)
+        Mong đợi    : báo lỗi ở Start
+        Dữ liệu vào  : Id = 0, Start = mặc định (chưa nhập), End = T+12
+        Mong đợi     : báo lỗi ở Start,Start
+        Thực tế      : báo lỗi ở Start,Start
+        So sánh      : KHỚP
+        Thời gian   : 0.089 giây
+
+ [PASS] U01-03
+        Tình huống  : Ngày kết thúc trước ngày bắt đầu (End = T+9 < Start = T+10)
+        Mong đợi    : báo lỗi ở End
+        Dữ liệu vào  : Id = 0, Start = T+10, End = T+9
+        Mong đợi     : báo lỗi ở End
+        Thực tế      : báo lỗi ở End
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U01-04
+        Tình huống  : Biên: ngày kết thúc bằng ngày bắt đầu (T+10)
+        Mong đợi    : hợp lệ
+        Dữ liệu vào  : Id = 0, Start = T+10, End = T+10
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U01-05
+        Tình huống  : Tạo mới với ngày bắt đầu trong quá khứ (Start = T-1)
+        Mong đợi    : báo lỗi ở Start
+        Dữ liệu vào  : Id = 0, Start = T-1, End = T+1
+        Mong đợi     : báo lỗi ở Start
+        Thực tế      : báo lỗi ở Start
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U01-06
+        Tình huống  : Biên: ngày bắt đầu là hôm nay (Start = T)
+        Mong đợi    : hợp lệ
+        Dữ liệu vào  : Id = 0, Start = T+0, End = T+1
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U01-07
+        Tình huống  : Sửa kế hoạch cũ (Id ≠ 0) có ngày bắt đầu quá khứ
+        Mong đợi    : vẫn hợp lệ
+        Dữ liệu vào  : Id = 5, Start = T-1, End = T+1
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U01-08
+        Tình huống  : Nhiều lỗi cùng lúc (Start = T-1, End = T-2)
+        Mong đợi    : báo lỗi ở End và Start
+        Dữ liệu vào  : Id = 0, Start = T-1, End = T-2
+        Mong đợi     : báo lỗi ở End,Start
+        Thực tế      : báo lỗi ở End,Start
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U01-09
+        Tình huống  : Chưa nhập ngày bắt đầu
+        Mong đợi    : thông báo "Vui lòng nhập ngày bắt đầu."
+        Dữ liệu vào  : Id = 0, Start = mặc định (chưa nhập), End = T+12
+        Mong đợi     : thông báo "Vui lòng nhập ngày bắt đầu."
+        Thực tế      : thông báo "Vui lòng nhập ngày bắt đầu."
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+==========================================================================================
+ HÀM KIỂM THỬ (U02): RegisterInput.Validate  (kiểm tra thông tin đăng ký)
+==========================================================================================
+
+ [PASS] U02-01
+        Tình huống  : Hợp lệ: mật khẩu có chữ, có số, không chứa email
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Email: “an@x.com”; Mật khẩu: “Abc12345”; Vai trò: Khách du lịch; SĐT: (không có)
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U02-02
+        Tình huống  : Mật khẩu chỉ có số (thiếu chữ)
+        Mong đợi    : báo lỗi ở trường: Mật khẩu (Password)
+        Dữ liệu vào  : Email: “an@x.com”; Mật khẩu: “12345678”; Vai trò: Khách du lịch; SĐT: (không có)
+        Mong đợi     : báo lỗi ở Password
+        Thực tế      : báo lỗi ở Password
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U02-03
+        Tình huống  : Mật khẩu chỉ có chữ (thiếu số)
+        Mong đợi    : báo lỗi ở trường: Mật khẩu (Password)
+        Dữ liệu vào  : Email: “an@x.com”; Mật khẩu: “Abcdefgh”; Vai trò: Khách du lịch; SĐT: (không có)
+        Mong đợi     : báo lỗi ở Password
+        Thực tế      : báo lỗi ở Password
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U02-04
+        Tình huống  : Mật khẩu để trống
+        Mong đợi    : báo lỗi ở trường: Mật khẩu (Password)
+        Dữ liệu vào  : Email: “an@x.com”; Mật khẩu: (rỗng); Vai trò: Khách du lịch; SĐT: (không có)
+        Mong đợi     : báo lỗi ở Password
+        Thực tế      : báo lỗi ở Password
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U02-05
+        Tình huống  : Mật khẩu chứa nguyên email
+        Mong đợi    : báo lỗi ở trường: Mật khẩu (Password)
+        Dữ liệu vào  : Email: “an@x.com”; Mật khẩu: “an@x.com1”; Vai trò: Khách du lịch; SĐT: (không có)
+        Mong đợi     : báo lỗi ở Password
+        Thực tế      : báo lỗi ở Password
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U02-06
+        Tình huống  : Mật khẩu chứa email nhưng khác hoa/thường
+        Mong đợi    : báo lỗi ở trường: Mật khẩu (Password)
+        Dữ liệu vào  : Email: “An@X.com”; Mật khẩu: “an@x.com1”; Vai trò: Khách du lịch; SĐT: (không có)
+        Mong đợi     : báo lỗi ở Password
+        Thực tế      : báo lỗi ở Password
+        So sánh      : KHỚP
+        Thời gian   : 0.005 giây
+
+ [PASS] U02-07
+        Tình huống  : Email để trống: bỏ qua luật 'không chứa email'
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Email: (rỗng); Mật khẩu: “Abc12345”; Vai trò: Khách du lịch; SĐT: (không có)
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U02-08
+        Tình huống  : Email chỉ có khoảng trắng: bỏ qua luật 'không chứa email'
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Email: (chỉ có khoảng trắng); Mật khẩu: “Abc12345”; Vai trò: Khách du lịch; SĐT: (không có)
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U02-09
+        Tình huống  : Nhà cung cấp, không nhập số điện thoại (null)
+        Mong đợi    : báo lỗi ở trường: Số điện thoại (Phone)
+        Dữ liệu vào  : Email: “an@x.com”; Mật khẩu: “Abc12345”; Vai trò: Nhà cung cấp; SĐT: (không có)
+        Mong đợi     : báo lỗi ở Phone
+        Thực tế      : báo lỗi ở Phone
+        So sánh      : KHỚP
+        Thời gian   : 0.010 giây
+
+ [PASS] U02-10
+        Tình huống  : Nhà cung cấp, số điện thoại là chuỗi rỗng
+        Mong đợi    : báo lỗi ở trường: Số điện thoại (Phone)
+        Dữ liệu vào  : Email: “an@x.com”; Mật khẩu: “Abc12345”; Vai trò: Nhà cung cấp; SĐT: (rỗng)
+        Mong đợi     : báo lỗi ở Phone
+        Thực tế      : báo lỗi ở Phone
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U02-11
+        Tình huống  : Nhà cung cấp, số điện thoại chỉ có khoảng trắng
+        Mong đợi    : báo lỗi ở trường: Số điện thoại (Phone)
+        Dữ liệu vào  : Email: “an@x.com”; Mật khẩu: “Abc12345”; Vai trò: Nhà cung cấp; SĐT: (chỉ có khoảng trắng)
+        Mong đợi     : báo lỗi ở Phone
+        Thực tế      : báo lỗi ở Phone
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U02-12
+        Tình huống  : Nhà cung cấp có nhập số điện thoại
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Email: “an@x.com”; Mật khẩu: “Abc12345”; Vai trò: Nhà cung cấp; SĐT: “0912345678”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U02-13
+        Tình huống  : Vai trò viết thường 'nha_cung_cap' không khớp: không bắt buộc số điện thoại
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Email: “an@x.com”; Mật khẩu: “Abc12345”; Vai trò: “nha_cung_cap” (viết thường); SĐT: (không có)
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U02-14
+        Tình huống  : Sai cả hai: mật khẩu yếu và nhà cung cấp thiếu số điện thoại
+        Mong đợi    : báo lỗi ở trường: Mật khẩu (Password), Số điện thoại (Phone)
+        Dữ liệu vào  : Email: “an@x.com”; Mật khẩu: “abc”; Vai trò: Nhà cung cấp; SĐT: (không có)
+        Mong đợi     : báo lỗi ở Password,Phone
+        Thực tế      : báo lỗi ở Password,Phone
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+==========================================================================================
+ HÀM KIỂM THỬ (U03): NghiepVuService.NormalizePhone  (sơ đồ: capNhatSoDienThoai)
+==========================================================================================
+
+ [PASS] U03-01
+        Tình huống  : Số đã chuẩn, giữ nguyên
+        Mong đợi    : trả về “0912345678”
+        Dữ liệu vào  : Số điện thoại nhập: “0912345678”
+        Mong đợi     : trả về “0912345678”
+        Thực tế      : trả về “0912345678”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U03-02
+        Tình huống  : Tiền tố +84 đổi thành 0
+        Mong đợi    : trả về “0912345678”
+        Dữ liệu vào  : Số điện thoại nhập: “+84912345678”
+        Mong đợi     : trả về “0912345678”
+        Thực tế      : trả về “0912345678”
+        So sánh      : KHỚP
+        Thời gian   : 0.006 giây
+
+ [PASS] U03-03
+        Tình huống  : Tiền tố 0084 đổi thành 0
+        Mong đợi    : trả về “0912345678”
+        Dữ liệu vào  : Số điện thoại nhập: “0084912345678”
+        Mong đợi     : trả về “0912345678”
+        Thực tế      : trả về “0912345678”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U03-04
+        Tình huống  : Bắt đầu bằng 84 không có dấu '+': không xử lý
+        Mong đợi    : trả về “84912345678”
+        Dữ liệu vào  : Số điện thoại nhập: “84912345678”
+        Mong đợi     : trả về “84912345678”
+        Thực tế      : trả về “84912345678”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U03-05
+        Tình huống  : Chỉ có tiền tố +84
+        Mong đợi    : trả về “0”
+        Dữ liệu vào  : Số điện thoại nhập: “+84”
+        Mong đợi     : trả về “0”
+        Thực tế      : trả về “0”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U03-06
+        Tình huống  : Có khoảng trắng giữa các số
+        Mong đợi    : trả về “0912345678”
+        Dữ liệu vào  : Số điện thoại nhập: “091 234 5678”
+        Mong đợi     : trả về “0912345678”
+        Thực tế      : trả về “0912345678”
+        So sánh      : KHỚP
+        Thời gian   : 0.008 giây
+
+ [PASS] U03-07
+        Tình huống  : Có dấu gạch ngang
+        Mong đợi    : trả về “0912345678”
+        Dữ liệu vào  : Số điện thoại nhập: “091-234-5678”
+        Mong đợi     : trả về “0912345678”
+        Thực tế      : trả về “0912345678”
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U03-08
+        Tình huống  : Có dấu chấm
+        Mong đợi    : trả về “0912345678”
+        Dữ liệu vào  : Số điện thoại nhập: “091.234.5678”
+        Mong đợi     : trả về “0912345678”
+        Thực tế      : trả về “0912345678”
+        So sánh      : KHỚP
+        Thời gian   : 0.002 giây
+
+ [PASS] U03-09
+        Tình huống  : Khoảng trắng đầu và cuối
+        Mong đợi    : trả về “0912345678”
+        Dữ liệu vào  : Số điện thoại nhập: “ 0912345678 ”
+        Mong đợi     : trả về “0912345678”
+        Thực tế      : trả về “0912345678”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U03-10
+        Tình huống  : Tiền tố +84 kèm nhiều loại dấu phân cách
+        Mong đợi    : trả về “0912345678”
+        Dữ liệu vào  : Số điện thoại nhập: “+84 91-234.5678”
+        Mong đợi     : trả về “0912345678”
+        Thực tế      : trả về “0912345678”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U03-11
+        Tình huống  : Giá trị null
+        Mong đợi    : trả về null (không có số)
+        Dữ liệu vào  : Số điện thoại nhập: (không có)
+        Mong đợi     : trả về null
+        Thực tế      : trả về null
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U03-12
+        Tình huống  : Chuỗi rỗng
+        Mong đợi    : trả về null (không có số)
+        Dữ liệu vào  : Số điện thoại nhập: (rỗng)
+        Mong đợi     : trả về null
+        Thực tế      : trả về null
+        So sánh      : KHỚP
+        Thời gian   : 0.006 giây
+
+ [PASS] U03-13
+        Tình huống  : Chỉ có khoảng trắng
+        Mong đợi    : trả về null (không có số)
+        Dữ liệu vào  : Số điện thoại nhập: (chỉ có khoảng trắng)
+        Mong đợi     : trả về null
+        Thực tế      : trả về null
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U03-14
+        Tình huống  : Có chữ cái: không kiểm tra, giữ nguyên
+        Mong đợi    : trả về “abc”
+        Dữ liệu vào  : Số điện thoại nhập: “abc”
+        Mong đợi     : trả về “abc”
+        Thực tế      : trả về “abc”
+        So sánh      : KHỚP
+        Thời gian   : 0.003 giây
+
+ [PASS] U03-15
+        Tình huống  : Đầu số 011: không kiểm tra, giữ nguyên
+        Mong đợi    : trả về “0112345678”
+        Dữ liệu vào  : Số điện thoại nhập: “0112345678”
+        Mong đợi     : trả về “0112345678”
+        Thực tế      : trả về “0112345678”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+==========================================================================================
+ HÀM KIỂM THỬ (U04): NghiepVuService.ValidPassword  (sơ đồ: capNhat(hoSo))
+==========================================================================================
+
+ [PASS] U04-01
+        Tình huống  : Hợp lệ: đủ chữ, số, độ dài vừa
+        Mong đợi    : hợp lệ
+        Dữ liệu vào  : Mật khẩu: “Matkhau123”; Email: “an@x.com”
+        Mong đợi     : hợp lệ
+        Thực tế      : hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U04-02
+        Tình huống  : Biên: 7 ký tự (nhỏ nhất − 1)
+        Mong đợi    : không hợp lệ
+        Dữ liệu vào  : Mật khẩu: “Abcde12”; Email: “an@x.com”
+        Mong đợi     : không hợp lệ
+        Thực tế      : không hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U04-03
+        Tình huống  : Biên: 8 ký tự (nhỏ nhất)
+        Mong đợi    : hợp lệ
+        Dữ liệu vào  : Mật khẩu: “Abcdef12”; Email: “an@x.com”
+        Mong đợi     : hợp lệ
+        Thực tế      : hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U04-04
+        Tình huống  : Chỉ có số (thiếu chữ)
+        Mong đợi    : không hợp lệ
+        Dữ liệu vào  : Mật khẩu: “12345678”; Email: “an@x.com”
+        Mong đợi     : không hợp lệ
+        Thực tế      : không hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U04-05
+        Tình huống  : Chỉ có chữ (thiếu số)
+        Mong đợi    : không hợp lệ
+        Dữ liệu vào  : Mật khẩu: “abcdefgh”; Email: “an@x.com”
+        Mong đợi     : không hợp lệ
+        Thực tế      : không hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U04-06
+        Tình huống  : Chứa nguyên email
+        Mong đợi    : không hợp lệ
+        Dữ liệu vào  : Mật khẩu: “an@x.com1”; Email: “an@x.com”
+        Mong đợi     : không hợp lệ
+        Thực tế      : không hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U04-07
+        Tình huống  : Chứa email nhưng khác hoa/thường
+        Mong đợi    : không hợp lệ
+        Dữ liệu vào  : Mật khẩu: “AN@X.COM1”; Email: “an@x.com”
+        Mong đợi     : không hợp lệ
+        Thực tế      : không hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U04-08
+        Tình huống  : Email rỗng: luôn không hợp lệ (theo code)
+        Mong đợi    : không hợp lệ
+        Dữ liệu vào  : Mật khẩu: “Abcdef12”; Email: (rỗng)
+        Mong đợi     : không hợp lệ
+        Thực tế      : không hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U04-09
+        Tình huống  : Mật khẩu rỗng
+        Mong đợi    : không hợp lệ
+        Dữ liệu vào  : Mật khẩu: (rỗng); Email: “an@x.com”
+        Mong đợi     : không hợp lệ
+        Thực tế      : không hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U04-10
+        Tình huống  : Có khoảng trắng vẫn hợp lệ
+        Mong đợi    : hợp lệ
+        Dữ liệu vào  : Mật khẩu: “Abc def12”; Email: “an@x.com”
+        Mong đợi     : hợp lệ
+        Thực tế      : hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U04-11
+        Tình huống  : Có ký tự đặc biệt vẫn hợp lệ
+        Mong đợi    : hợp lệ
+        Dữ liệu vào  : Mật khẩu: “Abc!ef12”; Email: “an@x.com”
+        Mong đợi     : hợp lệ
+        Thực tế      : hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U04-12
+        Tình huống  : Chữ có dấu tính là chữ cái
+        Mong đợi    : hợp lệ
+        Dữ liệu vào  : Mật khẩu: “Mậtkhẩu123”; Email: “an@x.com”
+        Mong đợi     : hợp lệ
+        Thực tế      : hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.008 giây
+
+ [PASS] U04-13
+        Tình huống  : Biên: 100 ký tự (lớn nhất)
+        Mong đợi    : hợp lệ
+        Dữ liệu vào  : Mật khẩu hợp lệ về chữ và số, dài 100 ký tự; Email: an@x.com
+        Mong đợi     : hợp lệ
+        Thực tế      : hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U04-14
+        Tình huống  : Biên: 101 ký tự (lớn nhất + 1)
+        Mong đợi    : không hợp lệ
+        Dữ liệu vào  : Mật khẩu hợp lệ về chữ và số, dài 101 ký tự; Email: an@x.com
+        Mong đợi     : không hợp lệ
+        Thực tế      : không hợp lệ
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+==========================================================================================
+ HÀM KIỂM THỬ (U05): TextClean.Name  (sơ đồ: kiemTraBatBuoc)
+==========================================================================================
+
+ [PASS] U05-01
+        Tình huống  : Cắt khoảng trắng đầu và cuối
+        Mong đợi    : trả về “An”
+        Dữ liệu vào  : Tên nhập: “  An  ”
+        Mong đợi     : trả về “An”
+        Thực tế      : trả về “An”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U05-02
+        Tình huống  : Gộp nhiều khoảng trắng ở giữa
+        Mong đợi    : trả về “An Binh”
+        Dữ liệu vào  : Tên nhập: “An   Binh”
+        Mong đợi     : trả về “An Binh”
+        Thực tế      : trả về “An Binh”
+        So sánh      : KHỚP
+        Thời gian   : 0.013 giây
+
+ [PASS] U05-03
+        Tình huống  : Tab và xuống dòng đổi thành một dấu cách
+        Mong đợi    : trả về “An Binh”
+        Dữ liệu vào  : Tên nhập: “An⇥Binh↵”
+        Mong đợi     : trả về “An Binh”
+        Thực tế      : trả về “An Binh”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U05-04
+        Tình huống  : Chuỗi rỗng
+        Mong đợi    : trả về (rỗng)
+        Dữ liệu vào  : Tên nhập: (rỗng)
+        Mong đợi     : trả về “”
+        Thực tế      : trả về “”
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U05-05
+        Tình huống  : Giá trị null
+        Mong đợi    : trả về (rỗng)
+        Dữ liệu vào  : Tên nhập: (không có)
+        Mong đợi     : trả về “”
+        Thực tế      : trả về “”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U05-06
+        Tình huống  : Chỉ có khoảng trắng
+        Mong đợi    : trả về (rỗng)
+        Dữ liệu vào  : Tên nhập: (chỉ có khoảng trắng)
+        Mong đợi     : trả về “”
+        Thực tế      : trả về “”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U05-07
+        Tình huống  : Ví dụ trong code: lỗi giữ Shift 'HOàng GIa'
+        Mong đợi    : trả về “Khách Sạn Hoàng Gia”
+        Dữ liệu vào  : Tên nhập: “Khách Sạn HOàng GIa”
+        Mong đợi     : trả về “Khách Sạn Hoàng Gia”
+        Thực tế      : trả về “Khách Sạn Hoàng Gia”
+        So sánh      : KHỚP
+        Thời gian   : 0.004 giây
+
+ [PASS] U05-08
+        Tình huống  : Một từ bị lỗi giữ Shift
+        Mong đợi    : trả về “Hoàng”
+        Dữ liệu vào  : Tên nhập: “HOàng”
+        Mong đợi     : trả về “Hoàng”
+        Thực tế      : trả về “Hoàng”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U05-09
+        Tình huống  : Ba chữ hoa liên tiếp rồi chữ thường
+        Mong đợi    : trả về “Abcd”
+        Dữ liệu vào  : Tên nhập: “ABCd”
+        Mong đợi     : trả về “Abcd”
+        Thực tế      : trả về “Abcd”
+        So sánh      : KHỚP
+        Thời gian   : 0.003 giây
+
+ [PASS] U05-10
+        Tình huống  : Dấu câu ở cuối từ
+        Mong đợi    : trả về “Hoàng,”
+        Dữ liệu vào  : Tên nhập: “HOàng,”
+        Mong đợi     : trả về “Hoàng,”
+        Thực tế      : trả về “Hoàng,”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U05-11
+        Tình huống  : Ngoặc bao quanh từ
+        Mong đợi    : trả về “(Hoàng)”
+        Dữ liệu vào  : Tên nhập: “(HOàng)”
+        Mong đợi     : trả về “(Hoàng)”
+        Thực tế      : trả về “(Hoàng)”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U05-12
+        Tình huống  : Từ toàn chữ hoa (VIP) giữ nguyên
+        Mong đợi    : trả về “VIP”
+        Dữ liệu vào  : Tên nhập: “VIP”
+        Mong đợi     : trả về “VIP”
+        Thực tế      : trả về “VIP”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U05-13
+        Tình huống  : Viết tắt FLC giữ nguyên
+        Mong đợi    : trả về “FLC Hotel”
+        Dữ liệu vào  : Tên nhập: “FLC Hotel”
+        Mong đợi     : trả về “FLC Hotel”
+        Thực tế      : trả về “FLC Hotel”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U05-14
+        Tình huống  : Bắt đầu bằng chữ thường (iPhone) giữ nguyên
+        Mong đợi    : trả về “iPhone Store”
+        Dữ liệu vào  : Tên nhập: “iPhone Store”
+        Mong đợi     : trả về “iPhone Store”
+        Thực tế      : trả về “iPhone Store”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U05-15
+        Tình huống  : Kiểu McDonald's giữ nguyên
+        Mong đợi    : trả về “McDonald's”
+        Dữ liệu vào  : Tên nhập: “McDonald's”
+        Mong đợi     : trả về “McDonald's”
+        Thực tế      : trả về “McDonald's”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U05-16
+        Tình huống  : Đã đúng chuẩn, giữ nguyên
+        Mong đợi    : trả về “Hoàng Gia”
+        Dữ liệu vào  : Tên nhập: “Hoàng Gia”
+        Mong đợi     : trả về “Hoàng Gia”
+        Thực tế      : trả về “Hoàng Gia”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U05-17
+        Tình huống  : Tiếng Việt có dấu, bỏ khoảng trắng thừa
+        Mong đợi    : trả về “Nguyễn Văn”
+        Dữ liệu vào  : Tên nhập: “  Nguyễn  Văn ”
+        Mong đợi     : trả về “Nguyễn Văn”
+        Thực tế      : trả về “Nguyễn Văn”
+        So sánh      : KHỚP
+        Thời gian   : 0.006 giây
+
+ [PASS] U05-18
+        Tình huống  : Chuỗi rất dài (500 ký tự) không bị cắt
+        Mong đợi    : trả về nguyên chuỗi, không bị cắt
+        Dữ liệu vào  : Tên nhập: “chuỗi 500 ký tự “a””
+        Mong đợi     : trả về chuỗi 500 ký tự
+        Thực tế      : trả về chuỗi 500 ký tự
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+==========================================================================================
+ HÀM KIỂM THỬ (U06): DanhMuc.ChuanHoa  (sơ đồ: kiemTraTieuChi)
+==========================================================================================
+
+ [PASS] U06-01
+        Tình huống  : Lưu trú
+        Mong đợi    : trả về mã “LuuTru”
+        Dữ liệu vào  : Nhãn nhập: “Lưu trú”
+        Mong đợi     : trả về “LuuTru”
+        Thực tế      : trả về “LuuTru”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-02
+        Tình huống  : Ăn uống
+        Mong đợi    : trả về mã “AnUong”
+        Dữ liệu vào  : Nhãn nhập: “Ăn uống”
+        Mong đợi     : trả về “AnUong”
+        Thực tế      : trả về “AnUong”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-03
+        Tình huống  : Di chuyển
+        Mong đợi    : trả về mã “PhuongTien”
+        Dữ liệu vào  : Nhãn nhập: “Di chuyển”
+        Mong đợi     : trả về “PhuongTien”
+        Thực tế      : trả về “PhuongTien”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-04
+        Tình huống  : Phương tiện
+        Mong đợi    : trả về mã “PhuongTien”
+        Dữ liệu vào  : Nhãn nhập: “Phương tiện”
+        Mong đợi     : trả về “PhuongTien”
+        Thực tế      : trả về “PhuongTien”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-05
+        Tình huống  : Hoạt động
+        Mong đợi    : trả về mã “HoatDong”
+        Dữ liệu vào  : Nhãn nhập: “Hoạt động”
+        Mong đợi     : trả về “HoatDong”
+        Thực tế      : trả về “HoatDong”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-06
+        Tình huống  : Tham quan
+        Mong đợi    : trả về mã “HoatDong”
+        Dữ liệu vào  : Nhãn nhập: “Tham quan”
+        Mong đợi     : trả về “HoatDong”
+        Thực tế      : trả về “HoatDong”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-07
+        Tình huống  : Địa điểm
+        Mong đợi    : trả về mã “DiaDiem”
+        Dữ liệu vào  : Nhãn nhập: “Địa điểm”
+        Mong đợi     : trả về “DiaDiem”
+        Thực tế      : trả về “DiaDiem”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-08
+        Tình huống  : Thời tiết
+        Mong đợi    : trả về mã “ThoiTiet”
+        Dữ liệu vào  : Nhãn nhập: “Thời tiết”
+        Mong đợi     : trả về “ThoiTiet”
+        Thực tế      : trả về “ThoiTiet”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-09
+        Tình huống  : Dịch vụ
+        Mong đợi    : trả về mã “DichVuCoVanDe”
+        Dữ liệu vào  : Nhãn nhập: “Dịch vụ”
+        Mong đợi     : trả về “DichVuCoVanDe”
+        Thực tế      : trả về “DichVuCoVanDe”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-10
+        Tình huống  : Dịch vụ có vấn đề
+        Mong đợi    : trả về mã “DichVuCoVanDe”
+        Dữ liệu vào  : Nhãn nhập: “Dịch vụ có vấn đề”
+        Mong đợi     : trả về “DichVuCoVanDe”
+        Thực tế      : trả về “DichVuCoVanDe”
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U06-11
+        Tình huống  : Điểm đến
+        Mong đợi    : trả về mã “DiemDenKhongPhucVu”
+        Dữ liệu vào  : Nhãn nhập: “Điểm đến”
+        Mong đợi     : trả về “DiemDenKhongPhucVu”
+        Thực tế      : trả về “DiemDenKhongPhucVu”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-12
+        Tình huống  : Điểm đến không phục vụ
+        Mong đợi    : trả về mã “DiemDenKhongPhucVu”
+        Dữ liệu vào  : Nhãn nhập: “Điểm đến không phục vụ”
+        Mong đợi     : trả về “DiemDenKhongPhucVu”
+        Thực tế      : trả về “DiemDenKhongPhucVu”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-13
+        Tình huống  : Tự túc
+        Mong đợi    : trả về mã “TuTuc”
+        Dữ liệu vào  : Nhãn nhập: “Tự túc”
+        Mong đợi     : trả về “TuTuc”
+        Thực tế      : trả về “TuTuc”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-14
+        Tình huống  : Phượt
+        Mong đợi    : trả về mã “Phuot”
+        Dữ liệu vào  : Nhãn nhập: “Phượt”
+        Mong đợi     : trả về “Phuot”
+        Thực tế      : trả về “Phuot”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-15
+        Tình huống  : Nghỉ dưỡng
+        Mong đợi    : trả về mã “NghiDuong”
+        Dữ liệu vào  : Nhãn nhập: “Nghỉ dưỡng”
+        Mong đợi     : trả về “NghiDuong”
+        Thực tế      : trả về “NghiDuong”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-16
+        Tình huống  : Khác
+        Mong đợi    : trả về mã “Khac”
+        Dữ liệu vào  : Nhãn nhập: “Khác”
+        Mong đợi     : trả về “Khac”
+        Thực tế      : trả về “Khac”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-17
+        Tình huống  : Khoảng trắng hai đầu vẫn khớp
+        Mong đợi    : trả về mã “LuuTru”
+        Dữ liệu vào  : Nhãn nhập: “  Lưu trú  ”
+        Mong đợi     : trả về “LuuTru”
+        Thực tế      : trả về “LuuTru”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-18
+        Tình huống  : Mã đã đúng giữ nguyên
+        Mong đợi    : trả về mã “LuuTru”
+        Dữ liệu vào  : Nhãn nhập: “LuuTru”
+        Mong đợi     : trả về “LuuTru”
+        Thực tế      : trả về “LuuTru”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-19
+        Tình huống  : Chuỗi lạ giữ nguyên
+        Mong đợi    : trả về mã “Xyz”
+        Dữ liệu vào  : Nhãn nhập: “Xyz”
+        Mong đợi     : trả về “Xyz”
+        Thực tế      : trả về “Xyz”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-20
+        Tình huống  : Viết thường 'lưu trú' không khớp (phân biệt hoa thường)
+        Mong đợi    : trả về mã “lưu trú”
+        Dữ liệu vào  : Nhãn nhập: “lưu trú”
+        Mong đợi     : trả về “lưu trú”
+        Thực tế      : trả về “lưu trú”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-21
+        Tình huống  : Giá trị null
+        Mong đợi    : trả về chuỗi rỗng
+        Dữ liệu vào  : Nhãn nhập: (không có)
+        Mong đợi     : trả về “”
+        Thực tế      : trả về “”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-22
+        Tình huống  : Chuỗi rỗng
+        Mong đợi    : trả về chuỗi rỗng
+        Dữ liệu vào  : Nhãn nhập: (rỗng)
+        Mong đợi     : trả về “”
+        Thực tế      : trả về “”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U06-23
+        Tình huống  : Chỉ có khoảng trắng
+        Mong đợi    : trả về chuỗi rỗng
+        Dữ liệu vào  : Nhãn nhập: (chỉ có khoảng trắng)
+        Mong đợi     : trả về “”
+        Thực tế      : trả về “”
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+==========================================================================================
+ HÀM KIỂM THỬ (U07): QuickEntry.SlotTime  (sơ đồ: taoHoatDong, nhãn buổi)
+==========================================================================================
+
+ [PASS] U07-01
+        Tình huống  : Sáng (có dấu)
+        Mong đợi    : giờ bắt đầu 08:00
+        Dữ liệu vào  : Nhãn buổi: “sáng”
+        Mong đợi     : giờ bắt đầu 08:00
+        Thực tế      : giờ bắt đầu 08:00
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U07-02
+        Tình huống  : Sáng (không dấu)
+        Mong đợi    : giờ bắt đầu 08:00
+        Dữ liệu vào  : Nhãn buổi: “sang”
+        Mong đợi     : giờ bắt đầu 08:00
+        Thực tế      : giờ bắt đầu 08:00
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U07-03
+        Tình huống  : Trưa (có dấu)
+        Mong đợi    : giờ bắt đầu 12:00
+        Dữ liệu vào  : Nhãn buổi: “trưa”
+        Mong đợi     : giờ bắt đầu 12:00
+        Thực tế      : giờ bắt đầu 12:00
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U07-04
+        Tình huống  : Trưa (không dấu)
+        Mong đợi    : giờ bắt đầu 12:00
+        Dữ liệu vào  : Nhãn buổi: “trua”
+        Mong đợi     : giờ bắt đầu 12:00
+        Thực tế      : giờ bắt đầu 12:00
+        So sánh      : KHỚP
+        Thời gian   : 0.002 giây
+
+ [PASS] U07-05
+        Tình huống  : Chiều (có dấu)
+        Mong đợi    : giờ bắt đầu 15:00
+        Dữ liệu vào  : Nhãn buổi: “chiều”
+        Mong đợi     : giờ bắt đầu 15:00
+        Thực tế      : giờ bắt đầu 15:00
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U07-06
+        Tình huống  : Chiều (không dấu)
+        Mong đợi    : giờ bắt đầu 15:00
+        Dữ liệu vào  : Nhãn buổi: “chieu”
+        Mong đợi     : giờ bắt đầu 15:00
+        Thực tế      : giờ bắt đầu 15:00
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U07-07
+        Tình huống  : Tối (có dấu)
+        Mong đợi    : giờ bắt đầu 19:00
+        Dữ liệu vào  : Nhãn buổi: “tối”
+        Mong đợi     : giờ bắt đầu 19:00
+        Thực tế      : giờ bắt đầu 19:00
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U07-08
+        Tình huống  : Tối (không dấu)
+        Mong đợi    : giờ bắt đầu 19:00
+        Dữ liệu vào  : Nhãn buổi: “toi”
+        Mong đợi     : giờ bắt đầu 19:00
+        Thực tế      : giờ bắt đầu 19:00
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U07-09
+        Tình huống  : Viết hoa toàn bộ
+        Mong đợi    : giờ bắt đầu 08:00
+        Dữ liệu vào  : Nhãn buổi: “SÁNG”
+        Mong đợi     : giờ bắt đầu 08:00
+        Thực tế      : giờ bắt đầu 08:00
+        So sánh      : KHỚP
+        Thời gian   : 0.008 giây
+
+ [PASS] U07-10
+        Tình huống  : Viết hoa chữ đầu
+        Mong đợi    : giờ bắt đầu 15:00
+        Dữ liệu vào  : Nhãn buổi: “Chiều”
+        Mong đợi     : giờ bắt đầu 15:00
+        Thực tế      : giờ bắt đầu 15:00
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U07-11
+        Tình huống  : Khoảng trắng hai đầu
+        Mong đợi    : giờ bắt đầu 19:00
+        Dữ liệu vào  : Nhãn buổi: “ tối ”
+        Mong đợi     : giờ bắt đầu 19:00
+        Thực tế      : giờ bắt đầu 19:00
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U07-12
+        Tình huống  : Nhãn lạ ('đêm')
+        Mong đợi    : không nhận diện được (null)
+        Dữ liệu vào  : Nhãn buổi: “đêm”
+        Mong đợi     : không nhận diện được (null)
+        Thực tế      : không nhận diện được (null)
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U07-13
+        Tình huống  : Chuỗi rỗng
+        Mong đợi    : không nhận diện được (null)
+        Dữ liệu vào  : Nhãn buổi: (rỗng)
+        Mong đợi     : không nhận diện được (null)
+        Thực tế      : không nhận diện được (null)
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U07-14
+        Tình huống  : Chỉ có khoảng trắng
+        Mong đợi    : không nhận diện được (null)
+        Dữ liệu vào  : Nhãn buổi: (chỉ có khoảng trắng)
+        Mong đợi     : không nhận diện được (null)
+        Thực tế      : không nhận diện được (null)
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U07-15
+        Tình huống  : Giá trị null
+        Mong đợi    : không nhận diện được (null)
+        Dữ liệu vào  : Nhãn buổi: (không có)
+        Mong đợi     : không nhận diện được (null)
+        Thực tế      : không nhận diện được (null)
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+==========================================================================================
+ HÀM KIỂM THỬ (U08): QuickEntry.Parse  (sơ đồ: taoHoatDong, phân tích câu nhập)
+==========================================================================================
+
+ [PASS] U08-01
+        Tình huống  : Giờ, nội dung và chi phí dạng 'k'
+        Mong đợi    : giờ: 09:00; Nội dung: “cà phê muối”; Chi phí: 35.000 đ
+        Dữ liệu vào  : Câu nhập: “9h cà phê muối 35k”
+        Mong đợi     : giờ: 09:00; nội dung: “cà phê muối”; chi phí: 35000
+        Thực tế      : giờ: 09:00; nội dung: “cà phê muối”; chi phí: 35000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-02
+        Tình huống  : Chi phí dạng 60.000, không có giờ
+        Mong đợi    : giờ: không có; Nội dung: “an trua bun cha”; Chi phí: 60.000 đ
+        Dữ liệu vào  : Câu nhập: “an trua bun cha 60.000”
+        Mong đợi     : giờ: không có; nội dung: “an trua bun cha”; chi phí: 60000
+        Thực tế      : giờ: không có; nội dung: “an trua bun cha”; chi phí: 60000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-03
+        Tình huống  : Giờ 14:30, không có chi phí
+        Mong đợi    : giờ: 14:30; Nội dung: “tham quan chua”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “14:30 tham quan chua”
+        Mong đợi     : giờ: 14:30; nội dung: “tham quan chua”; chi phí: không có
+        Thực tế      : giờ: 14:30; nội dung: “tham quan chua”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-04
+        Tình huống  : Chi phí dạng 1tr2
+        Mong đợi    : giờ: không có; Nội dung: “toi nhau”; Chi phí: 1.200.000 đ
+        Dữ liệu vào  : Câu nhập: “toi nhau 1tr2”
+        Mong đợi     : giờ: không có; nội dung: “toi nhau”; chi phí: 1200000
+        Thực tế      : giờ: không có; nội dung: “toi nhau”; chi phí: 1200000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-05
+        Tình huống  : Chi phí 1tr
+        Mong đợi    : giờ: không có; Nội dung: “an”; Chi phí: 1.000.000 đ
+        Dữ liệu vào  : Câu nhập: “an 1tr”
+        Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 1000000
+        Thực tế      : giờ: không có; nội dung: “an”; chi phí: 1000000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-06
+        Tình huống  : 1tr5 = 1.500.000 (phần lẻ 1 chữ số)
+        Mong đợi    : giờ: không có; Nội dung: “an”; Chi phí: 1.500.000 đ
+        Dữ liệu vào  : Câu nhập: “an 1tr5”
+        Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 1500000
+        Thực tế      : giờ: không có; nội dung: “an”; chi phí: 1500000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-07
+        Tình huống  : 1tr50 (phần lẻ 2 chữ số)
+        Mong đợi    : giờ: không có; Nội dung: “an”; Chi phí: 1.500.000 đ
+        Dữ liệu vào  : Câu nhập: “an 1tr50”
+        Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 1500000
+        Thực tế      : giờ: không có; nội dung: “an”; chi phí: 1500000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-08
+        Tình huống  : 1tr500 (phần lẻ 3 chữ số)
+        Mong đợi    : giờ: không có; Nội dung: “an”; Chi phí: 1.500.000 đ
+        Dữ liệu vào  : Câu nhập: “an 1tr500”
+        Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 1500000
+        Thực tế      : giờ: không có; nội dung: “an”; chi phí: 1500000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-09
+        Tình huống  : Chi phí dạng 3m
+        Mong đợi    : giờ: không có; Nội dung: “an”; Chi phí: 3.000.000 đ
+        Dữ liệu vào  : Câu nhập: “an 3m”
+        Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 3000000
+        Thực tế      : giờ: không có; nội dung: “an”; chi phí: 3000000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-10
+        Tình huống  : '2 triệu' viết đầy đủ: code chỉ cắt 'tr', còn dư 'iệu' (theo code)
+        Mong đợi    : giờ: không có; Nội dung: “an iệu”; Chi phí: 2.000.000 đ
+        Dữ liệu vào  : Câu nhập: “an 2 triệu”
+        Mong đợi     : giờ: không có; nội dung: “an iệu”; chi phí: 2000000
+        Thực tế      : giờ: không có; nội dung: “an iệu”; chi phí: 2000000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-11
+        Tình huống  : Biên: đúng 1 tỷ
+        Mong đợi    : giờ: không có; Nội dung: “an”; Chi phí: 1.000.000.000 đ
+        Dữ liệu vào  : Câu nhập: “an 1000tr”
+        Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 1000000000
+        Thực tế      : giờ: không có; nội dung: “an”; chi phí: 1000000000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-12
+        Tình huống  : Chi phí 50k
+        Mong đợi    : giờ: không có; Nội dung: “an”; Chi phí: 50.000 đ
+        Dữ liệu vào  : Câu nhập: “an 50k”
+        Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 50000
+        Thực tế      : giờ: không có; nội dung: “an”; chi phí: 50000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-13
+        Tình huống  : 1,5k = 1.500
+        Mong đợi    : giờ: không có; Nội dung: “an”; Chi phí: 1.500 đ
+        Dữ liệu vào  : Câu nhập: “an 1,5k”
+        Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 1500
+        Thực tế      : giờ: không có; nội dung: “an”; chi phí: 1500
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U08-14
+        Tình huống  : 50 nghìn
+        Mong đợi    : giờ: không có; Nội dung: “an”; Chi phí: 50.000 đ
+        Dữ liệu vào  : Câu nhập: “an 50 nghìn”
+        Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 50000
+        Thực tế      : giờ: không có; nội dung: “an”; chi phí: 50000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-15
+        Tình huống  : 50kg không phải tiền (sau chữ k có chữ cái)
+        Mong đợi    : giờ: không có; Nội dung: “an 50kg”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “an 50kg”
+        Mong đợi     : giờ: không có; nội dung: “an 50kg”; chi phí: không có
+        Thực tế      : giờ: không có; nội dung: “an 50kg”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-16
+        Tình huống  : Số 5 chữ số
+        Mong đợi    : giờ: không có; Nội dung: “an”; Chi phí: 50.000 đ
+        Dữ liệu vào  : Câu nhập: “an 50000”
+        Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 50000
+        Thực tế      : giờ: không có; nội dung: “an”; chi phí: 50000
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U08-17
+        Tình huống  : Số có dấu chấm ngăn nghìn
+        Mong đợi    : giờ: không có; Nội dung: “an”; Chi phí: 1.500.000 đ
+        Dữ liệu vào  : Câu nhập: “an 1.500.000”
+        Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 1500000
+        Thực tế      : giờ: không có; nội dung: “an”; chi phí: 1500000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-18
+        Tình huống  : Số nhỏ hơn 1000 không phải chi phí
+        Mong đợi    : giờ: không có; Nội dung: “an 500”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “an 500”
+        Mong đợi     : giờ: không có; nội dung: “an 500”; chi phí: không có
+        Thực tế      : giờ: không có; nội dung: “an 500”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.002 giây
+
+ [PASS] U08-19
+        Tình huống  : Số kèm đơn vị 'đ'
+        Mong đợi    : giờ: không có; Nội dung: “an”; Chi phí: 60.000 đ
+        Dữ liệu vào  : Câu nhập: “an 60.000 đ”
+        Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 60000
+        Thực tế      : giờ: không có; nội dung: “an”; chi phí: 60000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-20
+        Tình huống  : Số kèm đơn vị 'vnd'
+        Mong đợi    : giờ: không có; Nội dung: “an”; Chi phí: 60.000 đ
+        Dữ liệu vào  : Câu nhập: “an 60.000 vnd”
+        Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 60000
+        Thực tế      : giờ: không có; nội dung: “an”; chi phí: 60000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-21
+        Tình huống  : Giờ dạng 8h
+        Mong đợi    : giờ: 08:00; Nội dung: “cafe”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “8h cafe”
+        Mong đợi     : giờ: 08:00; nội dung: “cafe”; chi phí: không có
+        Thực tế      : giờ: 08:00; nội dung: “cafe”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-22
+        Tình huống  : Giờ dạng 8h30
+        Mong đợi    : giờ: 08:30; Nội dung: “cafe”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “8h30 cafe”
+        Mong đợi     : giờ: 08:30; nội dung: “cafe”; chi phí: không có
+        Thực tế      : giờ: 08:30; nội dung: “cafe”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.009 giây
+
+ [PASS] U08-23
+        Tình huống  : Giờ dạng 08:30
+        Mong đợi    : giờ: 08:30; Nội dung: “cafe”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “08:30 cafe”
+        Mong đợi     : giờ: 08:30; nội dung: “cafe”; chi phí: không có
+        Thực tế      : giờ: 08:30; nội dung: “cafe”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-24
+        Tình huống  : Biên: 0h = 00:00
+        Mong đợi    : giờ: 00:00; Nội dung: “cafe”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “0h cafe”
+        Mong đợi     : giờ: 00:00; nội dung: “cafe”; chi phí: không có
+        Thực tế      : giờ: 00:00; nội dung: “cafe”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-25
+        Tình huống  : Biên: 23h59
+        Mong đợi    : giờ: 23:59; Nội dung: “an”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “23h59 an”
+        Mong đợi     : giờ: 23:59; nội dung: “an”; chi phí: không có
+        Thực tế      : giờ: 23:59; nội dung: “an”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-26
+        Tình huống  : Phút chỉ 1 chữ số (8:5) không nhận
+        Mong đợi    : giờ: không có; Nội dung: “8:5 cafe”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “8:5 cafe”
+        Mong đợi     : giờ: không có; nội dung: “8:5 cafe”; chi phí: không có
+        Thực tế      : giờ: không có; nội dung: “8:5 cafe”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-27
+        Tình huống  : Giờ 25h không hợp lệ
+        Mong đợi    : giờ: không có; Nội dung: “25h cafe”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “25h cafe”
+        Mong đợi     : giờ: không có; nội dung: “25h cafe”; chi phí: không có
+        Thực tế      : giờ: không có; nội dung: “25h cafe”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-28
+        Tình huống  : Phút 70 không hợp lệ
+        Mong đợi    : giờ: không có; Nội dung: “8h70 cafe”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “8h70 cafe”
+        Mong đợi     : giờ: không có; nội dung: “8h70 cafe”; chi phí: không có
+        Thực tế      : giờ: không có; nội dung: “8h70 cafe”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-29
+        Tình huống  : 'chiều 3h' đổi thành 15:00
+        Mong đợi    : giờ: 15:00; Nội dung: “chiều cafe”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “chiều 3h cafe”
+        Mong đợi     : giờ: 15:00; nội dung: “chiều cafe”; chi phí: không có
+        Thực tế      : giờ: 15:00; nội dung: “chiều cafe”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-30
+        Tình huống  : 'tối 7h30' đổi thành 19:30
+        Mong đợi    : giờ: 19:30; Nội dung: “tối nhau”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “tối 7h30 nhau”
+        Mong đợi     : giờ: 19:30; nội dung: “tối nhau”; chi phí: không có
+        Thực tế      : giờ: 19:30; nội dung: “tối nhau”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-31
+        Tình huống  : 12h không cộng thêm 12
+        Mong đợi    : giờ: 12:00; Nội dung: “trưa”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “12h trưa”
+        Mong đợi     : giờ: 12:00; nội dung: “trưa”; chi phí: không có
+        Thực tế      : giờ: 12:00; nội dung: “trưa”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.002 giây
+
+ [PASS] U08-32
+        Tình huống  : Chỉ có từ 'sáng' trong câu
+        Mong đợi    : giờ: 08:00; Nội dung: “sáng cafe”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “sáng cafe”
+        Mong đợi     : giờ: 08:00; nội dung: “sáng cafe”; chi phí: không có
+        Thực tế      : giờ: 08:00; nội dung: “sáng cafe”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-33
+        Tình huống  : Không có giờ: dùng buổi mặc định 'chiều'
+        Mong đợi    : giờ: 15:00; Nội dung: “cafe”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “cafe”; Buổi mặc định: chiều
+        Mong đợi     : giờ: 15:00; nội dung: “cafe”; chi phí: không có
+        Thực tế      : giờ: 15:00; nội dung: “cafe”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-34
+        Tình huống  : Có giờ rõ ràng thì bỏ qua buổi mặc định
+        Mong đợi    : giờ: 09:00; Nội dung: “cafe”; Chi phí: không có
+        Dữ liệu vào  : Câu nhập: “9h cafe”; Buổi mặc định: tối
+        Mong đợi     : giờ: 09:00; nội dung: “cafe”; chi phí: không có
+        Thực tế      : giờ: 09:00; nội dung: “cafe”; chi phí: không có
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-35
+        Tình huống  : Chuỗi rỗng
+        Mong đợi    : báo lỗi nghiệp vụ (BusinessException)
+        Dữ liệu vào  : Câu nhập: (rỗng)
+        Mong đợi     : ném BusinessException
+        Thực tế      : ném BusinessException
+        So sánh      : KHỚP
+        Thời gian   : 0.002 giây
+
+ [PASS] U08-36
+        Tình huống  : Giá trị null
+        Mong đợi    : báo lỗi nghiệp vụ (BusinessException)
+        Dữ liệu vào  : Câu nhập: (không có)
+        Mong đợi     : ném BusinessException
+        Thực tế      : ném BusinessException
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-37
+        Tình huống  : Chỉ có khoảng trắng
+        Mong đợi    : báo lỗi nghiệp vụ (BusinessException)
+        Dữ liệu vào  : Câu nhập: (chỉ có khoảng trắng)
+        Mong đợi     : ném BusinessException
+        Thực tế      : ném BusinessException
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-38
+        Tình huống  : Chỉ có giờ, thiếu tên hạng mục
+        Mong đợi    : báo lỗi nghiệp vụ (BusinessException)
+        Dữ liệu vào  : Câu nhập: “9h”
+        Mong đợi     : ném BusinessException
+        Thực tế      : ném BusinessException
+        So sánh      : KHỚP
+        Thời gian   : 0.006 giây
+
+ [PASS] U08-39
+        Tình huống  : Chỉ có chi phí, thiếu tên hạng mục
+        Mong đợi    : báo lỗi nghiệp vụ (BusinessException)
+        Dữ liệu vào  : Câu nhập: “50k”
+        Mong đợi     : ném BusinessException
+        Thực tế      : ném BusinessException
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-40
+        Tình huống  : Chỉ có ký tự phân cách
+        Mong đợi    : báo lỗi nghiệp vụ (BusinessException)
+        Dữ liệu vào  : Câu nhập: “- , ;”
+        Mong đợi     : ném BusinessException
+        Thực tế      : ném BusinessException
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-41
+        Tình huống  : Chi phí vượt 1 tỷ (1001tr)
+        Mong đợi    : báo lỗi nghiệp vụ (BusinessException)
+        Dữ liệu vào  : Câu nhập: “an 1001tr”
+        Mong đợi     : ném BusinessException
+        Thực tế      : ném BusinessException
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-42
+        Tình huống  : Biên: đúng 400 ký tự
+        Mong đợi    : hợp lệ; nội dung còn 300 ký tự
+        Dữ liệu vào  : Câu nhập dài 400 ký tự
+        Mong đợi     : nội dung dài 300 ký tự
+        Thực tế      : nội dung dài 300 ký tự
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U08-43
+        Tình huống  : Biên: 401 ký tự
+        Mong đợi    : bị chặn (BusinessException)
+        Dữ liệu vào  : Câu nhập dài 401 ký tự
+        Mong đợi     : ném BusinessException
+        Thực tế      : ném BusinessException
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+==========================================================================================
+ HÀM KIỂM THỬ (U09): CompanionBudgetBinder.BindModelAsync  (sơ đồ: kiemTraHopLe(nhuCau))
+==========================================================================================
+
+ [PASS] U09-01
+        Tình huống  : Số thường
+        Mong đợi    : đọc được số tiền 3000000
+        Dữ liệu vào  : Giá trị ô ngân sách: “3000000”
+        Mong đợi     : số tiền 3000000
+        Thực tế      : số tiền 3000000
+        So sánh      : KHỚP
+        Thời gian   : 0.024 giây
+
+ [PASS] U09-02
+        Tình huống  : Biên: 0
+        Mong đợi    : đọc được số tiền 0
+        Dữ liệu vào  : Giá trị ô ngân sách: “0”
+        Mong đợi     : số tiền 0
+        Thực tế      : số tiền 0
+        So sánh      : KHỚP
+        Thời gian   : 0.008 giây
+
+ [PASS] U09-03
+        Tình huống  : Biên: đúng 1 tỷ
+        Mong đợi    : đọc được số tiền 1000000000
+        Dữ liệu vào  : Giá trị ô ngân sách: “1000000000”
+        Mong đợi     : số tiền 1000000000
+        Thực tế      : số tiền 1000000000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-04
+        Tình huống  : Biên: 1 tỷ + 1
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Giá trị ô ngân sách: “1000000001”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-05
+        Tình huống  : Biên: 0,01 (2 chữ số thập phân)
+        Mong đợi    : đọc được số tiền 0.01
+        Dữ liệu vào  : Giá trị ô ngân sách: “0.01”
+        Mong đợi     : số tiền 0.01
+        Thực tế      : số tiền 0.01
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-06
+        Tình huống  : Thập phân 1 chữ số
+        Mong đợi    : đọc được số tiền 10.5
+        Dữ liệu vào  : Giá trị ô ngân sách: “10.5”
+        Mong đợi     : số tiền 10.5
+        Thực tế      : số tiền 10.5
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-07
+        Tình huống  : Thập phân 2 chữ số
+        Mong đợi    : đọc được số tiền 10.5
+        Dữ liệu vào  : Giá trị ô ngân sách: “10.50”
+        Mong đợi     : số tiền 10.5
+        Thực tế      : số tiền 10.5
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-08
+        Tình huống  : 3 chữ số thập phân
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Giá trị ô ngân sách: “10.005”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-09
+        Tình huống  : Số âm
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Giá trị ô ngân sách: “-5”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-10
+        Tình huống  : Dấu chấm ngăn nghìn (3.000.000)
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Giá trị ô ngân sách: “3.000.000”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-11
+        Tình huống  : Dấu phẩy ngăn nghìn (3,000,000)
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Giá trị ô ngân sách: “3,000,000”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-12
+        Tình huống  : Dấu phẩy thập phân (1,5)
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Giá trị ô ngân sách: “1,5”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-13
+        Tình huống  : Có đơn vị (3tr)
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Giá trị ô ngân sách: “3tr”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-14
+        Tình huống  : Không phải số
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Giá trị ô ngân sách: “abc”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-15
+        Tình huống  : Khoảng trắng đầu (theo code không cắt)
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Giá trị ô ngân sách: “ 5”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-16
+        Tình huống  : Dạng mũ khoa học (1e3)
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Giá trị ô ngân sách: “1e3”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-17
+        Tình huống  : Chuỗi rỗng
+        Mong đợi    : bỏ qua, kết quả null (hợp lệ)
+        Dữ liệu vào  : Giá trị ô ngân sách: (rỗng)
+        Mong đợi     : bỏ qua (null)
+        Thực tế      : bỏ qua (null)
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-18
+        Tình huống  : Chỉ có khoảng trắng
+        Mong đợi    : bỏ qua, kết quả null (hợp lệ)
+        Dữ liệu vào  : Giá trị ô ngân sách: (chỉ có khoảng trắng)
+        Mong đợi     : bỏ qua (null)
+        Thực tế      : bỏ qua (null)
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U09-19
+        Tình huống  : Không có khóa trong form
+        Mong đợi    : bỏ qua, kết quả null (hợp lệ)
+        Dữ liệu vào  : Giá trị ô ngân sách: (không có)
+        Mong đợi     : bỏ qua (null)
+        Thực tế      : bỏ qua (null)
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+==========================================================================================
+ HÀM KIỂM THỬ (U10): ExpenseAmountBinder.BindModelAsync  (sơ đồ: taoKhoanChi)
+==========================================================================================
+
+ [PASS] U10-01
+        Tình huống  : Số thường
+        Mong đợi    : đọc được số tiền 50000
+        Dữ liệu vào  : Số tiền khoản chi: “50000”
+        Mong đợi     : số tiền 50000
+        Thực tế      : số tiền 50000
+        So sánh      : KHỚP
+        Thời gian   : 0.006 giây
+
+ [PASS] U10-02
+        Tình huống  : Dấu chấm là dấu thập phân (50.000 = 50)
+        Mong đợi    : đọc được số tiền 50
+        Dữ liệu vào  : Số tiền khoản chi: “50.000”
+        Mong đợi     : số tiền 50
+        Thực tế      : số tiền 50
+        So sánh      : KHỚP
+        Thời gian   : 0.017 giây
+
+ [PASS] U10-03
+        Tình huống  : Cắt khoảng trắng hai đầu
+        Mong đợi    : đọc được số tiền 50000
+        Dữ liệu vào  : Số tiền khoản chi: “  50000  ”
+        Mong đợi     : số tiền 50000
+        Thực tế      : số tiền 50000
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U10-04
+        Tình huống  : Số âm vẫn được nhận (theo code)
+        Mong đợi    : đọc được số tiền -5
+        Dữ liệu vào  : Số tiền khoản chi: “-5”
+        Mong đợi     : số tiền -5
+        Thực tế      : số tiền -5
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U10-05
+        Tình huống  : Dấu + vẫn được nhận
+        Mong đợi    : đọc được số tiền 5
+        Dữ liệu vào  : Số tiền khoản chi: “+5”
+        Mong đợi     : số tiền 5
+        Thực tế      : số tiền 5
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U10-06
+        Tình huống  : Số 0 vẫn được nhận (theo code)
+        Mong đợi    : đọc được số tiền 0
+        Dữ liệu vào  : Số tiền khoản chi: “0”
+        Mong đợi     : số tiền 0
+        Thực tế      : số tiền 0
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U10-07
+        Tình huống  : 3 chữ số thập phân không bị chặn
+        Mong đợi    : đọc được số tiền 10.005
+        Dữ liệu vào  : Số tiền khoản chi: “10.005”
+        Mong đợi     : số tiền 10.005
+        Thực tế      : số tiền 10.005
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U10-08
+        Tình huống  : Số rất lớn không bị chặn
+        Mong đợi    : đọc được số tiền 9999999999999
+        Dữ liệu vào  : Số tiền khoản chi: “9999999999999”
+        Mong đợi     : số tiền 9999999999999
+        Thực tế      : số tiền 9999999999999
+        So sánh      : KHỚP
+        Thời gian   : 0.003 giây
+
+ [PASS] U10-09
+        Tình huống  : Dấu phẩy thập phân
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Số tiền khoản chi: “1,5”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U10-10
+        Tình huống  : Dấu phẩy ngăn nghìn
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Số tiền khoản chi: “50,000”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U10-11
+        Tình huống  : Không phải số
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Số tiền khoản chi: “abc”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.003 giây
+
+ [PASS] U10-12
+        Tình huống  : Dạng mũ khoa học (1e3)
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Số tiền khoản chi: “1e3”
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U10-13
+        Tình huống  : Chuỗi rỗng
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Số tiền khoản chi: (rỗng)
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U10-14
+        Tình huống  : Không có khóa trong form
+        Mong đợi    : báo lỗi (model không hợp lệ)
+        Dữ liệu vào  : Số tiền khoản chi: (không có)
+        Mong đợi     : báo lỗi model
+        Thực tế      : báo lỗi model
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+==========================================================================================
+ HÀM KIỂM THỬ (U11): Ràng buộc thuộc tính trong Models/Inputs.cs  (sơ đồ: kiemTraHopLe(thongTin))
+==========================================================================================
+
+ [PASS] U11-01
+        Tình huống  : Đăng ký: Dữ liệu hợp lệ (không đổi gì)
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Tên (Name); Giá trị: “An”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-02
+        Tình huống  : Đăng ký: Email rỗng
+        Mong đợi    : báo lỗi ở trường: Email
+        Dữ liệu vào  : Trường: Email; Giá trị: (rỗng)
+        Mong đợi     : báo lỗi ở Email
+        Thực tế      : báo lỗi ở Email
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-03
+        Tình huống  : Đăng ký: Email sai định dạng
+        Mong đợi    : báo lỗi ở trường: Email
+        Dữ liệu vào  : Trường: Email; Giá trị: “abc”
+        Mong đợi     : báo lỗi ở Email
+        Thực tế      : báo lỗi ở Email
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-04
+        Tình huống  : Đăng ký: Email 257 ký tự (vượt 256)
+        Mong đợi    : báo lỗi ở trường: Email
+        Dữ liệu vào  : Trường: Email; Giá trị: “‹251 ký tự x›@b.com”
+        Mong đợi     : báo lỗi ở Email
+        Thực tế      : báo lỗi ở Email
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-05
+        Tình huống  : Đăng ký: Biên: email đúng 256 ký tự
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Email; Giá trị: “‹250 ký tự x›@b.com”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-06
+        Tình huống  : Đăng ký: Mật khẩu 7 ký tự (thiếu 1)
+        Mong đợi    : báo lỗi ở trường: Mật khẩu (Password)
+        Dữ liệu vào  : Trường: Mật khẩu (Password); Giá trị: “abc1234”
+        Mong đợi     : báo lỗi ở Password
+        Thực tế      : báo lỗi ở Password
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-07
+        Tình huống  : Đăng ký: Biên: mật khẩu đúng 8 ký tự
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Mật khẩu (Password); Giá trị: “abc12345”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-08
+        Tình huống  : Đăng ký: Biên: mật khẩu đúng 100 ký tự
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Mật khẩu (Password); Giá trị: “a1‹98 ký tự x›”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-09
+        Tình huống  : Đăng ký: Mật khẩu 101 ký tự
+        Mong đợi    : báo lỗi ở trường: Mật khẩu (Password)
+        Dữ liệu vào  : Trường: Mật khẩu (Password); Giá trị: “a1‹99 ký tự x›”
+        Mong đợi     : báo lỗi ở Password
+        Thực tế      : báo lỗi ở Password
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-10
+        Tình huống  : Đăng ký: Xác nhận mật khẩu không khớp
+        Mong đợi    : báo lỗi ở trường: Xác nhận mật khẩu (ConfirmPassword)
+        Dữ liệu vào  : Trường: Xác nhận mật khẩu (ConfirmPassword); Giá trị: “khac12345”
+        Mong đợi     : báo lỗi ở ConfirmPassword
+        Thực tế      : báo lỗi ở ConfirmPassword
+        So sánh      : KHỚP
+        Thời gian   : 0.004 giây
+
+ [PASS] U11-11
+        Tình huống  : Đăng ký: Tên rỗng
+        Mong đợi    : báo lỗi ở trường: Tên (Name)
+        Dữ liệu vào  : Trường: Tên (Name); Giá trị: (rỗng)
+        Mong đợi     : báo lỗi ở Name
+        Thực tế      : báo lỗi ở Name
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-12
+        Tình huống  : Đăng ký: Tên null
+        Mong đợi    : báo lỗi ở trường: Tên (Name)
+        Dữ liệu vào  : Trường: Tên (Name); Giá trị: (không có)
+        Mong đợi     : báo lỗi ở Name
+        Thực tế      : báo lỗi ở Name
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-13
+        Tình huống  : Đăng ký: Biên: tên đúng 100 ký tự
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Tên (Name); Giá trị: “‹100 ký tự x›”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-14
+        Tình huống  : Đăng ký: Tên 101 ký tự
+        Mong đợi    : báo lỗi ở trường: Tên (Name)
+        Dữ liệu vào  : Trường: Tên (Name); Giá trị: “‹101 ký tự x›”
+        Mong đợi     : báo lỗi ở Name
+        Thực tế      : báo lỗi ở Name
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-15
+        Tình huống  : Đăng ký: Biên: SĐT 10 số
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Số điện thoại (Phone); Giá trị: “0912345678”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U11-16
+        Tình huống  : Đăng ký: Biên: SĐT 11 số
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Số điện thoại (Phone); Giá trị: “09123456789”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-17
+        Tình huống  : Đăng ký: SĐT 9 số
+        Mong đợi    : báo lỗi ở trường: Số điện thoại (Phone)
+        Dữ liệu vào  : Trường: Số điện thoại (Phone); Giá trị: “091234567”
+        Mong đợi     : báo lỗi ở Phone
+        Thực tế      : báo lỗi ở Phone
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-18
+        Tình huống  : Đăng ký: SĐT 12 số
+        Mong đợi    : báo lỗi ở trường: Số điện thoại (Phone)
+        Dữ liệu vào  : Trường: Số điện thoại (Phone); Giá trị: “091234567890”
+        Mong đợi     : báo lỗi ở Phone
+        Thực tế      : báo lỗi ở Phone
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-19
+        Tình huống  : Đăng ký: SĐT không bắt đầu bằng 0
+        Mong đợi    : báo lỗi ở trường: Số điện thoại (Phone)
+        Dữ liệu vào  : Trường: Số điện thoại (Phone); Giá trị: “1912345678”
+        Mong đợi     : báo lỗi ở Phone
+        Thực tế      : báo lỗi ở Phone
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-20
+        Tình huống  : Đăng ký: SĐT có chữ cái
+        Mong đợi    : báo lỗi ở trường: Số điện thoại (Phone)
+        Dữ liệu vào  : Trường: Số điện thoại (Phone); Giá trị: “09123abc78”
+        Mong đợi     : báo lỗi ở Phone
+        Thực tế      : báo lỗi ở Phone
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U11-21
+        Tình huống  : Đăng ký: SĐT null (không bắt buộc)
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Số điện thoại (Phone); Giá trị: (không có)
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-22
+        Tình huống  : Đăng ký: Tên đơn vị 201 ký tự
+        Mong đợi    : báo lỗi ở trường: Tên đơn vị (Organization)
+        Dữ liệu vào  : Trường: Tên đơn vị (Organization); Giá trị: “‹201 ký tự x›”
+        Mong đợi     : báo lỗi ở Organization
+        Thực tế      : báo lỗi ở Organization
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-23
+        Tình huống  : Đăng ký: Địa chỉ 301 ký tự
+        Mong đợi    : báo lỗi ở trường: Địa chỉ (Address)
+        Dữ liệu vào  : Trường: Địa chỉ (Address); Giá trị: “‹301 ký tự x›”
+        Mong đợi     : báo lỗi ở Address
+        Thực tế      : báo lỗi ở Address
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-24
+        Tình huống  : Đăng ký: Email liên hệ sai định dạng
+        Mong đợi    : báo lỗi ở trường: Email liên hệ (ContactEmail)
+        Dữ liệu vào  : Trường: Email liên hệ (ContactEmail); Giá trị: “abc”
+        Mong đợi     : báo lỗi ở ContactEmail
+        Thực tế      : báo lỗi ở ContactEmail
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-25
+        Tình huống  : Đăng ký: SĐT liên hệ 9 số
+        Mong đợi    : báo lỗi ở trường: SĐT liên hệ (ContactPhone)
+        Dữ liệu vào  : Trường: SĐT liên hệ (ContactPhone); Giá trị: “091234567”
+        Mong đợi     : báo lỗi ở ContactPhone
+        Thực tế      : báo lỗi ở ContactPhone
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-26
+        Tình huống  : Đăng ký: Mô tả đăng ký 2001 ký tự
+        Mong đợi    : báo lỗi ở trường: Mô tả đăng ký (RegistrationDescription)
+        Dữ liệu vào  : Trường: Mô tả đăng ký (RegistrationDescription); Giá trị: “‹2001 ký tự x›”
+        Mong đợi     : báo lỗi ở RegistrationDescription
+        Thực tế      : báo lỗi ở RegistrationDescription
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-27
+        Tình huống  : Kế hoạch: Dữ liệu hợp lệ (không đổi gì)
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Tên (Name); Giá trị: “Da Lat”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U11-28
+        Tình huống  : Kế hoạch: Tên rỗng
+        Mong đợi    : báo lỗi ở trường: Tên (Name)
+        Dữ liệu vào  : Trường: Tên (Name); Giá trị: (rỗng)
+        Mong đợi     : báo lỗi ở Name
+        Thực tế      : báo lỗi ở Name
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-29
+        Tình huống  : Kế hoạch: Biên: tên đúng 150 ký tự
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Tên (Name); Giá trị: “‹150 ký tự x›”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U11-30
+        Tình huống  : Kế hoạch: Tên 151 ký tự
+        Mong đợi    : báo lỗi ở trường: Tên (Name)
+        Dữ liệu vào  : Trường: Tên (Name); Giá trị: “‹151 ký tự x›”
+        Mong đợi     : báo lỗi ở Name
+        Thực tế      : báo lỗi ở Name
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-31
+        Tình huống  : Kế hoạch: Điểm đến rỗng
+        Mong đợi    : báo lỗi ở trường: Điểm đến (Destination)
+        Dữ liệu vào  : Trường: Điểm đến (Destination); Giá trị: (rỗng)
+        Mong đợi     : báo lỗi ở Destination
+        Thực tế      : báo lỗi ở Destination
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-32
+        Tình huống  : Kế hoạch: Biên: điểm đến đúng 200 ký tự
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Điểm đến (Destination); Giá trị: “‹200 ký tự x›”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-33
+        Tình huống  : Kế hoạch: Điểm đến 201 ký tự
+        Mong đợi    : báo lỗi ở trường: Điểm đến (Destination)
+        Dữ liệu vào  : Trường: Điểm đến (Destination); Giá trị: “‹201 ký tự x›”
+        Mong đợi     : báo lỗi ở Destination
+        Thực tế      : báo lỗi ở Destination
+        So sánh      : KHỚP
+        Thời gian   : 0.002 giây
+
+ [PASS] U11-34
+        Tình huống  : Kế hoạch: Ngân sách âm
+        Mong đợi    : báo lỗi ở trường: Ngân sách (Budget)
+        Dữ liệu vào  : Trường: Ngân sách (Budget); Giá trị: “-1”
+        Mong đợi     : báo lỗi ở Budget
+        Thực tế      : báo lỗi ở Budget
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-35
+        Tình huống  : Kế hoạch: Biên: ngân sách 0
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Ngân sách (Budget); Giá trị: “0”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.002 giây
+
+ [PASS] U11-36
+        Tình huống  : Kế hoạch: Biên: ngân sách 1 tỷ
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Ngân sách (Budget); Giá trị: “1000000000”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-37
+        Tình huống  : Kế hoạch: Ngân sách 1 tỷ + 1
+        Mong đợi    : báo lỗi ở trường: Ngân sách (Budget)
+        Dữ liệu vào  : Trường: Ngân sách (Budget); Giá trị: “1000000001”
+        Mong đợi     : báo lỗi ở Budget
+        Thực tế      : báo lỗi ở Budget
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-38
+        Tình huống  : Kế hoạch: Ngân sách null (không bắt buộc)
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Ngân sách (Budget); Giá trị: (không có)
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-39
+        Tình huống  : Kế hoạch: ContinueServiceId = 0
+        Mong đợi    : báo lỗi ở trường: ContinueServiceId
+        Dữ liệu vào  : Trường: ContinueServiceId; Giá trị: “0”
+        Mong đợi     : báo lỗi ở ContinueServiceId
+        Thực tế      : báo lỗi ở ContinueServiceId
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-40
+        Tình huống  : Kế hoạch: Biên: ContinueServiceId = 1
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: ContinueServiceId; Giá trị: “1”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-41
+        Tình huống  : Hồ sơ: Tên rỗng
+        Mong đợi    : báo lỗi ở trường: Tên (Name)
+        Dữ liệu vào  : Trường: Tên (Name); Giá trị: (rỗng)
+        Mong đợi     : báo lỗi ở Name
+        Thực tế      : báo lỗi ở Name
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U11-42
+        Tình huống  : Hồ sơ: Tên 101 ký tự
+        Mong đợi    : báo lỗi ở trường: Tên (Name)
+        Dữ liệu vào  : Trường: Tên (Name); Giá trị: “‹101 ký tự x›”
+        Mong đợi     : báo lỗi ở Name
+        Thực tế      : báo lỗi ở Name
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-43
+        Tình huống  : Hồ sơ: SĐT sai định dạng
+        Mong đợi    : báo lỗi ở trường: Số điện thoại (Phone)
+        Dữ liệu vào  : Trường: Số điện thoại (Phone); Giá trị: “12345”
+        Mong đợi     : báo lỗi ở Phone
+        Thực tế      : báo lỗi ở Phone
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-44
+        Tình huống  : Hồ sơ: Giới thiệu 1001 ký tự
+        Mong đợi    : báo lỗi ở trường: Giới thiệu (Bio)
+        Dữ liệu vào  : Trường: Giới thiệu (Bio); Giá trị: “‹1001 ký tự x›”
+        Mong đợi     : báo lỗi ở Bio
+        Thực tế      : báo lỗi ở Bio
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [FAIL] U11-45
+        Tình huống  : Hồ sơ: Biên: giới thiệu đúng 1000 ký tự
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Giới thiệu (Bio); Giá trị: “‹1000 ký tự x›”
+        Mong đợi     : không có lỗi
+        Thực tế      : báo lỗi ở Bio
+        So sánh      : KHÁC
+        Lỗi         : [U11-45] mong đợi không có lỗi, thực tế báo lỗi ở Bio
+        Thời gian   : 0.001 giây
+
+ [PASS] U11-46
+        Tình huống  : Hồ sơ: Nơi sinh sống 201 ký tự
+        Mong đợi    : báo lỗi ở trường: Nơi sinh sống (City)
+        Dữ liệu vào  : Trường: Nơi sinh sống (City); Giá trị: “‹201 ký tự x›”
+        Mong đợi     : báo lỗi ở City
+        Thực tế      : báo lỗi ở City
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-47
+        Tình huống  : Hồ sơ: Sở thích 501 ký tự
+        Mong đợi    : báo lỗi ở trường: Sở thích (Interests)
+        Dữ liệu vào  : Trường: Sở thích (Interests); Giá trị: “‹501 ký tự x›”
+        Mong đợi     : báo lỗi ở Interests
+        Thực tế      : báo lỗi ở Interests
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U11-48
+        Tình huống  : Hồ sơ: Email liên hệ sai định dạng
+        Mong đợi    : báo lỗi ở trường: Email liên hệ (ContactEmail)
+        Dữ liệu vào  : Trường: Email liên hệ (ContactEmail); Giá trị: “abc”
+        Mong đợi     : báo lỗi ở ContactEmail
+        Thực tế      : báo lỗi ở ContactEmail
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-49
+        Tình huống  : Đổi mật khẩu: Mật khẩu cũ rỗng
+        Mong đợi    : báo lỗi ở trường: Mật khẩu cũ (OldPassword)
+        Dữ liệu vào  : Trường: Mật khẩu cũ (OldPassword); Giá trị: (rỗng)
+        Mong đợi     : báo lỗi ở OldPassword
+        Thực tế      : báo lỗi ở OldPassword
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-50
+        Tình huống  : Đổi mật khẩu: Mật khẩu mới 7 ký tự
+        Mong đợi    : báo lỗi ở trường: Mật khẩu mới (NewPassword)
+        Dữ liệu vào  : Trường: Mật khẩu mới (NewPassword); Giá trị: “abc1234”
+        Mong đợi     : báo lỗi ở NewPassword
+        Thực tế      : báo lỗi ở NewPassword
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-51
+        Tình huống  : Đổi mật khẩu: Biên: mật khẩu mới 8 ký tự
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Mật khẩu mới (NewPassword); Giá trị: “abc12345”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-52
+        Tình huống  : Đổi mật khẩu: Mật khẩu mới 101 ký tự
+        Mong đợi    : báo lỗi ở trường: Mật khẩu mới (NewPassword)
+        Dữ liệu vào  : Trường: Mật khẩu mới (NewPassword); Giá trị: “a1‹99 ký tự x›”
+        Mong đợi     : báo lỗi ở NewPassword
+        Thực tế      : báo lỗi ở NewPassword
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U11-53
+        Tình huống  : Đổi mật khẩu: Xác nhận không khớp
+        Mong đợi    : báo lỗi ở trường: Xác nhận mật khẩu (ConfirmPassword)
+        Dữ liệu vào  : Trường: Xác nhận mật khẩu (ConfirmPassword); Giá trị: “khac12345”
+        Mong đợi     : báo lỗi ở ConfirmPassword
+        Thực tế      : báo lỗi ở ConfirmPassword
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-54
+        Tình huống  : Hoạt động: Nội dung rỗng
+        Mong đợi    : báo lỗi ở trường: Nội dung (Content)
+        Dữ liệu vào  : Trường: Nội dung (Content); Giá trị: (rỗng)
+        Mong đợi     : báo lỗi ở Content
+        Thực tế      : báo lỗi ở Content
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-55
+        Tình huống  : Hoạt động: Biên: nội dung đúng 300 ký tự
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Nội dung (Content); Giá trị: “‹300 ký tự x›”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U11-56
+        Tình huống  : Hoạt động: Nội dung 301 ký tự
+        Mong đợi    : báo lỗi ở trường: Nội dung (Content)
+        Dữ liệu vào  : Trường: Nội dung (Content); Giá trị: “‹301 ký tự x›”
+        Mong đợi     : báo lỗi ở Content
+        Thực tế      : báo lỗi ở Content
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-57
+        Tình huống  : Hoạt động: Thời lượng 0 phút
+        Mong đợi    : báo lỗi ở trường: Thời lượng (phút) (DurationMinutes)
+        Dữ liệu vào  : Trường: Thời lượng (phút) (DurationMinutes); Giá trị: “0”
+        Mong đợi     : báo lỗi ở DurationMinutes
+        Thực tế      : báo lỗi ở DurationMinutes
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-58
+        Tình huống  : Hoạt động: Biên: thời lượng 1 phút
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Thời lượng (phút) (DurationMinutes); Giá trị: “1”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-59
+        Tình huống  : Hoạt động: Biên: thời lượng 1440 phút
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Thời lượng (phút) (DurationMinutes); Giá trị: “1440”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-60
+        Tình huống  : Hoạt động: Thời lượng 1441 phút
+        Mong đợi    : báo lỗi ở trường: Thời lượng (phút) (DurationMinutes)
+        Dữ liệu vào  : Trường: Thời lượng (phút) (DurationMinutes); Giá trị: “1441”
+        Mong đợi     : báo lỗi ở DurationMinutes
+        Thực tế      : báo lỗi ở DurationMinutes
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-61
+        Tình huống  : Hoạt động: Thời lượng null (không bắt buộc)
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Thời lượng (phút) (DurationMinutes); Giá trị: (không có)
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-62
+        Tình huống  : Hoạt động: Di chuyển âm
+        Mong đợi    : báo lỗi ở trường: Di chuyển (phút) (TravelMinutes)
+        Dữ liệu vào  : Trường: Di chuyển (phút) (TravelMinutes); Giá trị: “-1”
+        Mong đợi     : báo lỗi ở TravelMinutes
+        Thực tế      : báo lỗi ở TravelMinutes
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-63
+        Tình huống  : Hoạt động: Biên: di chuyển 0 phút
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Di chuyển (phút) (TravelMinutes); Giá trị: “0”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-64
+        Tình huống  : Hoạt động: Biên: di chuyển 720 phút
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Di chuyển (phút) (TravelMinutes); Giá trị: “720”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-65
+        Tình huống  : Hoạt động: Di chuyển 721 phút
+        Mong đợi    : báo lỗi ở trường: Di chuyển (phút) (TravelMinutes)
+        Dữ liệu vào  : Trường: Di chuyển (phút) (TravelMinutes); Giá trị: “721”
+        Mong đợi     : báo lỗi ở TravelMinutes
+        Thực tế      : báo lỗi ở TravelMinutes
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-66
+        Tình huống  : Hoạt động: Chi phí âm
+        Mong đợi    : báo lỗi ở trường: Chi phí (Cost)
+        Dữ liệu vào  : Trường: Chi phí (Cost); Giá trị: “-1”
+        Mong đợi     : báo lỗi ở Cost
+        Thực tế      : báo lỗi ở Cost
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U11-67
+        Tình huống  : Hoạt động: Chi phí 1 tỷ + 1
+        Mong đợi    : báo lỗi ở trường: Chi phí (Cost)
+        Dữ liệu vào  : Trường: Chi phí (Cost); Giá trị: “1000000001”
+        Mong đợi     : báo lỗi ở Cost
+        Thực tế      : báo lỗi ở Cost
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-68
+        Tình huống  : Đặt dịch vụ: Số người 0
+        Mong đợi    : báo lỗi ở trường: Số người (People)
+        Dữ liệu vào  : Trường: Số người (People); Giá trị: “0”
+        Mong đợi     : báo lỗi ở People
+        Thực tế      : báo lỗi ở People
+        So sánh      : KHỚP
+        Thời gian   : 0.001 giây
+
+ [PASS] U11-69
+        Tình huống  : Đặt dịch vụ: Biên: số người 1
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Số người (People); Giá trị: “1”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.098 giây
+
+ [PASS] U11-70
+        Tình huống  : Đặt dịch vụ: Biên: số người 100
+        Mong đợi    : không báo lỗi
+        Dữ liệu vào  : Trường: Số người (People); Giá trị: “100”
+        Mong đợi     : không có lỗi
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-71
+        Tình huống  : Đặt dịch vụ: Số người 101
+        Mong đợi    : báo lỗi ở trường: Số người (People)
+        Dữ liệu vào  : Trường: Số người (People); Giá trị: “101”
+        Mong đợi     : báo lỗi ở People
+        Thực tế      : báo lỗi ở People
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-72
+        Tình huống  : Đặt dịch vụ: Số lượng 0
+        Mong đợi    : báo lỗi ở trường: Số lượng (Quantity)
+        Dữ liệu vào  : Trường: Số lượng (Quantity); Giá trị: “0”
+        Mong đợi     : báo lỗi ở Quantity
+        Thực tế      : báo lỗi ở Quantity
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-73
+        Tình huống  : Đặt dịch vụ: Số lượng 101
+        Mong đợi    : báo lỗi ở trường: Số lượng (Quantity)
+        Dữ liệu vào  : Trường: Số lượng (Quantity); Giá trị: “101”
+        Mong đợi     : báo lỗi ở Quantity
+        Thực tế      : báo lỗi ở Quantity
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-74
+        Tình huống  : Đặt dịch vụ: Ghi chú 1001 ký tự
+        Mong đợi    : báo lỗi ở trường: Ghi chú (Notes)
+        Dữ liệu vào  : Trường: Ghi chú (Notes); Giá trị: “‹1001 ký tự x›”
+        Mong đợi     : báo lỗi ở Notes
+        Thực tế      : báo lỗi ở Notes
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-75
+        Tình huống  : Đặt dịch vụ: Chi phí âm
+        Mong đợi    : báo lỗi ở trường: Chi phí (Cost)
+        Dữ liệu vào  : Trường: Chi phí (Cost); Giá trị: “-1”
+        Mong đợi     : báo lỗi ở Cost
+        Thực tế      : báo lỗi ở Cost
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-76
+        Tình huống  : Đặt dịch vụ: BranchId = 0
+        Mong đợi    : báo lỗi ở trường: BranchId
+        Dữ liệu vào  : Trường: BranchId; Giá trị: “0”
+        Mong đợi     : báo lỗi ở BranchId
+        Thực tế      : báo lỗi ở BranchId
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+ [PASS] U11-77
+        Tình huống  : Đặt dịch vụ: Giờ đến/đi 101 ký tự
+        Mong đợi    : báo lỗi ở trường: Giờ đến/đi (ArrivalDeparture)
+        Dữ liệu vào  : Trường: Giờ đến/đi (ArrivalDeparture); Giá trị: “‹101 ký tự x›”
+        Mong đợi     : báo lỗi ở ArrivalDeparture
+        Thực tế      : báo lỗi ở ArrivalDeparture
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
+
+==========================================================================================
+ TỔNG KẾT: 330 ca  |  PASS: 314  |  FAIL: 16
+==========================================================================================
+
+Đã ghi D:\KLTN\tests-rieng\HoTroDuLich.Tests\ket-qua-unit.csv (261 ca): dán vào ô A2 của sheet DU LIEU CHAY trong Excel unit.
+Đã ghi D:\KLTN\tests-rieng\HoTroDuLich.Tests\ket-qua-tich-hop.csv (69 ca): dán vào ô A2 của sheet DU LIEU CHAY trong Excel tích hợp.
+Mở file csv, chép các dòng dữ liệu (bỏ dòng tiêu đề) rồi dán.
+
