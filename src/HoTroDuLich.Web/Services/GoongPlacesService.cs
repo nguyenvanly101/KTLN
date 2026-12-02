@@ -162,6 +162,12 @@ public sealed class GoongPlacesService(HttpClient http,IConfiguration configurat
   return 2*R*Math.Asin(Math.Sqrt(h));
  }
  static readonly Dictionary<string,double> Speed=new(){["car"]=35,["bike"]=30,["foot"]=4.5};
+ /// <summary>
+ /// Goong khong co loai "xe may": vehicle=bike la xe dap (tuyen khong di cao toc, dung voi xe may, nhung toc do chi khoang 20 km/h).
+ /// Xe may: lay tuyen va quang duong cua "bike", doi thoi gian sang toc do xe may (nhanh hon xe dap khoang 1,6 lan, toi da 45 km/h binh quan).
+ /// </summary>
+ public static double MotorbikeMinutes(double meters,double bicycleSeconds)=>Math.Max(meters/1000/45*60,bicycleSeconds/60*0.62);
+ static double Minutes(string vehicle,double meters,double seconds)=>vehicle=="bike"?MotorbikeMinutes(meters,seconds):seconds/60;
  static List<double[]> DecodePolyline(string s)
  {
   var res=new List<double[]>();int i=0,lat=0,lng=0;
@@ -181,21 +187,21 @@ public sealed class GoongPlacesService(HttpClient http,IConfiguration configurat
   vehicle=vehicle=="bike"?"bike":"car";
   var ci=System.Globalization.CultureInfo.InvariantCulture;string P(double d)=>d.ToString("0.######",ci);
   var origin=P(pts[0].Lat)+","+P(pts[0].Lng);var dest=string.Join(";",pts.Skip(1).Select(x=>P(x.Lat)+","+P(x.Lng)));
-  var cacheKey="goong.many."+vehicle+"."+origin+">"+dest;
+  var cacheKey="goong.many2."+vehicle+"."+origin+">"+dest;
   if(cache.TryGetValue(cacheKey,out Leg? hit)&&hit!=null)return hit;
   using var doc=await Get("Direction?origin="+origin+"&destination="+dest+"&vehicle="+vehicle,ct);
   if(doc==null||!doc.RootElement.TryGetProperty("routes",out var rs)||rs.ValueKind!=JsonValueKind.Array||rs.GetArrayLength()==0)return null;
   var r=rs[0];double m=0,sec=0;
   if(r.TryGetProperty("legs",out var legs)&&legs.ValueKind==JsonValueKind.Array)foreach(var l in legs.EnumerateArray()){if(l.TryGetProperty("distance",out var d)&&d.TryGetProperty("value",out var dv)&&dv.TryGetDouble(out var dm))m+=dm;if(l.TryGetProperty("duration",out var u)&&u.TryGetProperty("value",out var uv)&&uv.TryGetDouble(out var us))sec+=us;}
   if(m<=0||!r.TryGetProperty("overview_polyline",out var op)||!op.TryGetProperty("points",out var pp)||pp.ValueKind!=JsonValueKind.String)return null;
-  var leg=new Leg(m/1000,sec/60,DecodePolyline(pp.GetString()!),false);cache.Set(cacheKey,leg,TimeSpan.FromDays(7));return leg;
+  var leg=new Leg(m/1000,Minutes(vehicle,m,sec),DecodePolyline(pp.GetString()!),false);cache.Set(cacheKey,leg,TimeSpan.FromDays(7));return leg;
  }
  public async Task<Leg> Route(double la1,double lo1,double la2,double lo2,string vehicle,bool allowCall,CancellationToken ct)
  {
   vehicle=vehicle is "car" or "bike" or "foot"?vehicle:"car";
   var ci=System.Globalization.CultureInfo.InvariantCulture;
   string P(double d)=>d.ToString("0.0000",ci);
-  var cacheKey=$"goong.dir.{vehicle}.{P(la1)},{P(lo1)}>{P(la2)},{P(lo2)}";
+  var cacheKey=$"goong.dir2.{vehicle}.{P(la1)},{P(lo1)}>{P(la2)},{P(lo2)}";
   if(cache.TryGetValue(cacheKey,out Leg? hit)&&hit!=null)return hit;
   if(Enabled&&allowCall&&vehicle!="foot"&&Haversine(la1,lo1,la2,lo2)>0.05)
   {
@@ -206,7 +212,7 @@ public sealed class GoongPlacesService(HttpClient http,IConfiguration configurat
     if(r.TryGetProperty("legs",out var legs)&&legs.ValueKind==JsonValueKind.Array)
      foreach(var l in legs.EnumerateArray()){if(l.TryGetProperty("distance",out var d)&&d.TryGetProperty("value",out var dv)&&dv.TryGetDouble(out var dm))m+=dm;if(l.TryGetProperty("duration",out var u)&&u.TryGetProperty("value",out var uv)&&uv.TryGetDouble(out var us))sec+=us;}
     var line=r.TryGetProperty("overview_polyline",out var op)&&op.TryGetProperty("points",out var pts)&&pts.ValueKind==JsonValueKind.String?DecodePolyline(pts.GetString()!):[[la1,lo1],[la2,lo2]];
-    if(m>0){var leg=new Leg(Math.Round(m/1000,1),Math.Max(1,Math.Round(sec/60)),line,false);cache.Set(cacheKey,leg,TimeSpan.FromDays(7));return leg;}
+    if(m>0){var leg=new Leg(Math.Round(m/1000,1),Math.Max(1,Math.Round(Minutes(vehicle,m,sec))),line,false);cache.Set(cacheKey,leg,TimeSpan.FromDays(7));return leg;}
    }
   }
   var km=Haversine(la1,lo1,la2,lo2)*1.35;
@@ -214,5 +220,41 @@ public sealed class GoongPlacesService(HttpClient http,IConfiguration configurat
   if(!allowCall||!Enabled||vehicle=="foot")return est;
   cache.Set(cacheKey,est,TimeSpan.FromMinutes(10));
   return est;
+ }
+
+ /// <summary>
+ /// Ma tran km va phut giua moi cap diem (Goong DistanceMatrix, mot luot goi cho toi da 10 diem) de tim thu tu di ngan nhat.
+ /// Goong khong tra loi (hoac di bo) thi uoc tinh theo duong chim bay x 1,35; Estimated=true khi do.
+ /// </summary>
+ public async Task<(double[,] Km,double[,] Minutes,bool Estimated)> Matrix(IReadOnlyList<(double Lat,double Lng)> pts,string vehicle,CancellationToken ct)
+ {
+  vehicle=vehicle is "car" or "bike" or "foot"?vehicle:"car";
+  var n=pts.Count;var km=new double[n,n];var min=new double[n,n];
+  var ci=System.Globalization.CultureInfo.InvariantCulture;string P(double d)=>d.ToString("0.######",ci);
+  var list=string.Join("|",pts.Select(x=>P(x.Lat)+","+P(x.Lng)));
+  var cacheKey="goong.mx."+vehicle+"."+list;
+  if(cache.TryGetValue(cacheKey,out (double[,],double[,],bool) hit))return hit;
+  if(Enabled&&vehicle!="foot"&&n is >=2 and <=10)
+  {
+   using var doc=await Get("DistanceMatrix?origins="+list+"&destinations="+list+"&vehicle="+vehicle,ct);
+   var ok=doc!=null&&doc.RootElement.TryGetProperty("rows",out var rows)&&rows.ValueKind==JsonValueKind.Array&&rows.GetArrayLength()==n;
+   if(ok)
+   {
+    var rows2=doc!.RootElement.GetProperty("rows");
+    for(var i=0;i<n&&ok;i++)
+    {
+     if(!rows2[i].TryGetProperty("elements",out var els)||els.ValueKind!=JsonValueKind.Array||els.GetArrayLength()!=n){ok=false;break;}
+     for(var j=0;j<n;j++)
+     {
+      if(i==j)continue;var e=els[j];
+      if(!(e.TryGetProperty("distance",out var d)&&d.TryGetProperty("value",out var dv)&&dv.TryGetDouble(out var m)&&e.TryGetProperty("duration",out var u)&&u.TryGetProperty("value",out var uv)&&uv.TryGetDouble(out var sec))){ok=false;break;}
+      km[i,j]=m/1000;min[i,j]=Minutes(vehicle,m,sec);
+     }
+    }
+    if(ok){var res=(km,min,false);cache.Set(cacheKey,res,TimeSpan.FromDays(7));return res;}
+   }
+  }
+  for(var i=0;i<n;i++)for(var j=0;j<n;j++)if(i!=j){var k=Haversine(pts[i].Lat,pts[i].Lng,pts[j].Lat,pts[j].Lng)*1.35;km[i,j]=k;min[i,j]=k/Speed[vehicle]*60;}
+  return (km,min,true);
  }
 }

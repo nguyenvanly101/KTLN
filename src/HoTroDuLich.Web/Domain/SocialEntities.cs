@@ -33,6 +33,9 @@ public sealed class BaiViet
  public string? HinhThucDi { get; set; }
  public byte? SoNguoiCan { get; set; }
  public bool DaDuNguoi { get; set; }
+ /// <summary>Tin của cơ sở: loại tin (UuDai, MoiCo, SuKien, HinhAnh) và ngày hết hạn ưu đãi.</summary>
+ public string? LoaiTin { get; set; }
+ public DateOnly? UuDaiDen { get; set; }
 }
 /// <summary>Người bấm "Muốn đi cùng" một tin tìm bạn đồng hành.</summary>
 public sealed class BaiVietMuonDiCung

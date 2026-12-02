@@ -13,11 +13,25 @@ public sealed class BranchesController(TravelService travel,BranchService branch
  [HttpGet("/nha-cung-cap/co-so/{id:long}")] public async Task<IActionResult> Edit(long id)=>V("Branches/Edit",await branches.EditPage(id).HoacLoi("Không tìm thấy cơ sở của bạn."));
  [HttpPost("/nha-cung-cap/co-so/luu")] public async Task<IActionResult> Save(BranchInput input,CancellationToken ct)
  {input.AttributesJson=BranchTemplates.Collect(Request.Form,input.Type);var id=await branches.Save(input,ct);return Done("/nha-cung-cap/co-so/"+id,input.AppliedNow?"Đã cập nhật ngay: giờ mở cửa, giá, liên hệ và tiện ích không cần chờ duyệt.":input.Operation=="Draft"?"Đã lưu bản nháp cơ sở. Hãy bổ sung giờ, giá, ảnh để khách dễ chọn.":"Đã gửi cơ sở chờ duyệt. Thông tin đang công bố được giữ đến khi bản cập nhật được chấp thuận.");}
- [HttpPost("/nha-cung-cap/co-so/chon")] public async Task<IActionResult> Choose(long id,string? returnUrl){await branches.SetCurrentBranch(id);return LocalRedirect(Url.IsLocalUrl(returnUrl)?returnUrl!:"/bang-tin");}
+ [HttpPost("/nha-cung-cap/co-so/chon")] public async Task<IActionResult> Choose(long id,string? returnUrl){await branches.SetCurrentBranch(id);return LocalRedirect(AfterSwitch(Url.IsLocalUrl(returnUrl)?returnUrl!:"/bang-tin",id));}
+ /// <summary>
+ /// Trang quay ve sau khi đổi cơ sở: trang gắn với một cơ sở (/nha-cung-cap/co-so/{id}[/tin|/bao-sai]) chuyển sang cơ sở mới;
+ /// địa chỉ chỉ nhận POST (trang kết quả gửi biểu mẫu lỗi) hoặc gắn với dữ liệu của cơ sở cũ (một dịch vụ, cuộc trò chuyện, yêu cầu)
+ /// thì về trang danh sách tương ứng của cơ sở mới.
+ /// </summary>
+ static string AfterSwitch(string url,long branchId)
+ {
+  var path=url.Split('?','#')[0].TrimEnd('/');
+  var m=System.Text.RegularExpressions.Regex.Match(path,@"^/nha-cung-cap/co-so/\d+(/tin|/bao-sai)?$",System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+  if(m.Success)return "/nha-cung-cap/co-so/"+branchId+m.Groups[1].Value;
+  if(path.Equals("/nha-cung-cap/co-so/luu",StringComparison.OrdinalIgnoreCase))return "/nha-cung-cap/co-so/"+branchId;
+  if(path.StartsWith("/Provider/Edit",StringComparison.OrdinalIgnoreCase)||path.StartsWith("/nha-cung-cap/dich-vu",StringComparison.OrdinalIgnoreCase))return "/Provider";
+  if(path.StartsWith("/nha-cung-cap/tin-nhan/",StringComparison.OrdinalIgnoreCase)&&!path.EndsWith("/cai-dat",StringComparison.OrdinalIgnoreCase))return "/nha-cung-cap/tin-nhan";
+  if(path.StartsWith("/nha-cung-cap/yeu-cau/",StringComparison.OrdinalIgnoreCase)||path.StartsWith("/Bookings/",StringComparison.OrdinalIgnoreCase)||path.StartsWith("/yeu-cau/",StringComparison.OrdinalIgnoreCase))return "/Bookings";
+  return url;
+ }
  [HttpPost("/nha-cung-cap/co-so/hien-thi")]public async Task<IActionResult> Toggle(CommandInput input){await branches.Toggle(input);return Done("/nha-cung-cap/co-so");}
  [HttpGet("/nha-cung-cap/co-so/{id:long}/tin")] public async Task<IActionResult> Posts(long id)=>V("Branches/Posts",await posts.BranchPostsPage(id));
- [HttpPost("/nha-cung-cap/co-so/{id:long}/tin"),RequestSizeLimit(24*1024*1024)] public async Task<IActionResult> AddPost(long id,PostInput input){await posts.CreateBranchPost(id,input);return Done("/nha-cung-cap/co-so/"+id+"/tin","Đã đăng tin giới thiệu. Khách thấy tin này trên bảng tin cộng đồng và trang cơ sở.");}
- [HttpPost("/nha-cung-cap/co-so/{id:long}/tin/{postId:long}/xoa")] public async Task<IActionResult> DeletePost(long id,long postId){await posts.DeleteBranchPost(postId);return Done("/nha-cung-cap/co-so/"+id+"/tin","Đã xóa tin.");}
  public async Task<IActionResult> Invalid(BranchInput input)=>V("Branches/Edit",await branches.EditPage(input.Id,input).HoacLoi("Không tìm thấy cơ sở của bạn."));
 }
 

@@ -20,6 +20,7 @@ public sealed class BaiVietConfiguration:IEntityTypeConfiguration<BaiViet>
   e.Property(x=>x.NganSach).HasColumnType("decimal(14,0)");
   e.Property(x=>x.HinhThucDi).HasColumnType("varchar(12)").HasMaxLength(12).IsUnicode(false);
   e.Property(x=>x.DaDuNguoi).HasDefaultValue(false);
+  e.Property(x=>x.LoaiTin).HasColumnType("varchar(10)").HasMaxLength(10).IsUnicode(false);
   e.Property(x=>x.Content).HasColumnType("nvarchar(4000)").HasMaxLength(4000).IsRequired();
   e.Property(x=>x.Visibility).HasColumnType("varchar(10)").HasMaxLength(10).IsUnicode(false).IsRequired();
   e.Property(x=>x.PhotosJson).HasColumnType("nvarchar(1500)").HasMaxLength(1500);

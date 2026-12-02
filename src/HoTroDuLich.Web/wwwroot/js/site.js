@@ -1,3 +1,83 @@
+// Hop thoai cua trang thay cho confirm()/prompt() cua trinh duyet.
+// htConfirm(loiNhan,{title,ok,cancel,danger}) -> Promise<boolean>.
+// htAsk({title,message,choices:[{value,label}],text:{label,placeholder,required,max},ok,cancel,danger}) -> Promise<{choice,text}|null>.
+(() => {
+ const verbs=['Ngừng','Thu hồi','Kết thúc','Từ chối','Đưa thành viên','Xóa','Hủy','Rời','Gỡ','Bỏ','Rút','Ẩn'];
+ let dlg=null,done=null,check=null,seq=0;
+ const $=s=>dlg.querySelector(s);
+ const build=()=>{
+  dlg=document.createElement('dialog');dlg.className='ht-confirm';dlg.setAttribute('aria-labelledby','htc-title');dlg.setAttribute('aria-describedby','htc-msg');
+  dlg.innerHTML='<div class="htc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19Z"/><path d="M12 10v4.5m0 3h.01"/></svg></div>'+
+   '<div class="htc-body"><h2 id="htc-title"></h2><p id="htc-msg"></p><div class="htc-fields"></div><p class="htc-error" role="alert" hidden></p></div>'+
+   '<div class="htc-actions"><button type="button" class="btn btn-outline" data-htc="0"></button><button type="button" class="btn" data-htc="1"></button></div>';
+  document.body.appendChild(dlg);
+  dlg.addEventListener('click',e=>{
+   const b=e.target.closest('[data-htc]');
+   if(!b){if(e.target===dlg)dlg.close('0');return;}
+   if(b.dataset.htc==='1'&&check){const err=check();if(err){const p=$('.htc-error');p.textContent=err;p.hidden=false;return;}}
+   dlg.close(b.dataset.htc);
+  });
+  const clear=()=>{$('.htc-error').hidden=true;};dlg.addEventListener('input',clear);dlg.addEventListener('change',clear);
+  dlg.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[type=radio]')){e.preventDefault();$('[data-htc="1"]').click();}});
+  dlg.addEventListener('close',()=>{const f=done;done=null;if(f)f(dlg.returnValue==='1');});
+ };
+ const open=(opt,resolve)=>{
+  if(!dlg)build();
+  if(done){const f=done;done=null;f(false);}
+  const danger=!!opt.danger;
+  $('#htc-title').textContent=opt.title||'';
+  $('#htc-msg').textContent=opt.message||'';$('#htc-msg').hidden=!opt.message;
+  $('.htc-error').hidden=true;$('.htc-fields').replaceChildren();check=null;
+  const yes=$('[data-htc="1"]'),no=$('[data-htc="0"]');
+  yes.textContent=opt.ok||'Đồng ý';no.textContent=opt.cancel||'Thôi';
+  yes.className='btn '+(danger?'htc-danger':'btn-dark');dlg.classList.toggle('is-danger',danger);
+  dlg.returnValue='';done=resolve;dlg.showModal();
+  return {yes,no};
+ };
+ window.htConfirm=(message,opt)=>new Promise(resolve=>{
+  opt=opt||{};message=String(message||'');
+  if(!window.HTMLDialogElement){resolve(window.confirm(message));return;}
+  const verb=verbs.find(v=>message.startsWith(v));
+  const danger=opt.danger??!!verb;
+  const parts=message.match(/^([^?]*\?)\s*(.*)$/s)||[null,message,''];
+  const b=open({title:opt.title||parts[1],message:opt.title?message:parts[2],
+   ok:opt.ok||(verb==='Đưa thành viên'?'Đưa ra khỏi nhóm':verb),cancel:opt.cancel,danger},resolve);
+  (danger?b.no:b.yes).focus();
+ });
+ window.htAsk=opt=>new Promise(resolve=>{
+  opt=opt||{};
+  if(!window.HTMLDialogElement){const t=window.prompt(opt.title||'');resolve(t==null?null:{choice:null,text:t});return;}
+  let radios=[],area=null;const id='htc'+(++seq);
+  const b=open(opt,ok=>resolve(ok?{choice:(radios.find(r=>r.checked)||{}).value||null,text:area?area.value.trim():''}:null));
+  const fields=$('.htc-fields');
+  if(opt.choices&&opt.choices.length){
+   const fs=document.createElement('fieldset');fs.className='htc-choices';
+   const lg=document.createElement('legend');lg.textContent=opt.choiceLabel||'Chọn một lý do';fs.appendChild(lg);
+   opt.choices.forEach((c,i)=>{const l=document.createElement('label'),r=document.createElement('input');r.type='radio';r.name=id;r.value=c.value;l.appendChild(r);l.append(' '+c.label);fs.appendChild(l);radios.push(r);});
+   fields.appendChild(fs);
+  }
+  if(opt.text){
+   const l=document.createElement('label');l.className='htc-text';l.htmlFor=id+'t';l.textContent=opt.text.label||'Lý do';
+   if(!opt.text.required){const s=document.createElement('span');s.textContent=' (không bắt buộc)';l.appendChild(s);}
+   area=document.createElement('textarea');area.id=id+'t';area.rows=3;area.maxLength=opt.text.max||500;area.placeholder=opt.text.placeholder||'';
+   fields.appendChild(l);fields.appendChild(area);
+  }
+  check=()=>{
+   if(radios.length&&!radios.some(r=>r.checked))return'Hãy chọn một lý do.';
+   if(area&&opt.text.required&&!area.value.trim()){area.focus();return'Hãy nhập '+(opt.text.label||'lý do').toLowerCase()+'.';}
+   return null;
+  };
+  (radios[0]||area||b.yes).focus();
+ });
+ // Form co data-confirm (tren form hoac tren nut gui): hoi bang hop canh bao roi moi gui.
+ document.addEventListener('submit',e=>{
+  const f=e.target,msg=e.submitter?.dataset.confirm||f.dataset.confirm;
+  if(!msg||f.dataset.htcOk){delete f.dataset.htcOk;return;}
+  e.preventDefault();e.stopImmediatePropagation();
+  const by=e.submitter;
+  window.htConfirm(msg,{ok:by?.dataset.confirmOk||f.dataset.confirmOk}).then(ok=>{if(!ok)return;f.dataset.htcOk='1';if(f.requestSubmit)f.requestSubmit(by&&by.form===f?by:undefined);else f.submit();});
+ },true);
+})();
 (() => {
  const toggle=document.querySelector('.menu-toggle');
  const workspace=document.body.classList.contains('is-workspace');
@@ -60,7 +140,13 @@
  document.querySelectorAll('.sidebar-nav a,.mainnav a').forEach(a=>a.addEventListener('click',()=>closeMenu()));
  document.querySelectorAll('.dismiss').forEach(b=>b.addEventListener('click',()=>b.closest('.toast-message').remove()));
  document.querySelectorAll('[data-email]').forEach(b=>b.addEventListener('click',()=>{document.querySelector('[name="Email"]').value=b.dataset.email;document.querySelector('[name="Password"]').value='HanhTrinh@2026';}));
- document.querySelectorAll('[data-confirm]').forEach(f=>f.addEventListener('submit',e=>{if(!confirm(f.dataset.confirm))e.preventDefault();}));
+ // Doi co so (nha cung cap) khi bieu mau tren trang dang co thay doi chua luu: hoi truoc khi bo.
+ const editable=[...document.querySelectorAll('main form[method="post" i]')].filter(f=>!f.closest('.ws-branch-list'));
+ editable.forEach(f=>{const mark=()=>{f.dataset.dirty='1';};f.addEventListener('input',mark);f.addEventListener('change',mark);f.addEventListener('submit',()=>{delete f.dataset.dirty;});});
+ document.querySelectorAll('.ws-branch-list form').forEach(f=>f.addEventListener('submit',e=>{
+  if(!editable.some(x=>x.dataset.dirty)||f.dataset.htcGo){delete f.dataset.htcGo;return;}
+  e.preventDefault();window.htConfirm('Bạn đang sửa dở mà chưa lưu. Chuyển cơ sở bây giờ thì phần vừa sửa sẽ mất.',{title:'Chuyển sang cơ sở khác?',ok:'Vẫn chuyển',cancel:'Ở lại lưu',danger:true}).then(ok=>{if(ok){f.dataset.htcGo='1';f.requestSubmit(e.submitter||undefined);}});
+ }));
  document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>history.back()));
  document.querySelectorAll('[data-password-target]').forEach(b=>b.addEventListener('click',()=>{const input=document.getElementById(b.dataset.passwordTarget);const reveal=input.type==='password';input.type=reveal?'text':'password';b.textContent=reveal?'Ẩn':'Hiện';b.setAttribute('aria-label',reveal?'Ẩn mật khẩu':'Hiển thị mật khẩu');}));
  const role=document.querySelector('[data-account-role]');

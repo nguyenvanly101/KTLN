@@ -822,3 +822,21 @@ dialog[open].pe-picker.pe-narrow{height:auto;max-height:calc(90vh/var(--pz,1));w
 .pv-stats a.alert .pv-stat-count{min-width:24px;padding:1px 8px;border-radius:999px;background:#b45309;color:#fff;text-align:center}
 .pv-clear{display:flex;gap:6px;align-items:center;margin:0;color:var(--teal,#0f766e)}
 .pv-clear .icon{width:15px;height:15px}
+
+/* Tin cua co so: dong "Dang voi tu cach", chon loai tin, han uu dai, nhan loai tin tren bai */
+.post-as{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted,#667085)}
+.post-as .icon{width:14px;height:14px;color:var(--teal,#0f766e)}
+.post-as strong{color:var(--ink,#17202b);font-weight:600}
+.post-composer-compact:not(.open) .post-news,.post-composer-compact:not(.open) .post-as{display:none}
+.post-news{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.post-news-label{font-size:13px;font-weight:600;color:var(--muted,#667085);margin-right:2px}
+.post-news button{border:1px solid var(--line,#e4e7ec);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;color:#374151;cursor:pointer}
+.post-news button:hover{border-color:var(--teal,#0f766e)}
+.post-news button.on{background:var(--teal,#0f766e);border-color:var(--teal,#0f766e);color:#fff}
+.post-offer{display:inline-flex;align-items:center;gap:6px;margin:0 0 0 6px;font-size:13px;color:var(--muted,#667085)}
+.post-offer[hidden]{display:none}
+.post-offer input{width:auto;height:34px;padding:4px 8px}
+.post-badge.news-UuDai{background:#fff4e5;color:#b45309}
+.post-badge.news-MoiCo{background:#e6f4f1;color:#0f766e}
+.post-badge.news-SuKien{background:#eef2ff;color:#3346a8}
+.post-badge.is-expired{background:#f2f4f7;color:#667085}

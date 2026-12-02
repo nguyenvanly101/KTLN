@@ -102,7 +102,7 @@
       });
       meta.appendChild(edit);
     }
-    if (c.canDelete) { var del = h('button', null, 'Xóa'); del.type = 'button'; del.addEventListener('click', function () { if (!confirm('Xóa bình luận này?')) return; api('/api/mxh/binh-luan/' + c.id + '/xoa', { method: 'POST' }).then(reload).catch(function (e) { toast(e.message); }); }); meta.appendChild(del); }
+    if (c.canDelete) { var del = h('button', null, 'Xóa'); del.type = 'button'; del.addEventListener('click', function () { window.htConfirm('Xóa bình luận này? Mọi người sẽ không thấy bình luận này nữa.', { ok: 'Xóa bình luận' }).then(function (ok) { if (ok) api('/api/mxh/binh-luan/' + c.id + '/xoa', { method: 'POST' }).then(reload).catch(function (e) { toast(e.message); }); }); }); meta.appendChild(del); }
     col.appendChild(meta); row.appendChild(col); return row;
   }
 
@@ -177,7 +177,11 @@
       }
     }
     var extra = null;
-    if (p.kind === 'Branch') { var bd = h('span', 'post-badge', 'Giới thiệu cơ sở'); main.appendChild(bd); }
+    if (p.kind === 'Branch') {
+      var offerPast = p.newsType === 'UuDai' && p.offerUntil && p.offerUntil < todayIso();
+      var bd = h('span', 'post-badge' + (p.newsType ? ' news-' + p.newsType : '') + (offerPast ? ' is-expired' : ''), (p.newsTypeName || 'Giới thiệu cơ sở') + (p.newsType === 'UuDai' && p.offerUntil ? (offerPast ? ' · đã hết hạn' : ' · đến ' + dm(p.offerUntil)) : ''));
+      main.appendChild(bd);
+    }
     if (p.kind === 'Companion') {
       var bd2 = h('span', 'post-badge', 'Tìm bạn đồng hành'); main.appendChild(bd2);
       extra = tripCard(p, function (np) { var fresh = renderPost(np, opts); card.replaceWith(fresh); });
@@ -209,9 +213,10 @@
       document.addEventListener('click', function (e) { if (!rmenu.contains(e.target)) rl.hidden = true; });
       rep.addEventListener('click', function () {
         rl.hidden = true;
-        var map = { '1': 'Spam', '2': 'QuayRoi', '3': 'LuaDao', '4': 'NoiDungXau', '5': 'Khac' };
-        var pick = prompt('Lý do báo cáo:\n1. Spam\n2. Quấy rối\n3. Lừa đảo\n4. Nội dung xấu\n5. Khác\nNhập số 1–5:'); if (!pick || !map[pick.trim()]) return;
-        api('/api/mxh/bao-cao', { method: 'POST', body: form({ postId: p.id, reason: map[pick.trim()], submissionId: (window.crypto && crypto.randomUUID ? crypto.randomUUID() : '') }) }).then(function () { toast('Đã gửi báo cáo. Cảm ơn bạn.'); }).catch(function (e) { toast(e.message); });
+        window.htAsk({ title: 'Báo cáo bài viết này?', message: 'Đội ngũ quản trị sẽ xem và xử lý. Người đăng sẽ không biết bạn là người báo cáo.', choices: [{ value: 'Spam', label: 'Spam, quảng cáo' }, { value: 'QuayRoi', label: 'Quấy rối' }, { value: 'LuaDao', label: 'Lừa đảo' }, { value: 'NoiDungXau', label: 'Nội dung xấu' }, { value: 'Khac', label: 'Lý do khác' }], ok: 'Gửi báo cáo', danger: true }).then(function (r) {
+          if (!r) return;
+          api('/api/mxh/bao-cao', { method: 'POST', body: form({ postId: p.id, reason: r.choice, submissionId: (window.crypto && crypto.randomUUID ? crypto.randomUUID() : '') }) }).then(function () { toast('Đã gửi báo cáo. Cảm ơn bạn.'); }).catch(function (e) { toast(e.message); });
+        });
       });
     }
     if (p.mine) {
@@ -219,7 +224,7 @@
       var edit = h('button', null, 'Sửa bài viết'); edit.type = 'button'; var del = h('button', null, 'Xóa bài viết'); del.type = 'button'; ml.appendChild(edit); ml.appendChild(del); menu.appendChild(t); menu.appendChild(ml); head.appendChild(menu);
       t.addEventListener('click', function () { ml.hidden = !ml.hidden; });
       document.addEventListener('click', function (e) { if (!menu.contains(e.target)) ml.hidden = true; });
-      del.addEventListener('click', function () { ml.hidden = true; if (!confirm('Xóa bài viết này?')) return; api('/api/mxh/bai-viet/' + p.id + '/xoa', { method: 'POST' }).then(function () { card.remove(); if (opts.onDelete) opts.onDelete(); }).catch(function (e) { toast(e.message); }); });
+      del.addEventListener('click', function () { ml.hidden = true; window.htConfirm('Xóa bài viết này? Bài viết sẽ không còn hiện với ai nữa, kể cả ảnh và bình luận.', { ok: 'Xóa bài viết' }).then(function (ok) { if (ok) api('/api/mxh/bai-viet/' + p.id + '/xoa', { method: 'POST' }).then(function () { card.remove(); if (opts.onDelete) opts.onDelete(); }).catch(function (e) { toast(e.message); }); }); });
       edit.addEventListener('click', function () {
         ml.hidden = true;
         var editor = composer(function (np) { var fresh = renderPost(np, opts); editor.replaceWith(fresh); }, person(p), { edit: p, onCancel: function () { editor.replaceWith(card); } });
@@ -295,7 +300,9 @@
   var MAX_TAGS = 5;
   // O gan the bai viet (nhieu the): go de tim dia diem du lich / dich vu (khong dau), o trong thi goi y muc da luu.
   // Chon bang chuot hoac phim mui ten + Enter; moi muc da chon la mot nhan co nut bo; toi da MAX_TAGS the.
-  function tagPicker(saved, onChange) {
+  function foldText(t) { return (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
+  function tagPicker(saved, onChange, opts) {
+    opts = opts || {};
     var wrap = h('div', 'post-tag-picker'), chosen = [], items = [], active = -1, seq = 0, timer = null;
     var chips = h('div', 'post-tag-chips');
     var input = h('input', 'form-control'); input.type = 'search'; input.maxLength = 100; input.autocomplete = 'off';
@@ -325,9 +332,17 @@
     function highlight(i) {
       active = i; list.querySelectorAll('.post-tag-option').forEach(function (li, n) { var on = n === i; li.classList.toggle('active', on); li.setAttribute('aria-selected', String(on)); if (on) { input.setAttribute('aria-activedescendant', li.id); li.scrollIntoView({ block: 'nearest' }); } });
     }
-    function showSaved() { var rows = (saved || []).filter(function (r) { return !isChosen(r); }).slice(0, 8); render(rows, rows.length ? null : 'Gõ ít nhất 2 chữ để tìm, ví dụ: Bà Nà, Hội An, Phú Quốc', rows.length ? 'Đã lưu' : null); }
+    function showSaved() {
+      var rows = (saved || []).filter(function (r) { return !isChosen(r); }).slice(0, opts.local ? 50 : 8);
+      if (opts.local) { render(rows, (saved || []).length ? 'Đã gắn hết dịch vụ của cơ sở.' : 'Cơ sở chưa có dịch vụ đang công bố.', 'Dịch vụ của cơ sở'); return; }
+      render(rows, rows.length ? null : 'Gõ ít nhất 2 chữ để tìm, ví dụ: Bà Nà, Hội An, Phú Quốc', rows.length ? 'Đã lưu' : null);
+    }
     function search() {
       var q = input.value.trim(); clearTimeout(timer);
+      if (opts.local) {
+        if (!q) { showSaved(); return; }
+        var f = foldText(q); render((saved || []).filter(function (r) { return foldText(r.name + ' ' + (r.note || '')).indexOf(f) >= 0; }), 'Không có dịch vụ khớp “' + q + '”.', 'Dịch vụ của cơ sở'); return;
+      }
       if (q.length < 2) { showSaved(); return; }
       timer = setTimeout(function () {
         var mine = ++seq; list.classList.add('loading');
@@ -344,7 +359,7 @@
         chips.appendChild(chip);
       });
       chips.hidden = !chosen.length; var full = chosen.length >= MAX_TAGS; field.hidden = full;
-      input.placeholder = chosen.length ? '+ Gắn thêm địa điểm hoặc dịch vụ (' + chosen.length + '/' + MAX_TAGS + ')' : '📍 Gắn địa điểm, khu du lịch hoặc dịch vụ (không bắt buộc)';
+      input.placeholder = opts.local ? (chosen.length ? '+ Gắn thêm dịch vụ (' + chosen.length + '/' + MAX_TAGS + ')' : 'Gắn dịch vụ của cơ sở (không bắt buộc)') : (chosen.length ? '+ Gắn thêm địa điểm hoặc dịch vụ (' + chosen.length + '/' + MAX_TAGS + ')' : '📍 Gắn địa điểm, khu du lịch hoặc dịch vụ (không bắt buộc)');
     }
     function set(arr) { chosen = (arr || []).filter(function (c) { return c && (c.type === 'place' || c.type === 'service') && c.id; }).slice(0, MAX_TAGS).map(function (c) { return { type: c.type, id: c.id, name: c.name, note: c.note || '' }; }); input.value = ''; close(); draw(); }
     function pick(r) { if (isChosen(r) || chosen.length >= MAX_TAGS) return; chosen.push({ type: r.type, id: r.id, name: r.name, note: r.note || '' }); input.value = ''; close(); draw(); onChange(); if (chosen.length < MAX_TAGS) input.focus(); }
@@ -360,6 +375,8 @@
     draw();
     return { el: wrap, get: function () { return chosen.slice(); }, set: set };
   }
+  var NEWS_TYPES = [['UuDai', 'Ưu đãi'], ['MoiCo', 'Mới có'], ['SuKien', 'Sự kiện'], ['HinhAnh', 'Hình ảnh thực tế']];
+  function branchServices() { var f = document.querySelector('[data-soc-feed]'); try { return JSON.parse((f && f.dataset.services) || '[]'); } catch (e) { return []; } }
   function savedTags() { var f = document.querySelector('[data-soc-feed]'); try { return JSON.parse((f && f.dataset.saved) || '[]'); } catch (e) { return []; } }
 
   // Khung soan bai dung cho ca dang moi va sua bai (cfg.edit = bai can sua):
@@ -369,10 +386,14 @@
     cfg = cfg || {};
     var post = cfg.edit || null, isEdit = !!post;
     var branchMode = cfg.provider || (isEdit && post.kind === 'Branch'), sharedMode = isEdit && !!post.shared;
-    var canTag = !branchMode && !sharedMode, canPhoto = !sharedMode;
-    var draftKey = 'hanhtrinh.postDraft.' + (cfg.provider ? 'p' : 't') + '.' + (cfg.userId || 'me'), visKey = 'hanhtrinh.postVis.' + (cfg.userId || 'me');
+    var canTag = !sharedMode, canPhoto = !sharedMode;
+    var asName = isEdit ? (post.branchName || post.author) : ((cfg.branches || [])[0] || {}).name;
+    // Nha cung cap: moi co so mot ban nhap (doi co so khong mang ban nhap sang co so khac).
+    var draftKey = 'hanhtrinh.postDraft.' + (cfg.provider ? 'p' : 't') + '.' + (cfg.userId || 'me') + (cfg.provider ? '.' + (((cfg.branches || [])[0] || {}).id || 'none') : ''), visKey = 'hanhtrinh.postVis.' + (cfg.userId || 'me');
     var box = h('form', 'post-composer panel' + (isEdit ? ' post-editor' : '')); box.noValidate = true;
     if (isEdit) box.appendChild(h('div', 'post-editor-head', sharedMode ? 'Sửa lời giới thiệu bài chia sẻ' : 'Sửa bài viết'));
+    // Nha cung cap: noi ro tin dang cho co so nao
+    if (branchMode && asName) { var asLine = h('div', 'post-as'); asLine.appendChild(svgIcon('pin')); asLine.appendChild(document.createTextNode(' Đăng với tư cách ')); asLine.appendChild(h('strong', null, asName)); box.appendChild(asLine); }
     var top = h('div', 'post-composer-top');
     top.appendChild(S.avatar(me || { name: 'Tôi' })); var ta = h('textarea', 'form-control'); ta.placeholder = branchMode ? 'Đăng tin mới cho cơ sở…' : 'Bạn đang nghĩ gì?'; ta.maxLength = MAX_CHARS; ta.rows = isEdit ? 3 : 1; ta.setAttribute('aria-label', 'Nội dung bài viết'); top.appendChild(ta); box.appendChild(top);
     var meta = h('div', 'post-composer-meta'); var draftNote = h('small', 'post-draft-note'); var count = h('small', 'post-count'); count.setAttribute('aria-live', 'polite'); meta.appendChild(draftNote); meta.appendChild(count); box.appendChild(meta);
@@ -400,7 +421,18 @@
     });
     trip.appendChild(field('Điểm đến', dest)); trip.appendChild(field('Ngày đi', d1)); trip.appendChild(field('Ngày về', d2));
     trip.appendChild(field('Ngân sách dự kiến (đ/người)', budget)); trip.appendChild(field('Hình thức đi', style)); trip.appendChild(field('Cần tìm thêm', seats)); trip.appendChild(destList); box.appendChild(trip);
-    var tagger = canTag ? tagPicker(cfg.saved || savedTags(), function () { saveDraft(); }) : null; if (tagger) box.appendChild(tagger.el);
+    // Loai tin cua co so (mot lua chon, bam lai de bo) va han uu dai
+    var newsType = '', newsRow = null, offerWrap = null, offer = h('input', 'form-control'); offer.type = 'date'; offer.min = isoToday(); offer.setAttribute('aria-label', 'Ưu đãi đến ngày');
+    function setNews(t) { newsType = t || ''; if (newsRow) newsRow.querySelectorAll('button').forEach(function (b) { var on = b.dataset.news === newsType; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); if (offerWrap) offerWrap.hidden = newsType !== 'UuDai'; refresh(); }
+    if (branchMode && !sharedMode) {
+      newsRow = h('div', 'post-news'); newsRow.setAttribute('role', 'group'); newsRow.setAttribute('aria-label', 'Loại tin');
+      newsRow.appendChild(h('span', 'post-news-label', 'Loại tin'));
+      NEWS_TYPES.forEach(function (n) { var b = h('button', null, n[1]); b.type = 'button'; b.dataset.news = n[0]; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', function () { setNews(newsType === n[0] ? '' : n[0]); saveDraft(); box.classList.add('open'); if (newsType === 'UuDai') offer.focus(); }); newsRow.appendChild(b); });
+      offerWrap = h('label', 'post-offer'); offerWrap.appendChild(h('span', null, 'Ưu đãi đến ngày')); offerWrap.appendChild(offer); offerWrap.hidden = true; newsRow.appendChild(offerWrap);
+      box.appendChild(newsRow);
+      offer.addEventListener('change', function () { refresh(); saveDraft(); });
+    }
+    var tagger = canTag ? tagPicker(branchMode ? (cfg.services || branchServices()) : (cfg.saved || savedTags()), function () { saveDraft(); }, { local: branchMode }) : null; if (tagger) box.appendChild(tagger.el);
     var kinds = h('div', 'post-kinds');
     function setKind(k) { kindSel.value = k; trip.hidden = k !== 'Companion'; ta.placeholder = k === 'Companion' ? 'Bạn muốn đi cùng ai, kiểu chuyến đi thế nào?' : (branchMode ? 'Đăng tin mới cho cơ sở…' : 'Bạn đang nghĩ gì?'); kinds.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.dataset.kind === k); }); refresh(); }
     kindSel.addEventListener('change', function () { setKind(kindSel.value); saveDraft(); });
@@ -425,7 +457,7 @@
 
     // ---- noi dung: tu gian, dem ky tu, trang thai nut
     function grow() { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 420) + 'px'; }
-    function snapshot() { return JSON.stringify([ta.value, sel.value, dest.value, d1.value, d2.value, budget.value, style.value, seats.value, tagger ? tagger.get().map(function (t) { return t.type + ':' + t.id; }) : [], photos.map(function (x) { return x.old ? 'o' + x.index : 'n' + x.file.name + x.file.size; })]); }
+    function snapshot() { return JSON.stringify([ta.value, sel.value, newsType, offer.value, dest.value, d1.value, d2.value, budget.value, style.value, seats.value, tagger ? tagger.get().map(function (t) { return t.type + ':' + t.id; }) : [], photos.map(function (x) { return x.old ? 'o' + x.index : 'n' + x.file.name + x.file.size; })]); }
     function refresh() {
       var n = ta.value.length; count.textContent = n >= MAX_CHARS - 500 ? n + ' / ' + MAX_CHARS + ' ký tự' : ''; count.classList.toggle('warn', n >= MAX_CHARS - 100);
       var comp = kindSel.value === 'Companion';
@@ -476,8 +508,8 @@
       refresh(); if (isEdit) return;
       clearTimeout(draftTimer);
       draftTimer = setTimeout(function () {
-        var d = { text: ta.value, kind: kindSel.value, dest: dest.value, d1: d1.value, d2: d2.value, budget: budget.value, style: style.value, seats: seats.value, tags: tagger ? tagger.get() : [] };
-        var empty = !d.text.trim() && !d.dest.trim() && !d.d1 && !d.d2 && !d.budget && !d.style && !d.seats && !d.tags.length;
+        var d = { text: ta.value, kind: kindSel.value, news: newsType, offer: offer.value, dest: dest.value, d1: d1.value, d2: d2.value, budget: budget.value, style: style.value, seats: seats.value, tags: tagger ? tagger.get() : [] };
+        var empty = !d.text.trim() && !d.news && !d.dest.trim() && !d.d1 && !d.d2 && !d.budget && !d.style && !d.seats && !d.tags.length;
         store(draftKey, empty ? null : JSON.stringify(d)); draftNote.textContent = empty ? '' : 'Đã lưu nháp';
       }, 400);
     }
@@ -485,14 +517,16 @@
     if (isEdit) {
       // dien san noi dung bai can sua
       ta.value = post.content || ''; if (post.kind === 'Companion') { dest.value = post.destination || ''; d1.value = post.tripStart || ''; d2.value = post.tripEnd || ''; d2.min = d1.value || minStart; budget.value = post.budget != null ? String(post.budget) : ''; style.value = post.style || ''; seats.value = post.seats ? String(post.seats) : ''; setKind('Companion'); } else kindSel.value = branchMode ? 'Branch' : 'Share';
+      if (newsRow) { setNews(post.newsType || ''); offer.value = post.offerUntil || ''; if (post.offerUntil && post.offerUntil < isoToday()) offer.min = post.offerUntil; }
       if (tagger) tagger.set((post.tags && post.tags.length) ? post.tags : [].concat(post.placeId ? [{ type: 'place', id: post.placeId, name: post.placeName }] : [], post.serviceId ? [{ type: 'service', id: post.serviceId, name: post.serviceName }] : []));
       for (var pi = 0; pi < (post.photos || 0); pi++) photos.push({ old: true, index: pi, url: '/mxh/bai-viet/' + post.id + '/anh/' + pi + '?v=' + encodeURIComponent(post.updatedAt || '') });
       renderPreviews(); initial = snapshot(); setTimeout(grow, 0);
-      cancel.addEventListener('click', function () { if (snapshot() !== initial && !confirm('Bỏ các thay đổi chưa lưu?')) return; photos.forEach(function (x) { if (x.file) URL.revokeObjectURL(x.url); }); if (cfg.onCancel) cfg.onCancel(); });
+      cancel.addEventListener('click', function () { (snapshot() === initial ? Promise.resolve(true) : window.htConfirm('Bỏ những gì bạn vừa sửa? Các thay đổi chưa lưu sẽ mất.', { ok: 'Bỏ thay đổi', cancel: 'Sửa tiếp' })).then(function (ok) { if (!ok) return; photos.forEach(function (x) { if (x.file) URL.revokeObjectURL(x.url); }); if (cfg.onCancel) cfg.onCancel(); }); });
     } else (function restore() {
       var raw = store(draftKey); if (!raw || blocked) return; var d; try { d = JSON.parse(raw); } catch (e) { return; }
       ta.value = d.text || ''; dest.value = d.dest || ''; if (d.d1 && d.d1 >= isoToday()) d1.value = d.d1; d2.min = d1.value || isoToday(); if (d.d2 && d.d2 >= d2.min) d2.value = d.d2;
       budget.value = d.budget || ''; style.value = d.style || ''; seats.value = d.seats || '';
+      if (newsRow) { setNews(d.news || ''); if (d.offer && d.offer >= isoToday()) offer.value = d.offer; }
       if (tagger) tagger.set(d.tags || (d.tag ? [d.tag] : []));
       if (!branchMode && d.kind === 'Companion') setKind('Companion');
       if (ta.value || dest.value || (tagger && tagger.get().length)) { box.classList.add('open'); draftNote.textContent = 'Đã khôi phục bản nháp'; setTimeout(grow, 0); }
@@ -500,7 +534,7 @@
 
     // ---- dang / luu
     function reset() {
-      clearTimeout(draftTimer); ta.value = ''; dest.value = ''; d1.value = ''; d2.value = ''; d2.min = isoToday(); budget.value = ''; style.value = ''; seats.value = ''; if (tagger) tagger.set([]);
+      clearTimeout(draftTimer); ta.value = ''; if (newsRow) { setNews(''); offer.value = ''; } dest.value = ''; d1.value = ''; d2.value = ''; d2.min = isoToday(); budget.value = ''; style.value = ''; seats.value = ''; if (tagger) tagger.set([]);
       photos.forEach(function (x) { if (x.file) URL.revokeObjectURL(x.url); }); photos = []; renderPreviews();
       if (!branchMode) { setKind('Share'); box.classList.remove('open'); } ta.style.height = ''; store(draftKey, null); draftNote.textContent = ''; submission = uuid(); refresh();
     }
@@ -515,6 +549,7 @@
       var fd = form({ Content: text, Visibility: sel.value });
       if (!isEdit) { fd.append('Kind', kindSel.value); fd.append('SubmissionId', submission); if (cfg.provider) fd.append('BranchId', branchSel.value); }
       if (tagger) fd.append('Tags', tagger.get().map(function (t) { return t.type + ':' + t.id; }).join(','));
+      if (newsRow) { fd.append('NewsType', newsType); if (newsType === 'UuDai' && offer.value) fd.append('OfferUntil', offer.value); }
       if (comp) { fd.append('Destination', dest.value.trim()); fd.append('TripStart', d1.value); fd.append('TripEnd', d2.value); if (budget.value) fd.append('Budget', String(Math.round(Number(budget.value)))); if (style.value) fd.append('Style', style.value); if (seats.value) fd.append('Seats', seats.value); }
       if (isEdit) fd.append('KeepPhotos', photos.filter(function (x) { return x.old; }).map(function (x) { return x.index; }).join(','));
       photos.forEach(function (x) { if (x.file) fd.append('Photos', x.file); });
@@ -527,6 +562,8 @@
         .catch(function (err) { toast((err && err.message ? err.message + ' ' : (isEdit ? 'Chưa lưu được. ' : 'Chưa đăng được bài. ')) + 'Nội dung vẫn được giữ, hãy thử lại.'); })
         .then(function () { sending = false; go.textContent = isEdit ? 'Lưu' : 'Đăng'; box.classList.remove('sending'); refresh(); });
     });
+    // Co so chua duoc duyet: chi giu loi nhac, an cac cong cu dang tin
+    if (blocked) [newsRow, tagger && tagger.el, bar, meta].forEach(function (e) { if (e) e.hidden = true; });
     refresh();
     return box;
   }
@@ -590,7 +627,7 @@
     }); }
     searchBox.addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(function () { open('companion'); }, 350); });
     var q0 = location.search;
-    open(!isProv && /[?&]tab=da-luu(&|$)/.test(q0) ? 'saved' : 'all');
+    open(feed.dataset.scope === 'branch' && branches0.length ? 'branch' : (!isProv && /[?&]tab=da-luu(&|$)/.test(q0) ? 'saved' : 'all'));
   }
 
   // ---------------------------------------------------------------- cot phai kieu Facebook

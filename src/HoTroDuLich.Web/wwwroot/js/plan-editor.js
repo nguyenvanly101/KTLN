@@ -114,7 +114,9 @@
       if (dmap) { dmap.remove(); dmap = null; }
       dmap = L.map('pe-map-canvas', { maxBounds: VN_BOUNDS, maxBoundsViscosity: 1 }).setView([16.1, 106.3], 5); addTiles(dmap); limitToVn(dmap);
       var b = [];
-      pts.forEach(function (p) { var m = L.marker([p.lat, p.lng]).addTo(dmap); m.bindTooltip(p.name + ' · ' + p.title); m.on('click', function () { addDest({ name: p.name }); toast('Đã thêm “' + p.name + '”.'); }); b.push([p.lat, p.lng]); });
+      // Hon nghin diem: ve cham tren canvas thay vi ghim HTML de ban do khong bi treo va khong bi che kin
+      var dots = L.canvas({ padding: 0.3 });
+      pts.forEach(function (p) { var m = L.circleMarker([p.lat, p.lng], { renderer: dots, radius: 5, color: '#fff', weight: 1.5, fillColor: '#2563eb', fillOpacity: .9 }).addTo(dmap); m.bindTooltip(p.name + ' · ' + p.title); m.on('click', function () { addDest({ name: p.name }); toast('Đã thêm “' + p.name + '”.'); }); b.push([p.lat, p.lng]); });
       if (b.length) dmap.fitBounds(b, { padding: [30, 30], maxZoom: 9 });
       dmap.on('click', function (ev) {
         var pop = L.popup({ minWidth: 200 }).setLatLng(ev.latlng).setContent('<div class="pe-pop">Đang tìm tên khu vực…</div>').openOn(dmap);
@@ -122,7 +124,7 @@
           var name = (r && (r.commune || r.province)) || '', path = r && r.province && r.commune ? r.province : '';
           if (!name) { pop.setContent('<div class="pe-pop">Không tìm được tên khu vực ở đây.</div>'); return; }
           var box = document.createElement('div'); box.className = 'pe-pop';
-          box.innerHTML = '<b>' + esc(name) + '</b>' + (path ? '<br><small>' + esc(path) + '</small>' : '') + '<br><button type="button" class="btn btn-dark" style="margin-top:6px">Thêm điểm đến này</button>';
+          box.innerHTML = '<b>' + esc(name) + '</b>' + (path ? '<br><small>' + esc(path) + '</small>' : '') + '<br><button type="button" class="btn btn-dark pe-pop-add">Thêm điểm đến này</button>';
           box.querySelector('button').onclick = function () { addDest({ name: name, path: path }); dmap.closePopup(); toast('Đã thêm “' + name + '”.'); };
           pop.setContent(box);
         }).catch(function (e) { pop.setContent('<div class="pe-pop">' + esc(e.message) + '</div>'); });
@@ -199,7 +201,7 @@
     if (act === 'manual') return openPicker('manual');
     if (act === 'note') { var w = card.querySelector('.pe-note-wrap'); w.hidden = !w.hidden; if (!w.hidden) w.querySelector('textarea').focus(); return; }
     if (act === 'copy') { var to = +card.querySelector('[data-copyto]').value; sorted(d).forEach(function (i) { st.items.push({ k: 'k' + (++seq), id: 0, day: to, time: i.time, content: i.content, cost: i.cost, serviceId: i.serviceId, placeId: i.placeId, kind: i.kind }); }); touch(); toast('Đã chép sang Ngày ' + to + '.'); return refresh(); }
-    if (act === 'clear') { if (!confirm('Xóa hết hạng mục trong Ngày ' + d + '?')) return; st.items = st.items.filter(function (i) { return i.day !== d; }); touch(); return refresh(); }
+    if (act === 'clear') { window.htConfirm('Xóa hết các điểm trong Ngày ' + d + '? Lịch của ngày này sẽ trống. Nếu chưa bấm Lưu, bạn vẫn có thể bấm Hủy để giữ lịch cũ.', { ok: 'Xóa hết' }).then(function (ok) { if (!ok) return; st.items = st.items.filter(function (i) { return i.day !== d; }); touch(); refresh(); }); return; }
     var li = t.closest('li'); if (!li) return; var it = find(li.dataset.k); if (!it) return;
     if (t.hasAttribute('data-del')) { var idx = st.items.indexOf(it); st.items.splice(idx, 1); touch(); refresh(); undoBar('Đã xóa “' + it.content + '”.', function () { st.items.splice(idx, 0, it); refresh(); }); }
     if (t.hasAttribute('data-edit')) openEdit(it);
@@ -318,7 +320,7 @@
     timeOptions($('pe-c-time'), mode === 'swap' ? (find(swapKey).time || '') : (stay ? '14:00' : '')); slotChips($('pe-c-slots'), $('pe-c-time'));
     $('pe-c-cost').value = picked.priceFrom != null ? (stay ? picked.priceFrom * nightsFrom(day) : picked.priceFrom) : '';
     $('pe-c-day').onchange = function () { if (stay && picked.priceFrom != null) $('pe-c-cost').value = picked.priceFrom * nightsFrom(+this.value); };
-    $('pe-confirm').hidden = false; [].forEach.call($('pe-pick-list').querySelectorAll('.pe-card-sm'), function (c) { c.classList.toggle('picked', +c.dataset.n === n); });
+    $('pe-confirm').hidden = false; setTimeout(function () { $('pe-confirm').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 30); [].forEach.call($('pe-pick-list').querySelectorAll('.pe-card-sm'), function (c) { c.classList.toggle('picked', +c.dataset.n === n); });
   };
   $('pe-pick-list').addEventListener('click', function (e) {
     var b = e.target.closest('[data-pick]'); if (b) return selectItem(+b.dataset.pick);
@@ -404,7 +406,11 @@
     api('/api/lapkehoach', 'POST', body).then(function (r) { dirty = false; location.href = '/Plans/Detail/' + r.id; }).catch(function (e) { btn.disabled = false; btn.textContent = 'Lưu'; showError(e.message); });
   });
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
-  $('pe-cancel').addEventListener('click', function (e) { if (dirty && !confirm('Bỏ các thay đổi chưa lưu?')) e.preventDefault(); else dirty = false; });
+  $('pe-cancel').addEventListener('click', function (e) {
+    if (!dirty) return;
+    e.preventDefault(); var href = this.href;
+    window.htConfirm('Bỏ những gì bạn vừa sửa? Các thay đổi chưa lưu sẽ mất.', { ok: 'Bỏ thay đổi', cancel: 'Sửa tiếp' }).then(function (ok) { if (!ok) return; dirty = false; location.href = href; });
+  });
 
   // ---------- diem xuat phat / ket thuc
   var pointPicker = function (key, inputId, listId, stateId) {
@@ -465,20 +471,20 @@
     }, function (er) { done(); showError(er && er.code === 1 ? 'Trình duyệt đang chặn định vị cho trang này. Hãy cho phép định vị, hoặc bấm Chọn trên bản đồ.' : 'Không lấy được vị trí lúc này. Hãy bấm Chọn trên bản đồ.'); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
   });
   // chon diem tren ban do: khong phu thuoc dich vu tim dia chi
-  var pmap = null, pmark = null, ppick = null, ptarget = null;
+  var ptMap = null, pmark = null, ppick = null, ptarget = null;
   var openPointMap = function (picker, key, title) {
     ptarget = picker; ppick = null; $('pe-point-title').textContent = title; $('pe-point-use').disabled = true;
     $('pe-point-status').textContent = 'Bấm vào bản đồ để đặt điểm.'; $('pe-point').showModal();
     if (!window.L) { $('pe-point-canvas').textContent = 'Không tải được bản đồ.'; return; }
-    if (pmap) { pmap.remove(); pmap = null; } pmark = null;
-    pmap = L.map('pe-point-canvas', { maxBounds: VN_BOUNDS, maxBoundsViscosity: 1 }); addTiles(pmap);
+    if (ptMap) { ptMap.remove(); ptMap = null; } pmark = null;
+    ptMap = L.map('pe-point-canvas', { maxBounds: VN_BOUNDS, maxBoundsViscosity: 1 }); addTiles(ptMap);
     var cur = st[key], from = cur || st.origin || st.end;
-    if (from) pmap.setView([from.lat, from.lng], cur ? 15 : 12); else pmap.setView([16.1, 106.3], 5);
-    limitToVn(pmap);
+    if (from) ptMap.setView([from.lat, from.lng], cur ? 15 : 12); else ptMap.setView([16.1, 106.3], 5);
+    limitToVn(ptMap);
     // chua co diem nao: dua ban do ve diem den dau tien de do phai phong to tu ca nuoc
-    if (!from && st.dests && st.dests.length) { var here = pmap, want = (st.dests[0].name || '').toLowerCase(); plain('/api/lapkehoach/ban-do').then(function (pts) { var hit = pts.filter(function (p) { return (p.name || '').toLowerCase() === want; })[0]; if (hit && pmap === here && !ppick) here.setView([hit.lat, hit.lng], 11); }).catch(function () { }); }
+    if (!from && st.dests && st.dests.length) { var here = ptMap, want = (st.dests[0].name || '').toLowerCase(); plain('/api/lapkehoach/ban-do').then(function (pts) { var hit = pts.filter(function (p) { return (p.name || '').toLowerCase() === want; })[0]; if (hit && ptMap === here && !ppick) here.setView([hit.lat, hit.lng], 11); }).catch(function () { }); }
     var put = function (lat, lng, name) {
-      if (pmark) pmark.setLatLng([lat, lng]); else pmark = L.marker([lat, lng]).addTo(pmap);
+      if (pmark) pmark.setLatLng([lat, lng]); else pmark = L.marker([lat, lng]).addTo(ptMap);
       var mine = ppick = { name: name || '', lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
       $('pe-point-use').disabled = false;
       if (name) { $('pe-point-status').textContent = 'Đang chọn: ' + name; return; }
@@ -486,8 +492,8 @@
       nameAt(mine.lat, mine.lng).then(function (n) { if (ppick !== mine) return; mine.name = n.slice(0, 300); $('pe-point-status').textContent = n ? 'Đã chọn: ' + n : 'Đã đặt điểm trên bản đồ.'; });
     };
     if (cur) put(cur.lat, cur.lng, cur.name || 'điểm đã lưu');
-    pmap.on('click', function (ev) { put(ev.latlng.lat, ev.latlng.lng); });
-    setTimeout(function () { pmap.invalidateSize(); limitToVn(pmap); }, 80);
+    ptMap.on('click', function (ev) { put(ev.latlng.lat, ev.latlng.lng); });
+    setTimeout(function () { ptMap.invalidateSize(); limitToVn(ptMap); }, 80);
   };
   $('pe-point-use').addEventListener('click', function () {
     if (!ppick || !ptarget) return;

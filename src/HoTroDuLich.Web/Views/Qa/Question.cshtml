@@ -3,7 +3,7 @@
 <div class="container-narrow">
  <a class="back" href="/hoi-dap/@Model.Unit.Id">← Hỏi đáp @Model.Unit.Name</a>
  <article class="panel"><span class="eyebrow">@Model.Unit.FullName</span><h1>@q.Title</h1>@if(!string.IsNullOrWhiteSpace(q.Body)){<p class="prose">@q.Body</p>}<small class="help">@Model.Author · @Ui.LocalTime(q.CreatedAt).ToString("dd/MM/yyyy HH:mm")</small>
-  @if(Model.CanDelete){<form action="/hoi-dap/cau/@q.Id/xoa" method="post" data-confirm="Xóa câu hỏi này?">@Html.AntiForgeryToken()<input type="hidden" name="donViId" value="@q.DonViId"/><button class="btn btn-outline" type="submit">Xóa câu hỏi</button></form>}</article>
+  @if(Model.CanDelete){<form action="/hoi-dap/cau/@q.Id/xoa" method="post" data-confirm="Xóa câu hỏi này? Mọi người sẽ không thấy câu hỏi này nữa." data-confirm-ok="Xóa câu hỏi">@Html.AntiForgeryToken()<input type="hidden" name="donViId" value="@q.DonViId"/><button class="btn btn-outline" type="submit">Xóa câu hỏi</button></form>}</article>
  <h2>@Model.Answers.Count câu trả lời</h2>
  @foreach(var a in Model.Answers)
  {
@@ -11,7 +11,7 @@
    <div class="actions">
     @if(signed){<form action="/hoi-dap/tra-loi/@a.Answer.Id/binh-chon" method="post">@Html.AntiForgeryToken()<input type="hidden" name="questionId" value="@q.Id"/><button class="btn btn-outline" type="submit">@(a.Voted?"Bỏ bình chọn":"Hữu ích") (@a.Votes)</button></form>}else{<span class="help">@a.Votes bình chọn</span>}
     @if(Model.CanAccept){<form action="/hoi-dap/tra-loi/@a.Answer.Id/huu-ich" method="post">@Html.AntiForgeryToken()<input type="hidden" name="questionId" value="@q.Id"/><button class="btn btn-outline" type="submit">@(a.Accepted?"Bỏ chọn":"Chọn là hữu ích nhất")</button></form>}
-    @if(a.CanDelete){<form action="/hoi-dap/tra-loi/@a.Answer.Id/xoa" method="post" data-confirm="Xóa câu trả lời này?">@Html.AntiForgeryToken()<input type="hidden" name="questionId" value="@q.Id"/><button class="btn btn-outline" type="submit">Xóa</button></form>}
+    @if(a.CanDelete){<form action="/hoi-dap/tra-loi/@a.Answer.Id/xoa" method="post" data-confirm="Xóa câu trả lời này? Câu trả lời sẽ biến mất khỏi trang hỏi đáp." data-confirm-ok="Xóa câu trả lời">@Html.AntiForgeryToken()<input type="hidden" name="questionId" value="@q.Id"/><button class="btn btn-outline" type="submit">Xóa</button></form>}
    </div></article>
  }
  @if(Model.Answers.Count==0){<p class="help">Chưa có câu trả lời. Bạn biết thông tin này? Hãy trả lời giúp.</p>}

@@ -1,0 +1,53 @@
+@model TripDayPage
+@* Khung trang thai chuyen di tren trang Tung ngay: chuan bi khoi hanh / dang di / da qua ngay ve / da ket thuc. *@
+@{
+ var p=Model.Trip.Plan;var prog=Model.Progress;var today=TravelService.Today;
+ var finished=prog?.FinishedAt!=null;var departed=prog?.DepartedAt!=null;
+ var dayCount=p.NgayKetThuc.DayNumber-p.NgayBatDau.DayNumber+1;
+ var acts=Model.Trip.Activities;var total=acts.Count;
+ var wentCount=acts.Count(a=>a.HoanThanhLuc!=null);var skipCount=acts.Count(a=>a.BoQuaLuc!=null);
+ var pending=Model.Trip.Bookings.Count(b=>b.TrangThai is TrangThaiYeuCau.ChoPhanHoi or TrangThaiYeuCau.DeXuatKhac);
+ var confirmed=Model.Trip.Bookings.Count(b=>b.TrangThai==TrangThaiYeuCau.DaXacNhan);
+ var noLoc=acts.Count(a=>!Model.Trip.Locations.ContainsKey(a.MaHoatDong));
+ var first=acts.Where(a=>a.Ngay==p.NgayBatDau).OrderBy(a=>a.Gio==null).ThenBy(a=>a.Gio).ThenBy(a=>a.ThuTu).FirstOrDefault();
+ var since=prog?.DepartedAt;var canUndo=departed&&!finished&&!acts.Any(a=>a.HoanThanhLuc>=since||a.BoQuaLuc>=since);
+ var hasOrigin=!string.IsNullOrWhiteSpace(Model.OriginName);
+ var curDay=today.DayNumber-p.NgayBatDau.DayNumber+1;
+}
+@if(finished){
+ <section class="depart-card is-finished" id="depart" aria-label="Tổng kết chuyến đi"><div><strong>Chuyến đi đã kết thúc</strong><span>Kết thúc lúc @Ui.LocalTime(prog!.FinishedAt!.Value).ToString("HH:mm dd/MM/yyyy"). Trang này giờ để xem lại.</span>
+  <ul class="trip-recap"><li><b>@dayCount</b> ngày</li>@if(total>0){<li><b>@wentCount/@total</b> điểm đã đi</li>}@if(skipCount>0){<li><b>@skipCount</b> điểm bỏ qua</li>}@if(Model.Spent>0){<li><b>@Ui.ActualMoney(Model.Spent)</b> đã chi</li>}else{<li>chưa ghi chi tiêu</li>}</ul></div>
+  <div class="depart-links">@if(Model.Trip.Bookings.Count>0){<a class="btn btn-outline" href="/Reviews/Mine">Đánh giá dịch vụ đã dùng</a>}<a class="btn btn-outline" href="/Expenses?planId=@p.MaKeHoach">Xem chi tiêu</a><a class="btn btn-outline" href="/Journey/Share?planId=@p.MaKeHoach">Chia sẻ chuyến đi</a>
+  @if(Model.IsOwner&&today<=p.NgayKetThuc){<form action="/Journey/Reopen" method="post" data-confirm="Đi tiếp chuyến này? Chuyến đi sẽ trở lại trạng thái đang đi, bạn đánh dấu tiếp được các điểm còn lại." data-confirm-ok="Đi tiếp">@Html.AntiForgeryToken()<input type="hidden" name="planId" value="@p.MaKeHoach"/><button class="btn btn-quiet" type="submit">Bấm nhầm? Đi tiếp</button></form>}</div></section>
+}
+else if(departed&&today>p.NgayKetThuc){
+ <section class="depart-card is-due" id="depart"><div><strong>Chuyến đi đã qua ngày về @p.NgayKetThuc.ToString("dd/MM")</strong><span>@(Model.IsOwner?"Bấm Kết thúc chuyến để chốt lại và xem tổng kết: số điểm đã đi, chi tiêu, đánh giá dịch vụ.":"Chủ chuyến sẽ bấm Kết thúc chuyến để chốt lại.")</span></div>
+ @if(Model.IsOwner){<form action="/Journey/Finish" method="post">@Html.AntiForgeryToken()<input type="hidden" name="planId" value="@p.MaKeHoach"/><button class="btn btn-lime" type="submit">Kết thúc chuyến</button></form>}</section>
+}
+else if(departed){
+ <section class="depart-card is-on" id="depart"><div><strong>Đang trên đường@(today>=p.NgayBatDau?" · ngày "+curDay+"/"+dayCount:"")</strong><span>Khởi hành lúc @Ui.LocalTime(prog!.DepartedAt!.Value).ToString("HH:mm dd/MM/yyyy")@(total>0?" · đã đi "+wentCount+"/"+total+" điểm":"")</span></div>
+ @if(Model.IsOwner){<div class="depart-links">@if(canUndo){<form action="/Journey/UndoDepart" method="post" data-confirm="Hủy khởi hành? Chuyến đi sẽ trở về trạng thái chưa đi. Bấm Khởi hành lại khi bạn thật sự lên đường." data-confirm-ok="Hủy khởi hành">@Html.AntiForgeryToken()<input type="hidden" name="planId" value="@p.MaKeHoach"/><button class="btn btn-quiet" type="submit">Bấm nhầm? Hủy khởi hành</button></form>}
+ <form action="/Journey/Finish" method="post" data-confirm="Kết thúc chuyến đi? Hãy bấm khi bạn đã đi xong. Sau đó bạn vẫn xem lại được tổng kết của chuyến." data-confirm-ok="Kết thúc chuyến">@Html.AntiForgeryToken()<input type="hidden" name="planId" value="@p.MaKeHoach"/><button class="btn btn-outline" type="submit">Kết thúc chuyến</button></form></div>}</section>
+}
+else if(today>p.NgayKetThuc){
+ <section class="depart-card" id="depart"><div><strong>Chuyến đi đã qua ngày về @p.NgayKetThuc.ToString("dd/MM")</strong><span>Chuyến này chưa bấm Khởi hành. @(Model.IsOwner?"Nếu bạn đã đi rồi, bấm Kết thúc chuyến để chốt lại và xem tổng kết.":"Bạn vẫn xem lại được lịch từng ngày.")</span></div>
+ @if(Model.IsOwner){<form action="/Journey/Finish" method="post">@Html.AntiForgeryToken()<input type="hidden" name="planId" value="@p.MaKeHoach"/><button class="btn btn-outline" type="submit">Kết thúc chuyến</button></form>}</section>
+}
+else if(today>=p.NgayBatDau.AddDays(-1)){
+ @if(Model.IsOwner){
+ <section class="depart-card depart-ready" id="depart" aria-labelledby="depart-title"><div class="depart-ready-main"><strong id="depart-title">@(today<p.NgayBatDau?"Mai lên đường rồi, kiểm tra lần cuối nhé":"Sẵn sàng khởi hành?")</strong>
+  <ul class="depart-check">
+   <li class="@(hasOrigin?"is-ok":"is-todo")"><span>@(hasOrigin?"Xuất phát từ "+Model.OriginName:"Chưa có điểm xuất phát, đường đi sẽ bắt đầu từ điểm dừng đầu tiên")</span><div class="depart-origin" data-plan="@p.MaKeHoach"><button type="button" class="text-link" data-origin-here>@(hasOrigin?"Đổi thành chỗ tôi đang đứng":"Dùng chỗ tôi đang đứng")</button><a class="text-link" href="/lapkehoach/@p.MaKeHoach#pe-origin">Chọn nơi khác</a><small class="help" data-origin-status role="status"></small></div></li>
+   <li class="@(first!=null?"is-ok":"is-todo")"><span>@(first!=null?"Điểm đầu tiên: "+first.NoiDung+(first.Gio is TimeOnly g?" lúc "+g.ToString("HH:mm"):""):"Ngày 1 chưa có điểm dừng nào")</span>@if(first==null){<a class="text-link" href="/lapkehoach/@p.MaKeHoach">Thêm điểm dừng</a>}</li>
+   @if(Model.PrepTotal>0){<li class="@(Model.PrepLeft==0?"is-ok":"is-todo")"><span>@(Model.PrepLeft==0?"Đã xong "+Model.PrepTotal+" việc chuẩn bị":"Còn "+Model.PrepLeft+"/"+Model.PrepTotal+" việc chuẩn bị chưa xong")</span>@if(Model.PrepLeft>0){<a class="text-link" href="/Preparation?planId=@p.MaKeHoach">Xem danh sách</a>}</li>}
+   else{<li class="is-todo"><span>Chưa có danh sách đồ cần mang</span><a class="text-link" href="/Preparation?planId=@p.MaKeHoach">Tạo danh sách</a></li>}
+   @if(pending>0){<li class="is-todo"><span>@pending yêu cầu đặt dịch vụ chưa được cơ sở xác nhận</span><a class="text-link" href="/Bookings">Xem yêu cầu</a></li>}
+   else if(confirmed>0){<li class="is-ok"><span>Đã xác nhận @confirmed dịch vụ đặt trước</span></li>}
+   @if(noLoc>0){<li class="is-todo"><span>@noLoc điểm chưa có vị trí trên bản đồ, đường đi sẽ bỏ qua</span><a class="text-link" href="/lapkehoach/@p.MaKeHoach">Chọn lại từ gợi ý</a></li>}
+  </ul><p class="help">Các mục trên chỉ để nhắc, chưa xong vẫn khởi hành được.</p></div>
+  <form action="/Journey/Depart" method="post">@Html.AntiForgeryToken()<input type="hidden" name="planId" value="@p.MaKeHoach"/><button class="btn btn-lime" type="submit">Khởi hành</button></form></section>
+ }else{<div class="notice">Chủ chuyến sẽ bấm Khởi hành khi mọi người lên đường. Trong lúc chờ, bạn xem lại lịch và danh sách chuẩn bị nhé.</div>}
+}
+else{
+ <div class="notice">Còn @(p.NgayBatDau.DayNumber-today.DayNumber) ngày nữa là tới chuyến đi (@p.NgayBatDau.ToString("dd/MM/yyyy")). Đây là lịch xem trước.@if(Model.PrepTotal>0&&Model.PrepLeft>0){<text> Còn @Model.PrepLeft việc chuẩn bị, <a href="/Preparation?planId=@p.MaKeHoach">xem danh sách</a>.</text>} Nút Khởi hành sẽ hiện từ ngày @p.NgayBatDau.AddDays(-1).ToString("dd/MM").</div>
+}

@@ -175,9 +175,11 @@
         c.actions.forEach(function (act) {
           var b = h('button', 'btn ' + (act === 'DaChapNhan' ? 'btn-dark' : 'btn-outline'), L[act]); b.type = 'button';
           b.addEventListener('click', function () {
-            if (act !== 'DaChapNhan' && !confirm(act === 'DaRut' ? 'Rút lời rủ này?' : 'Từ chối lời rủ này?')) return;
-            var fd = new FormData(); fd.append('ConnectionId', c.id); fd.append('Decision', act); showError('');
-            api('/chat/' + st.openId + '/ket-noi/hanh-dong', { method: 'POST', body: fd }).then(function () { fetchNew(); refreshConns(); loadList(); }).catch(function (e) { showError(e.message); });
+            (act === 'DaChapNhan' ? Promise.resolve(true) : window.htConfirm(act === 'DaRut' ? 'Rút lại lời rủ đi cùng? Người kia sẽ không thấy lời rủ này nữa.' : 'Từ chối lời rủ đi cùng? Lần này bạn sẽ không đi cùng người này.', { ok: act === 'DaRut' ? 'Rút lời rủ' : 'Từ chối' })).then(function (ok) {
+              if (!ok) return;
+              var fd = new FormData(); fd.append('ConnectionId', c.id); fd.append('Decision', act); showError('');
+              api('/chat/' + st.openId + '/ket-noi/hanh-dong', { method: 'POST', body: fd }).then(function () { fetchNew(); refreshConns(); loadList(); }).catch(function (e) { showError(e.message); });
+            });
           });
           box.appendChild(b);
         });
@@ -201,10 +203,14 @@
         var b = h('button', 'btn ' + (act === 'DaXacNhan' ? 'btn-dark' : 'btn-outline'), L[act]); b.type = 'button';
         b.addEventListener('click', function () {
           var reason = '';
-          if (act === 'TuChoi') { reason = prompt('Lý do (bắt buộc):') || ''; if (!reason.trim()) return; }
-          if (act === 'Rut' && !confirm('Kết thúc thỏa thuận đi cùng này?')) return;
-          var fd = new FormData(); fd.append('AgreementId', c.id); fd.append('Decision', act); if (reason) fd.append('Reason', reason); showError('');
-          api('/chat/' + st.openId + '/thoa-thuan/hanh-dong', { method: 'POST', body: fd }).then(function () { fetchNew(); refreshAgrees(); loadList(); }).catch(function (e) { showError(e.message); });
+          var ask = act === 'TuChoi'
+            ? window.htAsk({ title: 'Chưa đồng ý thỏa thuận này?', message: 'Nói cho người kia biết vì sao để hai bên bàn lại cho hợp.', text: { label: 'Lý do', required: true, max: 500, placeholder: 'Ví dụ: lịch đi chưa khớp, ngân sách cao hơn dự kiến…' }, ok: 'Gửi lý do', danger: true }).then(function (r) { if (!r) return false; reason = r.text; return true; })
+            : act === 'Rut' ? window.htConfirm('Kết thúc thỏa thuận đi cùng? Hai bạn sẽ không còn là bạn đồng hành trong chuyến này nữa.', { ok: 'Kết thúc thỏa thuận' }) : Promise.resolve(true);
+          ask.then(function (ok) {
+            if (!ok) return;
+            var fd = new FormData(); fd.append('AgreementId', c.id); fd.append('Decision', act); if (reason) fd.append('Reason', reason); showError('');
+            api('/chat/' + st.openId + '/thoa-thuan/hanh-dong', { method: 'POST', body: fd }).then(function () { fetchNew(); refreshAgrees(); loadList(); }).catch(function (e) { showError(e.message); });
+          });
         });
         box.appendChild(b);
       });
@@ -227,10 +233,9 @@
       var b = h('button', 'btn ' + (a === 'DaXacNhan' || a === 'KhachDongY' ? 'btn-dark' : 'btn-outline'), ACTION_LABEL[a]); b.type = 'button';
       b.addEventListener('click', function () {
         if (a === 'TuChoi' || a === 'Huy' || a === 'DeXuatKhac' || a === 'KhachKhongDongY' || a === 'YeuCauCoc' || a === 'ThemVaoChuyenDi') { openCardForm(form, c, a); return; }
-        if (a === 'KhachKhongDen' && !confirm('Ghi nhận khách không đến?')) return;
-        if (a === 'DaNhanCoc') { if (!confirm('Xác nhận bạn đã nhận khoản cọc này?')) return; api('/chat/' + st.openId + '/dat/coc/xac-nhan', { method: 'POST', body: form2({ requestId: c.id }) }).then(function () { fetchNew(); refreshCards(); }).catch(function (e) { showError(e.message); }); return; }
-        if (a === 'Rut' && !confirm('Rút yêu cầu này?')) return;
-        doAction(c, { Decision: a });
+        if (a === 'DaNhanCoc') { window.htConfirm('Bạn đã nhận được tiền cọc? Chỉ bấm khi tiền đã thật sự vào tài khoản hoặc đã cầm trên tay.', { ok: 'Đã nhận cọc', danger: false }).then(function (ok) { if (!ok) return; api('/chat/' + st.openId + '/dat/coc/xac-nhan', { method: 'POST', body: form2({ requestId: c.id }) }).then(function () { fetchNew(); refreshCards(); }).catch(function (e) { showError(e.message); }); }); return; }
+        var ask = a === 'KhachKhongDen' ? window.htConfirm('Khách không đến? Đơn này sẽ được ghi là khách không đến. Chỉ bấm khi đã tới ngày sử dụng mà khách không đến.', { ok: 'Ghi là không đến', danger: true }) : a === 'Rut' ? window.htConfirm('Rút lại yêu cầu đặt dịch vụ này? Yêu cầu sẽ dừng lại và cơ sở sẽ thấy bạn đã rút.', { ok: 'Rút yêu cầu' }) : Promise.resolve(true);
+        ask.then(function (ok) { if (ok) doAction(c, { Decision: a }); });
       });
       box.appendChild(b);
     });
@@ -370,11 +375,11 @@
   }
   function clearReply() { st.replyTo = null; if (mEl.replyBar) mEl.replyBar.hidden = true; }
   function sendReport(messageId) {
-    var pick = prompt('Lý do báo cáo:\n1 = Spam\n2 = Quấy rối\n3 = Lừa đảo\n4 = Nội dung xấu\n5 = Khác');
-    var map = { '1': 'Spam', '2': 'QuayRoi', '3': 'LuaDao', '4': 'NoiDungXau', '5': 'Khac' }; if (!pick || !map[pick.trim()]) return;
-    var note = prompt('Mô tả thêm (tùy chọn):') || '';
-    var fd = new FormData(); fd.append('Reason', map[pick.trim()]); if (note) fd.append('Note', note); if (messageId) fd.append('MessageId', messageId);
-    api('/chat/' + st.openId + '/bao-cao', { method: 'POST', body: fd }).then(function () { toastLite('Đã gửi báo cáo. Quản trị viên sẽ xem xét.'); }).catch(function (e) { showError(e.message); });
+    window.htAsk({ title: messageId ? 'Báo cáo tin nhắn này?' : 'Báo cáo cuộc trò chuyện này?', message: 'Đội ngũ quản trị sẽ xem và xử lý. Người kia sẽ không biết bạn là người báo cáo.', choices: [{ value: 'Spam', label: 'Spam, quảng cáo' }, { value: 'QuayRoi', label: 'Quấy rối' }, { value: 'LuaDao', label: 'Lừa đảo' }, { value: 'NoiDungXau', label: 'Nội dung xấu' }, { value: 'Khac', label: 'Lý do khác' }], text: { label: 'Mô tả thêm', max: 500 }, ok: 'Gửi báo cáo', danger: true }).then(function (r) {
+      if (!r) return;
+      var fd = new FormData(); fd.append('Reason', r.choice); if (r.text) fd.append('Note', r.text); if (messageId) fd.append('MessageId', messageId);
+      api('/chat/' + st.openId + '/bao-cao', { method: 'POST', body: fd }).then(function () { toastLite('Đã gửi báo cáo. Quản trị viên sẽ xem xét.'); }).catch(function (e) { showError(e.message); });
+    });
   }
   function msgTools(m, w, bubble) {
     var tools = h('div', 'chat-msg-tools');
@@ -396,8 +401,9 @@
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); done(true); } else if (e.key === 'Escape') done(false); });
     });
     if (isMine(m) && ['Text', 'Image', 'Location', 'File'].indexOf(m.kind) >= 0 && age <= 10) tool('🗑', 'Thu hồi', function () {
-      if (!confirm('Thu hồi tin nhắn này với mọi người?')) return;
-      api('/chat/' + st.openId + '/tin/' + m.id + '/thu-hoi', { method: 'POST' }).then(function () { replaceMessage(m.id); }).catch(function (e) { showError(e.message); });
+      window.htConfirm('Thu hồi tin nhắn này? Mọi người trong cuộc trò chuyện sẽ chỉ thấy dòng “Tin nhắn đã được thu hồi”.', { ok: 'Thu hồi' }).then(function (ok) {
+        if (ok) api('/chat/' + st.openId + '/tin/' + m.id + '/thu-hoi', { method: 'POST' }).then(function () { replaceMessage(m.id); }).catch(function (e) { showError(e.message); });
+      });
     });
     tools.appendChild(pop); return tools;
   }
@@ -540,7 +546,9 @@
   if (mEl.replyCancel) mEl.replyCancel.addEventListener('click', clearReply);
   if (mEl.geo) mEl.geo.addEventListener('click', function () {
     if (!navigator.geolocation) { showError('Trình duyệt không hỗ trợ chia sẻ vị trí.'); return; }
-    if (!confirm('Gửi vị trí hiện tại của bạn vào cuộc trò chuyện này (một lần)?')) return;
+    window.htConfirm('Gửi vị trí hiện tại của bạn? Mọi người trong cuộc trò chuyện sẽ thấy bạn đang ở đâu lúc này. Chỉ gửi một lần, không theo dõi liên tục.', { ok: 'Gửi vị trí' }).then(function (ok) { if (ok) sendGeo(); });
+  });
+  function sendGeo() {
     navigator.geolocation.getCurrentPosition(function (pos) {
       var fd = new FormData(); fd.append('Latitude', pos.coords.latitude.toFixed(5)); fd.append('Longitude', pos.coords.longitude.toFixed(5));
       if (st.replyTo) fd.append('ReplyToId', st.replyTo);
@@ -551,7 +559,7 @@
         fetchNew(); loadList();
       }).catch(function (e) { showError(e.message); });
     }, function () { showError('Không lấy được vị trí. Hãy cho phép trình duyệt chia sẻ vị trí.'); }, { timeout: 10000 });
-  });
+  }
   if (mEl.emojiBtn) {
     EMOJIS.forEach(function (e) { var b = h('button', null, e); b.type = 'button'; b.addEventListener('click', function () { var s = el.input.selectionStart || el.input.value.length; el.input.value = el.input.value.slice(0, s) + e + el.input.value.slice(s); el.input.focus(); el.input.selectionStart = el.input.selectionEnd = s + e.length; autosize(); }); mEl.emojiPop.appendChild(b); });
     mEl.emojiBtn.addEventListener('click', function () { mEl.emojiPop.hidden = !mEl.emojiPop.hidden; });
@@ -722,7 +730,7 @@
     gEl.go.addEventListener('click', function () {
       var ids = checked(gEl.friends); if (!ids.length) { showError('Chọn ít nhất một người bạn.'); gEl.create.hidden = false; return; }
       var fd = new FormData(); fd.append('Title', gEl.title.value); ids.forEach(function (i) { fd.append('MemberIds', i); }); gEl.go.disabled = true; showError('');
-      api('/chat/nhom', { method: 'POST', body: fd }).then(function (r) { gEl.create.hidden = true; return openThread(r.conversationId).then(loadList); }).catch(function (e) { alert(e.message); }).then(function () { gEl.go.disabled = false; });
+      api('/chat/nhom', { method: 'POST', body: fd }).then(function (r) { gEl.create.hidden = true; return openThread(r.conversationId).then(loadList); }).catch(function (e) { showError(e.message); }).then(function () { gEl.go.disabled = false; });
     });
   }
   function renderMembers(t) {
@@ -730,7 +738,7 @@
     gEl.rename.value = t.item.who; var admin = t.myRole === 'Admin'; gEl.list.replaceChildren();
     (t.members || []).forEach(function (m) {
       var li = h('li', 'chat-member'); li.appendChild(h('span', null, m.name + (m.me ? ' (bạn)' : '') + (m.role === 'Admin' ? ' · Quản trị' : '')));
-      if (admin && !m.me) { var rm = h('button', 'text-link', 'Xóa'); rm.type = 'button'; rm.addEventListener('click', function () { if (!confirm('Xóa ' + m.name + ' khỏi nhóm?')) return; var fd = new FormData(); fd.append('accountId', m.id); api('/chat/' + st.openId + '/nhom/xoa', { method: 'POST', body: fd }).then(function () { openThread(st.openId, true); }).catch(function (e) { showError(e.message); }); }); li.appendChild(rm); }
+      if (admin && !m.me) { var rm = h('button', 'text-link', 'Xóa'); rm.type = 'button'; rm.addEventListener('click', function () { window.htConfirm('Xóa ' + m.name + ' khỏi nhóm? Họ sẽ không đọc và gửi tin trong nhóm này nữa.', { ok: 'Xóa khỏi nhóm' }).then(function (ok) { if (!ok) return; var fd = new FormData(); fd.append('accountId', m.id); api('/chat/' + st.openId + '/nhom/xoa', { method: 'POST', body: fd }).then(function () { openThread(st.openId, true); }).catch(function (e) { showError(e.message); }); }); }); li.appendChild(rm); }
       gEl.list.appendChild(li);
     });
     friendChecklist(gEl.addBox, (t.members || []).map(function (m) { return m.id; }), 'a');
@@ -744,8 +752,9 @@
       api('/chat/' + st.openId + '/nhom/them', { method: 'POST', body: fd }).then(function () { openThread(st.openId, true); }).catch(function (e) { showError(e.message); });
     });
     gEl.leave.addEventListener('click', function () {
-      if (!confirm('Rời nhóm này? Bạn sẽ không nhận tin nhắn của nhóm nữa.')) return;
-      api('/chat/' + st.openId + '/nhom/roi', { method: 'POST' }).then(function () { st.openId = null; st.thread = null; setPane(false); history.pushState({}, '', base); loadList(); }).catch(function (e) { showError(e.message); });
+      window.htConfirm('Rời nhóm chat này? Bạn sẽ không nhận tin nhắn của nhóm nữa. Muốn quay lại thì nhờ một người bạn trong nhóm thêm bạn vào.', { ok: 'Rời nhóm' }).then(function (ok) {
+        if (ok) api('/chat/' + st.openId + '/nhom/roi', { method: 'POST' }).then(function () { st.openId = null; st.thread = null; setPane(false); history.pushState({}, '', base); loadList(); }).catch(function (e) { showError(e.message); });
+      });
     });
   }
 

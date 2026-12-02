@@ -22,6 +22,6 @@
  </div>
  <section class="panel"><h2>Các khoản chi</h2>
   @if(Model.Expenses.Count==0){<p class="help">Chưa có khoản chi nào.</p>}
-  @foreach(var e in Model.Expenses){<article class="split-expense"><div><strong>@e.Title</strong><small class="help">@e.SpentOn.ToString("dd/MM/yyyy") · @e.PaidByName trả · chia @e.Shares.Count người (@string.Join(", ",e.Shares.Select(s=>s.Name+" "+Labels.Money(s.Share))))</small></div><span class="split-amount">@Labels.Money(e.Amount)</span>@if(e.CanDelete){<form action="/Plans/Split/@plan.MaKeHoach/xoa" method="post" data-confirm="Xóa khoản chi này?">@Html.AntiForgeryToken()<input type="hidden" name="expenseId" value="@e.Id"/><button class="btn btn-outline" type="submit">Xóa</button></form>}</article>}
+  @foreach(var e in Model.Expenses){<article class="split-expense"><div><strong>@e.Title</strong><small class="help">@e.SpentOn.ToString("dd/MM/yyyy") · @e.PaidByName trả · chia @e.Shares.Count người (@string.Join(", ",e.Shares.Select(s=>s.Name+" "+Labels.Money(s.Share))))</small></div><span class="split-amount">@Labels.Money(e.Amount)</span>@if(e.CanDelete){<form action="/Plans/Split/@plan.MaKeHoach/xoa" method="post" data-confirm="Xóa khoản chi này? Số tiền mỗi người phải góp sẽ được tính lại." data-confirm-ok="Xóa khoản chi">@Html.AntiForgeryToken()<input type="hidden" name="expenseId" value="@e.Id"/><button class="btn btn-outline" type="submit">Xóa</button></form>}</article>}
  </section>
 </div>
