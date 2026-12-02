@@ -36,7 +36,7 @@
     }
     if (p.relation === 'friends') {
       var m = h('a', 'btn btn-dark', 'Nhắn tin'); m.href = '/tin-nhan/nguoi/' + p.id; wrap.appendChild(m);
-      btn('Hủy kết bạn', 'btn-outline', function () { if (!confirm('Hủy kết bạn với ' + p.name + '?')) return Promise.reject(new Error('')); return api('/api/mxh/ban-be/xoa', { method: 'POST', body: form({ accountId: p.id }) }); });
+      btn('Hủy kết bạn', 'btn-outline', function () { return window.htConfirm('Hủy kết bạn với ' + p.name + '? Hai bạn sẽ không còn trong danh sách bạn bè của nhau. Muốn kết bạn lại thì gửi lời mời mới.', { ok: 'Hủy kết bạn' }).then(function (ok) { if (!ok) throw new Error(''); return api('/api/mxh/ban-be/xoa', { method: 'POST', body: form({ accountId: p.id }) }); }); });
     } else if (p.relation === 'sent') {
       btn('Hủy lời mời', 'btn-outline', function () { return api('/api/mxh/ban-be/' + p.requestId + '/huy', { method: 'POST' }); });
     } else if (p.relation === 'received') {

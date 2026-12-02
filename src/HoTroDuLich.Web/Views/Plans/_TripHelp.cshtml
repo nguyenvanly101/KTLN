@@ -1,9 +1,23 @@
 @{
  var planId=(long)ViewData["PlanId"]!;var dest=(string?)ViewData["Dest"]??"";var groupId=(long?)ViewData["GroupId"];var onTrip=(bool)ViewData["OnTrip"]!;var dayNo=(int?)ViewData["DayNo"];
 }
-<div class="trip-sos" role="region" aria-label="Hỗ trợ khi đang đi">
- <div><strong>@(onTrip?"Bạn đang trong chuyến đi"+(dayNo!=null?" · Ngày "+dayNo:""):"Khi đang trên đường")</strong><span>Gặp chuyện bất ngờ hay cần tìm nơi giúp? Bấm vào đây, không cần rời trang.</span></div>
- <button type="button" class="btn btn-danger-soft" data-help-open="need">Gặp sự cố, cần giúp</button>
+@{
+ var departed=ViewData["Departed"] as bool? ?? false;var nextName=ViewData["NextName"] as string;var nextTime=ViewData["NextTime"] as string;var nextUrl=ViewData["NextUrl"] as string;
+ var todayDone=ViewData["TodayDone"] as int? ?? 0;var todayTotal=ViewData["TodayTotal"] as int? ?? 0;
+}
+@* Khi dang trong chuyen di: diem ke tiep va tien do hom nay la viec chinh; nut su co de nho ben canh. *@
+<div class="trip-now@(departed?" is-on":"")" role="region" aria-label="Chuyến đi hôm nay">
+ <div class="trip-now-main">
+  <span class="trip-now-tag">@(departed?"Đang đi":onTrip?"Hôm nay trong chuyến":"Khi đang trên đường")@(dayNo!=null?" · Ngày "+dayNo:"")@(todayTotal>0?" · đã xong "+todayDone+"/"+todayTotal:"")</span>
+  @if(nextName!=null){<strong>Tiếp theo: @nextName@(nextTime!=null?" · "+nextTime:"")</strong>}
+  else if(todayTotal>0){<strong>Đã đi hết các điểm hôm nay</strong>}
+  else{<strong>Hôm nay chưa có điểm dừng nào</strong>}
+ </div>
+ <div class="trip-now-actions">
+  @if(nextUrl!=null){<a class="btn btn-small btn-lime" href="@nextUrl" target="_blank" rel="noopener noreferrer">@Ui.Icon("pin") Chỉ đường<span class="sr-only"> đến @nextName (mở tab mới)</span></a>}
+  <a class="btn btn-small btn-outline" href="/Journey/Today?planId=@planId">Xem hôm nay</a>
+  <button type="button" class="btn btn-small trip-now-help" data-help-open="need">@Ui.Icon("help") Cần giúp</button>
+ </div>
 </div>
 @Html.AntiForgeryToken()
 <dialog class="th-dialog" id="th-dialog" data-plan="@planId" data-dest="@dest" data-group="@groupId" aria-labelledby="th-title">

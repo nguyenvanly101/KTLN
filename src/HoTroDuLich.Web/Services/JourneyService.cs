@@ -32,11 +32,14 @@ public sealed class JourneyService(AppDbContext db,TravelService travel,TripWork
     }
     public async Task<TripDayPage> Day(long planId,DateOnly? date=null)
     {
-        var trip=await trips.Open(planId).HoacLoi(MaLoi.TatCa["0201-02"].Message,"0201-02");var day=date??clock.HomNay;
+        var trip=await trips.Open(planId).HoacLoi(MaLoi.TatCa["0201-02"].Message,"0201-02");var today=clock.HomNay;var day=date??(today<trip.Plan.NgayBatDau?trip.Plan.NgayBatDau:today>trip.Plan.NgayKetThuc?trip.Plan.NgayKetThuc:today);
         travel.Require(day==clock.HomNay||day>=trip.Plan.NgayBatDau&&day<=trip.Plan.NgayKetThuc,"Chọn ngày trong chuyến đi.",400);
         var progress=await db.Set<TripProgress>().AsNoTracking().FirstOrDefaultAsync(p=>p.PlanId==planId);
         var origin=await db.Set<TripRoutePoints>().AsNoTracking().Where(p=>p.PlanId==planId).Select(p=>p.StartName).FirstOrDefaultAsync();
-        return new(trip,day,trip.Activities.Where(x=>x.Ngay==day).OrderBy(x=>x.Gio==null).ThenBy(x=>x.Gio).ThenBy(x=>x.ThuTu).ToList() /* đặc tả 4.313: sắp theo Gio, ThuTu */,Warnings(trip.Activities).Where(x=>trip.Activities.Any(a=>a.MaHoatDong==x.ActivityId&&a.Ngay==day)).ToList(),progress,trip.Plan.MaTaiKhoan==travel.UserId,origin);
+        var prepTotal=await db.MucChuanBi.CountAsync(m=>m.MaKeHoach==planId);
+        var prepLeft=prepTotal==0?0:await db.MucChuanBi.CountAsync(m=>m.MaKeHoach==planId&&!m.DaHoanThanh);
+        var spent=await db.KhoanChiChuyenDi.Where(k=>k.MaKeHoach==planId).SumAsync(k=>(decimal?)k.SoTien)??0;
+        return new(trip,day,trip.Activities.Where(x=>x.Ngay==day).OrderBy(x=>x.Gio==null).ThenBy(x=>x.Gio).ThenBy(x=>x.ThuTu).ToList() /* đặc tả 4.313: sắp theo Gio, ThuTu */,Warnings(trip.Activities).Where(x=>trip.Activities.Any(a=>a.MaHoatDong==x.ActivityId&&a.Ngay==day)).ToList(),progress,trip.Plan.MaTaiKhoan==travel.UserId,origin,prepTotal,prepLeft,spent);
     }
     public async Task Complete(long planId,CommandInput input)
     {
@@ -49,6 +52,13 @@ public sealed class JourneyService(AppDbContext db,TravelService travel,TripWork
             travel.Require(activity.Ngay<=clock.HomNay,"Chỉ đánh dấu hoạt động của hôm nay hoặc ngày đã qua.");
             activity.HoanThanhLuc=input.Decision=="Done"?clock.BayGioUtc:null;
             activity.BoQuaLuc=input.Decision=="Skip"?clock.BayGioUtc:null;
+            // Quen bam Khoi hanh: danh dau da di mot diem trong thoi gian chuyen di thi coi nhu da khoi hanh.
+            if(input.Decision is "Done" or "Skip"&&clock.HomNay>=plan.NgayBatDau&&clock.HomNay<=plan.NgayKetThuc)
+            {
+                var row=await db.Set<TripProgress>().FirstOrDefaultAsync(p=>p.PlanId==planId);
+                if(row==null){row=new TripProgress{PlanId=planId};db.Add(row);}
+                if(row.DepartedAt==null&&row.FinishedAt==null){row.DepartedAt=clock.BayGioUtc;travel.Audit("KhoiHanh","KeHoachChuyenDi",planId,null,"AutoDepart");}
+            }
             // Completion is independent of the FullText draft/confirmed plan state.
             plan.ThoiDiemCapNhat=clock.BayGioUtc;db.Entry(plan).Property(x=>x.ThoiDiemCapNhat).IsModified=true;
             travel.Audit("TienDoHoatDong","HoatDongLichTrinh",activity.MaHoatDong,null,input.Decision);
@@ -70,7 +80,38 @@ public sealed class JourneyService(AppDbContext db,TravelService travel,TripWork
             travel.Audit("KhoiHanh","KeHoachChuyenDi",planId,null,"Depart");
         });
     }
-    /// <summary>Ket thuc chuyen di sau khi da khoi hanh.</summary>
+    /// <summary>Bam nham Khoi hanh: dua ve chua khoi hanh, chi khi chua danh dau diem nao tu luc khoi hanh.</summary>
+    public async Task UndoDepart(long planId)
+    {
+        travel.RoleRequired(TravelService.Traveler);
+        await travel.Execute(async()=>
+        {
+            var plan=await travel.OwnPlan(planId);
+            travel.Require(plan.MaTaiKhoan==travel.UserId,"Chỉ chủ chuyến đi mới hủy khởi hành được.",403);
+            var row=await db.Set<TripProgress>().FirstOrDefaultAsync(p=>p.PlanId==planId);
+            travel.Require(row?.DepartedAt!=null&&row.FinishedAt==null,"Chuyến đi chưa khởi hành hoặc đã kết thúc.",409);
+            var since=row!.DepartedAt!.Value;
+            travel.Require(!await db.HoatDongLichTrinh.AnyAsync(a=>a.MaKeHoach==planId&&(a.HoanThanhLuc>=since||a.BoQuaLuc>=since)),"Bạn đã đánh dấu điểm dừng sau khi khởi hành nên không hủy khởi hành được.",409);
+            row.DepartedAt=null;
+            travel.Audit("HuyKhoiHanh","KeHoachChuyenDi",planId,null,"UndoDepart");
+        });
+    }
+    /// <summary>Bam nham Ket thuc: mo lai chuyen di, chi khi chua qua ngay ket thuc.</summary>
+    public async Task Reopen(long planId)
+    {
+        travel.RoleRequired(TravelService.Traveler);
+        await travel.Execute(async()=>
+        {
+            var plan=await travel.OwnPlan(planId);
+            travel.Require(plan.MaTaiKhoan==travel.UserId,"Chỉ chủ chuyến đi mới mở lại được chuyến.",403);
+            travel.Require(clock.HomNay<=plan.NgayKetThuc,"Chuyến đi đã qua ngày kết thúc nên không mở lại được.",409);
+            var row=await db.Set<TripProgress>().FirstOrDefaultAsync(p=>p.PlanId==planId);
+            travel.Require(row?.FinishedAt!=null,"Chuyến đi chưa kết thúc.",409);
+            row!.FinishedAt=null;row.DepartedAt??=clock.BayGioUtc;
+            travel.Audit("MoLaiChuyen","KeHoachChuyenDi",planId,null,"Reopen");
+        });
+    }
+    /// <summary>Ket thuc chuyen di: sau khi da khoi hanh, hoac tu ngay di tro di (quen bam Khoi hanh van tong ket duoc).</summary>
     public async Task Finish(long planId)
     {
         travel.RoleRequired(TravelService.Traveler);
@@ -79,8 +120,9 @@ public sealed class JourneyService(AppDbContext db,TravelService travel,TripWork
             var plan=await travel.OwnPlan(planId);
             travel.Require(plan.MaTaiKhoan==travel.UserId,"Chỉ chủ chuyến đi mới kết thúc được chuyến.",403);
             var row=await db.Set<TripProgress>().FirstOrDefaultAsync(p=>p.PlanId==planId);
-            travel.Require(row?.DepartedAt!=null,"Chuyến đi chưa khởi hành.",409);
-            travel.Require(row!.FinishedAt==null,"Chuyến đi đã kết thúc rồi.",409);
+            travel.Require(row?.DepartedAt!=null||clock.HomNay>=plan.NgayBatDau,"Chuyến đi chưa bắt đầu.",409);
+            travel.Require(row?.FinishedAt==null,"Chuyến đi đã kết thúc rồi.",409);
+            if(row==null){row=new TripProgress{PlanId=planId};db.Add(row);}
             row.FinishedAt=clock.BayGioUtc;
             travel.Audit("KetThucChuyen","KeHoachChuyenDi",planId,null,"Finish");
             await Task.CompletedTask;

@@ -1,26 +1,23 @@
 @model (CoSoDichVu Branch, List<BaiViet> Posts)
+@inject PostService PostsSvc
+@inject TravelService Travel
 @{
- ViewData["Title"]="Tin giới thiệu — "+Model.Branch.Name;
+ ViewData["Title"]="Tin của cơ sở — "+Model.Branch.Name;
  var published=Model.Branch.Status=="Approved"&&Model.Branch.PublishedVersion!=null;
+ var branchJson=published?System.Text.Json.JsonSerializer.Serialize(new[]{new{id=Model.Branch.Id,name=Model.Branch.Name}}):"[]";
+ var servicesJson=published?await PostsSvc.BranchServicesJson(Model.Branch.Id):"[]";
 }
-<div class="container-narrow pv-posts">
+<div class="container-wide soc-page pv-home">
+ @Html.AntiForgeryToken()
  <a class="back" href="/nha-cung-cap/co-so">← Cơ sở của tôi</a>
- <div class="page-head"><div><span class="eyebrow">Đăng tin</span><h1>Tin giới thiệu của @Model.Branch.Name</h1><p>Món mới, ưu đãi, sự kiện hay hình ảnh thực tế. Tin hiện trên bảng tin cộng đồng và trang cơ sở, không cần duyệt và không liên quan đến dịch vụ đặt chỗ.</p></div></div>
- <div asp-validation-summary="All"></div>
+ <header class="pv-home-head">
+  <div><h1>Tin của cơ sở</h1><p>@Model.Branch.Name · Ưu đãi, món/phòng mới, sự kiện hay hình ảnh thực tế. Tin hiện trên bảng tin cộng đồng và trang cơ sở, không cần duyệt.</p></div>
+  @if(published){<a class="btn btn-outline pv-home-view" href="/co-so/@Model.Branch.Id">Xem trang cơ sở</a>}
+ </header>
  @if(!published){<div class="notice warning">Cơ sở cần được duyệt và công bố trước khi đăng tin.</div>}
  else
  {
-  <div class="panel"><form action="/nha-cung-cap/co-so/@Model.Branch.Id/tin" method="post" enctype="multipart/form-data">@Html.AntiForgeryToken()
-   <div class="field"><label for="post-content">Nội dung tin</label><textarea class="form-control" id="post-content" name="Content" rows="4" maxlength="4000" required placeholder="Ví dụ: Thực đơn mùa hè đã có, giảm 10% cho nhóm từ 4 người…"></textarea></div>
-   <div class="field"><label for="post-photos">Ảnh (tối đa 4, JPG/PNG)</label><input class="form-control" id="post-photos" name="Photos" type="file" accept="image/jpeg,image/png" multiple/></div>
-   <div class="form-actions"><button class="btn btn-dark" type="submit">Đăng tin</button></div>
-  </form></div>
- }
- <h2>Tin đã đăng</h2>
- @if(Model.Posts.Count==0){<div class="empty"><p>Chưa có tin nào.</p></div>}
- @foreach(var p in Model.Posts)
- {
-  <article class="panel"><small class="soc-meta">@Ui.LocalTime(p.CreatedAt).ToString("dd/MM/yyyy HH:mm")@(string.IsNullOrEmpty(p.PhotosJson)?"":" · có ảnh")</small><p class="post-body">@p.Content</p>
-   <form action="/nha-cung-cap/co-so/@Model.Branch.Id/tin/@p.Id/xoa" method="post" data-confirm="Xóa tin này?">@Html.AntiForgeryToken()<button class="btn btn-outline" type="submit">Xóa tin</button></form></article>
+  <section class="soc-feed pv-feed" data-soc-feed data-scope="branch" data-user-id="@Travel.UserId" data-role="provider" data-branches="@branchJson" data-services="@servicesJson" data-saved="[]" data-name="@Model.Branch.Name"></section>
  }
 </div>
+@section Scripts{<script src="~/js/social.js" asp-append-version="true"></script><script src="~/js/posts.js" asp-append-version="true"></script>}
