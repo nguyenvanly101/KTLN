@@ -34,7 +34,14 @@ public static class DiscoveryText
  static readonly (string From,string To)[] Synonyms=[("khach san","luu tru"),("nha nghi","luu tru"),("home stay","luu tru"),("homestay","luu tru"),("resort","luu tru"),("hostel","luu tru"),("biet thu","luu tru"),("villa","luu tru"),("can ho","luu tru"),("quan an","an uong"),("nha hang","an uong"),("quan com","an uong"),("mon an","an uong"),("an gi","an uong"),("do an","an uong"),("am thuc","an uong"),("quan cafe","an uong"),("ca phe","an uong"),("cafe","an uong"),("coffee","an uong"),("tra sua","an uong"),("xe buyt","buyt")];
  /// <summary>Dua tu dong nghia ve cung mot cum (homestay, resort -> luu tru; an gi, am thuc -> an uong).</summary>
  public static string Canon(string folded){foreach(var (from,to) in Synonyms)folded=Regex.Replace(folded,@"\b"+Regex.Escape(from)+@"\b",to);return folded;}
- public static List<string> Words(string? s){var text=Canon(Fold(s));text=Regex.Replace(text,@"\b\d+\s*(ngay|dem)\b"," ");var stop="di choi ngay dem ghe toi minh ban co nao nhung cac mot nhieu o tai la thi de duoc khong the nao can muon tim kiem thong tin ve gi voi va hay hoac khi cho cua tu den lam sao bao nhieu nhu the nao".Split(' ').ToHashSet();return Regex.Matches(text,@"[\p{L}\p{N}]+").Select(m=>m.Value).Where(w=>w.Length>1&&!stop.Contains(w)).Distinct().Take(10).ToList();}
+ /// <summary>Cum tu danh gia/cach hoi (ngon, re, dep nhat, bang gi...) khong phai ten noi hay loai dich vu: bo truoc khi tim,
+ /// neu khong "quan an ngon o Hoi An" se doi moi muc phai chua chu "ngon". Chi bo theo cum, tranh nham ten rieng (Cao Bằng, Nhật Lệ).</summary>
+ public static string StripFiller(string folded)=>Regex.Replace(Regex.Replace(folded,@"\b(gia (re|binh dan|mem|tot)|re nhat|bang (gi|phuong tien gi|xe gi)|noi tieng|o dau|tot nhat|dep nhat|ngon nhat|dang (di|den|thu)|nen (di|den|an|o))\b"," "),@"\b(ngon|re|dep|xin|chill|sang chanh|binh dan|hop ly)\b"," ");
+ /// <summary>Cau hoi ve cach di lai ("di Da Lat bang gi", "cach di Ha Giang").</summary>
+ public static bool AsksTransport(string folded)=>Regex.IsMatch(folded,@"\b(bang gi|bang xe gi|bang phuong tien gi|cach di|di lai|di chuyen|xe khach|ve xe|ve tau|ve may bay)\b");
+ /// <summary>Cau tim gui sang ban do ngoai (Goong): giu dau tieng Viet, chi bo tu danh gia/cach hoi.</summary>
+ public static string ExternalQuery(string? q){var t=" "+(q??"").Trim()+" ";t=Regex.Replace(t,@"(?i)\s(giá (rẻ|bình dân|mềm|tốt)|rẻ nhất|bằng (gì|xe gì|phương tiện gì)|nổi tiếng|ở đâu|tốt nhất|đẹp nhất|ngon nhất|nên (đi|đến|ăn|ở))(?=\s)"," ");t=Regex.Replace(t,@"(?i)\s(ngon|rẻ|đẹp|xịn|chill|ở|tại|gần|cho|mình|với)(?=\s)"," ");return Regex.Replace(t,@"\s+"," ").Trim();}
+ public static List<string> Words(string? s){var text=StripFiller(Canon(Fold(s)));text=Regex.Replace(text,@"\b\d+\s*(ngay|dem)\b"," ");var stop="di choi ngay dem ghe toi minh ban co nao nhung cac mot nhieu o tai la thi de duoc khong the nao can muon tim kiem thong tin ve gi voi va hay hoac khi cho cua tu den lam sao bao nhieu nhu the nao".Split(' ').ToHashSet();return Regex.Matches(text,@"[\p{L}\p{N}]+").Select(m=>m.Value).Where(w=>w.Length>1&&!stop.Contains(w)).Distinct().Take(10).ToList();}
  public static double Distance(double a,double b,double c,double d){var r=Math.PI/180;var h=Math.Pow(Math.Sin((c-a)*r/2),2)+Math.Cos(a*r)*Math.Cos(c*r)*Math.Pow(Math.Sin((d-b)*r/2),2);return 6371*2*Math.Atan2(Math.Sqrt(h),Math.Sqrt(Math.Max(0,1-h)));}
  public static bool HttpUrl(string? s)=>string.IsNullOrWhiteSpace(s)||(Uri.TryCreate(s,UriKind.Absolute,out var u)&&u.Scheme=="https"&&!string.IsNullOrWhiteSpace(u.Host)&&u.UserInfo.Length==0);
  public static string Link(long id)=>"/Discovery/Entry/"+id;
@@ -84,7 +91,7 @@ public sealed partial class DiscoveryService(AppDbContext db,TravelService trave
  }
  /// <summary>Danh sach vung cua cac muc cong khai, dung de nhan ra ten vung trong cau tim. It thay doi nen giu 5 phut (tranh chay bo loc cong khai nang o moi lan tim).</summary>
  async Task<List<string>> KnownRegions()=>(await Microsoft.Extensions.Caching.Memory.CacheExtensions.GetOrCreateAsync(cache,"discovery:regions",async e=>{e.AbsoluteExpirationRelativeToNow=TimeSpan.FromMinutes(5);return await Public().Select(x=>x.Region).Distinct().ToListAsync();}))!;
- public async Task<DiscoverySearchPage> Search(DiscoveryFilter f,bool map=false,bool duyetTatCa=false)
+ public async Task<DiscoverySearchPage> Search(DiscoveryFilter f,bool map=false,bool duyetTatCa=false,bool relaxed=false)
  {
   var coTieuChi=!string.IsNullOrWhiteSpace(f.Q)||!string.IsNullOrWhiteSpace(f.Region)||f.Area!=null||!string.IsNullOrWhiteSpace(f.Kind)||!string.IsNullOrWhiteSpace(f.Type)||!string.IsNullOrWhiteSpace(f.Group)||f.Lat!=null||f.South!=null;
   Need(map||duyetTatCa||coTieuChi,"Nhập từ khóa, chọn điểm đến hoặc loại thông tin để tìm.",400);
@@ -97,7 +104,7 @@ public sealed partial class DiscoveryService(AppDbContext db,TravelService trave
   if(string.IsNullOrWhiteSpace(f.Kind)&&string.IsNullOrWhiteSpace(f.Type)){
    if(phrase.Contains("khach san")||phrase.Contains("luu tru")){f.Type="LuuTru";categoryWords.UnionWith(new[]{"luu","tru"});}
    else if(phrase.Contains("quan an")||phrase.Contains("an uong")||phrase.Contains("nha hang")){f.Type="AnUong";categoryWords.UnionWith(new[]{"an","uong"});}
-   else if(phrase.Contains("di lai")||phrase.Contains("di chuyen")){f.Kind="Transport";categoryWords.UnionWith(new[]{"di","lai","chuyen"});}
+   else if(DiscoveryText.AsksTransport(phrase)){f.Kind="Transport";categoryWords.UnionWith(new[]{"di","lai","chuyen","xe","khach","tau","may","bay"});}
    else if(phrase.Contains("tham quan")){f.Kind="Place";categoryWords.UnionWith(new[]{"tham","quan"});}
   }
   if(phrase.Contains("trong nha")&&!phrase.Contains("khong")){f.Features=string.Join(',',((f.Features??"")+",Indoor").Split(',',StringSplitOptions.RemoveEmptyEntries).Distinct());categoryWords.UnionWith(new[]{"trong","nha"});}
@@ -111,7 +118,7 @@ public sealed partial class DiscoveryService(AppDbContext db,TravelService trave
   var wanted=(f.Features??"").Split(',',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries).Distinct().ToArray();Need(wanted.Length<=12&&wanted.All(DiscoveryText.Features.ContainsKey),"Tiện ích tìm kiếm không hợp lệ.",400);
   Need((f.Lat==null)==(f.Lng==null)&&(f.Lat==null||(f.Lat>=-90&&f.Lat<=90&&f.Lng>=-180&&f.Lng<=180))&&f.RadiusKm is >=.1 and <=200,"Vị trí hoặc phạm vi tìm kiếm không hợp lệ.",400);
   var bounds=new[]{f.South,f.West,f.North,f.East};Need(bounds.All(x=>x==null)||(bounds.All(x=>x!=null)&&f.South>=-90&&f.North<=90&&f.West>=-180&&f.East<=180&&f.South<f.North&&f.West<f.East),"Khung bản đồ không hợp lệ.",400);
-  var query=Public().AsNoTracking();var question=DiscoveryText.Question(f.Q);var words=question.Words.Where(x=>!categoryWords.Contains(x)).ToList();var all=Public().AsNoTracking();
+  var query=Public().AsNoTracking();var question=DiscoveryText.Question(f.Q);var words=relaxed?new List<string>():question.Words.Where(x=>!categoryWords.Contains(x)).ToList();var all=Public().AsNoTracking();
   string? unitPath=null;
   if(f.Area is long unitId){unitPath=await geo.PathText(unitId);Need(unitPath.Length>0,"Khu vực đã chọn không tồn tại.",400);var subtree=geo.SubtreeQuery(unitId);query=query.Where(e=>e.DonViId!=null&&subtree.Contains(e.DonViId.Value));}
   else if(!string.IsNullOrWhiteSpace(f.Region)){var region=f.Region.Trim();query=query.Where(e=>EF.Functions.Collate(e.Region,SearchCollation)==region);}
@@ -155,8 +162,13 @@ public sealed partial class DiscoveryService(AppDbContext db,TravelService trave
   foreach(var word in words)answerQuery=answerQuery.Where(a=>EF.Functions.Collate((a.Question+" "+a.Answer).Replace("đ","d").Replace("Đ","D"),SearchCollation).Contains(word));
   var snippets=new List<DiscoverySnippet>();
   if(!map&&question.Intent!=null){foreach(var card in cards.Take(3)){var e=card.Entry;string answer;if(question.Intent=="Price")answer=e.PriceFrom!=null?$"Giá tham khảo: {Labels.Money(e.PriceFrom)} / {e.PriceUnit??"chưa công bố đơn vị"}. Đối chiếu hạng mục và điều kiện áp dụng trước khi chọn.":"Chưa có mức giá xác nhận trong thông tin đang công bố. Bạn có thể hỏi đơn vị quản lý tại mục Hỏi đáp.";else if(question.Intent=="Hours")answer=e.Hours??"Chưa có giờ phục vụ đã được xác nhận. Kiểm tra nguồn hoặc gửi câu hỏi trước khi đến.";else if(question.Intent=="Address")answer=(e.Address??"Chưa công bố địa chỉ chi tiết.")+" "+e.LocationNote;else{var feature=await db.Set<DiscoveryFeature>().AsNoTracking().SingleOrDefaultAsync(x=>x.EntryId==e.Id&&x.Code==question.Intent);answer=DiscoveryText.Features[question.Intent]+": "+DiscoveryText.State(feature?.State??"Unknown")+". "+(feature?.Note??"Gửi câu hỏi tại địa điểm để làm rõ điều kiện cụ thể.");}snippets.Add(new(e.Id,e.Title,answer,e.ServiceId!=null?"Thông tin dịch vụ đang công bố":e.SourceName,e.ServiceId!=null?"/Explore/Detail/"+e.ServiceId:e.SourceUrl,e.ServiceId!=null?null:e.CheckedOn));}}
+  // Khong co muc nao chua du moi tu khoa nhung cau tim da chi ro loai (vd "homestay Da Lat yen tinh"): bo tu khoa,
+  // (chi khi biet loai: "ATM Hue" ma hien moi muc o Hue thi vo ich, de goi y ban do ngoai lo),
+  // hien moi muc dung noi/loai do va noi ro tu nao da bo, thay vi tra ve trang rong.
+  if(!map&&!relaxed&&cards.Count==0&&words.Count>0&&(!string.IsNullOrWhiteSpace(f.Kind)||serviceType))
+  {var loose=await Search(f,map,duyetTatCa,relaxed:true);if(loose.Total>0)return loose with{DroppedTerms=words,ExternalDestination=placeName??f.Region};}
   DestinationHint? hint=null;if(!map&&cards.Count==0)hint=await NearbyHint(f,phrase,intentWords);
-  return new(f,cards.Skip(map?0:(f.Page-1)*20).Take(map?1500:20).ToList(),Math.Min(total,1500),knownRegions.OrderBy(x=>x).ToList(),words,words.Count>0?await answerQuery.OrderByDescending(a=>a.AnsweredAt).Take(3).ToListAsync():[],await all.Where(e=>e.Kind=="Destination").OrderBy(e=>e.Title).Take(6).ToListAsync(),mixed,question.Intent,snippets,cards.Count==0?await all.Where(e=>e.Kind=="Guide"||e.Kind=="Transport").OrderBy(e=>e.Id).Take(3).ToListAsync():[],unitPath,hint);
+  return new(f,cards.Skip(map?0:(f.Page-1)*20).Take(map?1500:20).ToList(),Math.Min(total,1500),knownRegions.OrderBy(x=>x).ToList(),words,words.Count>0?await answerQuery.OrderByDescending(a=>a.AnsweredAt).Take(3).ToListAsync():[],await all.Where(e=>e.Kind=="Destination").OrderBy(e=>e.Title).Take(6).ToListAsync(),mixed,question.Intent,snippets,cards.Count==0?await all.Where(e=>e.Kind=="Guide"||e.Kind=="Transport").OrderBy(e=>e.Id).Take(3).ToListAsync():[],unitPath,hint){ExternalDestination=placeName??f.Region};
  }
  public async Task<object> Suggest(string? q)
  {

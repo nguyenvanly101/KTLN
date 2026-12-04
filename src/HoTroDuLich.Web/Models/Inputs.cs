@@ -103,7 +103,12 @@ public class AgreementInput {
  public string Kind {get;set;}="NoiDung";
  [MaxLength(500)] [Display(Name="Lý do")] public string? Reason {get;set;}
 }
-public class ServiceInput {
+public class ServiceInput : IValidatableObject {
+ /// <summary>Co gia thi phai co don vi (nguoi, dem, phong...): khach can biet gia nhan voi gi, he thong moi tam tinh dung.</summary>
+ public IEnumerable<ValidationResult> Validate(ValidationContext context)
+ {
+  if(Price!=null&&string.IsNullOrWhiteSpace(PriceUnit))yield return new ValidationResult("Ghi đơn vị tính giá, ví dụ: người, phòng/đêm, xe/ngày, vé.",[nameof(PriceUnit)]);
+ }
  [Display(Name="Cơ sở áp dụng")] public List<long> BranchIds {get;set;}=[];
  [MaxLength(300)] [Display(Name="Địa chỉ phục vụ")] public string? Address {get;set;}
  [MaxLength(50)] [Display(Name="Đơn vị tính giá")] public string? PriceUnit {get;set;}

@@ -9,110 +9,110 @@
         Tình huống  : Đăng ký rồi xem hồ sơ
         Mong đợi    : tên hiển thị đúng, chia sẻ Riêng tư; mật khẩu trong CSDL đã băm
         Dữ liệu vào  : Email ngẫu nhiên, mật khẩu Matkhau123, tên Nguyen Van An
-        [Ham 1] DangKyAsync(Email=it766189168f8e492da32dbed03710d650@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
-        [CSDL]  TaiKhoan { Ma=6, Email=it766189168f8e492da32dbed03710d650@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
-        [Ham 2] LayHoSo(maTaiKhoan=6)
+        [Ham 1] DangKyAsync(Email=itcb30855b306f4f928d187c4847f304f4@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=301, Email=itcb30855b306f4f928d187c4847f304f4@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 2] LayHoSo(maTaiKhoan=301)
         [Ket qua] HoSoNguoiDung { TenHienThi=Nguyen Van An, ThongTinChiaSe=RiengTu }
         Mong đợi     : tên hiển thị đúng, chia sẻ Riêng tư; mật khẩu trong CSDL đã băm
         Thực tế      : HoSoNguoiDung { TenHienThi=Nguyen Van An, ThongTinChiaSe=RiengTu }
         So sánh      : KHỚP
-        Thời gian   : 0.092 giây
+        Thời gian   : 0.087 giây
 
  [PASS] IT_ACC_002
         Tình huống  : Đăng ký rồi đăng nhập bằng email viết hoa
         Mong đợi    : đăng nhập thành công, đúng mã tài khoản
         Dữ liệu vào  : Email viết hoa, mật khẩu đúng
-        [Ham 1] DangKyAsync(Email=itdd78cda037a248228f1680f7e15367a3@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
-        [CSDL]  TaiKhoan { Ma=5, Email=itdd78cda037a248228f1680f7e15367a3@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
-        [Ham 2] DangNhapAsync(Email=ITDD78CDA037A248228F1680F7E15367A3@TEST.VN, MatKhau=****)
-        [Ket qua] dang nhap thanh cong, MaTaiKhoan=5
+        [Ham 1] DangKyAsync(Email=itb032d62a374c4442b1240665fdf8d02c@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=300, Email=itb032d62a374c4442b1240665fdf8d02c@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 2] DangNhapAsync(Email=ITB032D62A374C4442B1240665FDF8D02C@TEST.VN, MatKhau=****)
+        [Ket qua] dang nhap thanh cong, MaTaiKhoan=300
         Mong đợi     : đăng nhập thành công, đúng mã tài khoản
-        Thực tế      : dang nhap thanh cong, MaTaiKhoan=5
+        Thực tế      : dang nhap thanh cong, MaTaiKhoan=300
         So sánh      : KHỚP
-        Thời gian   : 0.232 giây
+        Thời gian   : 0.199 giây
 
  [PASS] IT_ACC_003
         Tình huống  : Đăng ký SĐT +84 rồi đăng nhập bằng SĐT 0…
         Mong đợi    : SĐT lưu trong CSDL dạng 0…; đăng nhập thành công, đúng mã tài khoản
         Dữ liệu vào  : SĐT +84 + 9 số; đăng nhập bằng 0 + 9 số, mật khẩu đúng
-        [Ham 1] DangKyAsync(Email=it684bf1537b1c4cb3912e3406d47a1c98@test.vn, SDT=+84998995527, VaiTro=KHACH_DU_LICH, MatKhau=****)
-        [CSDL]  TaiKhoan { Ma=7, Email=it684bf1537b1c4cb3912e3406d47a1c98@test.vn, SoDienThoai=0998995527, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
-        [Ham 2] DangNhapAsync(Email=0998995527, MatKhau=****)
-        [Ket qua] dang nhap thanh cong, MaTaiKhoan=7
+        [Ham 1] DangKyAsync(Email=it63b36ac7c3f240fc9a4bb05217c503d2@test.vn, SDT=+84927437842, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=302, Email=it63b36ac7c3f240fc9a4bb05217c503d2@test.vn, SoDienThoai=0927437842, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 2] DangNhapAsync(Email=0927437842, MatKhau=****)
+        [Ket qua] dang nhap thanh cong, MaTaiKhoan=302
         Mong đợi     : SĐT lưu trong CSDL dạng 0…; đăng nhập thành công, đúng mã tài khoản
-        Thực tế      : dang nhap thanh cong, MaTaiKhoan=7
+        Thực tế      : dang nhap thanh cong, MaTaiKhoan=302
         So sánh      : KHỚP
-        Thời gian   : 0.238 giây
+        Thời gian   : 0.205 giây
 
  [PASS] IT_ACC_004
         Tình huống  : Đăng ký lần hai trùng email
         Mong đợi    : lỗi 1001-04; CSDL chỉ có một tài khoản
         Dữ liệu vào  : Cùng email, viết hoa lần hai
-        [Ham 1] DangKyAsync(Email=it4a12cca17ba846b7b86e8994ac3769ca@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
-        [CSDL]  TaiKhoan { Ma=10, Email=it4a12cca17ba846b7b86e8994ac3769ca@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
-        [Ham 2] DangKyAsync(Email=IT4A12CCA17BA846B7B86E8994AC3769CA@TEST.VN) - email da ton tai
+        [Ham 1] DangKyAsync(Email=itb9b093325e6a4b6ea3dd87c5b27af46a@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=305, Email=itb9b093325e6a4b6ea3dd87c5b27af46a@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 2] DangKyAsync(Email=ITB9B093325E6A4B6EA3DD87C5B27AF46A@TEST.VN) - email da ton tai
         [Ket qua] BusinessException Code=1001-04, Status=409, Message=Email hoặc số điện thoại đã được dùng cho tài khoản khác
         [CSDL]  so dong TaiKhoan co email nay = 1
         Mong đợi     : lỗi 1001-04; CSDL chỉ có một tài khoản
         Thực tế      : BusinessException Code=1001-04, Status=409, Message=Email hoặc số điện thoại đã được dùng cho tài khoản khác
         So sánh      : KHỚP
-        Thời gian   : 0.197 giây
+        Thời gian   : 0.081 giây
 
  [PASS] IT_ACC_005
         Tình huống  : Đăng ký nhà cung cấp rồi đăng nhập
         Mong đợi    : có dòng NhaCungCapDichVu (ChoXacMinh) và HoSoXacMinhNhaCungCap; đăng nhập thành công
         Dữ liệu vào  : Vai trò NHA_CUNG_CAP, SĐT hợp lệ, đơn vị Homestay Kiem Thu
-        [Ham 1] DangKyAsync(Email=itb2329409841f4b119c8e273c544fa1eb@test.vn, SDT=0987350731, VaiTro=NHA_CUNG_CAP, DonVi=Homestay Kiem Thu)
-        [CSDL]  TaiKhoan { Ma=8, Email=itb2329409841f4b119c8e273c544fa1eb@test.vn, SoDienThoai=0987350731, VaiTro=NHA_CUNG_CAP, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
-        [CSDL]  NhaCungCapDichVu { Ma=1, TenDonVi=Homestay Kiem Thu, TrangThaiXacMinh=ChoXacMinh }
+        [Ham 1] DangKyAsync(Email=it6ea0f754d0bb49b18f85d3a70d654b2b@test.vn, SDT=0930598442, VaiTro=NHA_CUNG_CAP, DonVi=Homestay Kiem Thu)
+        [CSDL]  TaiKhoan { Ma=303, Email=it6ea0f754d0bb49b18f85d3a70d654b2b@test.vn, SoDienThoai=0930598442, VaiTro=NHA_CUNG_CAP, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [CSDL]  NhaCungCapDichVu { Ma=93, TenDonVi=Homestay Kiem Thu, TrangThaiXacMinh=ChoXacMinh }
         [CSDL]  HoSoXacMinhNhaCungCap cua nha cung cap nay: co
-        [Ham 2] DangNhapAsync(Email=itb2329409841f4b119c8e273c544fa1eb@test.vn, MatKhau=****)
-        [Ket qua] dang nhap thanh cong, MaTaiKhoan=8
+        [Ham 2] DangNhapAsync(Email=it6ea0f754d0bb49b18f85d3a70d654b2b@test.vn, MatKhau=****)
+        [Ket qua] dang nhap thanh cong, MaTaiKhoan=303
         Mong đợi     : có dòng NhaCungCapDichVu (ChoXacMinh) và HoSoXacMinhNhaCungCap; đăng nhập thành công
-        Thực tế      : dang nhap thanh cong, MaTaiKhoan=8
+        Thực tế      : dang nhap thanh cong, MaTaiKhoan=303
         So sánh      : KHỚP
-        Thời gian   : 0.449 giây
+        Thời gian   : 0.289 giây
 
  [PASS] IT_ACC_006
         Tình huống  : Đổi mật khẩu hợp lệ rồi đăng nhập lại
         Mong đợi    : đăng nhập bằng mật khẩu mới thành công; bằng mật khẩu cũ lỗi 1101-02
         Dữ liệu vào  : Mật khẩu cũ Matkhau123, mới Moi456789
-        [Ham 1] DangKyAsync(Email=it56bdbe8b7e784b8f80115ebc0fdab6e4@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
-        [CSDL]  TaiKhoan { Ma=9, Email=it56bdbe8b7e784b8f80115ebc0fdab6e4@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
-        [Ham 2] DoiMatKhauAsync(MatKhauCu=****, MatKhauMoi=****) voi tai khoan 9
-        [Ket qua] dang nhap bang mat khau MOI: thanh cong, MaTaiKhoan=9
+        [Ham 1] DangKyAsync(Email=it696acf81b1714fcd9b8965bc1cbca717@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=304, Email=it696acf81b1714fcd9b8965bc1cbca717@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 2] DoiMatKhauAsync(MatKhauCu=****, MatKhauMoi=****) voi tai khoan 304
+        [Ket qua] dang nhap bang mat khau MOI: thanh cong, MaTaiKhoan=304
         [Ket qua] dang nhap bang mat khau CU: bi tu choi, Code=1101-02
         Mong đợi     : đăng nhập bằng mật khẩu mới thành công; bằng mật khẩu cũ lỗi 1101-02
-        Thực tế      : dang nhap bang mat khau MOI: thanh cong, MaTaiKhoan=9 | dang nhap bang mat khau CU: bi tu choi, Code=1101-02
+        Thực tế      : dang nhap bang mat khau MOI: thanh cong, MaTaiKhoan=304 | dang nhap bang mat khau CU: bi tu choi, Code=1101-02
         So sánh      : KHỚP
-        Thời gian   : 0.615 giây
+        Thời gian   : 0.446 giây
 
  [PASS] IT_ACC_007
         Tình huống  : Mật khẩu mới trùng mật khẩu cũ
         Mong đợi    : lỗi 1001-03; mật khẩu cũ vẫn đăng nhập được
         Dữ liệu vào  : Mật khẩu mới = mật khẩu cũ
-        [Ham 1] DangKyAsync(Email=it189018f590964a09a00df79f366628ab@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
-        [CSDL]  TaiKhoan { Ma=4, Email=it189018f590964a09a00df79f366628ab@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 1] DangKyAsync(Email=itdc8d52c35a1b439aa8bc1be7c6380bb1@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=299, Email=itdc8d52c35a1b439aa8bc1be7c6380bb1@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
         [Ham 1] DoiMatKhauAsync(MatKhauCu=****, MatKhauMoi=**** giong mat khau cu)
         [Ket qua] BusinessException Code=1001-03, Message=Mật khẩu chưa đạt yêu cầu hoặc xác nhận không khớp
         [Ham 2] DangNhapAsync bang mat khau CU -> van thanh cong
         Mong đợi     : lỗi 1001-03; mật khẩu cũ vẫn đăng nhập được
         Thực tế      : BusinessException Code=1001-03, Message=Mật khẩu chưa đạt yêu cầu hoặc xác nhận không khớp
         So sánh      : KHỚP
-        Thời gian   : 0.324 giây
+        Thời gian   : 0.269 giây
 
  [PASS] IT_ACC_008
         Tình huống  : Đăng nhập sai mật khẩu
         Mong đợi    : lỗi 1101-02
         Dữ liệu vào  : Mật khẩu SaiMatKhau1
-        [Ham 1] DangKyAsync(Email=it5083f3b04ded4140a3e58bc2d0b5bc41@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
-        [CSDL]  TaiKhoan { Ma=3, Email=it5083f3b04ded4140a3e58bc2d0b5bc41@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
-        [Ham 2] DangNhapAsync(Email=it5083f3b04ded4140a3e58bc2d0b5bc41@test.vn, MatKhau=SaiMatKhau1)
+        [Ham 1] DangKyAsync(Email=it72e0c3cf3be54e3ca4d45bf67ea0249f@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=298, Email=it72e0c3cf3be54e3ca4d45bf67ea0249f@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 2] DangNhapAsync(Email=it72e0c3cf3be54e3ca4d45bf67ea0249f@test.vn, MatKhau=SaiMatKhau1)
         [Ket qua] BusinessException Code=1101-02, Message=Thông tin đăng nhập không đúng
         Mong đợi     : lỗi 1101-02
         Thực tế      : BusinessException Code=1101-02, Message=Thông tin đăng nhập không đúng
         So sánh      : KHỚP
-        Thời gian   : 0.202 giây
+        Thời gian   : 0.169 giây
 
  [PASS] IT_ACC_009
         Tình huống  : Đăng nhập tài khoản không tồn tại
@@ -123,14 +123,14 @@
         Mong đợi     : lỗi 1101-02 (không lộ tài khoản có tồn tại)
         Thực tế      : BusinessException Code=1101-02 (cung ma voi sai mat khau, khong lo tai khoan co ton tai)
         So sánh      : KHỚP
-        Thời gian   : 0.095 giây
+        Thời gian   : 0.065 giây
 
  [PASS] IT_ACC_010
         Tình huống  : Sai 5 lần thì khóa, kể cả khi nhập đúng
         Mong đợi    : 5 lần đầu lỗi 1101-02; lần 6 lỗi trạng thái 429
         Dữ liệu vào  : 5 lần sai, lần 6 nhập đúng mật khẩu
-        [Ham 1] DangKyAsync(Email=itd1ffa3a5313e45388a697d0bdea7e86e@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
-        [CSDL]  TaiKhoan { Ma=11, Email=itd1ffa3a5313e45388a697d0bdea7e86e@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 1] DangKyAsync(Email=ite3076cbfa0504d9997afc9022b11ecee@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=306, Email=ite3076cbfa0504d9997afc9022b11ecee@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
         [Ham 2] lan dang nhap sai thu 1: Code=1101-02
         [Ham 2] lan dang nhap sai thu 2: Code=1101-02
         [Ham 2] lan dang nhap sai thu 3: Code=1101-02
@@ -140,18 +140,18 @@
         Mong đợi     : 5 lần đầu lỗi 1101-02; lần 6 lỗi trạng thái 429
         Thực tế      : lan thu 6 (nhap DUNG mat khau): Status=429, Message=Bạn đã nhập sai mật khẩu nhiều lần. Tài khoản tạm khóa đăng nhập 15 phút, thử lại sau.
         So sánh      : KHỚP
-        Thời gian   : 0.709 giây
+        Thời gian   : 0.384 giây
 
  [PASS] IT_ACC_011
         Tình huống  : Mật khẩu không có chữ số
         Mong đợi    : lỗi 1001-02; CSDL không có tài khoản
         Dữ liệu vào  : Mật khẩu Matkhauyeu
-        [Ham 1] DangKyAsync(Email=it825223ce55a54911977a823c932d6ae3@test.vn, MatKhau=Matkhauyeu - khong co chu so)
+        [Ham 1] DangKyAsync(Email=itfeb06ad9d616496495d0ac7b696e5d10@test.vn, MatKhau=Matkhauyeu - khong co chu so)
         [Ket qua] Code=1001-02; [CSDL] so dong TaiKhoan voi email nay = 0
         Mong đợi     : lỗi 1001-02; CSDL không có tài khoản
         Thực tế      : Code=1001-02; [CSDL] so dong TaiKhoan voi email nay = 0
         So sánh      : KHỚP
-        Thời gian   : 0.016 giây
+        Thời gian   : 0.009 giây
 
  [PASS] IT_ACC_012
         Tình huống  : Vai trò không hợp lệ
@@ -162,21 +162,21 @@
         Mong đợi     : lỗi 1001-01
         Thực tế      : BusinessException Code=1001-01, Message=Loại tài khoản không hợp lệ
         So sánh      : KHỚP
-        Thời gian   : 0.007 giây
+        Thời gian   : 0.005 giây
 
  [PASS] IT_ACC_013
         Tình huống  : Cập nhật hồ sơ rồi xem lại
         Mong đợi    : hồ sơ đúng tên và giới thiệu; SĐT lưu dạng 0…
         Dữ liệu vào  : Tên Tran Thi Binh, SĐT +84 + 9 số, giới thiệu Thich di bien
-        [Ham 1] DangKyAsync(Email=it3bcc68277c4b40c1afee3d5dd0025ca0@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
-        [CSDL]  TaiKhoan { Ma=2, Email=it3bcc68277c4b40c1afee3d5dd0025ca0@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
-        [Ham 1] LuuThayDoiAsync(Ten=Tran Thi Binh, SDT=+84 998526687, GioiThieu=Thich di bien)
+        [Ham 1] DangKyAsync(Email=itea1117820f47446493087a00591b6239@test.vn, SDT=null, VaiTro=KHACH_DU_LICH, MatKhau=****)
+        [CSDL]  TaiKhoan { Ma=297, Email=itea1117820f47446493087a00591b6239@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [Ham 1] LuuThayDoiAsync(Ten=Tran Thi Binh, SDT=+84 929160334, GioiThieu=Thich di bien)
         [Ham 2] XemHoSoAsync() -> TenHienThi=Tran Thi Binh, GioiThieu=Thich di bien
-        [CSDL]  TaiKhoan { Ma=2, Email=it3bcc68277c4b40c1afee3d5dd0025ca0@test.vn, SoDienThoai=0998526687, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        [CSDL]  TaiKhoan { Ma=297, Email=itea1117820f47446493087a00591b6239@test.vn, SoDienThoai=0929160334, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
         Mong đợi     : hồ sơ đúng tên và giới thiệu; SĐT lưu dạng 0…
-        Thực tế      : TaiKhoan { Ma=2, Email=it3bcc68277c4b40c1afee3d5dd0025ca0@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... } | TaiKhoan { Ma=2, Email=it3bcc68277c4b40c1afee3d5dd0025ca0@test.vn, SoDienThoai=0998526687, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
+        Thực tế      : TaiKhoan { Ma=297, Email=itea1117820f47446493087a00591b6239@test.vn, SoDienThoai=null, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... } | TaiKhoan { Ma=297, Email=itea1117820f47446493087a00591b6239@test.vn, SoDienThoai=0929160334, VaiTro=KHACH_DU_LICH, TrangThai=HoatDong, MatKhauBam=AQAAAAIAAYagAA... }
         So sánh      : KHỚP
-        Thời gian   : 0.789 giây
+        Thời gian   : 0.620 giây
 
 ==========================================================================================
  Nhóm tích hợp: Tìm bạn đồng hành  (CongBoNhuCauService, KetNoiDongHanhService)
@@ -186,35 +186,35 @@
         Tình huống  : Công bố nhu cầu hợp lệ rồi xem danh sách
         Mong đợi    : danh sách có nhu cầu, trạng thái Đang công bố, các trường đúng
         Dữ liệu vào  : Đà Lạt, bắt đầu sau 10 ngày, kết thúc sau 15 ngày, ngân sách 3.000.000, Privacy CongKhai
-        [Ham 1] CongBoAsync(Da Lat, 11/12/2026 -> 16/12/2026, ngan sach 3.000.000, CongKhai)
+        [Ham 1] CongBoAsync(Da Lat, 12/12/2026 -> 17/12/2026, ngan sach 3.000.000, CongKhai)
         [Ham 2] DanhSachCuaToiAsync()
         [Ket qua] 1 nhu cau; dau tien: Da Lat, DangCongBo, ngan sach 3000000,00
         Mong đợi     : danh sách có nhu cầu, trạng thái Đang công bố, các trường đúng
         Thực tế      : 1 nhu cau; dau tien: Da Lat, DangCongBo, ngan sach 3000000,00
         So sánh      : KHỚP
-        Thời gian   : 0.110 giây
+        Thời gian   : 0.082 giây
 
  [PASS] IT_DH_002
         Tình huống  : Ngày bắt đầu trong quá khứ
         Mong đợi    : lỗi 0302-01; không có bản ghi mới
         Dữ liệu vào  : Start = hôm qua
-        [Ham 1] CongBoAsync(Start=30/11/2026 la hom qua)
+        [Ham 1] CongBoAsync(Start=01/12/2026 la hom qua)
         [Ket qua] BusinessException Code=0302-01
         Mong đợi     : lỗi 0302-01; không có bản ghi mới
         Thực tế      : BusinessException Code=0302-01
         So sánh      : KHỚP
-        Thời gian   : 0.111 giây
+        Thời gian   : 0.075 giây
 
  [PASS] IT_DH_003
         Tình huống  : Ngày kết thúc trước ngày bắt đầu
         Mong đợi    : lỗi 0302-01
         Dữ liệu vào  : End = Start − 1 ngày
-        [Ham 1] CongBoAsync(Start=11/12/2026, End=10/12/2026)
+        [Ham 1] CongBoAsync(Start=12/12/2026, End=11/12/2026)
         [Ket qua] BusinessException Code=0302-01
         Mong đợi     : lỗi 0302-01
         Thực tế      : BusinessException Code=0302-01
         So sánh      : KHỚP
-        Thời gian   : 0.110 giây
+        Thời gian   : 0.078 giây
 
  [PASS] IT_DH_004
         Tình huống  : Phạm vi chia sẻ không có trong danh sách
@@ -225,7 +225,7 @@
         Mong đợi     : lỗi 0302-01
         Thực tế      : BusinessException Code=0302-01
         So sánh      : KHỚP
-        Thời gian   : 0.112 giây
+        Thời gian   : 0.068 giây
 
  [PASS] IT_DH_005
         Tình huống  : Hình thức đi không thuộc danh mục
@@ -236,7 +236,7 @@
         Mong đợi     : lỗi 0302-01 (U06)
         Thực tế      : BusinessException Code=0302-01
         So sánh      : KHỚP
-        Thời gian   : 0.083 giây
+        Thời gian   : 0.077 giây
 
  [PASS] IT_DH_006
         Tình huống  : Hình thức đi viết tiếng Việt được chuẩn hóa
@@ -248,57 +248,57 @@
         Mong đợi     : lưu là Phuot (U06)
         Thực tế      : HinhThucDi da luu = Phuot
         So sánh      : KHỚP
-        Thời gian   : 0.105 giây
+        Thời gian   : 0.084 giây
 
  [PASS] IT_DH_007
         Tình huống  : Công bố rồi mở biểu mẫu và sửa lại
         Mong đợi    : dữ liệu mới được lưu; không có bản ghi thứ hai
         Dữ liệu vào  : Công bố, mở biểu mẫu, đổi Destination, công bố lại với Version vừa mở
-        [Ham 1] CongBoAsync -> MaNhuCau=4
+        [Ham 1] CongBoAsync -> MaNhuCau=32
         [Ham 2] MoBieuMauAsync(ma)
         [Ham 3] CongBoAsync(Destination = Nha Trang, Version vua mo)
         [CSDL]  DiemDen=Nha Trang; so ban ghi = 1
         Mong đợi     : dữ liệu mới được lưu; không có bản ghi thứ hai
         Thực tế      : DiemDen=Nha Trang; so ban ghi = 1
         So sánh      : KHỚP
-        Thời gian   : 0.161 giây
+        Thời gian   : 0.108 giây
 
  [PASS] IT_DH_008
         Tình huống  : Sửa bằng phiên bản cũ
         Mong đợi    : lần 2 lỗi trạng thái 409
         Dữ liệu vào  : Công bố, sửa lần 1, sửa lần 2 vẫn dùng Version ban đầu
-        [Ham 1] CongBoAsync lan 1 voi Version=AAAAAAAAROw=
+        [Ham 1] CongBoAsync lan 1 voi Version=AAAAAAAASkQ=
         [Ham 2] CongBoAsync lan 2 van dung Version ban dau
         [Ket qua] Status=409; CSDL DiemDen=Nha Trang
         Mong đợi     : lần 2 lỗi trạng thái 409
         Thực tế      : Status=409; CSDL DiemDen=Nha Trang
         So sánh      : KHỚP
-        Thời gian   : 0.145 giây
+        Thời gian   : 0.098 giây
 
  [PASS] IT_DH_009
         Tình huống  : Dừng công bố thì người khác không thấy nữa
         Mong đợi    : người xem khác không còn thấy nhu cầu
         Dữ liệu vào  : Công bố CongKhai, dừng công bố
-        [Ham 1] CongBoAsync (CongKhai) -> MaNhuCau=10
+        [Ham 1] CongBoAsync (CongKhai) -> MaNhuCau=38
         [Kiem tra] nguoi xem thay nhu cau truoc khi dung = True
         [Ham 2] DungCongBoAsync(ma) boi chu nhu cau
         [Ket qua] nguoi xem thay nhu cau sau khi dung = False
         Mong đợi     : người xem khác không còn thấy nhu cầu
         Thực tế      : nguoi xem thay nhu cau sau khi dung = False
         So sánh      : KHỚP
-        Thời gian   : 0.212 giây
+        Thời gian   : 0.169 giây
 
  [PASS] IT_DH_010
         Tình huống  : Gửi đề nghị hợp lệ rồi xem
         Mong đợi    : đề nghị Chờ phản hồi; chủ nhu cầu nhận thông báo DeNghiKetNoiMoi
         Dữ liệu vào  : Người gửi khác chủ nhu cầu, lời giới thiệu 100 ký tự
-        [Ham 1] GuiDeNghiAsync(nhu cau 6, loi gioi thieu 100 ky tu) boi nguoi khac chu
-        [Ham 2] XemDeNghiAsync(4)
+        [Ham 1] GuiDeNghiAsync(nhu cau 34, loi gioi thieu 100 ky tu) boi nguoi khac chu
+        [Ham 2] XemDeNghiAsync(17)
         [Ket qua] TrangThai=ChoPhanHoi; thong bao DeNghiKetNoiMoi cua chu = 1
         Mong đợi     : đề nghị Chờ phản hồi; chủ nhu cầu nhận thông báo DeNghiKetNoiMoi
         Thực tế      : TrangThai=ChoPhanHoi; thong bao DeNghiKetNoiMoi cua chu = 1
         So sánh      : KHỚP
-        Thời gian   : 0.283 giây
+        Thời gian   : 0.192 giây
 
  [PASS] IT_DH_011
         Tình huống  : Gửi cho nhu cầu của chính mình
@@ -309,7 +309,7 @@
         Mong đợi     : lỗi 0401-02
         Thực tế      : BusinessException Code=0401-02
         So sánh      : KHỚP
-        Thời gian   : 0.189 giây
+        Thời gian   : 0.155 giây
 
  [PASS] IT_DH_012
         Tình huống  : Gửi lần hai khi đang chờ phản hồi
@@ -321,7 +321,7 @@
         Mong đợi     : lần hai lỗi 0401-03; CSDL chỉ có một đề nghị
         Thực tế      : Code=0401-03; CSDL co 1 de nghi
         So sánh      : KHỚP
-        Thời gian   : 0.361 giây
+        Thời gian   : 0.236 giây
 
  [PASS] IT_DH_013
         Tình huống  : Nhu cầu không còn công bố
@@ -333,15 +333,18 @@
         Mong đợi     : lỗi 0401-01
         Thực tế      : BusinessException Code=0401-01
         So sánh      : KHỚP
-        Thời gian   : 0.213 giây
+        Thời gian   : 0.171 giây
 
- [FAIL] IT_DH_014
-        Tình huống  : Lời giới thiệu 1001 ký tự
+ [PASS] IT_DH_014
+        Tình huống  : Lời giới thiệu 2001 ký tự (website cho tối đa 2000)
         Mong đợi    : lỗi trạng thái 400; không có đề nghị mới
-        Dữ liệu vào  : Text = 1001 ký tự
-        [Ham 1] GuiDeNghiAsync(Text = 1001 ky tu)
-        Lỗi         : [IT_DH_014] mong doi BusinessException, thuc te khong co ngoai le
-        Thời gian   : 0.249 giây
+        Dữ liệu vào  : Text = 2001 ký tự (giới hạn của website: 1 đến 2000 ký tự)
+        [Ham 1] GuiDeNghiAsync(Text = 2001 ky tu)
+        [Ket qua] Status=400
+        Mong đợi     : lỗi trạng thái 400; không có đề nghị mới
+        Thực tế      : Status=400
+        So sánh      : KHỚP
+        Thời gian   : 0.150 giây
 
  [PASS] IT_DH_015
         Tình huống  : Chủ nhu cầu thấy đề nghị trong danh sách
@@ -349,23 +352,23 @@
         Dữ liệu vào  : Gửi đề nghị rồi chủ nhu cầu mở danh sách
         [Ham 1] GuiDeNghiAsync boi nguoi gui
         [Ham 2] DanhSachAsync() boi chu nhu cau
-        [Ket qua] 1 de nghi; nguoi gui dau tien = 41
+        [Ket qua] 1 de nghi; nguoi gui dau tien = 336
         Mong đợi     : danh sách của chủ nhu cầu có đề nghị đó
-        Thực tế      : 1 de nghi; nguoi gui dau tien = 41
+        Thực tế      : 1 de nghi; nguoi gui dau tien = 336
         So sánh      : KHỚP
-        Thời gian   : 0.265 giây
+        Thời gian   : 0.179 giây
 
  [PASS] IT_DH_016
         Tình huống  : Chủ nhu cầu chấp nhận đề nghị
         Mong đợi    : trạng thái Đã chấp nhận; người gửi nhận thông báo DeNghiDuocChapNhan
         Dữ liệu vào  : Decision = DaChapNhan
-        [Ham 1] GuiDeNghiAsync -> MaDeNghi=6
+        [Ham 1] GuiDeNghiAsync -> MaDeNghi=19
         [Ham 2] PhanHoiAsync(Decision=DaChapNhan) boi chu nhu cau
         [CSDL]  TrangThai=DaChapNhan; thong bao DeNghiDuocChapNhan cua nguoi gui = 1
         Mong đợi     : trạng thái Đã chấp nhận; người gửi nhận thông báo DeNghiDuocChapNhan
         Thực tế      : TrangThai=DaChapNhan; thong bao DeNghiDuocChapNhan cua nguoi gui = 1
         So sánh      : KHỚP
-        Thời gian   : 0.236 giây
+        Thời gian   : 0.199 giây
 
  [PASS] IT_DH_017
         Tình huống  : Người gửi tự chấp nhận đề nghị của mình
@@ -376,7 +379,7 @@
         Mong đợi     : lỗi 0401-06
         Thực tế      : Code=0401-06; CSDL TrangThai=ChoPhanHoi
         So sánh      : KHỚP
-        Thời gian   : 0.211 giây
+        Thời gian   : 0.203 giây
 
  [PASS] IT_DH_018
         Tình huống  : Phản hồi lần hai cho đề nghị đã xử lý
@@ -388,186 +391,234 @@
         Mong đợi     : lần hai lỗi 0401-07
         Thực tế      : Code=0401-07; CSDL TrangThai=DaChapNhan
         So sánh      : KHỚP
-        Thời gian   : 0.261 giây
+        Thời gian   : 0.186 giây
 
 ==========================================================================================
  Nhóm tích hợp: Đặt dịch vụ  (DatDichVuService)
 ==========================================================================================
 
- [FAIL] IT_DV_001
+ [PASS] IT_DV_001
         Tình huống  : Gửi yêu cầu hợp lệ rồi xem chi tiết
         Mong đợi    : trạng thái Chờ phản hồi, PhienBan = 1; nhà cung cấp nhận 1 thông báo YeuCauDatMoi
         Dữ liệu vào  : Dịch vụ đang tiếp nhận, ngày bắt đầu sau 5 ngày, 2 người, SubmissionId mới
-        [Chuan bi] khach Ma=71; nha cung cap (tai khoan Ma=72) da xac minh; dich vu Ma=7 dang tiep nhan=True
-        [Ham 1] GuiYeuCauAsync(DichVu=7, Start=06/12/2026, 2 nguoi)
-        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
-        Thời gian   : 0.195 giây
+        [Chuan bi] khach Ma=367; nha cung cap (tai khoan Ma=368) da xac minh; dich vu Ma=97 dang tiep nhan=True; co so Ma=61 da duyet
+        [Ham 1] GuiYeuCauAsync(DichVu=97, Start=07/12/2026, 2 nguoi)
+        [Ket qua] MaYeuCau=17
+        [Ham 2] ChiTietAsync(17)
+        [Ket qua] YeuCau { TrangThai=ChoPhanHoi, PhienBan=1, SoNguoi=2, Start=07/12/2026 }
+        [CSDL]  thong bao YeuCauDatMoi cua nha cung cap = 1
+        Mong đợi     : trạng thái Chờ phản hồi, PhienBan = 1; nhà cung cấp nhận 1 thông báo YeuCauDatMoi
+        Thực tế      : MaYeuCau=17 | YeuCau { TrangThai=ChoPhanHoi, PhienBan=1, SoNguoi=2, Start=07/12/2026 }
+        So sánh      : KHỚP
+        Thời gian   : 0.233 giây
 
- [FAIL] IT_DV_002
+ [PASS] IT_DV_002
         Tình huống  : Gửi lại với cùng SubmissionId
         Mong đợi    : hai lần trả cùng một mã yêu cầu; CSDL chỉ có một bản ghi
         Dữ liệu vào  : Gọi hai lần cùng SubmissionId
-        [Chuan bi] khach Ma=89; nha cung cap (tai khoan Ma=90) da xac minh; dich vu Ma=16 dang tiep nhan=True
-        [Ham 1] GuiYeuCauAsync lan 1 (SubmissionId=45823151-2499-4645-a729-af6a468709e9)
-        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
+        [Chuan bi] khach Ma=385; nha cung cap (tai khoan Ma=386) da xac minh; dich vu Ma=106 dang tiep nhan=True; co so Ma=70 da duyet
+        [Ham 1] GuiYeuCauAsync lan 1 (SubmissionId=c8c95042-307e-4cd6-b83b-4545ad4ea035)
+        [Ham 2] GuiYeuCauAsync lan 2 (cung SubmissionId)
+        [Ket qua] lan 1 Ma=23, lan 2 Ma=23; CSDL co 1 yeu cau
+        Mong đợi     : hai lần trả cùng một mã yêu cầu; CSDL chỉ có một bản ghi
+        Thực tế      : lan 1 Ma=23, lan 2 Ma=23; CSDL co 1 yeu cau
+        So sánh      : KHỚP
         Thời gian   : 0.226 giây
 
  [PASS] IT_DV_003
         Tình huống  : Ngày bắt đầu trong quá khứ
         Mong đợi    : lỗi 0701-03; không có bản ghi mới
         Dữ liệu vào  : Start = hôm qua
-        [Chuan bi] khach Ma=91; nha cung cap (tai khoan Ma=92) da xac minh; dich vu Ma=17 dang tiep nhan=True
-        [Ham 1] GuiYeuCauAsync(Start=30/11/2026 la hom qua)
+        [Chuan bi] khach Ma=387; nha cung cap (tai khoan Ma=388) da xac minh; dich vu Ma=107 dang tiep nhan=True; co so Ma=71 da duyet
+        [Ham 1] GuiYeuCauAsync(Start=01/12/2026 la hom qua)
         [Ket qua] BusinessException Code=0701-03
         Mong đợi     : lỗi 0701-03; không có bản ghi mới
         Thực tế      : BusinessException Code=0701-03
         So sánh      : KHỚP
-        Thời gian   : 0.238 giây
+        Thời gian   : 0.186 giây
 
  [PASS] IT_DV_004
         Tình huống  : Ngày kết thúc trước ngày bắt đầu
         Mong đợi    : lỗi 0701-03
         Dữ liệu vào  : End = Start − 1 ngày
-        [Chuan bi] khach Ma=65; nha cung cap (tai khoan Ma=66) da xac minh; dich vu Ma=4 dang tiep nhan=True
-        [Ham 1] GuiYeuCauAsync(Start=06/12/2026, End=05/12/2026)
+        [Chuan bi] khach Ma=360; nha cung cap (tai khoan Ma=361) da xac minh; dich vu Ma=94 dang tiep nhan=True; co so Ma=58 da duyet
+        [Ham 1] GuiYeuCauAsync(Start=07/12/2026, End=06/12/2026)
         [Ket qua] BusinessException Code=0701-03
         Mong đợi     : lỗi 0701-03
         Thực tế      : BusinessException Code=0701-03
         So sánh      : KHỚP
-        Thời gian   : 0.230 giây
+        Thời gian   : 0.188 giây
 
  [PASS] IT_DV_005
         Tình huống  : SubmissionId rỗng
         Mong đợi    : lỗi 0701-03
         Dữ liệu vào  : SubmissionId = Guid.Empty
-        [Chuan bi] khach Ma=85; nha cung cap (tai khoan Ma=86) da xac minh; dich vu Ma=14 dang tiep nhan=True
+        [Chuan bi] khach Ma=381; nha cung cap (tai khoan Ma=382) da xac minh; dich vu Ma=104 dang tiep nhan=True; co so Ma=68 da duyet
         [Ham 1] GuiYeuCauAsync(SubmissionId = Guid.Empty)
         [Ket qua] BusinessException Code=0701-03
         Mong đợi     : lỗi 0701-03
         Thực tế      : BusinessException Code=0701-03
         So sánh      : KHỚP
-        Thời gian   : 0.339 giây
+        Thời gian   : 0.176 giây
 
- [FAIL] IT_DV_006
+ [PASS] IT_DV_006
         Tình huống  : Dịch vụ không tồn tại
         Mong đợi    : lỗi 0701-01
         Dữ liệu vào  : ServiceId không có trong CSDL
-        [Chuan bi] khach Ma=75; nha cung cap (tai khoan Ma=76) da xac minh; dich vu Ma=9 dang tiep nhan=True
-        [Ham 1] GuiYeuCauAsync(ServiceId = 999999999)
-        [Ket qua] BusinessException Code=0701-03
+        [Chuan bi] khach Ma=371; nha cung cap (tai khoan Ma=372) da xac minh; dich vu Ma=99 dang tiep nhan=True; co so Ma=63 da duyet
+        [Ham 1] GuiYeuCauAsync(ServiceId = 999999999, BranchId = 63)
+        [Ket qua] BusinessException Code=0701-01
         Mong đợi     : lỗi 0701-01
-        Thực tế      : BusinessException Code=0701-03 | LỖI: [IT_DV_006] ma loi: mong doi 0701-01, thuc te 0701-03
-        So sánh      : KHÁC
-        Lỗi         : [IT_DV_006] ma loi: mong doi 0701-01, thuc te 0701-03
-        Thời gian   : 0.254 giây
+        Thực tế      : BusinessException Code=0701-01
+        So sánh      : KHỚP
+        Thời gian   : 0.200 giây
 
- [FAIL] IT_DV_007
+ [PASS] IT_DV_007
         Tình huống  : Dịch vụ đã ngừng tiếp nhận
         Mong đợi    : lỗi 0701-02
         Dữ liệu vào  : TrangThaiTiepNhan khác TiepNhan
-        [Chuan bi] khach Ma=87; nha cung cap (tai khoan Ma=88) da xac minh; dich vu Ma=15 dang tiep nhan=False
+        [Chuan bi] khach Ma=383; nha cung cap (tai khoan Ma=384) da xac minh; dich vu Ma=105 dang tiep nhan=False; co so Ma=69 da duyet
         [Ham 1] GuiYeuCauAsync(dich vu o trang thai KhongTiepNhanMoi)
-        [Ket qua] BusinessException Code=0701-03
+        [Ket qua] BusinessException Code=0701-02
         Mong đợi     : lỗi 0701-02
-        Thực tế      : BusinessException Code=0701-03 | LỖI: [IT_DV_007] ma loi: mong doi 0701-02, thuc te 0701-03
-        So sánh      : KHÁC
-        Lỗi         : [IT_DV_007] ma loi: mong doi 0701-02, thuc te 0701-03
-        Thời gian   : 0.261 giây
+        Thực tế      : BusinessException Code=0701-02
+        So sánh      : KHỚP
+        Thời gian   : 0.192 giây
 
  [PASS] IT_DV_008
         Tình huống  : Nhà cung cấp gửi yêu cầu đặt
         Mong đợi    : lỗi trạng thái 403
         Dữ liệu vào  : Phiên có vai trò NHA_CUNG_CAP
-        [Chuan bi] khach Ma=59; nha cung cap (tai khoan Ma=60) da xac minh; dich vu Ma=1 dang tiep nhan=True
+        [Chuan bi] khach Ma=354; nha cung cap (tai khoan Ma=355) da xac minh; dich vu Ma=91 dang tiep nhan=True; co so Ma=55 da duyet
         [Ham 1] GuiYeuCauAsync(phien co vai tro NHA_CUNG_CAP)
         [Ket qua] BusinessException Status=403, Message=Bạn không có quyền thực hiện thao tác này.
         Mong đợi     : lỗi trạng thái 403
         Thực tế      : BusinessException Status=403, Message=Bạn không có quyền thực hiện thao tác này.
         So sánh      : KHỚP
-        Thời gian   : 0.342 giây
+        Thời gian   : 0.339 giây
 
- [FAIL] IT_DV_009
+ [PASS] IT_DV_009
         Tình huống  : Cảnh báo ngày ngoài kế hoạch
         Mong đợi    : có cảnh báo ngày nằm ngoài khoảng ngày chuyến đi
         Dữ liệu vào  : Có PlanId, ngày yêu cầu sau ngày kết thúc kế hoạch
-        [Chuan bi] khach Ma=81; nha cung cap (tai khoan Ma=82) da xac minh; dich vu Ma=12 dang tiep nhan=True
-        [Chuan bi] ke hoach Ma=17 tu 11/12/2026 den 13/12/2026
-        [Ham 1] KiemTraTruocGuiAsync(PlanId=17, Start=21/12/2026 sau ngay ket thuc ke hoach)
-        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
-        Thời gian   : 0.225 giây
+        [Chuan bi] khach Ma=377; nha cung cap (tai khoan Ma=378) da xac minh; dich vu Ma=102 dang tiep nhan=True; co so Ma=66 da duyet
+        [Chuan bi] ke hoach Ma=53 tu 12/12/2026 den 14/12/2026
+        [Ham 1] KiemTraTruocGuiAsync(PlanId=53, Start=22/12/2026 sau ngay ket thuc ke hoach)
+        [Ket qua] 2 canh bao: Ngày dịch vụ nằm ngoài khoảng ngày của chuyến đi. Hãy kiểm tra lại trước khi gửi. | Gửi yêu cầu không bảo đảm còn chỗ. Yêu cầu chỉ được xác nhận khi hai bên đồng ý cùng điều kiện.
+        Mong đợi     : có cảnh báo ngày nằm ngoài khoảng ngày chuyến đi
+        Thực tế      : 2 canh bao: Ngày dịch vụ nằm ngoài khoảng ngày của chuyến đi. Hãy kiểm tra lại trước khi gửi. | Gửi yêu cầu không bảo đảm còn chỗ. Yêu cầu chỉ được xác nhận khi hai bên đồng ý cùng điều kiện.
+        So sánh      : KHỚP
+        Thời gian   : 0.222 giây
 
- [FAIL] IT_DV_010
+ [PASS] IT_DV_010
         Tình huống  : Nhà cung cấp xác nhận yêu cầu
         Mong đợi    : trạng thái Đã xác nhận, PhienBan = 2; khách nhận thông báo
         Dữ liệu vào  : Decision = DaXacNhan, đúng Version
-        [Chuan bi] khach Ma=73; nha cung cap (tai khoan Ma=74) da xac minh; dich vu Ma=8 dang tiep nhan=True
-        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
-        Thời gian   : 0.185 giây
+        [Chuan bi] khach Ma=369; nha cung cap (tai khoan Ma=370) da xac minh; dich vu Ma=98 dang tiep nhan=True; co so Ma=62 da duyet
+        [Ham 1] GuiYeuCauAsync -> MaYeuCau=18
+        [Ham 2] ChapNhanAsync(Decision=DaXacNhan, dung Version) boi nha cung cap
+        [CSDL]  TrangThai=DaXacNhan, PhienBan=2, thong bao cho khach = 1
+        Mong đợi     : trạng thái Đã xác nhận, PhienBan = 2; khách nhận thông báo
+        Thực tế      : TrangThai=DaXacNhan, PhienBan=2, thong bao cho khach = 1
+        So sánh      : KHỚP
+        Thời gian   : 0.269 giây
 
- [FAIL] IT_DV_011
+ [PASS] IT_DV_011
         Tình huống  : Nhà cung cấp từ chối nhưng không ghi lý do
         Mong đợi    : lỗi 0701-06; trạng thái vẫn Chờ phản hồi
         Dữ liệu vào  : Decision = TuChoi, Reason rỗng
-        [Chuan bi] khach Ma=77; nha cung cap (tai khoan Ma=78) da xac minh; dich vu Ma=10 dang tiep nhan=True
-        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
-        Thời gian   : 0.211 giây
+        [Chuan bi] khach Ma=373; nha cung cap (tai khoan Ma=374) da xac minh; dich vu Ma=100 dang tiep nhan=True; co so Ma=64 da duyet
+        [Ham 2] ChapNhanAsync(Decision=TuChoi, Reason rong)
+        [Ket qua] Code=0701-06; CSDL TrangThai=ChoPhanHoi
+        Mong đợi     : lỗi 0701-06; trạng thái vẫn Chờ phản hồi
+        Thực tế      : Code=0701-06; CSDL TrangThai=ChoPhanHoi
+        So sánh      : KHỚP
+        Thời gian   : 0.235 giây
 
- [FAIL] IT_DV_012
+ [PASS] IT_DV_012
         Tình huống  : Nhà cung cấp đề xuất không đổi gì
         Mong đợi    : lỗi 0701-07
         Dữ liệu vào  : Decision = DeXuatKhac, mọi điều kiện giữ nguyên
-        [Chuan bi] khach Ma=63; nha cung cap (tai khoan Ma=64) da xac minh; dich vu Ma=3 dang tiep nhan=True
-        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
-        Thời gian   : 0.194 giây
+        [Chuan bi] khach Ma=358; nha cung cap (tai khoan Ma=359) da xac minh; dich vu Ma=93 dang tiep nhan=True; co so Ma=57 da duyet
+        [Ham 2] ChapNhanAsync(Decision=DeXuatKhac, moi dieu kien giu nguyen)
+        [Ket qua] Code=0701-07; CSDL TrangThai=ChoPhanHoi
+        Mong đợi     : lỗi 0701-07
+        Thực tế      : Code=0701-07; CSDL TrangThai=ChoPhanHoi
+        So sánh      : KHỚP
+        Thời gian   : 0.275 giây
 
- [FAIL] IT_DV_013
+ [PASS] IT_DV_013
         Tình huống  : Xác nhận bằng phiên bản cũ
         Mong đợi    : lỗi 0701-05; yêu cầu không đổi
         Dữ liệu vào  : Version hoặc BusinessVersion không khớp
-        [Chuan bi] khach Ma=61; nha cung cap (tai khoan Ma=62) da xac minh; dich vu Ma=2 dang tiep nhan=True
-        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
-        Thời gian   : 0.232 giây
+        [Chuan bi] khach Ma=356; nha cung cap (tai khoan Ma=357) da xac minh; dich vu Ma=92 dang tiep nhan=True; co so Ma=56 da duyet
+        [Ham 2] ChapNhanAsync(Decision=DaXacNhan, Version sai)
+        [Ket qua] Code=0701-05; CSDL TrangThai=ChoPhanHoi, PhienBan=1
+        Mong đợi     : lỗi 0701-05; yêu cầu không đổi
+        Thực tế      : Code=0701-05; CSDL TrangThai=ChoPhanHoi, PhienBan=1
+        So sánh      : KHỚP
+        Thời gian   : 0.385 giây
 
- [FAIL] IT_DV_014
+ [PASS] IT_DV_014
         Tình huống  : Khách hủy có lý do
         Mong đợi    : trạng thái Đã hủy, lý do chứa nội dung đã nhập
         Dữ liệu vào  : Decision = Huy, Reason có nội dung
-        [Chuan bi] khach Ma=83; nha cung cap (tai khoan Ma=84) da xac minh; dich vu Ma=13 dang tiep nhan=True
-        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
-        Thời gian   : 0.190 giây
+        [Chuan bi] khach Ma=379; nha cung cap (tai khoan Ma=380) da xac minh; dich vu Ma=103 dang tiep nhan=True; co so Ma=67 da duyet
+        [Ham 2] ChapNhanAsync(Decision=Huy, Reason=Doi ke hoach) boi khach
+        [CSDL]  TrangThai=DaHuy, LyDo=Khách hủy: Doi ke hoach
+        Mong đợi     : trạng thái Đã hủy, lý do chứa nội dung đã nhập
+        Thực tế      : TrangThai=DaHuy, LyDo=Khách hủy: Doi ke hoach
+        So sánh      : KHỚP
+        Thời gian   : 0.243 giây
 
- [FAIL] IT_DV_015
+ [PASS] IT_DV_015
         Tình huống  : Khách hủy nhưng không ghi lý do
         Mong đợi    : lỗi trạng thái 422; yêu cầu còn nguyên
         Dữ liệu vào  : Decision = Huy, Reason rỗng
-        [Chuan bi] khach Ma=93; nha cung cap (tai khoan Ma=94) da xac minh; dich vu Ma=18 dang tiep nhan=True
-        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
-        Thời gian   : 0.254 giây
+        [Chuan bi] khach Ma=389; nha cung cap (tai khoan Ma=390) da xac minh; dich vu Ma=108 dang tiep nhan=True; co so Ma=72 da duyet
+        [Ham 2] ChapNhanAsync(Decision=Huy, Reason rong) boi khach
+        [Ket qua] Status=422; CSDL TrangThai=ChoPhanHoi
+        Mong đợi     : lỗi trạng thái 422; yêu cầu còn nguyên
+        Thực tế      : Status=422; CSDL TrangThai=ChoPhanHoi
+        So sánh      : KHỚP
+        Thời gian   : 0.236 giây
 
- [FAIL] IT_DV_016
+ [PASS] IT_DV_016
         Tình huống  : Khách rút yêu cầu đang chờ
         Mong đợi    : trạng thái Không tiếp tục
         Dữ liệu vào  : Decision = Rut khi Chờ phản hồi
-        [Chuan bi] khach Ma=69; nha cung cap (tai khoan Ma=70) da xac minh; dich vu Ma=6 dang tiep nhan=True
-        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
-        Thời gian   : 0.213 giây
+        [Chuan bi] khach Ma=365; nha cung cap (tai khoan Ma=366) da xac minh; dich vu Ma=96 dang tiep nhan=True; co so Ma=60 da duyet
+        [Ham 2] ChapNhanAsync(Decision=Rut) boi khach khi yeu cau dang ChoPhanHoi
+        [CSDL]  TrangThai=KhongTiepTuc
+        Mong đợi     : trạng thái Không tiếp tục
+        Thực tế      : TrangThai=KhongTiepTuc
+        So sánh      : KHỚP
+        Thời gian   : 0.243 giây
 
- [FAIL] IT_DV_017
+ [PASS] IT_DV_017
         Tình huống  : Người không liên quan xem chi tiết
         Mong đợi    : lỗi 0701-04, trạng thái 404
         Dữ liệu vào  : Tài khoản khác khách và nhà cung cấp
-        [Chuan bi] khach Ma=67; nha cung cap (tai khoan Ma=68) da xac minh; dich vu Ma=5 dang tiep nhan=True
-        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
-        Thời gian   : 0.206 giây
+        [Chuan bi] khach Ma=362; nha cung cap (tai khoan Ma=363) da xac minh; dich vu Ma=95 dang tiep nhan=True; co so Ma=59 da duyet
+        [Ham 2] ChiTietAsync(15) boi tai khoan khac (Ma=364)
+        [Ket qua] BusinessException Code=0701-04, Status=404
+        Mong đợi     : lỗi 0701-04, trạng thái 404
+        Thực tế      : BusinessException Code=0701-04, Status=404
+        So sánh      : KHỚP
+        Thời gian   : 0.306 giây
 
- [FAIL] IT_DV_018
+ [PASS] IT_DV_018
         Tình huống  : Danh sách yêu cầu của tôi
         Mong đợi    : danh sách có hai yêu cầu, mới nhất trước
         Dữ liệu vào  : Khách gửi hai yêu cầu
-        [Chuan bi] khach Ma=79; nha cung cap (tai khoan Ma=80) da xac minh; dich vu Ma=11 dang tiep nhan=True
+        [Chuan bi] khach Ma=375; nha cung cap (tai khoan Ma=376) da xac minh; dich vu Ma=101 dang tiep nhan=True; co so Ma=65 da duyet
         [Ham 1] GuiYeuCauAsync x2 (hai SubmissionId khac nhau)
-        Lỗi         : HoTroDuLich.Web.Services.BusinessException : Điều kiện đặt chưa hợp lệ
-        Thời gian   : 0.214 giây
+        [Ham 2] DanhSachCuaToiAsync()
+        [Ket qua] 2 yeu cau: Ma = 21, 20
+        Mong đợi     : danh sách có hai yêu cầu, mới nhất trước
+        Thực tế      : 2 yeu cau: Ma = 21, 20
+        So sánh      : KHỚP
+        Thời gian   : 0.311 giây
 
 ==========================================================================================
  Nhóm tích hợp: Lập kế hoạch chuyến đi  (LapKeHoachService)
@@ -577,122 +628,122 @@
         Tình huống  : Tạo kế hoạch hợp lệ rồi xem chi tiết
         Mong đợi    : dữ liệu đúng, trạng thái Nháp
         Dữ liệu vào  : Tên Chuyen di Da Lat, điểm đến Da Lat, 3 ngày bắt đầu sau 10 ngày, ngân sách 5.000.000
-        [Chuan bi] tai khoan khach du lich Ma=18
-        [Ham 1] CapNhatThongTinAsync(Ten=Chuyen di Da Lat, DiemDen=Da Lat, 11/12/2026..13/12/2026, NganSach=5000000)
-        [Ket qua] MaKeHoach=6
-        [Ham 2] XemKeHoachAsync(6)
-        [Ket qua] KeHoach { Ten=Chuyen di Da Lat, NoiDen=Da Lat, 11/12/2026..13/12/2026, NganSach=5000000,00, TrangThai=Nhap }
+        [Chuan bi] tai khoan khach du lich Ma=313
+        [Ham 1] CapNhatThongTinAsync(Ten=Chuyen di Da Lat, DiemDen=Da Lat, 12/12/2026..14/12/2026, NganSach=5000000)
+        [Ket qua] MaKeHoach=42
+        [Ham 2] XemKeHoachAsync(42)
+        [Ket qua] KeHoach { Ten=Chuyen di Da Lat, NoiDen=Da Lat, 12/12/2026..14/12/2026, NganSach=5000000,00, TrangThai=Nhap }
         Mong đợi     : dữ liệu đúng, trạng thái Nháp
-        Thực tế      : MaKeHoach=6 | KeHoach { Ten=Chuyen di Da Lat, NoiDen=Da Lat, 11/12/2026..13/12/2026, NganSach=5000000,00, TrangThai=Nhap }
+        Thực tế      : MaKeHoach=42 | KeHoach { Ten=Chuyen di Da Lat, NoiDen=Da Lat, 12/12/2026..14/12/2026, NganSach=5000000,00, TrangThai=Nhap }
         So sánh      : KHỚP
-        Thời gian   : 0.106 giây
+        Thời gian   : 0.082 giây
 
  [PASS] IT_PLN_002
         Tình huống  : Ngân sách để trống
         Mong đợi    : nganSachDuKien = null
         Dữ liệu vào  : Budget = null
-        [Chuan bi] tai khoan khach du lich Ma=29
+        [Chuan bi] tai khoan khach du lich Ma=324
         [Ham 1] CapNhatThongTinAsync(NganSach = null)
-        [Ham 2] XemKeHoachAsync(14)
+        [Ham 2] XemKeHoachAsync(50)
         [Ket qua] NganSachDuKien=null
         Mong đợi     : nganSachDuKien = null
         Thực tế      : NganSachDuKien=null
         So sánh      : KHỚP
-        Thời gian   : 0.105 giây
+        Thời gian   : 0.076 giây
 
  [PASS] IT_PLN_003
         Tình huống  : Biên: ngân sách đúng 1 tỷ
         Mong đợi    : lưu đúng 1.000.000.000
         Dữ liệu vào  : Budget = 1.000.000.000
-        [Chuan bi] tai khoan khach du lich Ma=16
+        [Chuan bi] tai khoan khach du lich Ma=311
         [Ham 1] CapNhatThongTinAsync(NganSach = 1.000.000.000)
-        [Ham 2] XemKeHoachAsync(4)
+        [Ham 2] XemKeHoachAsync(40)
         [Ket qua] NganSachDuKien=1000000000,00
         Mong đợi     : lưu đúng 1.000.000.000
         Thực tế      : NganSachDuKien=1000000000,00
         So sánh      : KHỚP
-        Thời gian   : 0.109 giây
+        Thời gian   : 0.083 giây
 
  [PASS] IT_PLN_004
         Tình huống  : Ngân sách vượt 1 tỷ
         Mong đợi    : lỗi 0201-01; không có kế hoạch mới
         Dữ liệu vào  : Budget = 1.000.000.001
-        [Chuan bi] tai khoan khach du lich Ma=24
+        [Chuan bi] tai khoan khach du lich Ma=319
         [Ham 1] CapNhatThongTinAsync(NganSach = 1.000.000.001)
         [Ket qua] BusinessException Code=0201-01, Message=Thông tin kế hoạch chưa hợp lệ
         [CSDL]  so ke hoach cua tai khoan = 0
         Mong đợi     : lỗi 0201-01; không có kế hoạch mới
         Thực tế      : BusinessException Code=0201-01, Message=Thông tin kế hoạch chưa hợp lệ
         So sánh      : KHỚP
-        Thời gian   : 0.096 giây
+        Thời gian   : 0.072 giây
 
  [PASS] IT_PLN_005
         Tình huống  : Tên kế hoạch rỗng
         Mong đợi    : lỗi 0201-01; không có kế hoạch mới
         Dữ liệu vào  : Name rỗng
-        [Chuan bi] tai khoan khach du lich Ma=19
+        [Chuan bi] tai khoan khach du lich Ma=314
         [Ham 1] CapNhatThongTinAsync(Ten = "")
         [Ket qua] BusinessException Code=0201-01
         Mong đợi     : lỗi 0201-01; không có kế hoạch mới
         Thực tế      : BusinessException Code=0201-01
         So sánh      : KHỚP
-        Thời gian   : 0.104 giây
+        Thời gian   : 0.074 giây
 
  [PASS] IT_PLN_006
         Tình huống  : Biên: tên đúng 150 ký tự
         Mong đợi    : lưu đủ 150 ký tự
         Dữ liệu vào  : Name 150 ký tự
-        [Chuan bi] tai khoan khach du lich Ma=25
+        [Chuan bi] tai khoan khach du lich Ma=320
         [Ham 1] CapNhatThongTinAsync(Ten = 150 ky tu)
-        [Ham 2] XemKeHoachAsync(11)
+        [Ham 2] XemKeHoachAsync(47)
         [Ket qua] do dai ten luu = 150
         Mong đợi     : lưu đủ 150 ký tự
         Thực tế      : do dai ten luu = 150
         So sánh      : KHỚP
-        Thời gian   : 0.097 giây
+        Thời gian   : 0.086 giây
 
  [PASS] IT_PLN_007
         Tình huống  : Tên 151 ký tự
         Mong đợi    : lỗi 0201-01; không có kế hoạch mới
         Dữ liệu vào  : Name 151 ký tự
-        [Chuan bi] tai khoan khach du lich Ma=27
+        [Chuan bi] tai khoan khach du lich Ma=322
         [Ham 1] CapNhatThongTinAsync(Ten = 151 ky tu)
         [Ket qua] BusinessException Code=0201-01
         Mong đợi     : lỗi 0201-01; không có kế hoạch mới
         Thực tế      : BusinessException Code=0201-01
         So sánh      : KHỚP
-        Thời gian   : 0.097 giây
+        Thời gian   : 0.073 giây
 
  [PASS] IT_PLN_008
         Tình huống  : Ngày kết thúc trước ngày bắt đầu
         Mong đợi    : lỗi 0201-01; không có kế hoạch mới
         Dữ liệu vào  : End = Start − 1 ngày
-        [Chuan bi] tai khoan khach du lich Ma=14
-        [Ham 1] CapNhatThongTinAsync(Start=11/12/2026, End=10/12/2026)
+        [Chuan bi] tai khoan khach du lich Ma=309
+        [Ham 1] CapNhatThongTinAsync(Start=12/12/2026, End=11/12/2026)
         [Ket qua] BusinessException Code=0201-01
         Mong đợi     : lỗi 0201-01; không có kế hoạch mới
         Thực tế      : BusinessException Code=0201-01
         So sánh      : KHỚP
-        Thời gian   : 0.138 giây
+        Thời gian   : 0.081 giây
 
  [PASS] IT_PLN_009
         Tình huống  : Tạo kế hoạch rồi xem danh sách
         Mong đợi    : danh sách có đúng 1 kế hoạch vừa tạo
         Dữ liệu vào  : Một kế hoạch hợp lệ
-        [Chuan bi] tai khoan khach du lich Ma=20
+        [Chuan bi] tai khoan khach du lich Ma=315
         [Ham 1] CapNhatThongTinAsync(ke hoach hop le)
         [Ham 2] DanhSachAsync()
-        [Ket qua] danh sach co 1 ke hoach: Ma = 7
+        [Ket qua] danh sach co 1 ke hoach: Ma = 43
         Mong đợi     : danh sách có đúng 1 kế hoạch vừa tạo
-        Thực tế      : danh sach co 1 ke hoach: Ma = 7
+        Thực tế      : danh sach co 1 ke hoach: Ma = 43
         So sánh      : KHỚP
-        Thời gian   : 0.163 giây
+        Thời gian   : 0.087 giây
 
  [PASS] IT_PLN_010
         Tình huống  : Sửa bằng phiên bản cũ
         Mong đợi    : lần 2 lỗi 0201-05; CSDL giữ tên của lần 1
         Dữ liệu vào  : Sửa lần 1 đúng Version; sửa lần 2 vẫn dùng Version cũ
-        [Chuan bi] tai khoan khach du lich Ma=12
+        [Chuan bi] tai khoan khach du lich Ma=307
         [Ham 1] CapNhatThongTinAsync(sua lan 1, Version hien tai)
         [Ket qua] lan 1 thanh cong, phien ban doi
         [Ham 2] CapNhatThongTinAsync(sua lan 2, van dung Version CU)
@@ -701,134 +752,134 @@
         Mong đợi     : lần 2 lỗi 0201-05; CSDL giữ tên của lần 1
         Thực tế      : lan 1 thanh cong, phien ban doi | BusinessException Code=0201-05
         So sánh      : KHỚP
-        Thời gian   : 0.488 giây
+        Thời gian   : 0.178 giây
 
  [PASS] IT_PLN_011
         Tình huống  : Rút ngắn ngày khi đã có hoạt động ngoài khoảng
         Mong đợi    : lỗi 0201-07; ngày kết thúc không đổi
         Dữ liệu vào  : Có hoạt động ở ngày cuối; sửa End lùi 1 ngày
-        [Chuan bi] tai khoan khach du lich Ma=26
-        [Chuan bi] them hoat dong vao ngay cuoi 13/12/2026
-        [Ham 2] CapNhatThongTinAsync(End doi tu 13/12/2026 xuong 12/12/2026)
+        [Chuan bi] tai khoan khach du lich Ma=321
+        [Chuan bi] them hoat dong vao ngay cuoi 14/12/2026
+        [Ham 2] CapNhatThongTinAsync(End doi tu 14/12/2026 xuong 13/12/2026)
         [Ket qua] BusinessException Code=0201-07
-        [CSDL]  NgayKetThuc=13/12/2026
+        [CSDL]  NgayKetThuc=14/12/2026
         Mong đợi     : lỗi 0201-07; ngày kết thúc không đổi
         Thực tế      : BusinessException Code=0201-07
         So sánh      : KHỚP
-        Thời gian   : 0.154 giây
+        Thời gian   : 0.094 giây
 
  [PASS] IT_PLN_012
         Tình huống  : Thêm hoạt động hợp lệ rồi xem danh sách
         Mong đợi    : danh sách có 1 hoạt động đúng ngày, giờ, nội dung, chi phí
         Dữ liệu vào  : Ngày đầu kế hoạch, 08:00, An sang, chi phí 50.000
-        [Chuan bi] tai khoan khach du lich Ma=23
-        [Ham 1] ThemHoatDongAsync(Ngay=11/12/2026, Gio=08:00, NoiDung=An sang, ChiPhi=50000)
-        [Ham 2] LayHoatDong(10)
-        [Ket qua] 1 hoat dong: 11/12/2026 8:00 SA An sang 50000,00
+        [Chuan bi] tai khoan khach du lich Ma=318
+        [Ham 1] ThemHoatDongAsync(Ngay=12/12/2026, Gio=08:00, NoiDung=An sang, ChiPhi=50000)
+        [Ham 2] LayHoatDong(46)
+        [Ket qua] 1 hoat dong: 12/12/2026 8:00 SA An sang 50000,00
         Mong đợi     : danh sách có 1 hoạt động đúng ngày, giờ, nội dung, chi phí
-        Thực tế      : 1 hoat dong: 11/12/2026 8:00 SA An sang 50000,00
+        Thực tế      : 1 hoat dong: 12/12/2026 8:00 SA An sang 50000,00
         So sánh      : KHỚP
-        Thời gian   : 0.188 giây
+        Thời gian   : 0.093 giây
 
  [PASS] IT_PLN_013
         Tình huống  : Ngày hoạt động trước ngày bắt đầu
         Mong đợi    : lỗi 0201-03; không có hoạt động mới
         Dữ liệu vào  : Ngày = Start − 1
-        [Chuan bi] tai khoan khach du lich Ma=30
-        [Ham 1] ThemHoatDongAsync(Ngay=10/12/2026, ke hoach bat dau 11/12/2026)
+        [Chuan bi] tai khoan khach du lich Ma=325
+        [Ham 1] ThemHoatDongAsync(Ngay=11/12/2026, ke hoach bat dau 12/12/2026)
         [Ket qua] BusinessException Code=0201-03
         Mong đợi     : lỗi 0201-03; không có hoạt động mới
         Thực tế      : BusinessException Code=0201-03
         So sánh      : KHỚP
-        Thời gian   : 0.144 giây
+        Thời gian   : 0.094 giây
 
  [PASS] IT_PLN_014
         Tình huống  : Ngày hoạt động sau ngày kết thúc
         Mong đợi    : lỗi 0201-03; không có hoạt động mới
         Dữ liệu vào  : Ngày = End + 1
-        [Chuan bi] tai khoan khach du lich Ma=28
-        [Ham 1] ThemHoatDongAsync(Ngay=14/12/2026, ke hoach ket thuc 13/12/2026)
+        [Chuan bi] tai khoan khach du lich Ma=323
+        [Ham 1] ThemHoatDongAsync(Ngay=15/12/2026, ke hoach ket thuc 14/12/2026)
         [Ket qua] BusinessException Code=0201-03
         Mong đợi     : lỗi 0201-03; không có hoạt động mới
         Thực tế      : BusinessException Code=0201-03
         So sánh      : KHỚP
-        Thời gian   : 0.164 giây
+        Thời gian   : 0.103 giây
 
  [PASS] IT_PLN_015
         Tình huống  : Nội dung hoạt động rỗng
         Mong đợi    : lỗi 0201-01; không có hoạt động mới
         Dữ liệu vào  : Content rỗng
-        [Chuan bi] tai khoan khach du lich Ma=31
+        [Chuan bi] tai khoan khach du lich Ma=326
         [Ham 1] ThemHoatDongAsync(NoiDung = "")
         [Ket qua] BusinessException Code=0201-01
         Mong đợi     : lỗi 0201-01; không có hoạt động mới
         Thực tế      : BusinessException Code=0201-01
         So sánh      : KHỚP
-        Thời gian   : 0.100 giây
+        Thời gian   : 0.093 giây
 
  [PASS] IT_PLN_016
         Tình huống  : Dịch vụ không tồn tại
         Mong đợi    : lỗi 0201-04; không có hoạt động mới
         Dữ liệu vào  : ServiceId = 999999999
-        [Chuan bi] tai khoan khach du lich Ma=15
+        [Chuan bi] tai khoan khach du lich Ma=310
         [Ham 1] ThemHoatDongAsync(ServiceId = 999999999)
         [Ket qua] BusinessException Code=0201-04
         Mong đợi     : lỗi 0201-04; không có hoạt động mới
         Thực tế      : BusinessException Code=0201-04
         So sánh      : KHỚP
-        Thời gian   : 0.210 giây
+        Thời gian   : 0.112 giây
 
  [PASS] IT_PLN_017
         Tình huống  : Thứ tự tự tăng trong cùng một ngày
         Mong đợi    : thuTu lần lượt 1 và 2
         Dữ liệu vào  : Hai hoạt động cùng ngày: An sang, Tham quan
-        [Chuan bi] tai khoan khach du lich Ma=13
+        [Chuan bi] tai khoan khach du lich Ma=308
         [Ham 1] ThemHoatDongAsync lan 1: An sang; lan 2: Tham quan (cung ngay)
-        [Ham 2] LayHoatDong(2)
+        [Ham 2] LayHoatDong(38)
         [Ket qua] ThuTu=1 An sang; ThuTu=2 Tham quan
         Mong đợi     : thuTu lần lượt 1 và 2
         Thực tế      : ThuTu=1 An sang; ThuTu=2 Tham quan
         So sánh      : KHỚP
-        Thời gian   : 0.526 giây
+        Thời gian   : 0.193 giây
 
  [PASS] IT_PLN_018
         Tình huống  : Đổi thứ tự hai hoạt động
         Mong đợi    : thứ tự thành Tham quan, An sang; ThuTu đánh lại 1, 2
         Dữ liệu vào  : Hai hoạt động cùng ngày; Decision = Xuong cho hoạt động đầu
-        [Chuan bi] tai khoan khach du lich Ma=17
+        [Chuan bi] tai khoan khach du lich Ma=312
         [Ham 1] ThemHoatDongAsync x2: An sang, Tham quan (cung ngay)
-        [Ham 2] SapXepHoatDongAsync(Id=3, huong Xuong)
+        [Ham 2] SapXepHoatDongAsync(Id=17, huong Xuong)
         [Ket qua] truoc: An sang, Tham quan -> sau: Tham quan, An sang
         Mong đợi     : thứ tự thành Tham quan, An sang; ThuTu đánh lại 1, 2
         Thực tế      : truoc: An sang, Tham quan -> sau: Tham quan, An sang
         So sánh      : KHỚP
-        Thời gian   : 0.255 giây
+        Thời gian   : 0.137 giây
 
  [PASS] IT_PLN_019
         Tình huống  : Xóa hoạt động rồi xem lại
         Mong đợi    : danh sách còn 0 hoạt động
         Dữ liệu vào  : Một hoạt động, đúng Version
-        [Chuan bi] tai khoan khach du lich Ma=22
-        [Chuan bi] co 1 hoat dong, Ma=5
-        [Ham 1] XoaHoatDongAsync(Id=5)
-        [Ham 2] LayHoatDong(9)
+        [Chuan bi] tai khoan khach du lich Ma=317
+        [Chuan bi] co 1 hoat dong, Ma=19
+        [Ham 1] XoaHoatDongAsync(Id=19)
+        [Ham 2] LayHoatDong(45)
         [Ket qua] con 0 hoat dong
         Mong đợi     : danh sách còn 0 hoạt động
         Thực tế      : con 0 hoat dong
         So sánh      : KHỚP
-        Thời gian   : 0.205 giây
+        Thời gian   : 0.141 giây
 
  [PASS] IT_PLN_020
         Tình huống  : Xóa hoạt động không tồn tại
         Mong đợi    : lỗi trạng thái 404
         Dữ liệu vào  : Id = 999999999
-        [Chuan bi] tai khoan khach du lich Ma=21
+        [Chuan bi] tai khoan khach du lich Ma=316
         [Ham 1] XoaHoatDongAsync(Id = 999999999)
         [Ket qua] BusinessException Status=404, Message=Không tìm thấy dữ liệu.
         Mong đợi     : lỗi trạng thái 404
         Thực tế      : BusinessException Status=404, Message=Không tìm thấy dữ liệu.
         So sánh      : KHỚP
-        Thời gian   : 0.130 giây
+        Thời gian   : 0.078 giây
 
 ==========================================================================================
  HÀM KIỂM THỬ (U01): PlanInput.Validate  (kiểm tra ngày bắt đầu, ngày kết thúc của kế hoạch)
@@ -850,7 +901,7 @@
         Mong đợi     : báo lỗi ở Start,Start
         Thực tế      : báo lỗi ở Start,Start
         So sánh      : KHỚP
-        Thời gian   : 0.089 giây
+        Thời gian   : 0.088 giây
 
  [PASS] U01-03
         Tình huống  : Ngày kết thúc trước ngày bắt đầu (End = T+9 < Start = T+10)
@@ -944,7 +995,7 @@
         Mong đợi     : báo lỗi ở Password
         Thực tế      : báo lỗi ở Password
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U02-04
         Tình huống  : Mật khẩu để trống
@@ -971,7 +1022,7 @@
         Mong đợi     : báo lỗi ở Password
         Thực tế      : báo lỗi ở Password
         So sánh      : KHỚP
-        Thời gian   : 0.005 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U02-07
         Tình huống  : Email để trống: bỏ qua luật 'không chứa email'
@@ -998,7 +1049,7 @@
         Mong đợi     : báo lỗi ở Phone
         Thực tế      : báo lỗi ở Phone
         So sánh      : KHỚP
-        Thời gian   : 0.010 giây
+        Thời gian   : 0.013 giây
 
  [PASS] U02-10
         Tình huống  : Nhà cung cấp, số điện thoại là chuỗi rỗng
@@ -1016,7 +1067,7 @@
         Mong đợi     : báo lỗi ở Phone
         Thực tế      : báo lỗi ở Phone
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U02-12
         Tình huống  : Nhà cung cấp có nhập số điện thoại
@@ -1034,7 +1085,7 @@
         Mong đợi     : không có lỗi
         Thực tế      : không có lỗi
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U02-14
         Tình huống  : Sai cả hai: mật khẩu yếu và nhà cung cấp thiếu số điện thoại
@@ -1065,7 +1116,7 @@
         Mong đợi     : trả về “0912345678”
         Thực tế      : trả về “0912345678”
         So sánh      : KHỚP
-        Thời gian   : 0.006 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U03-03
         Tình huống  : Tiền tố 0084 đổi thành 0
@@ -1101,7 +1152,7 @@
         Mong đợi     : trả về “0912345678”
         Thực tế      : trả về “0912345678”
         So sánh      : KHỚP
-        Thời gian   : 0.008 giây
+        Thời gian   : 0.011 giây
 
  [PASS] U03-07
         Tình huống  : Có dấu gạch ngang
@@ -1110,7 +1161,7 @@
         Mong đợi     : trả về “0912345678”
         Thực tế      : trả về “0912345678”
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U03-08
         Tình huống  : Có dấu chấm
@@ -1119,7 +1170,7 @@
         Mong đợi     : trả về “0912345678”
         Thực tế      : trả về “0912345678”
         So sánh      : KHỚP
-        Thời gian   : 0.002 giây
+        Thời gian   : 0.001 giây
 
  [PASS] U03-09
         Tình huống  : Khoảng trắng đầu và cuối
@@ -1155,7 +1206,7 @@
         Mong đợi     : trả về null
         Thực tế      : trả về null
         So sánh      : KHỚP
-        Thời gian   : 0.006 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U03-13
         Tình huống  : Chỉ có khoảng trắng
@@ -1173,7 +1224,7 @@
         Mong đợi     : trả về “abc”
         Thực tế      : trả về “abc”
         So sánh      : KHỚP
-        Thời gian   : 0.003 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U03-15
         Tình huống  : Đầu số 011: không kiểm tra, giữ nguyên
@@ -1204,7 +1255,7 @@
         Mong đợi     : không hợp lệ
         Thực tế      : không hợp lệ
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U04-03
         Tình huống  : Biên: 8 ký tự (nhỏ nhất)
@@ -1213,7 +1264,7 @@
         Mong đợi     : hợp lệ
         Thực tế      : hợp lệ
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U04-04
         Tình huống  : Chỉ có số (thiếu chữ)
@@ -1222,7 +1273,7 @@
         Mong đợi     : không hợp lệ
         Thực tế      : không hợp lệ
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U04-05
         Tình huống  : Chỉ có chữ (thiếu số)
@@ -1294,7 +1345,7 @@
         Mong đợi     : hợp lệ
         Thực tế      : hợp lệ
         So sánh      : KHỚP
-        Thời gian   : 0.008 giây
+        Thời gian   : 0.001 giây
 
  [PASS] U04-13
         Tình huống  : Biên: 100 ký tự (lớn nhất)
@@ -1303,7 +1354,7 @@
         Mong đợi     : hợp lệ
         Thực tế      : hợp lệ
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U04-14
         Tình huống  : Biên: 101 ký tự (lớn nhất + 1)
@@ -1312,7 +1363,7 @@
         Mong đợi     : không hợp lệ
         Thực tế      : không hợp lệ
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
 ==========================================================================================
  HÀM KIỂM THỬ (U05): TextClean.Name  (sơ đồ: kiemTraBatBuoc)
@@ -1334,7 +1385,7 @@
         Mong đợi     : trả về “An Binh”
         Thực tế      : trả về “An Binh”
         So sánh      : KHỚP
-        Thời gian   : 0.013 giây
+        Thời gian   : 0.016 giây
 
  [PASS] U05-03
         Tình huống  : Tab và xuống dòng đổi thành một dấu cách
@@ -1352,7 +1403,7 @@
         Mong đợi     : trả về “”
         Thực tế      : trả về “”
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U05-05
         Tình huống  : Giá trị null
@@ -1379,7 +1430,7 @@
         Mong đợi     : trả về “Khách Sạn Hoàng Gia”
         Thực tế      : trả về “Khách Sạn Hoàng Gia”
         So sánh      : KHỚP
-        Thời gian   : 0.004 giây
+        Thời gian   : 0.002 giây
 
  [PASS] U05-08
         Tình huống  : Một từ bị lỗi giữ Shift
@@ -1397,7 +1448,7 @@
         Mong đợi     : trả về “Abcd”
         Thực tế      : trả về “Abcd”
         So sánh      : KHỚP
-        Thời gian   : 0.003 giây
+        Thời gian   : 0.001 giây
 
  [PASS] U05-10
         Tình huống  : Dấu câu ở cuối từ
@@ -1469,7 +1520,7 @@
         Mong đợi     : trả về “Nguyễn Văn”
         Thực tế      : trả về “Nguyễn Văn”
         So sánh      : KHỚP
-        Thời gian   : 0.006 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U05-18
         Tình huống  : Chuỗi rất dài (500 ký tự) không bị cắt
@@ -1572,7 +1623,7 @@
         Mong đợi     : trả về “DichVuCoVanDe”
         Thực tế      : trả về “DichVuCoVanDe”
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.011 giây
 
  [PASS] U06-11
         Tình huống  : Điểm đến
@@ -1729,7 +1780,7 @@
         Mong đợi     : giờ bắt đầu 12:00
         Thực tế      : giờ bắt đầu 12:00
         So sánh      : KHỚP
-        Thời gian   : 0.002 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U07-05
         Tình huống  : Chiều (có dấu)
@@ -1774,7 +1825,7 @@
         Mong đợi     : giờ bắt đầu 08:00
         Thực tế      : giờ bắt đầu 08:00
         So sánh      : KHỚP
-        Thời gian   : 0.008 giây
+        Thời gian   : 0.001 giây
 
  [PASS] U07-10
         Tình huống  : Viết hoa chữ đầu
@@ -1792,7 +1843,7 @@
         Mong đợi     : giờ bắt đầu 19:00
         Thực tế      : giờ bắt đầu 19:00
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U07-12
         Tình huống  : Nhãn lạ ('đêm')
@@ -1949,7 +2000,7 @@
         Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 1500
         Thực tế      : giờ: không có; nội dung: “an”; chi phí: 1500
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U08-14
         Tình huống  : 50 nghìn
@@ -1976,7 +2027,7 @@
         Mong đợi     : giờ: không có; nội dung: “an”; chi phí: 50000
         Thực tế      : giờ: không có; nội dung: “an”; chi phí: 50000
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U08-17
         Tình huống  : Số có dấu chấm ngăn nghìn
@@ -1994,7 +2045,7 @@
         Mong đợi     : giờ: không có; nội dung: “an 500”; chi phí: không có
         Thực tế      : giờ: không có; nội dung: “an 500”; chi phí: không có
         So sánh      : KHỚP
-        Thời gian   : 0.002 giây
+        Thời gian   : 0.001 giây
 
  [PASS] U08-19
         Tình huống  : Số kèm đơn vị 'đ'
@@ -2030,7 +2081,7 @@
         Mong đợi     : giờ: 08:30; nội dung: “cafe”; chi phí: không có
         Thực tế      : giờ: 08:30; nội dung: “cafe”; chi phí: không có
         So sánh      : KHỚP
-        Thời gian   : 0.009 giây
+        Thời gian   : 0.011 giây
 
  [PASS] U08-23
         Tình huống  : Giờ dạng 08:30
@@ -2111,7 +2162,7 @@
         Mong đợi     : giờ: 12:00; nội dung: “trưa”; chi phí: không có
         Thực tế      : giờ: 12:00; nội dung: “trưa”; chi phí: không có
         So sánh      : KHỚP
-        Thời gian   : 0.002 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U08-32
         Tình huống  : Chỉ có từ 'sáng' trong câu
@@ -2147,7 +2198,7 @@
         Mong đợi     : ném BusinessException
         Thực tế      : ném BusinessException
         So sánh      : KHỚP
-        Thời gian   : 0.002 giây
+        Thời gian   : 0.001 giây
 
  [PASS] U08-36
         Tình huống  : Giá trị null
@@ -2174,7 +2225,7 @@
         Mong đợi     : ném BusinessException
         Thực tế      : ném BusinessException
         So sánh      : KHỚP
-        Thời gian   : 0.006 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U08-39
         Tình huống  : Chỉ có chi phí, thiếu tên hạng mục
@@ -2232,7 +2283,7 @@
         Mong đợi     : số tiền 3000000
         Thực tế      : số tiền 3000000
         So sánh      : KHỚP
-        Thời gian   : 0.024 giây
+        Thời gian   : 0.031 giây
 
  [PASS] U09-02
         Tình huống  : Biên: 0
@@ -2241,7 +2292,7 @@
         Mong đợi     : số tiền 0
         Thực tế      : số tiền 0
         So sánh      : KHỚP
-        Thời gian   : 0.008 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U09-03
         Tình huống  : Biên: đúng 1 tỷ
@@ -2407,7 +2458,7 @@
         Mong đợi     : số tiền 50000
         Thực tế      : số tiền 50000
         So sánh      : KHỚP
-        Thời gian   : 0.006 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U10-02
         Tình huống  : Dấu chấm là dấu thập phân (50.000 = 50)
@@ -2416,7 +2467,7 @@
         Mong đợi     : số tiền 50
         Thực tế      : số tiền 50
         So sánh      : KHỚP
-        Thời gian   : 0.017 giây
+        Thời gian   : 0.030 giây
 
  [PASS] U10-03
         Tình huống  : Cắt khoảng trắng hai đầu
@@ -2470,7 +2521,7 @@
         Mong đợi     : số tiền 9999999999999
         Thực tế      : số tiền 9999999999999
         So sánh      : KHỚP
-        Thời gian   : 0.003 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U10-09
         Tình huống  : Dấu phẩy thập phân
@@ -2479,7 +2530,7 @@
         Mong đợi     : báo lỗi model
         Thực tế      : báo lỗi model
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U10-10
         Tình huống  : Dấu phẩy ngăn nghìn
@@ -2497,7 +2548,7 @@
         Mong đợi     : báo lỗi model
         Thực tế      : báo lỗi model
         So sánh      : KHỚP
-        Thời gian   : 0.003 giây
+        Thời gian   : 0.001 giây
 
  [PASS] U10-12
         Tình huống  : Dạng mũ khoa học (1e3)
@@ -2524,7 +2575,7 @@
         Mong đợi     : báo lỗi model
         Thực tế      : báo lỗi model
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
 ==========================================================================================
  HÀM KIỂM THỬ (U11): Ràng buộc thuộc tính trong Models/Inputs.cs  (sơ đồ: kiemTraHopLe(thongTin))
@@ -2663,7 +2714,7 @@
         Mong đợi     : không có lỗi
         Thực tế      : không có lỗi
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U11-16
         Tình huống  : Đăng ký: Biên: SĐT 11 số
@@ -2690,7 +2741,7 @@
         Mong đợi     : báo lỗi ở Phone
         Thực tế      : báo lỗi ở Phone
         So sánh      : KHỚP
-        Thời gian   : 0.000 giây
+        Thời gian   : 0.001 giây
 
  [PASS] U11-19
         Tình huống  : Đăng ký: SĐT không bắt đầu bằng 0
@@ -2798,7 +2849,7 @@
         Mong đợi     : báo lỗi ở Name
         Thực tế      : báo lỗi ở Name
         So sánh      : KHỚP
-        Thời gian   : 0.000 giây
+        Thời gian   : 0.001 giây
 
  [PASS] U11-31
         Tình huống  : Kế hoạch: Điểm đến rỗng
@@ -2825,7 +2876,7 @@
         Mong đợi     : báo lỗi ở Destination
         Thực tế      : báo lỗi ở Destination
         So sánh      : KHỚP
-        Thời gian   : 0.002 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U11-34
         Tình huống  : Kế hoạch: Ngân sách âm
@@ -2843,7 +2894,7 @@
         Mong đợi     : không có lỗi
         Thực tế      : không có lỗi
         So sánh      : KHỚP
-        Thời gian   : 0.002 giây
+        Thời gian   : 0.000 giây
 
  [PASS] U11-36
         Tình huống  : Kế hoạch: Biên: ngân sách 1 tỷ
@@ -2879,7 +2930,7 @@
         Mong đợi     : báo lỗi ở ContinueServiceId
         Thực tế      : báo lỗi ở ContinueServiceId
         So sánh      : KHỚP
-        Thời gian   : 0.000 giây
+        Thời gian   : 0.001 giây
 
  [PASS] U11-40
         Tình huống  : Kế hoạch: Biên: ContinueServiceId = 1
@@ -2918,23 +2969,22 @@
         Thời gian   : 0.000 giây
 
  [PASS] U11-44
-        Tình huống  : Hồ sơ: Giới thiệu 1001 ký tự
+        Tình huống  : Hồ sơ: Giới thiệu 501 ký tự (website cho tối đa 500)
         Mong đợi    : báo lỗi ở trường: Giới thiệu (Bio)
-        Dữ liệu vào  : Trường: Giới thiệu (Bio); Giá trị: “‹1001 ký tự x›”
+        Dữ liệu vào  : Trường: Giới thiệu (Bio); Giá trị: “‹501 ký tự x›”
         Mong đợi     : báo lỗi ở Bio
         Thực tế      : báo lỗi ở Bio
         So sánh      : KHỚP
         Thời gian   : 0.000 giây
 
- [FAIL] U11-45
-        Tình huống  : Hồ sơ: Biên: giới thiệu đúng 1000 ký tự
+ [PASS] U11-45
+        Tình huống  : Hồ sơ: Biên: giới thiệu đúng 500 ký tự
         Mong đợi    : không báo lỗi
-        Dữ liệu vào  : Trường: Giới thiệu (Bio); Giá trị: “‹1000 ký tự x›”
+        Dữ liệu vào  : Trường: Giới thiệu (Bio); Giá trị: “‹500 ký tự x›”
         Mong đợi     : không có lỗi
-        Thực tế      : báo lỗi ở Bio
-        So sánh      : KHÁC
-        Lỗi         : [U11-45] mong đợi không có lỗi, thực tế báo lỗi ở Bio
-        Thời gian   : 0.001 giây
+        Thực tế      : không có lỗi
+        So sánh      : KHỚP
+        Thời gian   : 0.000 giây
 
  [PASS] U11-46
         Tình huống  : Hồ sơ: Nơi sinh sống 201 ký tự
@@ -3123,7 +3173,7 @@
         Mong đợi     : báo lỗi ở Cost
         Thực tế      : báo lỗi ở Cost
         So sánh      : KHỚP
-        Thời gian   : 0.001 giây
+        Thời gian   : 0.004 giây
 
  [PASS] U11-67
         Tình huống  : Hoạt động: Chi phí 1 tỷ + 1
@@ -3150,7 +3200,7 @@
         Mong đợi     : không có lỗi
         Thực tế      : không có lỗi
         So sánh      : KHỚP
-        Thời gian   : 0.098 giây
+        Thời gian   : 0.096 giây
 
  [PASS] U11-70
         Tình huống  : Đặt dịch vụ: Biên: số người 100
@@ -3225,7 +3275,7 @@
         Thời gian   : 0.000 giây
 
 ==========================================================================================
- TỔNG KẾT: 330 ca  |  PASS: 314  |  FAIL: 16
+ TỔNG KẾT: 330 ca  |  PASS: 330  |  FAIL: 0
 ==========================================================================================
 
 Đã ghi D:\KLTN\tests-rieng\HoTroDuLich.Tests\ket-qua-unit.csv (261 ca): dán vào ô A2 của sheet DU LIEU CHAY trong Excel unit.

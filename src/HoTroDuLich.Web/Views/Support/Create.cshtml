@@ -1,3 +1,39 @@
-@model IncidentInput
-@{ViewData["Title"]="Báo cáo sự cố";var plan=(KeHoachChuyenDi)ViewBag.Plan;var activities=(List<HoatDongLichTrinh>)ViewBag.Activities;}
-<div class="container-narrow"><a class="back" href="/Support?planId=@plan.MaKeHoach">← Danh sách sự cố</a><div class="page-head"><div><h1>Báo cáo sự cố</h1><p>Chuyến đi: @plan.TenKeHoach</p></div></div><div class="panel"><form action="/Support/Create" method="post" >@Html.AntiForgeryToken()<div asp-validation-summary="All"></div><input type="hidden" name="PlanId" value="@plan.MaKeHoach"/><div class="field"><label for="field-Type-1">Loại sự cố</label><select id="field-Type-1" class="form-select" asp-for="Type">@foreach(var type in DanhMuc.LoaiTinhHuong){<option value="@type">@DanhMuc.Ten(type)</option>}</select></div><div class="field full"><label for="field-Description-2">Mô tả sự việc</label><textarea id="field-Description-2" name="Description" class="form-control" maxlength="2000"></textarea></div><div class="field"><label for="field-Location-3">Vị trí</label><input id="field-Location-3" class="form-control" name="Location" type="text" /></div><div class="field mt-3"><label for="field-ActivityId-4">Hoạt động bị ảnh hưởng</label><select id="field-ActivityId-4" name="ActivityIds" class="form-select" multiple aria-describedby="activities-help">@foreach(var a in activities){<option value="@a.MaHoatDong">@a.NoiDung</option>}</select><small id="activities-help">Có thể chọn nhiều hoạt động bị ảnh hưởng.</small></div><div class="form-actions"><button class="btn btn-dark" type="submit">Báo cáo sự cố</button></div></form></div></div>
+@model IncidentCreateInput
+@{
+ ViewData["Title"] = "Báo sự cố";
+ var plan = (KeHoachChuyenDi)ViewBag.Plan; var activities = (List<HoatDongLichTrinh>)ViewBag.Activities; var bookings = (List<IncidentBookingView>)ViewBag.Bookings;
+ var today = TravelService.Today; var nowLocal = IncidentCaseService.Local(DateTime.UtcNow);
+}
+<div class="container-narrow ic-page">
+ <a class="back" href="/Support?planId=@plan.MaKeHoach">← Sự cố của chuyến đi</a>
+ <div class="page-head"><div><h1>Báo sự cố</h1><p>@plan.TenKeHoach · @plan.NoiDen</p></div></div>
+ <div class="ic-urgent">Nguy hiểm tính mạng? Gọi <a href="tel:115">115</a> · <a href="tel:113">113</a> · <a href="tel:114">114</a> · <a href="tel:112">112</a> trước, báo ở đây sau.</div>
+ <form action="/Support/Create" method="post" enctype="multipart/form-data" class="panel ic-create" data-ic-create>@Html.AntiForgeryToken()
+  <div asp-validation-summary="All" class="ic-error-list"></div>
+  <input type="hidden" name="PlanId" value="@plan.MaKeHoach"/>
+  <fieldset class="ic-choices ic-levels"><legend>Mức độ</legend>
+   @foreach(var l in IncidentCaseService.Levels){<label><input type="radio" name="Level" value="@l.Key" checked="@(Model.Level == l.Key)"/> <b>@l.Label</b> <small>@l.Hint</small></label>}
+   <small class="help">Không chọn thì hệ thống chọn theo loại sự cố. Khẩn cấp: báo ngay cả nhóm, người thân và quản trị viên trực.</small>
+  </fieldset>
+  <div class="field"><label for="ic-type">Loại sự cố</label><select id="ic-type" class="form-select" name="Type">@foreach(var t in DanhMuc.LoaiTinhHuong){<option value="@t" selected="@(DanhMuc.ChuanHoa(Model.Type) == t)">@DanhMuc.Ten(t)</option>}</select></div>
+  <div class="field full"><label for="ic-desc">Chuyện gì đang xảy ra</label><textarea id="ic-desc" name="Description" class="form-control" maxlength="2000" rows="3" placeholder="Ngắn gọn: việc gì, ai bị ảnh hưởng, bạn cần gì">@Model.Description</textarea></div>
+  <div class="ic-two">
+   <div class="field"><label for="ic-when">Xảy ra lúc</label><input id="ic-when" class="form-control" type="datetime-local" name="HappenedAt" value="@((Model.HappenedAt ?? nowLocal).ToString("yyyy-MM-ddTHH:mm"))" max="@nowLocal.ToString("yyyy-MM-ddTHH:mm")"/></div>
+   <div class="field"><label for="ic-where">Ở đâu</label><input id="ic-where" class="form-control" name="Location" maxlength="300" value="@Model.Location" placeholder="Tên nơi, địa chỉ"/></div>
+  </div>
+  <input type="hidden" name="Lat" value="@Model.Lat" data-ic-lat/><input type="hidden" name="Lng" value="@Model.Lng" data-ic-lng/>
+  <p><button type="button" class="btn btn-small btn-outline" data-ic-locate>@Ui.Icon("pin") Gắn vị trí hiện tại</button> <small class="help" data-ic-locate-status>@(Model.Lat != null ? "Đã gắn vị trí." : "Giúp người hỗ trợ tìm bạn và tìm nơi giúp gần.")</small></p>
+  @if(bookings.Count > 0){
+   <div class="field"><label for="ic-booking">Dịch vụ đã đặt liên quan</label><select id="ic-booking" class="form-select" name="BookingId"><option value="">Không liên quan dịch vụ đã đặt</option>@foreach(var b in bookings){<option value="@b.Booking.MaYeuCau" selected="@(Model.BookingId == b.Booking.MaYeuCau)">@b.Service · @b.Provider · @b.Booking.NgayBatDau.ToString("dd/MM")</option>}</select><small class="help">Chọn để cơ sở được báo ngay và phải trả lời trong hạn (quá hạn tự chuyển quản trị viên).</small></div>
+  }
+  @if(activities.Count > 0){
+   <fieldset class="field full ic-act-pick"><legend>Hoạt động bị ảnh hưởng</legend>
+    <small class="help">Không chọn: hệ thống gắn các hoạt động còn lại của hôm nay (nếu đang trong chuyến).</small>
+    <div class="ic-act-grid">@foreach(var a in activities.Where(a => a.Ngay >= today || Model.ActivityIds.Contains(a.MaHoatDong))){<label><input type="checkbox" name="ActivityIds" value="@a.MaHoatDong" checked="@Model.ActivityIds.Contains(a.MaHoatDong)"/> @a.Ngay.ToString("dd/MM") @(a.Gio?.ToString("HH:mm")) · @a.NoiDung</label>}</div>
+   </fieldset>
+  }
+  <div class="field full"><label for="ic-photos">Ảnh (tối đa 6)</label><input id="ic-photos" class="form-control" type="file" name="Photos" accept="image/jpeg,image/png,image/webp" multiple/></div>
+  <div class="form-actions"><button class="btn btn-dark" type="submit">Báo sự cố</button></div>
+ </form>
+</div>
+<script src="~/js/incident.js" asp-append-version="true"></script>

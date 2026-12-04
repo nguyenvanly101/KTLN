@@ -1,2 +1,34 @@
-@model List<TinhHuongPhatSinh>
-@{ViewData["Title"]="Tình huống phát sinh";var plans=(List<KeHoachChuyenDi>)ViewBag.Plans;var plan=ViewBag.Plan as KeHoachChuyenDi;}<div class="container-wide"><div class="page-head"><div><h1>Hỗ trợ trong chuyến đi</h1><p>Ghi lại sự cố, phương án xử lý và kết quả trong chuyến đi của bạn.</p></div>@if(plan!=null){<a class="btn btn-dark" href="/Support/Create?planId=@plan.MaKeHoach">@Ui.Icon("plus") Báo cáo sự cố</a>}</div><div class="notice">Bạn có thể lưu thông tin sự cố và theo dõi cách xử lý tại đây. Với việc cần hỗ trợ trực tiếp, hãy liên hệ nhà cung cấp hoặc đơn vị phù hợp.</div><form method="get" class="panel inline-form"><label for="planId">Chuyến đi của tôi</label><select class="form-select w-auto" id="planId" name="planId" required><option value="">Chọn chuyến đi</option>@foreach(var p in plans){<option value="@p.MaKeHoach" selected="@(p.MaKeHoach==plan?.MaKeHoach)">@p.TenKeHoach</option>}</select><button class="btn btn-dark" type="submit">Xem tình huống</button></form>@if(plan!=null){<section>@foreach(var t in Model){<a class="list-card" href="/Support/Detail/@t.MaTinhHuong"><div><span class="badge @Labels.Badge(t.TrangThaiXuLy.ToString())">@Labels.Status(t.TrangThaiXuLy.ToString())</span><h3>@DanhMuc.Ten(t.LoaiTinhHuong)</h3><p>@t.MoTa</p><span class="help">@t.ViTri</span></div><span>↗</span></a>}@if(Model.Count==0){<div class="empty"><span class="eyebrow">Thông tin</span><h3>Chưa có sự cố nào được ghi nhận</h3><p>Bạn chưa ghi nhận tình huống nào cho kế hoạch này.</p></div>}</section>}else{<div class="empty"><span class="eyebrow">Thông tin</span><h3>Chọn chuyến đi để tiếp tục</h3><p>Nếu chưa có kế hoạch, hãy tạo kế hoạch chuyến đi trước.</p><a class="btn btn-dark" href="/Plans">Chuyến đi của tôi</a></div>}</div>
+@model List<IncidentRow>
+@{
+ ViewData["Title"] = "Sự cố trong chuyến đi";
+ var trips = (List<KeHoachChuyenDi>)ViewBag.Trips; var plan = ViewBag.Plan as KeHoachChuyenDi; var ec = ViewBag.Emergency as LienHeKhanCap;
+}
+<div class="container-wide ic-page">
+ <div class="page-head">
+  <div><h1>Sự cố trong chuyến đi</h1><p>Báo một chạm, hệ thống báo đúng người, chia bước có hạn chót và theo đến khi vấn đề xong.</p></div>
+  @if(plan != null){<a class="btn btn-dark" href="/Support/Create?planId=@plan.MaKeHoach">@Ui.Icon("plus") Báo sự cố</a>}
+ </div>
+ @if(TempData["IncidentError"] is string err){<div class="ic-error" role="alert">@err</div>}
+ <div class="ic-urgent">Nguy hiểm tính mạng? Gọi ngay <a href="tel:115">115</a> cấp cứu · <a href="tel:113">113</a> công an · <a href="tel:114">114</a> cứu hỏa · <a href="tel:112">112</a> cứu nạn. Sau đó báo sự cố tại đây để nhóm và nền tảng cùng hỗ trợ.</div>
+ <div class="ic-grid">
+  <div>
+   <form method="get" class="panel inline-form">
+    <label for="planId">Chuyến đi</label>
+    <select class="form-select w-auto" id="planId" name="planId" required><option value="">Chọn chuyến đi</option>@foreach(var p in trips){<option value="@p.MaKeHoach" selected="@(p.MaKeHoach == plan?.MaKeHoach)">@p.TenKeHoach (@p.NgayBatDau.ToString("dd/MM") – @p.NgayKetThuc.ToString("dd/MM/yyyy"))</option>}</select>
+    <button class="btn btn-dark" type="submit">Xem</button>
+   </form>
+   @if(plan != null){ViewData["Empty"] = "Chuyến này chưa có sự cố nào"; <partial name="_Rows" model="Model"/>}
+   else{<div class="empty"><span class="eyebrow">Sự cố</span><h3>Chọn chuyến đi để xem hoặc báo sự cố</h3>@if(trips.Count == 0){<a class="btn btn-dark" href="/lapkehoach">Tạo chuyến đi</a>}</div>}
+  </div>
+  <aside class="panel" id="lien-he-khan-cap">
+   <h2>Người liên hệ khẩn cấp</h2>
+   <p class="help">Khi bạn gặp sự cố nặng, website hiện nút gọi và nhắn tin kèm vị trí cho người này; quản trị viên trực cũng thấy để liên lạc.</p>
+   <form method="post" action="/Support/EmergencyContact">@Html.AntiForgeryToken()<input type="hidden" name="planId" value="@plan?.MaKeHoach"/>
+    <div class="field"><label for="ec-name">Họ tên</label><input class="form-control" id="ec-name" name="name" maxlength="100" value="@ec?.HoTen"/></div>
+    <div class="field"><label for="ec-rel">Quan hệ</label><input class="form-control" id="ec-rel" name="relation" maxlength="50" value="@ec?.QuanHe" placeholder="Bố, mẹ, vợ, chồng, bạn…"/></div>
+    <div class="field"><label for="ec-phone">Số điện thoại</label><input class="form-control" id="ec-phone" name="phone" type="tel" maxlength="15" value="@ec?.SoDienThoai"/></div>
+    <button class="btn btn-outline" type="submit">Lưu</button><small class="help"> Để trống cả hai ô rồi lưu để xóa.</small>
+   </form>
+  </aside>
+ </div>
+</div>

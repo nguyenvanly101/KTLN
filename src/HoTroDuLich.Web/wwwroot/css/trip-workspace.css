@@ -151,3 +151,73 @@
  .trip-context {flex-wrap:wrap;padding:14px}
  .trip-context .text-link {flex-basis:100%}
 }
+
+/* Viec can xu ly tren trang chuyen di */
+.trip-todo{margin:16px 0;padding:14px 16px;border:1px solid #f1d39a;background:#fffaf0;border-radius:14px}
+.trip-todo ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.trip-todo li{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.trip-todo li span{display:grid}
+.trip-todo small{color:#6b5a3a}
+@media(max-width:560px){.trip-todo li{flex-direction:column;align-items:flex-start}}
+
+/* ---------- Su co trong chuyen di ---------- */
+.ic-page h1{margin:.2rem 0}
+.ic-head{margin:12px 0 8px}
+.ic-meta{color:#5b6470;margin:.15rem 0;font-size:14px}
+.ic-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 4px}
+.ic-level,.ic-stage{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.ic-level-urgent{background:#b42318;color:#fff}
+.ic-level-high{background:#fff1e0;color:#9a4a00}
+.ic-level-normal{background:#eef2f6;color:#344054}
+.ic-stage{background:#eef4ff;color:#1d3f8f}
+.ic-stage-ChoXacNhan{background:#ecfdf3;color:#05603a}
+.ic-stage-DaXong{background:#dcfae6;color:#05603a}
+.ic-stage-Dung{background:#f2f4f7;color:#475467}
+.ic-stage-UngPho,.ic-stage-late{background:#fee4e2;color:#912018}
+.ic-stage-esc{background:#f4ebff;color:#53389e}
+.ic-desc{font-size:16px;margin:8px 0 14px;white-space:pre-line}
+.ic-urgent{margin:12px 0;padding:10px 14px;border-radius:12px;background:#fef3f2;border:1px solid #fecdca;color:#7a271a}
+.ic-urgent a{font-weight:800;color:#b42318}
+.ic-error{margin:10px 0;padding:10px 14px;border-radius:12px;background:#fef3f2;border:1px solid #fda29b;color:#912018}
+.ic-box{margin:14px 0;padding:16px 18px;border:1px solid #e4e7ec;border-radius:16px;background:#fff}
+.ic-box h2{font-size:18px;margin:0 0 10px}
+.ic-box summary{cursor:pointer}
+.ic-missing{margin:0;padding-left:18px}
+.ic-esc{margin:10px 0 0;color:#53389e}
+.ic-ruling{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#f9f5ff}
+.ic-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ic-step{padding:12px 14px;border:1px solid #eaecf0;border-radius:12px}
+.ic-step.is-late{border-color:#fda29b;background:#fffbfa}
+.ic-step-Xong,.ic-step-KhongCan{opacity:.75}
+.ic-step-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px}
+.ic-step-head small{color:#667085}
+.ic-req{font-size:11px;font-weight:700;color:#9a4a00;background:#fff1e0;border-radius:999px;padding:1px 8px}
+.ic-done{margin:6px 0 0;color:#05603a;font-size:14px}
+.ic-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}
+.ic-inline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.ic-inline .form-control,.ic-inline .form-select{flex:1 1 180px;width:auto}
+.ic-form{display:grid;gap:8px;margin-top:8px}
+.ic-choices{border:0;padding:0;margin:0;display:grid;gap:4px}
+.ic-choices legend{font-size:14px;font-weight:700;margin-bottom:4px}
+.ic-levels label small{color:#667085}
+.ic-answer{margin:6px 0;padding:8px 10px;background:#f0f9ff;border-radius:10px}
+.ic-acts{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ic-acts li{display:grid;gap:4px;padding:10px 12px;border:1px solid #eaecf0;border-radius:12px}
+.ic-acts small{color:#667085;margin-left:8px}
+.ic-decision{color:#05603a;font-weight:600}
+.ic-photos{display:flex;flex-wrap:wrap;gap:8px}
+.ic-photos img{width:120px;height:90px;object-fit:cover;border-radius:10px}
+.ic-check{display:flex;gap:6px;align-items:center}
+.ic-log{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}
+.ic-log li{display:grid;grid-template-columns:92px 1fr;gap:8px}
+.ic-log time{color:#667085}
+.ic-list{list-style:none;margin:12px 0;padding:0;display:grid;gap:10px}
+.ic-row{display:grid;gap:4px;padding:14px 16px;border:1px solid #e4e7ec;border-radius:14px;background:#fff;color:inherit;text-decoration:none}
+.ic-row:hover{border-color:#98a2b3}
+.ic-row.is-closed{opacity:.7}
+.ic-row small,.ic-row-desc{color:#5b6470}
+.ic-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.ic-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ic-act-grid{display:grid;gap:4px;max-height:240px;overflow:auto}
+.ic-create{display:grid;gap:12px}
+@media(max-width:760px){.ic-grid,.ic-two{grid-template-columns:1fr}.ic-log li{grid-template-columns:1fr}}

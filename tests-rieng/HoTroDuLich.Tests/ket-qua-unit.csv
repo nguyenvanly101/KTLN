@@ -227,7 +227,7 @@
 "U11-42","PASS","báo lỗi ở Name",""
 "U11-43","PASS","báo lỗi ở Phone",""
 "U11-44","PASS","báo lỗi ở Bio",""
-"U11-45","FAIL","báo lỗi ở Bio","[U11-45] mong đợi không có lỗi, thực tế báo lỗi ở Bio"
+"U11-45","PASS","không có lỗi",""
 "U11-46","PASS","báo lỗi ở City",""
 "U11-47","PASS","báo lỗi ở Interests",""
 "U11-48","PASS","báo lỗi ở ContactEmail",""

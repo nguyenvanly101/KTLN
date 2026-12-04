@@ -43,6 +43,7 @@ else
   </aside>
   <section class="soc-feed fb-center" data-soc-feed data-user-id="@Travel.UserId" data-role="traveler" data-branches="@branchJson" data-saved="@savedJson" data-services="@servicesJson" data-name="@me!.TenHienThi"></section>
   <aside class="fb-right" aria-label="Gợi ý">
+   <section class="panel fb-card match-section" data-companion-matches hidden aria-labelledby="match-title"><strong id="match-title">Phù hợp với chuyến của bạn</strong><p class="help">Người cùng điểm đến, giao ngày với bài tìm bạn bạn đang đăng.</p><div class="match-grid" data-match-grid></div></section>
    <div class="panel fb-card" data-soc-requests hidden><strong>Lời mời kết bạn</strong><div data-soc-requests-list></div></div>
    @if(profileIncomplete){<div class="panel fb-card" data-profile-nudge><strong>Hoàn thiện hồ sơ</strong><p class="help">Thêm ảnh đại diện và giới thiệu ngắn để bạn bè và bạn đồng hành nhận ra bạn.</p><a class="btn btn-outline" href="/Account/Profile">Cập nhật hồ sơ</a></div>}
    <div class="panel fb-card"><strong>Người liên hệ</strong><div data-soc-contacts><small class="soc-meta">Đang tải…</small></div></div>
@@ -51,4 +52,4 @@ else
  </div>
 </div>
 }
-@section Scripts{<script src="~/js/social.js" asp-append-version="true"></script><script src="~/js/posts.js" asp-append-version="true"></script>}
+@section Scripts{<script src="~/js/social.js" asp-append-version="true"></script><script src="~/js/posts.js" asp-append-version="true"></script><script src="~/js/companion-match.js" asp-append-version="true"></script>}

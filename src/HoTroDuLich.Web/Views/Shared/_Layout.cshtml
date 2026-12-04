@@ -19,6 +19,8 @@
  var provBranch=branchSvc!=null?await branchSvc.CurrentBranch():null;
  var provAll=branchSvc!=null?await branchSvc.OwnedBranches():new List<BranchService.OwnedBranch>();
  var canProfile=SucAccess.Allows(User,SucAccess.Profile);
+ var incidentSvc=signed&&(provider||admin)?Context.RequestServices.GetRequiredService<IncidentCaseService>():null;
+ var incidentCount=incidentSvc==null?0:provider?await incidentSvc.ProviderWaitingCount():await incidentSvc.AdminOpenCount();
  var home=provider?"/bang-tin":admin?"/Admin":traveler?"/bang-tin":"/";
  var workspaceHome=provider?"/bang-tin":admin?"/Admin":"/bang-tin";
  var workspace=signed&&(provider||admin||new[]{"Plans","Bookings","Support","Preparation","Expenses","Saved","Journey","Reviews","Availability"}.Contains(route)||(route=="Account"&&!new[]{"Login","Register"}.Contains(action))||((route=="Companions"||route=="Together")&&!new[]{"Index","Detail"}.Contains(action)));
@@ -108,6 +110,7 @@
    <a class="sidebar-direct @(route=="Social"?"active":"")" href="/bang-tin">@Ui.Icon("grid") Bảng tin</a>
    <a class="sidebar-direct @(route=="Provider"&&new[]{"Index","Edit","Reception"}.Contains(action)?"active":"")" href="/Provider">@Ui.Icon("ticket") Dịch vụ</a>
    <a class="sidebar-direct @(route=="Bookings"?"active":"")" href="/Bookings">@Ui.Icon("clock") <span>Yêu cầu đặt dịch vụ</span>@if(pvWaiting>0){<span class="pv-nav-count">@pvWaiting</span>}</a>
+   <a class="sidebar-direct @(route=="Support"?"active":"")" href="/nha-cung-cap/su-co">@Ui.Icon("help") <span>Sự cố khách báo</span>@if(incidentCount>0){<span class="pv-nav-count">@incidentCount</span>}</a>
    <a class="sidebar-direct @(route=="Chat"?"active":"")" href="/nha-cung-cap/tin-nhan">@Ui.Icon("chat") <span>Tin nhắn</span>@if(chatUnread>0){<span class="pv-nav-count">@(chatUnread>99?"99+":chatUnread.ToString())</span>}</a>
    <a class="sidebar-direct @(route=="Branches"?"active":"")" href="/nha-cung-cap/co-so">@Ui.Icon("pin") Cơ sở của tôi</a>
   }else if(admin){
@@ -117,6 +120,7 @@
    <a class="sidebar-direct @(route=="TravelerAdmin"?"active":"")" href="/quan-tri/khach-du-lich">@Ui.Icon("users") Khách du lịch</a>
    <a class="sidebar-direct @(new[]{"Providers","Provider","Consequences"}.Contains(action)?"active":"")" href="/Admin/Providers">@Ui.Icon("shield") Nhà cung cấp</a>
    <a class="sidebar-direct @((route=="Chat"||(route=="Together"&&action=="Moderation")||route=="Reviews")?"active":"")" href="/quan-tri/bao-cao-bai-viet">@Ui.Icon("bell") Báo cáo bài viết</a>
+   <a class="sidebar-direct @(route=="Support"?"active":"")" href="/quan-tri/su-co">@Ui.Icon("help") <span>Sự cố trong chuyến</span>@if(incidentCount>0){<span class="pv-nav-count">@incidentCount</span>}</a>
    <a class="sidebar-direct @(route=="ServiceReports"?"active":"")" href="/quan-tri/bao-cao-dich-vu">@Ui.Icon("bell") Báo cáo dịch vụ</a>
    <a class="sidebar-direct @(action=="Audit"?"active":"")" href="/Admin/Audit">@Ui.Icon("clock") Nhật ký hoạt động</a>
   }

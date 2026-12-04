@@ -144,7 +144,7 @@
       more.push(link('/Expenses?planId=' + planId, 'Ghi chi phí phát sinh'));
       body.innerHTML = '<h3 class="th-grp">Nên làm ngay</h3><ol class="th-steps">' + r[2].map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
         (acts.length ? '<h3 class="th-grp">Gọi hoặc tìm nơi giúp</h3><div class="th-actions">' + acts.join('') + '</div>' : '') +
-        '<h3 class="th-grp">Làm tiếp trong chuyến đi</h3><div class="th-actions">' + more.join('') + '<button type="button" class="btn btn-outline" data-record>Ghi lại vào chuyến đi</button></div><p class="help" id="th-rec" role="status"></p>' +
+        '<h3 class="th-grp">Làm tiếp trong chuyến đi</h3><div class="th-actions">' + more.join('') + '<button type="button" class="btn btn-lime" data-record>Báo sự cố, nhờ hỗ trợ</button></div><p class="help" id="th-rec" role="status"></p>' +
         '<p class="help th-note">Hướng dẫn chung, không thay thế ý kiến của cơ quan chức năng hoặc bác sĩ.</p>' + backBtn();
       v.type = r[1];
     },
@@ -170,23 +170,34 @@
     });
   };
 
+  // Bao su co: tao ho so xu ly tren may chu (buoc, nguoi lam, han chot), bao nhom, co so, quan tri vien theo muc do.
+  // Tinh huong nguy hiem tinh mang gui muc khan cap; co vi tri thi gan kem de nguoi ho tro tim duoc.
+  var URGENT = { chanthuong: 1, duoinuoc: 1, quayroi: 1, thientai: 1, lacnhom: 1 };
+  var PLAY = { duoinuoc: 'chanthuong' };
   var record = function (btn) {
     var v = current, ds = v.ds, msg = document.getElementById('th-rec');
-    btn.disabled = true; msg.textContent = 'Đang ghi…';
-    var payload = { planId: +planId, type: v.type, description: v.r[0] + (ds ? ' — hạng mục: ' + ds.name : '') + '. Cách xử lý ban đầu: ' + v.r[2][0], activityId: ds && ds.act ? +ds.act : null };
-    fetch('/api/lapkehoach/su-co', { method: 'POST', headers: { 'Content-Type': 'application/json', RequestVerificationToken: token() }, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
-      .then(function (x) {
-        if (x.ok) msg.innerHTML = 'Đã ghi vào chuyến đi. <a href="/Support?planId=' + planId + '">Xem và cập nhật cách xử lý</a>.';
-        else { btn.disabled = false; msg.textContent = (x.j && (x.j.message || x.j.error)) || 'Chưa ghi được. Chỉ chủ chuyến đi ghi được sự cố.'; }
-      }).catch(function () { btn.disabled = false; msg.textContent = 'Chưa ghi được, hãy thử lại.'; });
+    btn.disabled = true; msg.textContent = 'Đang báo…';
+    var send = function (pos) {
+      var payload = { planId: +planId, type: v.type, situation: v.sit ? (PLAY[v.sit] || v.sit) : null, level: v.sit && URGENT[v.sit] ? 'KhanCap' : null,
+        description: v.r[0] + (ds ? ' — hạng mục: ' + ds.name : ''), activityId: ds && ds.act ? +ds.act : null, bookingId: ds && ds.booking ? +ds.booking : null,
+        lat: pos ? pos.lat : null, lng: pos ? pos.lng : null };
+      fetch('/api/lapkehoach/su-co', { method: 'POST', headers: { 'Content-Type': 'application/json', RequestVerificationToken: token() }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (x.ok && x.j && x.j.url) msg.innerHTML = 'Đã báo sự cố. Người đi cùng' + (payload.level ? ', người thân và quản trị viên trực' : '') + ' đã được báo. <a href="' + esc(x.j.url) + '">Mở để làm từng bước</a>.';
+          else { btn.disabled = false; msg.textContent = (x.j && (x.j.message || x.j.error)) || 'Chưa báo được, hãy thử lại.'; }
+        }).catch(function () { btn.disabled = false; msg.textContent = 'Chưa báo được, hãy thử lại.'; });
+    };
+    if (geo) return send(geo);
+    if (!navigator.geolocation) return send(null);
+    navigator.geolocation.getCurrentPosition(function (p) { geo = { lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5) }; send(geo); }, function () { send(null); }, { enableHighAccuracy: true, timeout: 6000, maximumAge: 120000 });
   };
 
   dlg.addEventListener('click', function (e) {
     if (e.target === dlg || e.target.closest('[data-help-close]')) { dlg.close(); return; }
     var b;
     if ((b = e.target.closest('[data-tab]'))) { history = []; render({ v: 'home', tab: b.dataset.tab }); return; }
-    if ((b = e.target.closest('[data-sit]'))) { var s = SIT[b.dataset.sit]; go({ v: 'detail', r: s, ds: null }); return; }
+    if ((b = e.target.closest('[data-sit]'))) { var s = SIT[b.dataset.sit]; go({ v: 'detail', r: s, ds: null, sit: b.dataset.sit }); return; }
     if ((b = e.target.closest('[data-need]'))) { go({ v: 'need', code: b.dataset.need }); return; }
     if ((b = e.target.closest('[data-reason]'))) { go({ v: 'detail', r: current.list[+b.dataset.reason], ds: current.ds }); return; }
     if ((b = e.target.closest('[data-record]'))) { record(b); return; }

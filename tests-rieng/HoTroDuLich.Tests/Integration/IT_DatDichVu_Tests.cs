@@ -75,9 +75,10 @@ public class IT_DatDichVu_Tests(TichHopFixture env, ITestOutputHelper log)
         return (await p.Db.TaiKhoan.AsNoTracking().SingleAsync(x => x.Email == email)).MaTaiKhoan;
     }
 
-    private sealed record Nen(long Khach, long TaiKhoanNcc, long DichVu);
+    private sealed record Nen(long Khach, long TaiKhoanNcc, long DichVu, long CoSo);
 
-    /// <summary>Dung du lieu nen: khach + nha cung cap (DaXacMinh, DangHoatDong) + dich vu DaDuyet.</summary>
+    /// <summary>Dung du lieu nen: khach + nha cung cap (DaXacMinh, DangHoatDong) + dich vu DaDuyet gan voi 1 co so da duyet
+    /// (website bat buoc moi yeu cau dat gan voi mot co so - dac ta 4.369 maCoSo co gia tri).</summary>
     private async Task<Nen> DungNen(TrangThaiTiepNhan tiepNhan = TrangThaiTiepNhan.TiepNhan)
     {
         var khach = await TaoTaiKhoan(Khach);
@@ -92,9 +93,18 @@ public class IT_DatDichVu_Tests(TichHopFixture env, ITestOutputHelper log)
             TrangThaiCongBo = TrangThaiCongBo.DaDuyet, PhienBanCongBo = 1, TrangThaiTiepNhan = tiepNhan,
         };
         p.Db.DichVuDuLich.Add(dv);
+        var bayGio = DateTime.UtcNow;
+        var coSo = new CoSoDichVu
+        {
+            ProviderId = ncc.MaNhaCungCap, Name = "Co so Kiem Thu", Type = "LuuTru", Region = "Da Lat", Address = "1 Tran Phu, Da Lat",
+            Status = "Approved", PublishedVersion = 1, LocationSource = "Provider", CreatedAt = bayGio, UpdatedAt = bayGio,
+        };
+        p.Db.Add(coSo);
         await p.Db.SaveChangesAsync();
-        B($"[Chuan bi] khach Ma={khach}; nha cung cap (tai khoan Ma={tkNcc}) da xac minh; dich vu Ma={dv.MaDichVu} dang tiep nhan={tiepNhan == TrangThaiTiepNhan.TiepNhan}");
-        return new Nen(khach, tkNcc, dv.MaDichVu);
+        p.Db.Add(new DichVuCoSo { ServiceId = dv.MaDichVu, BranchId = coSo.Id });
+        await p.Db.SaveChangesAsync();
+        B($"[Chuan bi] khach Ma={khach}; nha cung cap (tai khoan Ma={tkNcc}) da xac minh; dich vu Ma={dv.MaDichVu} dang tiep nhan={tiepNhan == TrangThaiTiepNhan.TiepNhan}; co so Ma={coSo.Id} da duyet");
+        return new Nen(khach, tkNcc, dv.MaDichVu, coSo.Id);
     }
 
     private BookingInput YeuCauMau(long dichVu, int ngayBatDauSau = 5) => new()
@@ -104,8 +114,22 @@ public class IT_DatDichVu_Tests(TichHopFixture env, ITestOutputHelper log)
 
     private async Task<long> Gui(long khach, BookingInput input, string vaiTro = Khach)
     {
+        if (input.BranchVersion == null) await DienPhienBanCoSo(input);
         using var p = env.MoPhien(khach, vaiTro);
         return await p.Dich<IDatDichVuService>().GuiYeuCauAsync(input);
+    }
+
+    /// <summary>
+    /// Giong buoc "Xem truoc" tren website: form gui kem phien ban hien tai cua co so (BranchVersion).
+    /// GuiYeuCauAsync tu choi neu phien ban co so khong khop ("Thong tin co so da thay doi").
+    /// </summary>
+    private async Task DienPhienBanCoSo(BookingInput input)
+    {
+        using var p = env.MoPhien();
+        var maCoSo = input.BranchId ?? await p.Db.Set<DichVuCoSo>().Where(x => x.ServiceId == input.ServiceId).Select(x => (long?)x.BranchId).FirstOrDefaultAsync();
+        if (maCoSo == null) return;
+        var coSo = await p.Db.Set<CoSoDichVu>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == maCoSo);
+        if (coSo != null) input.BranchVersion = NghiepVuService.Token(coSo.RowVersion);
     }
 
     private async Task<YeuCauDatDichVu> Doc(long maYeuCau)
@@ -237,7 +261,8 @@ public class IT_DatDichVu_Tests(TichHopFixture env, ITestOutputHelper log)
         log.WriteLine("Dữ liệu vào  : ServiceId không có trong CSDL");
         var nen = await DungNen();
         var input = YeuCauMau(999_999_999);
-        B("[Ham 1] GuiYeuCauAsync(ServiceId = 999999999)");
+        input.BranchId = nen.CoSo;   // co so hop le de qua buoc kiem tra du lieu, chi sai ma dich vu
+        B($"[Ham 1] GuiYeuCauAsync(ServiceId = 999999999, BranchId = {nen.CoSo})");
         var loi = await BatLoi("IT_DV_006", () => Gui(nen.Khach, input));
         B($"[Ket qua] BusinessException Code={loi.Code}");
         await KetLuan("lỗi 0701-01", async () =>

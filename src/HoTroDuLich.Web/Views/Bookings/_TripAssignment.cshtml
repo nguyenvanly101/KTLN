@@ -1,8 +1,10 @@
 @model YeuCauDatDichVu
 @inject TravelService TripTravel
 @if(User.IsInRole(TravelService.Traveler) && Model.MaTaiKhoan == TripTravel.UserId){
- var plans = await TripTravel.Plans();
+ // Chuyen chua ket thuc truoc ngay dung dich vu (va chuyen dang gan); chuyen bao trum ngay dung len dau.
+ var useEnd = Model.NgayKetThuc ?? Model.NgayBatDau;
+ var plans = (await TripTravel.Plans()).Where(p => p.MaKeHoach == Model.MaKeHoach || p.NgayKetThuc >= Model.NgayBatDau).OrderByDescending(p => p.NgayBatDau <= Model.NgayBatDau && p.NgayKetThuc >= useEnd).ThenBy(p => p.NgayBatDau).ToList();
  <details class="trip-assignment" open="@(Model.MaKeHoach == null)"><summary>@(Model.MaKeHoach == null ? "Gắn yêu cầu vào một chuyến đi" : "Thay đổi chuyến đi của yêu cầu")</summary>
-  <form action="/Bookings/Trip" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.MaYeuCau"/><input type="hidden" name="version" value="@TravelService.Token(Model.RowVersion)"/><div class="field"><label for="assign-trip">Chuyến đi</label><select class="form-control" id="assign-trip" name="planId"><option value="">Yêu cầu riêng, chưa gắn chuyến đi</option>@foreach(var trip in plans){<option value="@trip.MaKeHoach" selected="@(trip.MaKeHoach == Model.MaKeHoach)">@trip.TenKeHoach</option>}</select><small>Chỉ thay đổi nơi theo dõi yêu cầu. Ngày phục vụ và điều kiện đã thống nhất được giữ nguyên.</small></div><div class="form-actions"><button class="btn btn-outline" type="submit">Lưu chuyến đi</button></div></form>
+  <form action="/Bookings/Trip" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@Model.MaYeuCau"/><input type="hidden" name="version" value="@TravelService.Token(Model.RowVersion)"/><div class="field"><label for="assign-trip">Chuyến đi</label><select class="form-control" id="assign-trip" name="planId"><option value="">Yêu cầu riêng, chưa gắn chuyến đi</option>@foreach(var trip in plans){<option value="@trip.MaKeHoach" selected="@(trip.MaKeHoach == Model.MaKeHoach)">@trip.TenKeHoach (@trip.NgayBatDau.ToString("dd/MM") – @trip.NgayKetThuc.ToString("dd/MM/yyyy"))@(trip.NgayBatDau <= Model.NgayBatDau && trip.NgayKetThuc >= useEnd ? "" : " · khác ngày dùng")</option>}</select><small>Chỉ thay đổi nơi theo dõi yêu cầu. Ngày phục vụ và điều kiện đã thống nhất được giữ nguyên.</small></div><div class="form-actions"><button class="btn btn-outline" type="submit">Lưu chuyến đi</button></div></form>
  </details>
 }

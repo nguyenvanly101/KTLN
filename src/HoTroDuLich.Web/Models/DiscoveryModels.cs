@@ -94,7 +94,13 @@ public class DiscoveryRouteInput : DiscoveryCommand {public List<DiscoveryPoint>
 public record DiscoveryCard(DiscoveryEntry Entry, double? DistanceKm=null, double? ExtraMinutes=null);
 public record DiscoverySnippet(long EntryId,string Title,string Answer,string Source,string? SourceUrl,DateOnly? CheckedOn);
 public record DestinationHint(long Id,string Path,int Count);
-public record DiscoverySearchPage(DiscoveryFilter Filter,List<DiscoveryCard> Items,int Total,List<string> Regions,List<string> Terms,List<DiscoveryQuestion> Answers,List<DiscoveryEntry> Destinations,bool PriceUnitsMixed=false,string? Intent=null,List<DiscoverySnippet>? Snippets=null,List<DiscoveryEntry>? HelpGuides=null,string? UnitPath=null,DestinationHint? Hint=null);
+public record DiscoverySearchPage(DiscoveryFilter Filter,List<DiscoveryCard> Items,int Total,List<string> Regions,List<string> Terms,List<DiscoveryQuestion> Answers,List<DiscoveryEntry> Destinations,bool PriceUnitsMixed=false,string? Intent=null,List<DiscoverySnippet>? Snippets=null,List<DiscoveryEntry>? HelpGuides=null,string? UnitPath=null,DestinationHint? Hint=null)
+{
+ /// <summary>Tu khoa da bo khi noi long tim kiem (khong muc nao chua du moi tu).</summary>
+ public List<string>? DroppedTerms{get;init;}
+ /// <summary>Ten noi dung de goi y them tu ban do ngoai khi ket qua it.</summary>
+ public string? ExternalDestination{get;init;}
+};
 public record DiscoveryDetailPage(DiscoveryEntry Entry,List<DiscoveryFeature> Features,List<DiscoveryPrice> Prices,List<DiscoveryCard> Related,List<DiscoveryQuestion> Questions,List<DiscoveryExperience> Experiences,Dictionary<long,string> Names,List<DiscoveryRevision> Updates,bool Following,DiscoveryCommand Input);
 public record DiscoveryLibraryPage(List<DiscoveryCollection> Collections,List<DiscoveryCollectionItem> Items,Dictionary<long,DiscoveryEntry> Entries,List<DiscoveryRoute> Routes,List<DiscoveryEntry> Followed,List<DiscoveryQuestion> Questions,List<DiscoveryReport> Reports,DiscoveryCommand Input,List<long>? UnavailableFollowed=null);
 public record DiscoveryManagePage(List<DiscoveryEntry> Entries,List<DiscoveryQuestion> Questions,List<DiscoveryExperience> Experiences,List<DiscoveryReport> Reports,List<DiscoveryProposal> Proposals,Dictionary<long,string> Names,Dictionary<long,DiscoveryEntry> References,string Tab,DiscoveryCommand Input);

@@ -13,6 +13,8 @@ public sealed class ReviewsController(TravelService travel,ReviewService reviews
     [Authorize(Roles=TravelService.Traveler),HttpPost] public async Task<IActionResult> Write(ServiceReviewInput input){await reviews.Save(input);return Done("/Reviews/Mine","Đã đăng đánh giá. Cảm ơn bạn đã chia sẻ.");}
     [Authorize(Roles=TravelService.ProviderRole),HttpGet] public async Task<IActionResult> Partner(long serviceId=0,int page=1,string status="")=>View("Manage",await reviews.Manage(false,page,status,serviceId));
     [Authorize(Roles=TravelService.ProviderRole),HttpPost] public async Task<IActionResult> Reply(ReviewReplyInput input){await reviews.Reply(input);return Done("/Reviews/Partner?serviceId="+input.ServiceId,"Đã đăng phản hồi.");}
+    /// <summary>Duong dan chung "quan ly danh gia": chuyen toi trang dung vai tro.</summary>
+    [Authorize,HttpGet] public IActionResult Manage()=>Redirect(User.IsInRole(TravelService.AdminRole)?"/Reviews/Moderation":User.IsInRole(TravelService.ProviderRole)?"/Reviews/Partner":"/Reviews/Mine");
     [Authorize(Roles=TravelService.AdminRole),HttpGet] public async Task<IActionResult> Moderation(int page=1,string status="")=>View("Manage",await reviews.Manage(true,page,status));
     [Authorize(Roles=TravelService.AdminRole),HttpPost] public async Task<IActionResult> Moderate(ReviewModerationInput input){await reviews.Moderate(input);return Done("/Reviews/Moderation","Đã cập nhật.");}
 }

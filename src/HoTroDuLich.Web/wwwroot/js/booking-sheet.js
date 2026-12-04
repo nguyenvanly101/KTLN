@@ -15,7 +15,7 @@
       fetch('/chat/dat/kiem-tra?' + q.toString(), { credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
         if (my !== seq) return;
         total.textContent = j.estimate != null ? money.format(j.estimate) + ' ₫' : 'Cơ sở báo giá';
-        basis.textContent = j.price != null ? 'Tạm tính: ' + money.format(j.price) + ' ₫ / ' + (j.unit || 'đơn vị') : 'Chưa có giá tham khảo';
+        basis.textContent = j.note ? (j.estimate != null ? 'Tạm tính: ' : 'Giá tham khảo ') + j.note : (j.price != null ? 'Giá tham khảo ' + money.format(j.price) + ' ₫' + (j.unit ? ' / ' + j.unit : '') : 'Chưa có giá tham khảo');
         if (!j.ok) { say(j.message || 'Khoảng ngày này chưa đặt được.', true); send.disabled = true; return; }
         send.disabled = false; say((j.warnings || []).join(' '), false);
       }).catch(function () { if (my === seq) { total.textContent = '…'; } });

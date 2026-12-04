@@ -1,0 +1,7 @@
+@model List<IncidentRow>
+@{ViewData["Title"] = "Sự cố khách báo";}
+<div class="container-wide ic-page">
+ <div class="page-head"><div><h1>Sự cố khách báo</h1><p>Sự cố liên quan dịch vụ khách đã đặt. Trả lời trong hạn: quá hạn, sự cố tự chuyển quản trị viên và khách được gợi ý dịch vụ thay thế.</p></div></div>
+ @{ViewData["Empty"] = "Chưa có sự cố nào liên quan dịch vụ của bạn";}
+ <partial name="_Rows" model="Model"/>
+</div>

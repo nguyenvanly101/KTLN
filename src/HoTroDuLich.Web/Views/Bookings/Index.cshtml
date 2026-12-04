@@ -22,10 +22,10 @@
 }
 <div class="container-narrow bk-page">
  <div class="page-head"><div><h1>@(provider?"Yêu cầu đặt dịch vụ":"Đặt dịch vụ của tôi")</h1><p>@(provider?"Yêu cầu của khách ở cơ sở "+(ViewBag.BranchName??"đang chọn")+". Đổi cơ sở ở nút chọn cơ sở trên thanh đầu trang để xem cơ sở khác.":"Theo dõi yêu cầu bạn đã gửi cho các cơ sở.")</p></div>@if(!provider){<a class="btn btn-outline" href="/Discovery">@Ui.Icon("search") Tìm dịch vụ</a>}</div>
- <nav class="bk-chips" aria-label="Lọc yêu cầu">@foreach(var f in BookingUi.Filters){<a class="@(f.Key==current?"on":"")" aria-current="@(f.Key==current?"page":null)" href="?loc=@f.Key">@f.Label<em>@(byFilter.GetValueOrDefault(f.Key)?.Count??0)</em></a>}</nav>
+ <nav class="bk-chips" aria-label="Lọc yêu cầu">@foreach(var f in BookingUi.Filters){<a class="@(f.Key==current?"on":"")" aria-current="@(f.Key==current?"page":null)" href="?loc=@f.Key">@(provider&&f.Key=="can-tra-loi"?"Cần xử lý":f.Label)<em>@(byFilter.GetValueOrDefault(f.Key)?.Count??0)</em></a>}</nav>
  @if(shown.Count==0)
  {
-  <div class="empty">@Ui.Icon("ticket")<h2>@(Model.Count==0?"Chưa có yêu cầu nào":"Không có yêu cầu ở mục này")</h2><p>@(provider?"Yêu cầu mới của khách sẽ hiện ở “Cần trả lời”.":Model.Count==0?"Mở một dịch vụ và bấm “Đặt dịch vụ” để gửi yêu cầu cho cơ sở.":"Chọn mục khác ở trên.")</p></div>
+  <div class="empty">@Ui.Icon("ticket")<h2>@(Model.Count==0?"Chưa có yêu cầu nào":"Không có yêu cầu ở mục này")</h2><p>@(provider?"Yêu cầu mới của khách và lượt đã tới ngày cần ghi kết quả sẽ hiện ở “Cần xử lý”.":Model.Count==0?"Mở một dịch vụ và bấm “Đặt dịch vụ” để gửi yêu cầu cho cơ sở.":"Chọn mục khác ở trên.")</p></div>
  }
  else
  {
@@ -36,7 +36,7 @@
    <li class="bk-item">
     <a class="bk-item-main" href="/Bookings/Detail/@y.MaYeuCau"><b>@names.GetValueOrDefault(y.MaYeuCau,"Dịch vụ du lịch") · @BookingUi.Dates(y) · @y.SoNguoi người</b>
      <span class="help">@string.Join(" · ",new[]{provider?(people.GetValueOrDefault(y.MaTaiKhoan) is string n&&n.Length>0?n:"Khách #"+y.MaTaiKhoan):null,branches.GetValueOrDefault(y.MaYeuCau),y.ChiPhiDuKien!=null?Labels.Money(y.ChiPhiDuKien):null,"#"+y.MaYeuCau}.Where(s=>!string.IsNullOrEmpty(s)))</span></a>
-    <div class="bk-item-side"><span class="bk-pill bk-@group">@BookingUi.Label(y.TrangThai)</span>
+    <div class="bk-item-side"><span class="bk-pill bk-@group">@BookingUi.Label(y.TrangThai)</span>@if(provider&&y.TrangThai==TrangThaiYeuCau.DaXacNhan&&y.NgayBatDau<=today){<small class="bk-hint">Cần ghi kết quả: đã dùng hay khách không đến</small>}
      @if(provider&&y.TrangThai==TrangThaiYeuCau.ChoPhanHoi){<form action="/Bookings/Respond" method="post">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@y.MaYeuCau"/><input type="hidden" name="Version" value="@TravelService.Token(y.RowVersion)"/><input type="hidden" name="BusinessVersion" value="@y.PhienBan"/><button class="btn btn-dark btn-small" name="Decision" value="DaXacNhan" type="submit">Xác nhận</button></form>}
      <a class="btn btn-outline btn-small" href="/Bookings/Detail/@y.MaYeuCau">Mở</a></div>
    </li>

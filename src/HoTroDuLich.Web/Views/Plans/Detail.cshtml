@@ -27,7 +27,7 @@
  <a class="back" href="/Plans">← Chuyến đi của tôi</a>
  @if(!isOwner){<div class="notice">Chuyến đi chung của <strong>@share.Members.First(m=>m.IsOwner).Name</strong>. Bạn sửa được lịch trình.</div>}
  <header class="trip-hero trip-hero-compact">
-  <div class="trip-hero-copy"><h1>@plan.TenKeHoach</h1><p class="trip-hero-meta">@Ui.Icon("pin") @plan.NoiDen <span>·</span> @days ngày</p><p>@plan.NgayBatDau.ToString("dd/MM/yyyy") – @plan.NgayKetThuc.ToString("dd/MM/yyyy") <span class="badge @Labels.Badge(plan.TrangThai.ToString())">@Labels.PlanStatus(plan.TrangThai.ToString())</span>@if(isOwner&&plan.TrangThai==TrangThaiKeHoach.Nhap){<form class="trip-confirm" action="/Plans/Decision" method="post">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@plan.MaKeHoach"/><input type="hidden" name="Version" value="@TravelService.Token(plan.RowVersion)"/><button name="Decision" value="DaChapNhan" type="submit" title="Chốt lịch trình: bạn bè trong chuyến thấy đây là lịch đã thống nhất">✓ Xác nhận lịch trình</button></form>}</p><p class="trip-hero-money">Tạm tính <b>@Labels.Money(total)</b>@(plan.NganSachDuKien != null ? " · Ngân sách " + Labels.Money(plan.NganSachDuKien) : "")</p>
+  <div class="trip-hero-copy"><h1>@plan.TenKeHoach</h1><p class="trip-hero-meta">@Ui.Icon("pin") @plan.NoiDen <span>·</span> @days ngày</p><p>@plan.NgayBatDau.ToString("dd/MM/yyyy") – @plan.NgayKetThuc.ToString("dd/MM/yyyy") <span class="badge @Labels.Badge(plan.TrangThai.ToString())">@(plan.NgayKetThuc<TravelService.Today?"Đã qua":Labels.PlanStatus(plan.TrangThai.ToString()))</span>@if(isOwner&&plan.TrangThai==TrangThaiKeHoach.Nhap&&plan.NgayKetThuc>=TravelService.Today){<form class="trip-confirm" action="/Plans/Decision" method="post">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@plan.MaKeHoach"/><input type="hidden" name="Version" value="@TravelService.Token(plan.RowVersion)"/><button name="Decision" value="DaChapNhan" type="submit" title="Chốt lịch trình: bạn bè trong chuyến thấy đây là lịch đã thống nhất">✓ Xác nhận lịch trình</button></form>}</p><p class="trip-hero-money">Tạm tính <b>@Labels.Money(total)</b>@(plan.NganSachDuKien != null ? " · Ngân sách " + Labels.Money(plan.NganSachDuKien) : "")</p>
    @{var inWindow=TravelService.Today>=plan.NgayBatDau.AddDays(-1)&&TravelService.Today<=plan.NgayKetThuc;}
    <div class="actions trip-actionbar">
     @if(departed&&TravelService.Today>plan.NgayKetThuc){<a class="btn btn-lime" href="/Journey/Today?planId=@plan.MaKeHoach#depart">@Ui.Icon("check") Đã qua ngày về · Kết thúc chuyến</a>}
@@ -46,6 +46,13 @@
    </div>
   </div>
  </header>
+ @{
+  // Viec can xu ly da duoc tinh san (de xuat cho tra loi, trung gio, vuot ngan sach, viec chuan bi qua han, dich vu ngoai ngay di, su co dang mo).
+  // Chi hien viec can chu y; lien ket toi phan chua co tren trang nay thi mo trinh sua lich trinh.
+  var todo=Model.Tasks.Where(t=>t.Attention).Take(5).ToList();
+  string TaskUrl(string u)=>u is "#trip-budget" or "#plan-decision"?"/lapkehoach/"+plan.MaKeHoach:u;
+ }
+ @if(todo.Count>0){<section class="trip-todo" aria-labelledby="trip-todo-title"><h2 id="trip-todo-title" class="trip-sec-title">Cần bạn xử lý (@todo.Count)</h2><ul>@foreach(var t in todo){<li><span><strong>@t.Title</strong><small>@t.Description</small></span><a class="btn btn-outline" href="@TaskUrl(t.Url)">@t.Action</a></li>}</ul></section>}
  <div class="trip-scroll" tabindex="0" aria-label="Lịch trình và thành viên">
  <section id="itinerary" aria-labelledby="trip-itinerary-title">
   <h2 id="trip-itinerary-title" class="trip-sec-title">Lịch trình</h2>

@@ -48,11 +48,42 @@ public sealed class TripSplitService(AppDbContext context,IHttpContextAccessor a
   var baseShare=Math.Floor(amount/people);var remainder=(int)(amount-baseShare*people);
   return Enumerable.Range(0,people).Select(i=>baseShare+(i<remainder?1:0)).ToList();
  }
- /// <summary>Rut gon cong no: ghep nguoi no nhieu nhat voi nguoi duoc tra nhieu nhat cho den khi het.</summary>
+ /// <summary>
+ /// Rut gon cong no voi it lan chuyen tien nhat.
+ /// So lan chuyen toi thieu = (so nguoi con chenh lech) - (so nhom lon nhat tach duoc ma moi nhom tong bang 0),
+ /// vi moi nhom k nguoi tong 0 can dung k-1 lan chuyen. Tim so nhom bang quy hoach dong tren tap con:
+ /// dp[mask] = max dp[mask bo mot nguoi] + (tong(mask)==0 ? 1 : 0), O(n * 2^n), chinh xac voi n &lt;= 16 nguoi
+ /// (nhom di du lich thuong duoi 10). Nhieu hon thi dung cach ghep tham lam (nguoi no nhieu nhat voi nguoi duoc tra nhieu nhat).
+ /// So tien lam tron den dong; phan le do chia deu (vai dong) duoc bo qua.
+ /// </summary>
  public static List<(long From,long To,decimal Amount)> Settle(Dictionary<long,decimal> net)
  {
-  var debtors=net.Where(x=>x.Value<0).Select(x=>(Id:x.Key,Amt:-x.Value)).OrderByDescending(x=>x.Amt).ToList();
-  var creditors=net.Where(x=>x.Value>0).Select(x=>(Id:x.Key,Amt:x.Value)).OrderByDescending(x=>x.Amt).ToList();
+  var people=net.Where(x=>Math.Round(x.Value)!=0).Select(x=>(Id:x.Key,Amt:Math.Round(x.Value))).ToList();
+  // Lech do lam tron: don vao nguoi lech lon nhat de tong dung bang 0.
+  var drift=people.Sum(p=>p.Amt);
+  if(drift!=0&&people.Count>0){var k=people.FindIndex(p=>Math.Abs(p.Amt)==people.Max(q=>Math.Abs(q.Amt)));people[k]=(people[k].Id,people[k].Amt-drift);people=people.Where(p=>p.Amt!=0).ToList();}
+  if(people.Count==0)return [];
+  if(people.Count>16)return Greedy(people);
+  var n=people.Count;var full=1<<n;var sum=new decimal[full];var dp=new int[full];var from=new int[full];
+  for(var mask=1;mask<full;mask++)
+  {
+   var low=System.Numerics.BitOperations.TrailingZeroCount(mask);sum[mask]=sum[mask&(mask-1)]+people[low].Amt;
+   var best=-1;var pick=-1;
+   for(var i=0;i<n;i++)if((mask&(1<<i))!=0&&dp[mask^(1<<i)]>best){best=dp[mask^(1<<i)];pick=i;}
+   dp[mask]=best+(sum[mask]==0?1:0);from[mask]=pick;
+  }
+  // Truy vet: lan nguoc theo tung nguoi bi bo; moi khi tong tap con ve 0 la tach duoc mot nhom.
+  var groups=new List<List<(long Id,decimal Amt)>>();var cur=new List<(long,decimal)>();var m=full-1;
+  while(m!=0){var i=from[m];cur.Add(people[i]);m^=1<<i;if(sum[m]==0){groups.Add(cur);cur=[];}}
+  if(cur.Count>0)groups.Add(cur);
+  return groups.SelectMany(Greedy).ToList();
+ }
+
+ /// <summary>Trong mot nhom tong bang 0: ghep nguoi no nhieu nhat voi nguoi duoc tra nhieu nhat (k nguoi -> toi da k-1 lan).</summary>
+ static List<(long From,long To,decimal Amount)> Greedy(List<(long Id,decimal Amt)> people)
+ {
+  var debtors=people.Where(x=>x.Amt<0).Select(x=>(x.Id,Amt:-x.Amt)).OrderByDescending(x=>x.Amt).ToList();
+  var creditors=people.Where(x=>x.Amt>0).OrderByDescending(x=>x.Amt).ToList();
   var result=new List<(long,long,decimal)>();int i=0,j=0;
   while(i<debtors.Count&&j<creditors.Count)
   {

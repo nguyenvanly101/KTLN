@@ -237,36 +237,24 @@ public sealed class PlanBoardService(AppDbContext context,IHttpContextAccessor a
  }
 
  /// <summary>
- /// Tim thu tu di cac diem dung ngan nhat (theo thoi gian di chuyen) bang cach thu moi thu tu, giu dau va cuoi co dinh.
- /// Chi goi y khi co tu 2 diem dung (chua xong) tro len, toi da 8, va tiet kiem it nhat 10 phut va 10%.
+ /// Tim thu tu di cac diem dung ngan nhat (theo thoi gian di chuyen), giu dau va cuoi co dinh: RouteOptimizer
+ /// (Held-Karp chinh xac den 12 diem, lang gieng gan nhat + 2-opt den 18 diem). Ma tran thoi gian lay tu Goong
+ /// (toi da 10 diem moi luot), nhieu hon thi uoc tinh theo duong chim bay. Chi goi y khi tiet kiem it nhat 10 phut va 10%.
  /// </summary>
  async Task<RouteSuggestDto?> SuggestOrder(List<RoutePointDto> points,string mode,CancellationToken ct)
  {
   var items=points.Select((p,i)=>(p,i)).Where(x=>x.p.Kind=="item").ToList();
-  if(items.Count<2||items.Count>8||items.Any(x=>x.p.Done))return null;
+  if(items.Count<2||items.Count>18||items.Any(x=>x.p.Done))return null;
   var head=points[0].Kind=="item"?-1:0;var tail=points[^1].Kind=="item"?-1:points.Count-1;
   if(items.Count<3&&head<0&&tail<0)return null;
   var (mkm,mmin,mest)=await goong.Matrix(points.Select(p=>(p.Lat,p.Lng)).ToList(),mode,ct);
   var idx=items.Select(x=>x.i).ToArray();
-  double Cost(int[] order,double[,] w)
-  {
-   double t=0;var prev=head;
-   foreach(var k in order){if(prev>=0)t+=w[prev,k];prev=k;}
-   if(tail>=0)t+=w[prev,tail];
-   return t;
-  }
-  var current=Cost(idx,mmin);var best=(int[])idx.Clone();var bestCost=current;
-  var perm=(int[])idx.Clone();
-  void Permute(int k)
-  {
-   if(k==perm.Length){var c=Cost(perm,mmin);if(c<bestCost-1e-6){bestCost=c;best=(int[])perm.Clone();}return;}
-   for(var j=k;j<perm.Length;j++){(perm[k],perm[j])=(perm[j],perm[k]);Permute(k+1);(perm[k],perm[j])=(perm[j],perm[k]);}
-  }
-  Permute(0);
+  var current=RouteOptimizer.Cost(mmin,idx,head,tail);
+  var (best,bestCost)=RouteOptimizer.Solve(mmin,idx,head,tail);
   var saved=current-bestCost;
   if(saved<10||saved<current*0.10)return null;
-  var savedKm=Cost(idx,mkm)-Cost(best,mkm);
-  return new(best.Select(i=>points[i].ActivityId!.Value).ToList(),best.Select(i=>points[i].Name).ToList(),Math.Round(bestCost),Math.Round(Cost(best,mkm),1),Math.Round(saved),Math.Round(savedKm,1),mest);
+  var savedKm=RouteOptimizer.Cost(mkm,idx,head,tail)-RouteOptimizer.Cost(mkm,best,head,tail);
+  return new(best.Select(i=>points[i].ActivityId!.Value).ToList(),best.Select(i=>points[i].Name).ToList(),Math.Round(bestCost),Math.Round(RouteOptimizer.Cost(mkm,best,head,tail),1),Math.Round(saved),Math.Round(savedKm,1),mest);
  }
 
  /// <summary>

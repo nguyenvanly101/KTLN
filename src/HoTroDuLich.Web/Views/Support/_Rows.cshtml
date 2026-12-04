@@ -1,0 +1,15 @@
+@model List<IncidentRow>
+@* Danh sach su co: muc do, giai doan, so buoc bat buoc con lai, qua han. *@
+@if(Model.Count == 0){<div class="empty"><span class="eyebrow">Sự cố</span><h3>@(ViewData["Empty"] as string ?? "Chưa có sự cố nào")</h3></div>}
+else{
+<ul class="ic-list">
+@foreach(var r in Model){var i = r.Incident; var open = i.GiaiDoan is "UngPho" or "KhacPhuc" or "ChoXacNhan";
+ <li><a class="ic-row @(open ? "" : "is-closed")" href="/Support/Detail/@i.MaTinhHuong">
+  <span class="ic-tags"><span class="ic-level @(i.MucDo == "KhanCap" ? "ic-level-urgent" : i.MucDo == "Gap" ? "ic-level-high" : "ic-level-normal")">@IncidentCaseService.LevelLabel(i.MucDo)</span><span class="ic-stage ic-stage-@i.GiaiDoan">@IncidentCaseService.StageLabel(i.GiaiDoan)</span>@if(i.DaChuyenCap && open){<span class="ic-stage ic-stage-esc">Quản trị viên</span>}@if(r.Overdue && open){<span class="ic-stage ic-stage-late">Quá hạn</span>}</span>
+  <strong>@DanhMuc.Ten(i.LoaiTinhHuong)</strong>
+  <span class="ic-row-desc">@(i.MoTa.Length > 140 ? i.MoTa[..139] + "…" : i.MoTa)</span>
+  <small>@r.Plan · @r.Destination · @r.Reporter · @IncidentCaseService.When(i.ThoiDiemGhiNhan)@if(open && r.StepsLeft > 0){<text> · còn @r.StepsLeft bước bắt buộc</text>}</small>
+ </a></li>
+}
+</ul>
+}

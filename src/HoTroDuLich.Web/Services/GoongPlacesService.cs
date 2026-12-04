@@ -58,7 +58,8 @@ public sealed class GoongPlacesService(HttpClient http,IConfiguration configurat
   string Str(JsonElement e,string n)=>e.ValueKind==JsonValueKind.Object&&e.TryGetProperty(n,out var v)&&v.ValueKind==JsonValueKind.String?v.GetString()??"":"";
   if(!loc.TryGetProperty("lat",out var la)||!loc.TryGetProperty("lng",out var lo)||!la.TryGetDouble(out var lat)||!lo.TryGetDouble(out var lng))return null;
   var poi=new GoongPoi(Str(r,"name"),Str(r,"formatted_address"),lat,lng,placeId);
-  cache.Set(cacheKey,poi,TimeSpan.FromHours(24));
+  // Toa do mot dia diem hau nhu khong doi: giu 7 ngay de tiet kiem han muc Goong.
+  cache.Set(cacheKey,poi,TimeSpan.FromDays(7));
   return poi;
  }
  /// <summary>Tam cua mot diem den (geocode), luu dem 24 gio; null neu khong tim duoc.</summary>
@@ -87,11 +88,15 @@ public sealed class GoongPlacesService(HttpClient http,IConfiguration configurat
   if(text.Length<2)return [];
   var cacheKey="goong.nb."+text.ToLowerInvariant();
   if(cache.TryGetValue(cacheKey,out List<GoongPoi>? hit)&&hit!=null)return hit;
-  var hits=(await Autocomplete(text,ct)).Where(h=>h.PlaceId.Length>0).Take(8).ToList();
+  // Lay tam diem den truoc (luu dem 24 gio) de goi y co dinh vi: Goong tra ve noi gan do ngay tu dau,
+  // nen chi can lay chi tiet (toa do) cho 5 ket qua dau thay vi 8 roi loc bo phan lon. Moi lan tim: 1 goi y + toi da 5 chi tiet.
+  var center=dest.Length>0?await Center(dest,ct):null;
+  var hits=(center!=null?(await AutocompleteNear(term.Length>=2?term:text,center.Value.Lat,center.Value.Lng,30,ct)).Hits:[]);
+  if(hits.Count==0)hits=await Autocomplete(text,ct);
+  hits=hits.Where(h=>h.PlaceId.Length>0).GroupBy(h=>h.PlaceId).Select(g=>g.First()).Take(5).ToList();
   var details=await Task.WhenAll(hits.Select(h=>Detail(h.PlaceId,ct)));
   var all=details.Where(d=>d!=null&&d.Lat is >=5.0 and <=24.0&&d.Lng is >=101.5 and <=118.5).Select(d=>d!).GroupBy(d=>d.PlaceId).Select(g=>g.First()).ToList();
   // chi giu dia diem gan diem den (tru khi khong xac dinh duoc tam), xep theo khoang cach
-  var center=dest.Length>0?await Center(dest,ct):null;
   var list=center==null?all:all.Where(d=>Km(center.Value.Lat,center.Value.Lng,d.Lat,d.Lng)<=30).OrderBy(d=>Km(center.Value.Lat,center.Value.Lng,d.Lat,d.Lng)).ToList();
   cache.Set(cacheKey,list,TimeSpan.FromMinutes(30));
   return list;

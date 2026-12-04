@@ -403,15 +403,15 @@ public class IT_DongHanh_Tests(TichHopFixture env, ITestOutputHelper log)
         });
     }
 
-    [Fact(DisplayName = "IT_DH_014 Lời giới thiệu 1001 ký tự → lỗi trạng thái 400; không có đề nghị mới")]
+    [Fact(DisplayName = "IT_DH_014 Lời giới thiệu 2001 ký tự (website cho tối đa 2000) → lỗi trạng thái 400; không có đề nghị mới")]
     public async Task GuiDeNghi_LoiGioiThieuQuaDai()
     {
-        log.WriteLine("Dữ liệu vào  : Text = 1001 ký tự");
+        log.WriteLine("Dữ liệu vào  : Text = 2001 ký tự (giới hạn của website: 1 đến 2000 ký tự)");
         var chu = await TaoTaiKhoan();
         var nguoiGui = await TaoTaiKhoan();
         var ma = await CongBoVaLayMa(chu);
-        B("[Ham 1] GuiDeNghiAsync(Text = 1001 ky tu)");
-        var loi = await BatLoi("IT_DH_014", () => Gui(nguoiGui, ma, new string('a', 1001)));
+        B("[Ham 1] GuiDeNghiAsync(Text = 2001 ky tu)");
+        var loi = await BatLoi("IT_DH_014", () => Gui(nguoiGui, ma, new string('a', 2001)));
         B($"[Ket qua] Status={loi.Status}");
         await KetLuan("lỗi trạng thái 400; không có đề nghị mới", async () =>
         {

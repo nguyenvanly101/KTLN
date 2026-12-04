@@ -475,7 +475,7 @@
   function fetchNew() {
     if (!st.openId) return;
     api('/chat/' + st.openId + '/tin?sau=' + st.lastId).then(function (list) {
-      list = list.filter(function (m) { return !el.messages.querySelector('.chat-msg[data-id="' + m.id + '"]'); });
+      list = list.filter(function (m) { return !el.messages.querySelector('.chat-msg[data-id="' + m.id + '"],.chat-event[data-id="' + m.id + '"]'); });
       if (!list.length) return;
       st.lastId = list[list.length - 1].id; renderMessages(list, true);
       if (list.some(function (m) { return m.booking; })) refreshCards();

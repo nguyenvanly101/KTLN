@@ -48,6 +48,14 @@ public sealed partial class ChatService
   return c.Id;
  }
 
+ /// <summary>Dang mot dong su kien vao nhom chat cua chuyen di (neu chuyen co nhom). Dung khi co su co de ca nhom thay ngay.</summary>
+ public async Task<long?> PostTripEvent(long planId,string text)
+ {
+  var link=await db.Set<TripChatLink>().AsNoTracking().SingleOrDefaultAsync(x=>x.PlanId==planId);
+  if(link==null)return null;
+  await GroupEvent(link.ConversationId,text);
+  return link.ConversationId;
+ }
  /// <summary>Ma nhom chat cua chuyen di neu nguoi xem la thanh vien dang hoat dong cua nhom.</summary>
  public async Task<long?> TripGroupFor(long planId)
  {

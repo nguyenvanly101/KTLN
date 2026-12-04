@@ -80,7 +80,8 @@ public sealed partial class ChatService
  public async Task<List<(long Id,string Name,DateOnly Start,DateOnly End)>> MyPlans()
  {
   RoleRequired(Traveler);
-  return (await Resolve<TravelService>().Plans()).Select(p=>(p.MaKeHoach,p.TenKeHoach,p.NgayBatDau,p.NgayKetThuc)).ToList();
+  // Chi chuyen chua ket thuc: dat cho cho chuyen da qua khong co nghia.
+  return (await Resolve<TravelService>().Plans()).Where(p=>p.NgayKetThuc>=Today).OrderBy(p=>p.NgayBatDau).Select(p=>(p.MaKeHoach,p.TenKeHoach,p.NgayBatDau,p.NgayKetThuc)).ToList();
  }
  public async Task AssignPlan(long conversationId,long requestId,long? planId)
  {

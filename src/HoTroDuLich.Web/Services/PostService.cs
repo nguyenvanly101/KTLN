@@ -119,7 +119,7 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
  }
  /// <summary>Bang tin: "friends" = minh + ban be; "public" = bai cong khai cua moi nguoi. Phan trang bang moc <paramref name="before"/>.</summary>
  /// <summary>Truy van bai viet theo pham vi: home (ban be + co so dang theo doi + cua toi), friends, public, companion, branch, saved.</summary>
- async Task<(IQueryable<BaiViet> Query,bool ByTrip)> ScopeQuery(string scope,long? branchId,string? search)
+ async Task<(IQueryable<BaiViet> Query,bool ByTrip)> ScopeQuery(string scope,long? branchId,string? search,DateOnly? day=null)
  {
   var q=await Visible();
   switch(scope)
@@ -128,7 +128,10 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
    {
     q=q.Where(p=>p.Kind=="Companion"&&p.TripEnd>=TravelService.Today);
     var term=(search??"").Trim();if(term.Length>100)term=term[..100];
-    if(term.Length>0)q=q.Where(p=>p.Destination!.Contains(term)||p.Content.Contains(term));
+    // Khong phan biet dau va hoa thuong: "da lat" tim duoc "Đà Lạt".
+    if(term.Length>0)q=q.Where(p=>EF.Functions.Collate(p.Destination!,"Latin1_General_100_CI_AI").Contains(term)||EF.Functions.Collate(p.Content,"Latin1_General_100_CI_AI").Contains(term));
+    // Co mat o noi do vao ngay da chon (chuyen di trong khoang ngay nay).
+    if(day is DateOnly d)q=q.Where(p=>p.TripStart<=d&&p.TripEnd>=d);
     return (q,true);
    }
    case "branch":
@@ -156,13 +159,39 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
     return (q.Where(p=>p.Visibility=="Public"),false);
   }
  }
- public async Task<List<PostDto>> Feed(string scope,long? before,long? branchId=null,string? search=null)
+ public async Task<List<PostDto>> Feed(string scope,long? before,long? branchId=null,string? search=null,DateOnly? day=null)
  {
   Me();
-  var (q,byTrip)=await ScopeQuery(scope,branchId,search);
+  var (q,byTrip)=await ScopeQuery(scope,branchId,search,day);
   if(before!=null)q=q.Where(p=>p.Id<before);
   var ordered=byTrip?q.AsNoTracking().OrderBy(p=>p.TripStart).ThenByDescending(p=>p.Id):q.AsNoTracking().OrderByDescending(p=>p.Id);
   return await Project(await ordered.Take(PageSize).ToListAsync());
+ }
+ public sealed record CompanionPostMatch(PostDto Post,List<string> Reasons);
+ /// <summary>Bai tim ban cua nguoi khac hop voi bai tim ban con han cua minh: diem den chua nhau (khong phan biet dau), giao ngay, chua du nguoi.</summary>
+ public async Task<List<CompanionPostMatch>> CompanionMatches()
+ {
+  Me();var me=UserId;var today=TravelService.Today;
+  var mine=await db.Set<BaiViet>().AsNoTracking().Where(p=>p.AuthorId==me&&p.Kind=="Companion"&&p.DeletedAt==null&&p.TripEnd>=today&&p.Destination!=null).OrderBy(p=>p.TripStart).Take(5).ToListAsync();
+  if(mine.Count==0)return [];
+  var visible=await Visible();var found=new List<(BaiViet Other,BaiViet Mine)>();
+  foreach(var m in mine)
+  {
+   var dest=m.Destination!.Trim();if(dest.Length<2)continue;
+   var rows=await visible.AsNoTracking().Where(p=>p.Kind=="Companion"&&p.AuthorId!=me&&!p.DaDuNguoi&&p.TripEnd>=today&&p.TripEnd>=m.TripStart&&p.TripStart<=m.TripEnd&&p.Destination!=null
+     &&(EF.Functions.Collate(p.Destination,"Latin1_General_100_CI_AI").Contains(dest)||dest.Contains(p.Destination))).OrderBy(p=>p.TripStart).Take(8).ToListAsync();
+   foreach(var r in rows)if(!found.Any(f=>f.Other.Id==r.Id))found.Add((r,m));
+  }
+  found=found.Take(6).ToList();if(found.Count==0)return [];
+  var dtos=(await Project(found.Select(f=>f.Other).ToList())).ToDictionary(d=>d.Id);
+  return found.Select(f=>
+  {
+   var o=f.Other;var m=f.Mine;var overlap=Math.Min(o.TripEnd!.Value.DayNumber,m.TripEnd!.Value.DayNumber)-Math.Max(o.TripStart!.Value.DayNumber,m.TripStart!.Value.DayNumber)+1;
+   var reasons=new List<string>{"Cùng đi "+m.Destination+", trùng "+overlap+" ngày"};
+   if(!string.IsNullOrWhiteSpace(o.HinhThucDi)&&o.HinhThucDi==m.HinhThucDi)reasons.Add("Cùng kiểu đi");
+   if(o.NganSach!=null&&m.NganSach!=null&&Math.Abs(o.NganSach.Value-m.NganSach.Value)<=0.3m*Math.Max(o.NganSach.Value,m.NganSach.Value))reasons.Add("Ngân sách gần nhau");
+   return new CompanionPostMatch(dtos[o.Id],reasons);
+  }).OrderByDescending(x=>x.Reasons.Count).ToList();
  }
  /// <summary>So bai moi hon moc <paramref name="since"/> trong cung pham vi (hien thanh "Co bai moi").</summary>
  public async Task<int> NewCount(string scope,long since,long? branchId=null)

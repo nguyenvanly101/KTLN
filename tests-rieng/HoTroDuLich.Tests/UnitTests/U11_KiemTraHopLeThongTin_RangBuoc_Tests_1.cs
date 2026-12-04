@@ -204,11 +204,11 @@ public class U11_KiemTraHopLeThongTin_RangBuoc_Tests
     [Fact(DisplayName = "U11-43 Hồ sơ: SĐT sai định dạng → báo lỗi ở trường: Số điện thoại (Phone)")]
     public void U11_43() => Kiem("U11-43", "Trường: Số điện thoại (Phone); Giá trị: “12345”", "ProfileInput", "Phone", "12345", "Phone");
 
-    [Fact(DisplayName = "U11-44 Hồ sơ: Giới thiệu 1001 ký tự → báo lỗi ở trường: Giới thiệu (Bio)")]
-    public void U11_44() => Kiem("U11-44", "Trường: Giới thiệu (Bio); Giá trị: “‹1001 ký tự x›”", "ProfileInput", "Bio", "{1001}", "Bio");
+    [Fact(DisplayName = "U11-44 Hồ sơ: Giới thiệu 501 ký tự (website cho tối đa 500) → báo lỗi ở trường: Giới thiệu (Bio)")]
+    public void U11_44() => Kiem("U11-44", "Trường: Giới thiệu (Bio); Giá trị: “‹501 ký tự x›”", "ProfileInput", "Bio", "{501}", "Bio");
 
-    [Fact(DisplayName = "U11-45 Hồ sơ: Biên: giới thiệu đúng 1000 ký tự → không báo lỗi")]
-    public void U11_45() => Kiem("U11-45", "Trường: Giới thiệu (Bio); Giá trị: “‹1000 ký tự x›”", "ProfileInput", "Bio", "{1000}", "");
+    [Fact(DisplayName = "U11-45 Hồ sơ: Biên: giới thiệu đúng 500 ký tự → không báo lỗi")]
+    public void U11_45() => Kiem("U11-45", "Trường: Giới thiệu (Bio); Giá trị: “‹500 ký tự x›”", "ProfileInput", "Bio", "{500}", "");
 
     [Fact(DisplayName = "U11-46 Hồ sơ: Nơi sinh sống 201 ký tự → báo lỗi ở trường: Nơi sinh sống (City)")]
     public void U11_46() => Kiem("U11-46", "Trường: Nơi sinh sống (City); Giá trị: “‹201 ký tự x›”", "ProfileInput", "City", "{201}", "City");

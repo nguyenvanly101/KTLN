@@ -329,14 +329,30 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
   var photo=Ui.ServicePhotos(b.PhotosJson).Length>0?"/co-so/"+b.Id+"/anh/0":null;
   return new(b.Id,b.Name,b.Type,b.Address,hours,price,photo,"/co-so/"+b.Id,b.Phone);
  }
- /// <summary>Tam tinh theo gia tham khao cua dich vu: theo nguoi, theo dem/ngay (khi co ngay ket thuc) va so luong.</summary>
- static decimal? Estimate(decimal? price,string? unit,int people,int quantity,DateOnly start,DateOnly? end)
+ /// <summary>
+ /// Tam tinh theo gia tham khao va don vi gia cua dich vu. Don vi quyet dinh nhan voi gi:
+ /// theo nguoi/khach/ve/suat → x so nguoi; theo dem → x so dem (ngay di - ngay den); theo ngay → x so ngay (tinh ca hai dau);
+ /// theo phong/xe/ban/chuyen/goi/nhom → x so luong. Luu tru khong ghi don vi coi la theo dem.
+ /// Don vi khong ro thi khong tu doan (tra null) de khong hien mot con so sai; co so bao gia trong tin nhan.
+ /// </summary>
+ internal static (decimal? Total,string Basis) Estimate(decimal? price,string? unit,string? type,int people,int quantity,DateOnly start,DateOnly? end)
  {
-  if(price==null)return null;
-  var u=(unit??"").ToLowerInvariant();var n=(decimal)Math.Max(1,quantity);
-  if(u.Contains("người")||u.Contains("khách"))n*=Math.Max(1,people);
-  if((u.Contains("đêm")||u.Contains("ngày"))&&end!=null)n*=Math.Max(1,end.Value.DayNumber-start.DayNumber);
-  return price*n;
+  if(price==null)return (null,"Chưa có giá tham khảo, cơ sở sẽ báo giá.");
+  var u=DiscoveryText.Fold(unit??"");var p=Math.Max(1,people);var q=Math.Max(1,quantity);
+  bool Has(params string[] k)=>k.Any(x=>System.Text.RegularExpressions.Regex.IsMatch(u,$@"\b{x}\b"));
+  var perPerson=Has("nguoi","khach","ve","suat","pax","nguoi lon");
+  var perNight=Has("dem")||(u.Length==0&&DanhMuc.ChuanHoa(type)=="LuuTru");
+  var perDay=!perNight&&Has("ngay");
+  var perGroup=Has("phong","xe","ban","chuyen","goi","nhom","combo","lan","cai","chiec");
+  var money=price.Value.ToString("#,0",System.Globalization.CultureInfo.InvariantCulture).Replace(',','.')+" ₫";
+  if(!perPerson&&!perNight&&!perDay&&!perGroup)
+   return (null,$"{money} / {(string.IsNullOrWhiteSpace(unit)?"chưa ghi đơn vị":unit)}: chưa rõ tính theo người hay theo nhóm, cơ sở sẽ báo giá.");
+  decimal n=1;var parts=new List<string>{money};
+  if(perPerson){n*=p;parts.Add($"{p} người");}
+  else if(q>1||perGroup){n*=q;parts.Add($"{q} {(string.IsNullOrWhiteSpace(unit)?"đơn vị":unit.Split('/').First().Trim())}");}
+  if(perNight){var k=end!=null?Math.Max(1,end.Value.DayNumber-start.DayNumber):1;n*=k;parts.Add($"{k} đêm");}
+  else if(perDay){var k=end!=null?Math.Max(1,end.Value.DayNumber-start.DayNumber+1):1;n*=k;parts.Add($"{k} ngày");}
+  return (price*n,string.Join(" × ",parts));
  }
  /// <summary>Kiem tra truoc khi gui yeu cau dat: canh bao lich phuc vu / tam ngung va tam tinh chi phi.</summary>
  public async Task<ChatBookingCheck> BookingCheck(ChatBookingInput i)
@@ -346,14 +362,14 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
   if(i.ConversationId is long cid){var o=await Open(cid);Require(o.Traveler&&o.C.BranchId!=null,"Chỉ khách kiểm tra yêu cầu đặt tới cơ sở.",403);branchId=o.C.BranchId!.Value;}
   else branchId=i.BranchId??throw new BusinessException("Thiếu cơ sở.",400);
   Require(await db.Set<DichVuCoSo>().AnyAsync(x=>x.ServiceId==i.ServiceId&&x.BranchId==branchId),"Dịch vụ này không thuộc cơ sở đang trò chuyện.",422);
-  var service=await db.DichVuDuLich.AsNoTracking().Where(s=>s.MaDichVu==i.ServiceId).Select(s=>new{s.GiaThamKhao,s.DonViGia}).SingleAsync();
-  var estimate=Estimate(service.GiaThamKhao,service.DonViGia,i.People,i.Quantity,i.Start,i.End);
+  var service=await db.DichVuDuLich.AsNoTracking().Where(s=>s.MaDichVu==i.ServiceId).Select(s=>new{s.GiaThamKhao,s.DonViGia,s.LoaiDichVu}).SingleAsync();
+  var (estimate,basis)=Estimate(service.GiaThamKhao,service.DonViGia,service.LoaiDichVu,i.People,i.Quantity,i.Start,i.End);
   try
   {
    var warnings=await Resolve<TravelService>().CheckBooking(new BookingInput{ServiceId=i.ServiceId,BranchId=branchId,Start=i.Start,End=i.End,People=i.People,Quantity=i.Quantity,SubmissionId=Guid.NewGuid()});
-   return new(true,null,warnings.Where(w=>!w.StartsWith("Gửi yêu cầu không bảo đảm")).ToList(),service.GiaThamKhao,service.DonViGia,estimate,"Tạm tính theo giá tham khảo, cơ sở sẽ xác nhận giá cuối cùng trong cuộc trò chuyện.");
+   return new(true,null,warnings.Where(w=>!w.StartsWith("Gửi yêu cầu không bảo đảm")).ToList(),service.GiaThamKhao,service.DonViGia,estimate,basis);
   }
-  catch(BusinessException e){return new(false,e.Message,[],service.GiaThamKhao,service.DonViGia,estimate,null);}
+  catch(BusinessException e){return new(false,e.Message,[],service.GiaThamKhao,service.DonViGia,estimate,basis);}
  }
  /// <summary>Cuoc tro chuyen chua yeu cau dat nay (chi hai ben cua cuoc tro chuyen).</summary>
  public async Task<long?> ConversationOfBooking(long requestId)
@@ -410,8 +426,8 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
    await RequireAccepting(branchId,true);conv=await GetOrCreate(branchId);
   }
   Require(await db.Set<DichVuCoSo>().AnyAsync(x=>x.ServiceId==i.ServiceId&&x.BranchId==conv.BranchId!.Value),"Dịch vụ này không thuộc cơ sở đang trò chuyện.",422);
-  var svc=await db.DichVuDuLich.AsNoTracking().Where(x=>x.MaDichVu==i.ServiceId).Select(x=>new{x.GiaThamKhao,x.DonViGia}).SingleAsync();
-  var input=new BookingInput{Cost=Estimate(svc.GiaThamKhao,svc.DonViGia,i.People,i.Quantity,i.Start,i.End),ServiceId=i.ServiceId,BranchId=conv.BranchId!.Value,Start=i.Start,End=i.End,People=i.People,Quantity=i.Quantity,Notes=string.IsNullOrWhiteSpace(i.Notes)?null:i.Notes.Trim(),ArrivalDeparture=string.IsNullOrWhiteSpace(i.ArrivalDeparture)?null:i.ArrivalDeparture.Trim(),SubmissionId=i.SubmissionId==Guid.Empty?Guid.NewGuid():i.SubmissionId};
+  var svc=await db.DichVuDuLich.AsNoTracking().Where(x=>x.MaDichVu==i.ServiceId).Select(x=>new{x.GiaThamKhao,x.DonViGia,x.LoaiDichVu}).SingleAsync();
+  var input=new BookingInput{Cost=Estimate(svc.GiaThamKhao,svc.DonViGia,svc.LoaiDichVu,i.People,i.Quantity,i.Start,i.End).Total,ServiceId=i.ServiceId,BranchId=conv.BranchId!.Value,Start=i.Start,End=i.End,People=i.People,Quantity=i.Quantity,Notes=string.IsNullOrWhiteSpace(i.Notes)?null:i.Notes.Trim(),ArrivalDeparture=string.IsNullOrWhiteSpace(i.ArrivalDeparture)?null:i.ArrivalDeparture.Trim(),SubmissionId=i.SubmissionId==Guid.Empty?Guid.NewGuid():i.SubmissionId};
   var booking=Resolve<IDatDichVuService>();
   await Resolve<TravelService>().CheckBooking(input);
   var requestId=await booking.GuiYeuCauAsync(input);

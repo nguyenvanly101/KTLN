@@ -96,3 +96,21 @@
  if(failedForm)for(const [name,values]of Object.entries(rejected)){for(const field of [...failedForm.elements].filter(e=>e.name===name&&e.type!=='hidden')){if(field.type==='checkbox'||field.type==='radio')field.checked=values.includes(field.value);else field.value=values[0]??'';}}
  const error=$('.ds-errors:not(.validation-summary-valid)');if(error&&error.textContent.trim())error.focus();
 })();
+
+// Goi y them tu ban do (Goong) khi ket qua da cong bo con it: chi hien ten, dia chi va duong dan ban do; khong luu.
+(()=>{
+ const box=document.querySelector('[data-ds-external]');if(!box)return;
+ const list=box.querySelector('[data-ds-external-list]');
+ const url='/api/discovery/goi-y-ngoai?q='+encodeURIComponent(box.dataset.q||'')+(box.dataset.destination?'&destination='+encodeURIComponent(box.dataset.destination):'');
+ fetch(url,{credentials:'same-origin',headers:{Accept:'application/json'}}).then(r=>r.ok?r.json():null).then(data=>{
+  if(!data||!data.items||!data.items.length)return;
+  for(const p of data.items){
+   const li=document.createElement('li');const name=document.createElement('strong');name.textContent=p.name;
+   const addr=document.createElement('small');addr.textContent=p.address||'';
+   const links=document.createElement('span');links.className='ds-external-links';
+   for(const [label,href] of [['Xem trên bản đồ',p.map],['Chỉ đường',p.directions]]){const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;links.appendChild(a);}
+   li.append(name,addr,links);list.appendChild(li);
+  }
+  box.hidden=false;
+ }).catch(()=>{});
+})();

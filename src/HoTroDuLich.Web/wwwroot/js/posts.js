@@ -609,25 +609,32 @@
     var isProv = feed.dataset.role === 'provider';
     var branches0 = JSON.parse(feed.dataset.branches || '[]');
     var scope = 'all', area = h('div'), tabs = h('div', 'soc-tabs');
-    // Mot bang tin chung cho moi vai tro: bai cua ban be, bai tim ban dong hanh va tin cua co so (nha cung cap) cung mot luong,
-    // khong tach nut loc. Chi con che do 'Bai da luu' (mo tu menu trai).
-    var filters = [];
+    // Bang tin chung cho moi vai tro. Khach co them nut "Tim ban dong hanh": chi bai tim ban con han, loc theo diem den va ngay,
+    // xep theo ngay khoi hanh (bai dang lan trong bang tin chung thi khong tim lai duoc).
+    var filters = isProv ? [] : [['all', 'Tất cả'], ['companion', 'Tìm bạn đồng hành']];
     var btns = {}; filters.forEach(function (f) { var bt = h('button', null, f[1]); bt.type = 'button'; bt.setAttribute('aria-pressed', 'false'); bt.addEventListener('click', function () { open(f[0]); }); btns[f[0]] = bt; tabs.appendChild(bt); });
     tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Lọc bài viết');
     var savedHead = h('div', 'soc-saved-head'); savedHead.hidden = true; savedHead.appendChild(h('strong', null, 'Bài đã lưu')); var back = h('a', null, '← Về bảng tin'); back.href = '/bang-tin'; savedHead.appendChild(back);
-    var searchBox = h('input', 'form-control'); searchBox.type = 'search'; searchBox.placeholder = 'Lọc theo điểm đến, ví dụ: Đà Lạt'; searchBox.maxLength = 100; searchBox.hidden = true; searchBox.setAttribute('aria-label', 'Lọc theo điểm đến'); var searchTimer = null;
+    var searchBox = h('input', 'form-control'); searchBox.type = 'search'; searchBox.placeholder = 'Lọc theo điểm đến, ví dụ: Đà Lạt'; searchBox.maxLength = 100; searchBox.setAttribute('aria-label', 'Lọc theo điểm đến'); var searchTimer = null;
+    var dayBox = h('input', 'form-control'); dayBox.type = 'date'; dayBox.setAttribute('aria-label', 'Có mặt ở đó vào ngày');
+    var filterBar = h('div', 'soc-companion-filter'); filterBar.hidden = true;
+    var fDest = h('label', null); fDest.appendChild(h('span', null, 'Điểm đến')); fDest.appendChild(searchBox);
+    var fDay = h('label', null); fDay.appendChild(h('span', null, 'Có mặt ngày')); fDay.appendChild(dayBox);
+    filterBar.appendChild(fDest); filterBar.appendChild(fDay); filterBar.appendChild(h('small', 'soc-meta', 'Chỉ hiện bài tìm bạn còn hạn, xếp theo ngày đi.'));
     var handle;
     var comp = composer(function (p) { if (handle) handle.prepend(p); }, { name: feed.dataset.name || 'Tôi', avatar: feed.dataset.avatar || null }, { provider: isProv, branches: JSON.parse(feed.dataset.branches || '[]'), saved: JSON.parse(feed.dataset.saved || '[]'), userId: feed.dataset.userId });
-    feed.appendChild(comp); feed.appendChild(savedHead); feed.appendChild(area);
-    function open(s) { scope = s; Object.keys(btns).forEach(function (k) { btns[k].classList.toggle('active', k === s); btns[k].setAttribute('aria-pressed', String(k === s)); }); var saved = s === 'saved'; tabs.hidden = saved; savedHead.hidden = !saved; comp.hidden = saved; searchBox.hidden = s !== 'companion'; area.replaceChildren(); if (handle && handle.stop) handle.stop(); handle = list(area, function (before) { return '/api/mxh/bai-viet?scope=' + scope + (scope === 'branch' ? '&branchId=' + branches0[0].id : '') + (scope === 'companion' && searchBox.value.trim() ? '&q=' + encodeURIComponent(searchBox.value.trim()) : '') + (before ? '&before=' + before : ''); }, {
+    feed.appendChild(comp); if (filters.length) { feed.appendChild(tabs); feed.appendChild(filterBar); } feed.appendChild(savedHead); feed.appendChild(area);
+    function open(s) { scope = s; Object.keys(btns).forEach(function (k) { btns[k].classList.toggle('active', k === s); btns[k].setAttribute('aria-pressed', String(k === s)); }); var saved = s === 'saved'; tabs.hidden = saved; savedHead.hidden = !saved; comp.hidden = saved; filterBar.hidden = s !== 'companion'; area.replaceChildren(); if (handle && handle.stop) handle.stop(); handle = list(area, function (before) { return '/api/mxh/bai-viet?scope=' + scope + (scope === 'branch' ? '&branchId=' + branches0[0].id : '') + (scope === 'companion' && searchBox.value.trim() ? '&q=' + encodeURIComponent(searchBox.value.trim()) : '') + (scope === 'companion' && dayBox.value ? '&ngay=' + dayBox.value : '') + (before ? '&before=' + before : ''); }, {
       emptyText: s === 'home' ? 'Chưa có bài của bạn bè. Kết bạn hoặc theo dõi cơ sở để thấy thêm bài viết.' : s === 'saved' ? 'Bạn chưa lưu bài viết nào. Bấm 🔖 Lưu dưới một bài để xem lại ở đây.' : s === 'companion' ? 'Chưa có bài tìm bạn đồng hành phù hợp.' : 'Chưa có bài viết nào.',
       unsaveRemoves: s === 'saved',
       onShared: function (np) { if ((scope === 'home' || scope === 'all') && handle) handle.prepend(np); },
       pollUrl: s === 'saved' ? null : function (since) { return '/api/mxh/bai-viet-moi?scope=' + scope + '&since=' + since + (scope === 'branch' ? '&branchId=' + branches0[0].id : ''); }
     }); }
     searchBox.addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(function () { open('companion'); }, 350); });
+    dayBox.addEventListener('change', function () { open('companion'); });
     var q0 = location.search;
-    open(feed.dataset.scope === 'branch' && branches0.length ? 'branch' : (!isProv && /[?&]tab=da-luu(&|$)/.test(q0) ? 'saved' : 'all'));
+    var dest0 = new URLSearchParams(q0).get('noiDen'); if (dest0) searchBox.value = dest0.slice(0, 100);
+    open(feed.dataset.scope === 'branch' && branches0.length ? 'branch' : (!isProv && /[?&]tab=da-luu(&|$)/.test(q0) ? 'saved' : (!isProv && (/[?&]tab=dong-hanh(&|$)/.test(q0) || dest0) ? 'companion' : 'all')));
   }
 
   // ---------------------------------------------------------------- cot phai kieu Facebook
