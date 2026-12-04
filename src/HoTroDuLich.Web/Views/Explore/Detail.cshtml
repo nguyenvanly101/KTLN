@@ -35,6 +35,6 @@
    @if(existingActivities.Count > 0){<p class="help mt-3">Dịch vụ đã có trong lịch trình. Bạn vẫn có thể thêm vào ngày khác.</p>}
    
   }
- </div><div class="panel"><span class="eyebrow">Nhà cung cấp</span><h3>@provider.TenDonVi</h3><span class="badge @Labels.Badge(provider.TrangThaiXacMinh.ToString())">@Labels.Status(provider.TrangThaiXacMinh.ToString())</span><p class="help mt-3">Địa chỉ đăng ký đối tác: @provider.DiaChi</p><p class="help">@provider.SoDienThoai · @provider.EmailLienHe</p></div></aside></div>
+ </div><div class="panel"><span class="eyebrow">Nhà cung cấp</span><h3>@provider.TenDonVi</h3><span class="badge @Labels.Badge(provider.TrangThaiXacMinh.ToString())">@Labels.Status(provider.TrangThaiXacMinh.ToString())</span><p class="help mt-3">Địa chỉ đăng ký đối tác: @provider.DiaChi</p><p class="help">@provider.SoDienThoai · @provider.EmailLienHe</p>@if(ViewBag.IncidentStats is ProviderIncidentStats ist && (ist.ShowFault || ist.ShowAnswer)){<p class="help mt-3"><b>Sự cố khách báo trong chuyến:</b>@if(ist.ShowAnswer){<text> trả lời đúng hạn @ist.OnTimePercent% (@ist.Answered lần).</text>}@if(ist.ShowFault){<text> Quản trị viên đã kết luận @ist.Reviewed sự cố, cơ sở có lỗi @ist.AtFault lần@(ist.NotDone > 0 ? ", không thực hiện kết luận " + ist.NotDone + " lần" : "").</text>}</p>}</div></aside></div>
 </div>
 @section Scripts{<script src="~/js/booking-sheet.js" asp-append-version="true"></script>}

@@ -1,7 +1,7 @@
 @model List<IncidentRow>
 @{ViewData["Title"] = "Sự cố khách báo";}
 <div class="container-wide ic-page">
- <div class="page-head"><div><h1>Sự cố khách báo</h1><p>Sự cố liên quan dịch vụ khách đã đặt. Trả lời trong hạn: quá hạn, sự cố tự chuyển quản trị viên và khách được gợi ý dịch vụ thay thế.</p></div></div>
+ <div class="page-head"><div><h1>Sự cố khách báo</h1><p>Sự cố liên quan dịch vụ khách đã đặt. Trả lời trong hạn: quá hạn, sự cố chuyển quản trị viên xem xét và khách được gợi ý cơ sở thay thế. Kết luận cơ sở có lỗi và tỷ lệ trả lời đúng hạn được ghi vào hồ sơ, công khai khi đủ 5 trường hợp.</p></div></div>
  @{ViewData["Empty"] = "Chưa có sự cố nào liên quan dịch vụ của bạn";}
  <partial name="_Rows" model="Model"/>
 </div>

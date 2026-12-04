@@ -15,6 +15,8 @@ public interface IGiaoDich { Task ThucHienAsync(Func<Task> work); Task<T> ThucHi
 public sealed class GiaoDich(AppDbContext db):IGiaoDich {
  public async Task ThucHienAsync(Func<Task> work)=>await ThucHienAsync(async()=>{await work();return true;});
  public async Task<T> ThucHienAsync<T>(Func<Task<T>> work){
+  // Dang o trong giao dich ngoai (vd. luu ca chuyen di mot lan): chay chung giao dich do, loi thi giao dich ngoai hoan tac het.
+  if(db.Database.CurrentTransaction!=null){var inner=await work();await db.SaveChangesAsync();return inner;}
   for(var attempt=0;;attempt++){
    try{await using var transaction=await db.Database.BeginTransactionAsync(IsolationLevel.Serializable);var result=await work();await db.SaveChangesAsync();await transaction.CommitAsync();return result;}
    catch(Exception e)when(LoiCsdl.So(e) is 1205 or -2){db.ChangeTracker.Clear();if(attempt>=2)throw new BusinessException("Hệ thống đang bận. Vui lòng thử lại sau.",503,"CSDL_TAM_THOI");await Task.Delay(Random.Shared.Next(200,801));}

@@ -25,6 +25,12 @@ namespace HoTroDuLich.Web.Domain
         public string? BangChungJson { get; set; }
         public DateTime? ThoiDiemChoXacNhan { get; set; }
         public DateTime? ThoiDiemDong { get; set; }
+        /// <summary>XacNhan (nguoi gap su co xac nhan da on), KhongPhanHoi (tu dong khi khach im lang, khong tinh la da giai quyet), QuanTri.</summary>
+        public string? KieuDong { get; set; }
+        /// <summary>Ket luan cua quan tri vien: null chua ket luan, true co so co loi, false khong co loi hoac khong du can cu.</summary>
+        public bool? LoiCoSo { get; set; }
+        /// <summary>Co so qua han khong thuc hien viec theo ket luan (can cu de xem xet tam dinh chi).</summary>
+        public bool CoSoKhongThucHien { get; set; }
     }
 
     public partial class TinhHuongHoatDong
@@ -33,6 +39,18 @@ namespace HoTroDuLich.Web.Domain
         public string? QuyetDinh { get; set; }
         public DateOnly? NgayMoi { get; set; }
         public string? GhiChu { get; set; }
+        /// <summary>Doi hoat dong co dich vu da xac nhan: de nghi doi gui co so (don giu dieu kien cu); lich trinh chi doi khi co so chap nhan.</summary>
+        public long? MaDeNghi { get; set; }
+        /// <summary>null dang cho co so, ChapNhan, TuChoi (co so tu choi hoac don khong con hieu luc).</summary>
+        public string? KetQuaCoSo { get; set; }
+    }
+
+    /// <summary>Yeu cau dat dich vu thay the gui khan tu mot su co: co so xac nhan dau tien nhan don, cac yeu cau con lai tu rut.</summary>
+    public sealed class YeuCauThayThe
+    {
+        public long MaYeuCau { get; set; }
+        public long MaTinhHuong { get; set; }
+        public DateTime ThoiDiemGui { get; set; }
     }
 
     /// <summary>Mot buoc xu ly su co: ai lam, han chot, co bat buoc truoc khi dong khong.</summary>
@@ -97,6 +115,7 @@ namespace HoTroDuLich.Web.Data.Configurations
             e.Property(x => x.BangChungJson).HasColumnType("nvarchar(2000)").HasMaxLength(2000);
             e.Property(x => x.ThoiDiemChoXacNhan).HasColumnType("datetime2(0)");
             e.Property(x => x.ThoiDiemDong).HasColumnType("datetime2(0)");
+            e.Property(x => x.KieuDong).HasColumnType("varchar(12)").HasMaxLength(12).IsUnicode(false);
         }
     }
 
@@ -107,6 +126,18 @@ namespace HoTroDuLich.Web.Data.Configurations
             e.Property(x => x.QuyetDinh).HasColumnType("varchar(4)").HasMaxLength(4).IsUnicode(false);
             e.Property(x => x.NgayMoi).HasColumnType("date");
             e.Property(x => x.GhiChu).HasColumnType("nvarchar(300)").HasMaxLength(300);
+            e.Property(x => x.KetQuaCoSo).HasColumnType("varchar(8)").HasMaxLength(8).IsUnicode(false);
+        }
+    }
+
+    public sealed class YeuCauThayTheConfiguration : IEntityTypeConfiguration<YeuCauThayThe>
+    {
+        public void Configure(EntityTypeBuilder<YeuCauThayThe> e)
+        {
+            e.ToTable("YeuCauThayThe"); e.HasKey(x => x.MaYeuCau);
+            e.Property(x => x.MaYeuCau).ValueGeneratedNever();
+            e.Property(x => x.ThoiDiemGui).HasColumnType("datetime2(0)");
+            e.HasIndex(x => x.MaTinhHuong, "IX_YeuCauThayThe_TinhHuong");
         }
     }
 

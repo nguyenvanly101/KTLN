@@ -465,7 +465,7 @@ dialog[open].pe-picker.pe-narrow{height:auto;max-height:calc(90vh/var(--pz,1));w
 .pe-picker #pe-groups{flex-wrap:nowrap;overflow-x:auto;margin-top:0;padding-bottom:4px}.pe-picker #pe-groups .pe-chip{flex:0 0 auto}
 .pe-picker .pe-filters{margin:0}.pe-picker .pe-pick-count{margin:0}
 .pe-picker .pe-confirm{border-top:1px solid #dce2ee;padding-top:10px;background:#fff}
-.pe-picker .pe-confirm .pe-row{grid-template-columns:1fr 1fr 1fr;gap:8px}.pe-picker .pe-confirm .field{margin-bottom:0}.pe-picker .pe-confirm .pe-dlg-foot{margin-top:6px}
+.pe-picker .pe-confirm .pe-row{grid-template-columns:1fr 1fr;gap:8px}.pe-picker .pe-confirm .field{margin-bottom:0}.pe-picker .pe-confirm .pe-dlg-foot{margin-top:6px}
 .pe-picker .pe-pick-mapwrap{display:flex;flex-direction:column;min-height:0}.pe-picker .pe-pick-map{flex:1;height:auto;min-height:240px}
 .pe-card-sm.picked{border-color:#c0392b;box-shadow:0 0 0 2px #f3c2bd}
 @media(max-width:860px){dialog[open].pe-picker{height:auto;max-height:calc(92vh/var(--pz,1));overflow:auto}.pe-picker .pe-pick-map{min-height:240px;flex:none;height:260px}.pe-picker #pe-pick-list-wrap{max-height:calc(42vh/var(--pz,1))}.pe-picker .pe-confirm .pe-row{grid-template-columns:1fr}}
@@ -850,3 +850,7 @@ dialog[open].pe-picker.pe-narrow{height:auto;max-height:calc(90vh/var(--pz,1));w
 .fb-center .soc-tabs{display:flex;gap:6px;margin:0 0 12px}
 
 .bk-hint{display:block;margin-top:4px;font-size:12px;color:#9a5b00;font-weight:600}
+
+/* Lap ke hoach: don da dat hien tren ngay (chi doc), thoi luong va so dem cua hang muc */
+.pe-items li.pe-booked{background:#f3f8ff;border-radius:8px}.pe-items li.pe-booked .pe-tag{font-size:12px;color:#0b5fd1;font-weight:600;white-space:nowrap}.pe-items li.pe-booked a{font-size:12px;color:#0b5fd1}
+.pe-items time small{display:block;font-size:11px;color:#6b7c88;font-weight:400}.pe-c em.pe-warnmark{background:#fff4da;color:#8a5a00;font-style:normal}

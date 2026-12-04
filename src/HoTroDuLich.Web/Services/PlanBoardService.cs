@@ -17,6 +17,10 @@ public sealed class DraftItem
  public long? ServiceId { get; set; }
  public long? PlaceId { get; set; }
  public string? Kind { get; set; }
+ /// <summary>Thoi luong (phut) cua hang muc, de phat hien chong gio va gio dong cua.</summary>
+ public int? Duration { get; set; }
+ /// <summary>Thoi gian di chuyen truoc hang muc (phut), chi doc: dien tu trang tuyen duong.</summary>
+ public int? Travel { get; set; }
 }
 public sealed class DayNoteDto
 {
@@ -35,6 +39,9 @@ public sealed class PlanDraft
  public PlanPoint? Origin { get; set; }
  public PlanPoint? End { get; set; }
  public List<DraftItem> Items { get; set; }=[];
+ /// <summary>Chi doc (khong nhan tu trinh duyet): don dat con hieu luc cua chuyen va gio mo cua cua cac hang muc.</summary>
+ public List<BoardBooking> Bookings { get; set; }=[];
+ public Dictionary<string,OpenHours> Hours { get; set; }=[];
 }
 /// <summary>Diem xuat phat hoac ket thuc cua chuyen di (ten va toa do).</summary>
 public sealed class PlanPoint
@@ -52,7 +59,9 @@ public sealed record RouteSuggestDto(List<long> Order,List<string> Names,double 
 public sealed class RouteReorderInput{public int Day{get;set;}public List<long> Order{get;set;}=[];}
 public sealed record PlanEditor(PlanDraft Draft,bool IsOwner,long? GroupId,List<string> MemberNames);
 public sealed record PlanMapPoint(string Name,string Title,double Lat,double Lng);
-public sealed record PickItem(long? EntryId,long? ServiceId,long? PlaceId,string Name,string Kind,string KindLabel,string Group,string Region,string? Summary,string? Address,string? Hours,string? Contact,decimal? PriceFrom,decimal? PriceTo,string? Unit,string? Photo,double? Lat,double? Lng,double? Rating,int Reviews,bool Saved,string? Url);
+/// <summary>Don dat con hieu luc gan voi chuyen, hien tren tung ngay cua trang lap ke hoach (khong sua o day).</summary>
+public sealed record BoardBooking(long Id,long ServiceId,string Name,int Day,int EndDay,decimal? Cost,string Status,bool Confirmed,string? Group,int People);
+public sealed record PickItem(long? EntryId,long? ServiceId,long? PlaceId,string Name,string Kind,string KindLabel,string Group,string Region,string? Summary,string? Address,string? Hours,string? Contact,decimal? PriceFrom,decimal? PriceTo,string? Unit,string? Photo,double? Lat,double? Lng,double? Rating,int Reviews,bool Saved,string? Url,string? OpenDays=null,string? Open=null,string? Close=null,int? Duration=null);
 public sealed record PickPage(List<PickItem> Items,int Total,int Page,int PageSize,bool HasMore=false);
 public sealed record DestHit(string Name,string? Path,long? AreaId,int Level,string Source,string? Summary,string? Photo,double? Lat,double? Lng);
 
@@ -80,7 +89,15 @@ public sealed class PlanBoardService(AppDbContext context,IHttpContextAccessor a
   var serviceIds=acts.Where(a=>a.MaDichVu!=null).Select(a=>a.MaDichVu!.Value).Distinct().ToList();
   var kinds=serviceIds.Count==0?new Dictionary<long,string>():await db.DichVuDuLich.AsNoTracking().Where(d=>serviceIds.Contains(d.MaDichVu)).ToDictionaryAsync(d=>d.MaDichVu,d=>d.LoaiDichVu);
   var draft=new PlanDraft{Id=plan.MaKeHoach,Name=plan.TenKeHoach,Destination=plan.NoiDen,Start=plan.NgayBatDau,Days=plan.NgayKetThuc.DayNumber-plan.NgayBatDau.DayNumber+1,Budget=plan.NganSachDuKien,
-   Items=acts.OrderBy(a=>a.Ngay).ThenBy(a=>a.Gio).ThenBy(a=>a.ThuTu).Select(a=>new DraftItem{Id=a.MaHoatDong,Day=a.Ngay.DayNumber-plan.NgayBatDau.DayNumber+1,Time=a.Gio?.ToString("HH:mm"),Content=a.NoiDung,Cost=a.ChiPhiDuKien,ServiceId=a.MaDichVu,PlaceId=a.MaDiaDiem,Kind=a.MaDichVu!=null&&kinds.TryGetValue(a.MaDichVu.Value,out var k)?ServiceKinds.Get(k)?.Group:null}).ToList()};
+   Items=acts.OrderBy(a=>a.Ngay).ThenBy(a=>a.Gio).ThenBy(a=>a.ThuTu).Select(a=>new DraftItem{Id=a.MaHoatDong,Day=a.Ngay.DayNumber-plan.NgayBatDau.DayNumber+1,Time=a.Gio?.ToString("HH:mm"),Content=a.NoiDung,Cost=a.ChiPhiDuKien,ServiceId=a.MaDichVu,PlaceId=a.MaDiaDiem,Kind=a.MaDichVu!=null&&kinds.TryGetValue(a.MaDichVu.Value,out var k)?ServiceKinds.Get(k)?.Group:null,Duration=a.ThoiLuongPhut,Travel=a.DiChuyenTruocPhut}).ToList()};
+  var live=(await db.YeuCauDatDichVu.AsNoTracking().Where(b=>b.MaKeHoach==id).ToListAsync()).Where(PlanRules.Live).ToList();
+  if(live.Count>0)
+  {
+   var bIds=live.Select(b=>b.MaDichVu).Distinct().ToList();
+   var svc=await db.DichVuDuLich.AsNoTracking().Where(x=>bIds.Contains(x.MaDichVu)).ToDictionaryAsync(x=>x.MaDichVu,x=>new{x.TenDichVu,x.LoaiDichVu});
+   draft.Bookings=live.OrderBy(b=>b.NgayBatDau).Select(b=>new BoardBooking(b.MaYeuCau,b.MaDichVu,svc[b.MaDichVu].TenDichVu,b.NgayBatDau.DayNumber-plan.NgayBatDau.DayNumber+1,PlanRules.LastDay(b).DayNumber-plan.NgayBatDau.DayNumber+1,b.ChiPhiDuKien,Labels.Status(b.TrangThai.ToString()),b.TrangThai is TrangThaiYeuCau.DaXacNhan or TrangThaiYeuCau.HoanThanh or TrangThaiYeuCau.ThucHienMotPhan,ServiceKinds.Get(svc[b.MaDichVu].LoaiDichVu)?.Group,b.SoNguoi)).ToList();
+  }
+  draft.Hours=await Resolve<PlanCheckService>().Hours(acts.Where(a=>a.MaDichVu!=null).Select(a=>a.MaDichVu!.Value),acts.Where(a=>a.MaDiaDiem!=null).Select(a=>a.MaDiaDiem!.Value));
   draft.Notes=(await db.Set<TripDayNote>().AsNoTracking().Where(n=>n.PlanId==id).OrderBy(n=>n.DayNo).ToListAsync()).Select(n=>new DayNoteDto{Day=n.DayNo,Text=n.Note}).ToList();
   var pts=await db.Set<TripRoutePoints>().AsNoTracking().FirstOrDefaultAsync(p=>p.PlanId==id);
   if(pts!=null){if(pts.StartLat!=null)draft.Origin=new(){Name=pts.StartName,Lat=(double)pts.StartLat,Lng=(double)pts.StartLng!};if(pts.EndLat!=null)draft.End=new(){Name=pts.EndName,Lat=(double)pts.EndLat,Lng=(double)pts.EndLng!};}
@@ -109,9 +126,13 @@ public sealed class PlanBoardService(AppDbContext context,IHttpContextAccessor a
    Require(i.Cost==null||i.Cost is >=0 and <=1_000_000_000,"Chi phí của \""+content+"\" không hợp lệ.",422);
    TimeOnly? time=null;
    if(!string.IsNullOrWhiteSpace(i.Time)){Require(TimeOnly.TryParseExact(i.Time,"HH:mm",CultureInfo.InvariantCulture,DateTimeStyles.None,out var t),"Giờ của \""+content+"\" cần dạng HH:mm.",422);time=TimeOnly.ParseExact(i.Time,"HH:mm",CultureInfo.InvariantCulture);}
+   Require(i.Duration==null||i.Duration is >=5 and <=1440,"Thời lượng của \""+content+"\" từ 5 phút đến 24 giờ.",422);
    clean.Add((i,time,content));
   }
-  long id=d.Id;
+  long id=d.Id;var oldStart=start;
+  // Ca lan luu la mot giao dich: loi o bat ky buoc nao thi khong mat hang muc nao (truoc day xoa xong moi bao loi ngay).
+  await Execute(async()=>{
+  id=d.Id;
   if(id==0)
   {
    Require(start>=TravelService.Today,"Ngày đi không được trong quá khứ.",422);
@@ -119,7 +140,7 @@ public sealed class PlanBoardService(AppDbContext context,IHttpContextAccessor a
   }
   else
   {
-   var plan=await Travel.SharedPlan(id);var owner=plan.MaTaiKhoan==UserId;
+   var plan=await Travel.SharedPlan(id);var owner=plan.MaTaiKhoan==UserId;oldStart=plan.NgayBatDau;
    var existing=await Travel.Activities(id);
    var keep=clean.Where(c=>c.Item.Id>0).Select(c=>c.Item.Id).ToHashSet();
    Require(keep.All(k=>existing.Any(e=>e.MaHoatDong==k)),"Có hạng mục không còn trong chuyến đi. Hãy tải lại trang.",409);
@@ -130,7 +151,8 @@ public sealed class PlanBoardService(AppDbContext context,IHttpContextAccessor a
    if(infoChanged)
    {
     Require(owner,"Chỉ chủ chuyến đi mới đổi được tên, điểm đến, ngày và ngân sách.",403);
-    await Travel.SavePlan(new PlanInput{Id=id,Version=TravelService.Token(plan.RowVersion),Name=name,Destination=dest,Start=start,End=end,Budget=d.Budget,Status=plan.TrangThai.ToString()});
+    // Ngay cua tung hang muc duoc dat lai ngay ben duoi theo "Ngay thu may" ma nguoi dung xep.
+    await Travel.SavePlan(new PlanInput{Id=id,Version=TravelService.Token(plan.RowVersion),Name=name,Destination=dest,Start=start,End=end,Budget=d.Budget,Status=plan.TrangThai.ToString(),KeepActivities=true});
    }
   }
   var current=(await Travel.Activities(id)).ToDictionary(a=>a.MaHoatDong);
@@ -140,13 +162,18 @@ public sealed class PlanBoardService(AppDbContext context,IHttpContextAccessor a
    var date=planStart.AddDays(item.Day-1);
    if(item.Id>0&&current.TryGetValue(item.Id,out var a))
    {
-    if(a.Ngay==date&&a.Gio==time&&a.NoiDung==content&&a.ChiPhiDuKien==item.Cost&&a.MaDichVu==item.ServiceId&&a.MaDiaDiem==item.PlaceId)continue;
-    await Travel.SaveActivity(new ActivityInput{Id=a.MaHoatDong,PlanId=id,Version=TravelService.Token((await Travel.SharedPlan(id)).RowVersion),Date=date,Time=time,Content=content,Cost=item.Cost,ServiceId=item.ServiceId,PlaceId=item.PlaceId,DurationMinutes=a.ThoiLuongPhut,TravelMinutes=a.DiChuyenTruocPhut});
+    if(a.Ngay==date&&a.Gio==time&&a.NoiDung==content&&a.ChiPhiDuKien==item.Cost&&a.MaDichVu==item.ServiceId&&a.MaDiaDiem==item.PlaceId&&a.ThoiLuongPhut==item.Duration)continue;
+    // Giu thoi gian di chuyen da tinh khi hang muc van o cung ngay thu may va cung gio (diem lien truoc khong doi).
+    var sameSlot=a.Gio==time&&a.Ngay.DayNumber-oldStart.DayNumber==item.Day-1;
+    await Travel.SaveActivity(new ActivityInput{Id=a.MaHoatDong,PlanId=id,Version=TravelService.Token((await Travel.SharedPlan(id)).RowVersion),Date=date,Time=time,Content=content,Cost=item.Cost,ServiceId=item.ServiceId,PlaceId=item.PlaceId,UpdateTiming=true,DurationMinutes=item.Duration,TravelMinutes=sameSlot?a.DiChuyenTruocPhut:null});
    }
-   else await Travel.SaveActivity(new ActivityInput{Id=0,PlanId=id,Version=TravelService.Token((await Travel.SharedPlan(id)).RowVersion),Date=date,Time=time,Content=content,Cost=item.Cost,ServiceId=item.ServiceId,PlaceId=item.PlaceId});
+   else await Travel.SaveActivity(new ActivityInput{Id=0,PlanId=id,Version=TravelService.Token((await Travel.SharedPlan(id)).RowVersion),Date=date,Time=time,Content=content,Cost=item.Cost,ServiceId=item.ServiceId,PlaceId=item.PlaceId,DurationMinutes=item.Duration});
   }
+  var final=await Travel.SharedPlan(id);
+  Ensure(!await db.HoatDongLichTrinh.AnyAsync(x=>x.MaKeHoach==id&&(x.Ngay<final.NgayBatDau||x.Ngay>final.NgayKetThuc)),"0201-07");
   await SaveNotes(id,d);
   await SaveRoutePoints(id,d);
+  });
   await Resolve<ChatService>().SyncTripGroup(id);
   return id;
  }
@@ -436,7 +463,7 @@ public sealed class PlanBoardService(AppDbContext context,IHttpContextAccessor a
    }
   }
   var savedCount=items.Count;
-  if(savedOnly)return new(items,items.Count,1,Math.Max(items.Count,1));
+  if(savedOnly)return new(await WithHours(items),items.Count,1,Math.Max(items.Count,1));
   DiscoverySearchPage page;
   try{page=await discovery.Search(f,duyetTatCa:true);}catch(BusinessException){throw;}
   var sIds=page.Items.Where(c=>c.Entry.ServiceId!=null).Select(c=>c.Entry.ServiceId!.Value).ToList();
@@ -452,9 +479,15 @@ public sealed class PlanBoardService(AppDbContext context,IHttpContextAccessor a
    var sid=e.ServiceId;
    items.Add(new(e.Id,e.ServiceId,e.PlaceId,e.Title,e.Kind,e.PlaceId!=null&&placeTypes.TryGetValue(e.PlaceId.Value,out var loai)&&!string.IsNullOrWhiteSpace(loai)?"Địa điểm · "+loai:DiscoveryText.Kind(e.Kind),string.IsNullOrEmpty(f.Group)?GroupOf(e,types):f.Group,e.Region,Cut(e.Summary,200),e.Address,e.Hours??(e.OpenTime!=null?e.OpenTime.Value.ToString("HH:mm")+(e.CloseTime!=null?"–"+e.CloseTime.Value.ToString("HH:mm"):""):null),e.Contact,e.PriceFrom,e.PriceTo,e.PriceUnit,e.ImagePath??Ui.DestinationPhoto(e.Region+" "+e.Title),(double?)e.Latitude,(double?)e.Longitude,sid!=null&&ratings.TryGetValue(sid.Value,out var r)?r.Average:null,sid!=null&&ratings.TryGetValue(sid.Value,out var r2)?r2.Count:0,false,DiscoveryText.LinkTo(e)));
   }
-  return new(items,items.Count,f.Page,20,page.Items.Count>=20);
+  return new(await WithHours(items),items.Count,f.Page,20,page.Items.Count>=20);
  }
 
+ /// <summary>Gan gio mo cua va thoi luong goi y (tu Kham pha) vao tung muc chon, de trang lap ke hoach canh bao gio dong cua va chong gio ngay khi them.</summary>
+ async Task<List<PickItem>> WithHours(List<PickItem> items)
+ {
+  var hours=await Resolve<PlanCheckService>().Hours(items.Where(x=>x.ServiceId!=null).Select(x=>x.ServiceId!.Value),items.Where(x=>x.ServiceId==null&&x.PlaceId!=null).Select(x=>x.PlaceId!.Value));
+  return items.Select(x=>PlanCheckService.HoursOf(hours,x.ServiceId,x.ServiceId==null?x.PlaceId:null) is OpenHours h?x with{OpenDays=h.Days,Open=h.Open?.ToString("HH:mm"),Close=h.Close?.ToString("HH:mm"),Duration=h.Duration}:x).ToList();
+ }
  /// <summary>Thong tin day du cua mot muc Kham pha de xem truoc khi them vao ngay.</summary>
  public async Task<object> EntryDetail(long entryId)
  {

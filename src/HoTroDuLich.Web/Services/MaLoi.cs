@@ -11,6 +11,7 @@ public static class MaLoi {
  ["0201-05"] = (409, "Kế hoạch đã được thay đổi ở phiên khác, vui lòng tải lại"),
  ["0201-06"] = (422, "Hoạt động đã gắn với tình huống phát sinh nên không thể bỏ"),
  ["0201-07"] = (422, "Có hoạt động nằm ngoài khoảng ngày mới; hãy sửa hoạt động trước"),
+ ["0201-08"] = (422, "Ngày đi mới không còn chứa dịch vụ đã đặt; hãy đổi ngày hoặc hủy yêu cầu trước"),
  ["0301-01"] = (400, "Khoảng ngày không hợp lệ"),
  ["0301-02"] = (404, "Nhu cầu không còn hiển thị"),
  ["0302-01"] = (400, "Nội dung nhu cầu chưa hợp lệ"),

@@ -39,6 +39,7 @@ builder.Services.AddScoped<TravelService>();
 builder.Services.AddScoped<TripWorkspaceService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<JourneyService>();
+builder.Services.AddScoped<PlanCheckService>();
 builder.Services.AddScoped<ReviewService>();
 builder.Services.AddScoped<AvailabilityService>();
 builder.Services.AddScoped<CompanionService>();

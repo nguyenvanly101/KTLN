@@ -11,24 +11,11 @@ namespace HoTroDuLich.Web.Services;
 
 public sealed class JourneyService(AppDbContext db,TravelService travel,TripWorkspaceService trips,IDongHo clock)
 {
+    /// <summary>Chong gio trong ngay theo thoi luong, thoi gian di chuyen va gio trung (cung quy tac voi PlanRules.Overlaps).</summary>
     public static List<ScheduleWarning> Warnings(IEnumerable<HoatDongLichTrinh> activities)
     {
-        var result=new List<ScheduleWarning>();
-        DateTime? latestEnd=null;
-        HoatDongLichTrinh? blocking=null;
-        foreach(var activity in activities.OrderBy(x=>x.Ngay).ThenBy(x=>x.ThuTu).ThenBy(x=>x.MaHoatDong))
-        {
-            if(activity.Gio is not TimeOnly time)continue;
-            var start=activity.Ngay.ToDateTime(time);
-            if(latestEnd is DateTime end&&start<end.AddMinutes(activity.DiChuyenTruocPhut??0))
-                result.Add(new(activity.MaHoatDong,$"{activity.NoiDung}: giờ bắt đầu chưa đủ khoảng trống sau “{blocking!.NoiDung}” và thời gian di chuyển đã nhập."));
-            if(activity.ThoiLuongPhut is int duration)
-            {
-                var finish=start.AddMinutes(duration);
-                if(latestEnd==null||finish>latestEnd){latestEnd=finish;blocking=activity;}
-            }
-        }
-        return result;
+        var list=activities.ToList();if(list.Count==0)return [];
+        return PlanRules.Overlaps(list,list.Min(x=>x.Ngay)).Select(x=>new ScheduleWarning(x.ActivityId!.Value,System.Text.RegularExpressions.Regex.Replace(x.Text,@"^Ngày \d+: ",""))).ToList();
     }
     public async Task<TripDayPage> Day(long planId,DateOnly? date=null)
     {

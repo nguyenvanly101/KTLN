@@ -50,7 +50,7 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
  public async Task<IActionResult> Create(IncidentCreateInput i)
  {
   try { var id = await cases.Create(i); return Done(Url(id), "Đã ghi nhận sự cố và báo những người liên quan."); }
-  catch (BusinessException b) when (b.Status is 400 or 403 or 422)
+  catch (BusinessException b) when (b.Status is 400 or 403 or 409 or 422)
   {
    ModelState.AddModelError("", b.Message);
    var plan = (await cases.MyTrips()).FirstOrDefault(p => p.MaKeHoach == i.PlanId);
@@ -83,6 +83,7 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
  [HttpPost("/Support/{id:long}/chi-phi")] public Task<IActionResult> Expense(long id, string? title, decimal amount, bool shareAll) => Act(id, () => cases.Expense(id, title, amount, shareAll), "Đã ghi chi phí vào chia tiền của chuyến.");
  [HttpPost("/Support/{id:long}/bao-nhom")] public Task<IActionResult> Group(long id) => Act(id, () => cases.NotifyGroup(id), "Đã báo cả nhóm.");
  [HttpPost("/Support/{id:long}/gan-dich-vu")] public Task<IActionResult> Link(long id, long? bookingId) => Act(id, () => cases.LinkBooking(id, bookingId), "Đã gắn dịch vụ và báo cơ sở.");
+ [HttpPost("/Support/{id:long}/thay-the"), EnableRateLimiting("chat")] public Task<IActionResult> Replace(long id, List<string> picks) => Act(id, () => cases.RequestReplacements(id, picks), "Đã gửi yêu cầu thay thế khẩn. Cơ sở xác nhận trước nhận khách; các yêu cầu còn lại tự rút.");
  [HttpPost("/Support/{id:long}/co-so-tra-loi")] public Task<IActionResult> Answer(long id, string answer, string? text) => Act(id, () => cases.ProviderAnswer(id, answer, text), "Đã gửi câu trả lời cho khách.");
  [HttpPost("/Support/{id:long}/khach-tra-loi")] public Task<IActionResult> Verdict(long id, bool accept, string? reason) => Act(id, () => cases.TravelerVerdict(id, accept, reason), accept ? "Đã đồng ý cách xử lý của cơ sở." : "Đã chuyển quản trị viên phân xử.");
  [HttpPost("/Support/{id:long}/chuyen-cap")] public Task<IActionResult> Escalate(long id, string? reason) => Act(id, () => cases.Escalate(id, reason), "Đã chuyển quản trị viên hỗ trợ.");

@@ -22,7 +22,7 @@
   </div>
   <aside class="panel" id="lien-he-khan-cap">
    <h2>Người liên hệ khẩn cấp</h2>
-   <p class="help">Khi bạn gặp sự cố nặng, website hiện nút gọi và nhắn tin kèm vị trí cho người này; quản trị viên trực cũng thấy để liên lạc.</p>
+   <p class="help">Khi bạn gặp sự cố, trang sự cố hiện nút gọi và nhắn tin kèm vị trí cho người này (gửi từ điện thoại của bạn). Website không tự liên lạc được với người không có tài khoản; người đi cùng trong chuyến cũng thấy số này.</p>
    <form method="post" action="/Support/EmergencyContact">@Html.AntiForgeryToken()<input type="hidden" name="planId" value="@plan?.MaKeHoach"/>
     <div class="field"><label for="ec-name">Họ tên</label><input class="form-control" id="ec-name" name="name" maxlength="100" value="@ec?.HoTen"/></div>
     <div class="field"><label for="ec-rel">Quan hệ</label><input class="form-control" id="ec-rel" name="relation" maxlength="50" value="@ec?.QuanHe" placeholder="Bố, mẹ, vợ, chồng, bạn…"/></div>

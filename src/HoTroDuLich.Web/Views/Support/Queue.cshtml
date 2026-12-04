@@ -1,12 +1,12 @@
 @model List<IncidentRow>
 @{ViewData["Title"] = "Sự cố trong chuyến"; var tab = (string)ViewBag.Tab;}
 <div class="container-wide ic-page">
- <div class="page-head"><div><h1>Sự cố trong chuyến</h1><p>Sự cố khẩn cấp và sự cố đã chuyển cấp (quá hạn, cơ sở không trả lời, khách không đồng ý, khách yêu cầu). Khẩn cấp và cũ nhất lên đầu.</p></div></div>
+ <div class="page-head"><div><h1>Sự cố trong chuyến</h1><p>Tranh chấp với cơ sở đã đặt qua website (cơ sở quá hạn trả lời, khách không đồng ý, khách nhờ xem xét) và cơ sở không thực hiện kết luận. Nền tảng không trực cứu hộ và không giữ tiền: quản trị viên kết luận lỗi, ghi hồ sơ cơ sở và xem xét tạm đình chỉ.</p></div></div>
  <nav class="bk-chips" aria-label="Lọc sự cố">
-  <a class="@(tab == "can-xu-ly" ? "on" : "")" href="/quan-tri/su-co">Cần quản trị viên</a>
+  <a class="@(tab == "can-xu-ly" ? "on" : "")" href="/quan-tri/su-co">Cần xem xét</a>
   <a class="@(tab == "tat-ca" ? "on" : "")" href="/quan-tri/su-co?tab=tat-ca">Mọi sự cố đang mở</a>
   <a class="@(tab == "dong" ? "on" : "")" href="/quan-tri/su-co?tab=dong">Đã đóng</a>
  </nav>
- @{ViewData["Empty"] = tab == "dong" ? "Chưa có sự cố nào đã đóng" : "Không có sự cố nào cần quản trị viên";}
+ @{ViewData["Empty"] = tab == "dong" ? "Chưa có sự cố nào đã đóng" : "Không có tranh chấp nào cần xem xét";}
  <partial name="_Rows" model="Model"/>
 </div>

@@ -221,3 +221,12 @@
 .ic-act-grid{display:grid;gap:4px;max-height:240px;overflow:auto}
 .ic-create{display:grid;gap:12px}
 @media(max-width:760px){.ic-grid,.ic-two{grid-template-columns:1fr}.ic-log li{grid-template-columns:1fr}}
+/* Su co: dich vu thay the, de nghi dang cho */
+.ic-pending{color:#b54708}
+.ic-ok{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#ecfdf3;color:#05603a}
+.ic-reps,.ic-alts{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+.ic-reps li,.ic-alts li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid #eaecf0;border-radius:12px}
+.ic-reps li.is-ok{border-color:#75e0a7;background:#f6fef9}
+.ic-reps small,.ic-alts small{display:block;color:#667085;font-size:.85rem}
+.ic-alts label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;flex:1;min-width:220px}
+.ic-alts input{margin-top:4px}

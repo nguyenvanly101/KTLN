@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HoTroDuLich.Web.Services;
 
 // Journey composition is an extension of the FullText components, not a second booking workflow.
-public sealed class TripWorkspaceService(AppDbContext db, TravelService travel)
+public sealed class TripWorkspaceService(AppDbContext db, TravelService travel, PlanCheckService checks)
 {
     public async Task<TripWorkspace?> Open(long id)
     {
@@ -27,19 +27,24 @@ public sealed class TripWorkspaceService(AppDbContext db, TravelService travel)
         foreach (var incident in incidents.Where(x => x.TrangThaiXuLy is not (TrangThaiXuLyTinhHuong.DaGiaiQuyet or TrangThaiXuLyTinhHuong.DungXuLy)))
             tasks.Add(new("Tình huống cần xử lý", DanhMuc.Ten(incident.LoaiTinhHuong),
                 "/Support/Detail/" + incident.MaTinhHuong, "Tiếp tục xử lý", true));
-        foreach (var booking in bookings.Where(x => x.TrangThai is not (TrangThaiYeuCau.DaHuy or TrangThaiYeuCau.TuChoi or TrangThaiYeuCau.KhongTiepTuc)
-            && (x.NgayBatDau < plan.NgayBatDau || (x.NgayKetThuc ?? x.NgayBatDau) > plan.NgayKetThuc)))
-            tasks.Add(new("Ngày dịch vụ nằm ngoài chuyến đi", names[booking.MaDichVu],
-                "/Bookings/Detail/" + booking.MaYeuCau, "Kiểm tra ngày", true));
+        // Kiem tra lich theo thuc te (PlanCheckService): don ngoai ngay di, chong gio theo thoi luong + di chuyen, gio dong cua, dem chua co cho o, vuot ngan sach.
+        var issues = await checks.Issues(plan, activities);
+        foreach (var issue in issues.Where(x => x.Code == "BookingOutside"))
+            tasks.Add(new("Ngày dịch vụ nằm ngoài chuyến đi", issue.Text, "/Bookings/Detail/" + issue.BookingId, "Kiểm tra ngày", true));
         if (activities.Count == 0)
             tasks.Add(new("Thêm điểm dừng đầu tiên", "Chọn một nơi muốn đến hoặc tự thêm hoạt động.",
                 "/Plans/Activity/" + id, "Thêm hoạt động"));
-        if (activities.Where(x => x.Gio != null).GroupBy(x => new { x.Ngay, x.Gio }).Any(x => x.Count() > 1))
-            tasks.Add(new("Có hoạt động trùng giờ", "Kiểm tra lại thứ tự và thời gian trong lịch trình.", "#itinerary", "Xem lịch trình", true));
-        var total = activities.Sum(x => x.ChiPhiDuKien ?? 0);
-        if (LapKeHoachService.VuotNganSach(plan.NganSachDuKien, activities) && plan.NganSachDuKien is decimal budget)
-            tasks.Add(new("Dự trù đang vượt ngân sách", "Vượt " + Labels.Money(total - budget) + ". Bạn vẫn có thể lưu và điều chỉnh.",
-                "#trip-budget", "Xem ngân sách", true));
+        void Group(string code, string title, string url, string action)
+        {
+            var hit = issues.Where(x => x.Code == code).ToList();
+            if (hit.Count > 0) tasks.Add(new(title + (hit.Count > 1 ? " (" + hit.Count + ")" : ""), hit[0].Text + (hit.Count > 1 ? " …" : ""), url, action, true));
+        }
+        Group("Overlap", "Có hoạt động chồng giờ", "#itinerary", "Xem lịch trình");
+        Group("Closed", "Hoạt động rơi vào giờ đóng cửa", "#itinerary", "Xem lịch trình");
+        Group("NoStay", "Có đêm chưa có chỗ ở", "#trip-budget", "Thêm chỗ ở");
+        var overBudget = issues.FirstOrDefault(x => x.Code == "OverBudget");
+        if (overBudget != null)
+            tasks.Add(new("Dự trù đang vượt ngân sách", overBudget.Text + " Tạm tính gồm giá của dịch vụ đã đặt.", "#trip-budget", "Xem ngân sách", true));
         if (activities.Count > 0 && plan.TrangThai == TrangThaiKeHoach.Nhap)
             tasks.Add(new("Lịch trình đang là bản nháp", "Kiểm tra các hoạt động rồi xác nhận khi bạn sẵn sàng.", "#plan-decision", "Kiểm tra lịch trình"));
         var activityServices = activities.Where(x => x.MaDichVu != null).Select(x => x.MaDichVu!.Value).Distinct().ToList();
@@ -133,7 +138,13 @@ public sealed class TripWorkspaceService(AppDbContext db, TravelService travel)
             var booking = await db.YeuCauDatDichVu.SingleOrDefaultAsync(x => x.MaYeuCau == id && x.MaTaiKhoan == travel.UserId)
                 ?? throw new BusinessException("Không tìm thấy yêu cầu của bạn.", 404);
             travel.CheckVersion(booking, version);
-            if (planId is long plan) await travel.OwnPlan(plan);
+            if (planId is long plan)
+            {
+                var p = await travel.OwnPlan(plan);
+                // Don con hieu luc phai nam trong ngay di: gan nham chuyen thi lich va tam tinh sai.
+                travel.Require(!PlanRules.Live(booking) || !PlanRules.Outside(booking, p.NgayBatDau, p.NgayKetThuc),
+                    $"Yêu cầu này cho ngày {booking.NgayBatDau:dd/MM/yyyy}{(booking.NgayKetThuc is DateOnly e && e != booking.NgayBatDau ? " – " + e.ToString("dd/MM/yyyy") : "")}, nằm ngoài chuyến “{p.TenKeHoach}” ({p.NgayBatDau:dd/MM} – {p.NgayKetThuc:dd/MM}). Chọn chuyến khác hoặc đổi ngày yêu cầu trước.", 422);
+            }
             var before = booking.MaKeHoach;
             booking.MaKeHoach = planId;
             travel.Audit("GanYeuCauVaoChuyenDi", "YeuCauDatDichVu", id, before?.ToString(), planId?.ToString());

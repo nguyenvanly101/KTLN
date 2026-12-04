@@ -60,8 +60,24 @@ public partial class LapKeHoachService(AppDbContext context, IHttpContextAccesso
                 p = await XemKeHoachAsync(i.Id);
                 CheckVersion(p, i.Version, "0201-05");
                 Ensure(i.Start >= HomNay || i.Start == p.NgayBatDau, "0201-01", "Start");
-                Ensure(!await db.HoatDongLichTrinh.AnyAsync(x => x.MaKeHoach == i.Id && (x.Ngay < i.Start || x.Ngay > i.End)), "0201-07");
-                p.TrangThai = HoTroDuLich.Web.Domain.TrangThaiKeHoach.Nhap;
+                // Don dat con hieu luc phai nam trong ngay di moi: doi ngay yeu cau (hoac huy) truoc, khong de don "treo" ngoai chuyen.
+                var outside = (await db.YeuCauDatDichVu.Where(x => x.MaKeHoach == i.Id).ToListAsync())
+                    .Where(x => PlanRules.Live(x) && PlanRules.Outside(x, i.Start, i.End)).ToList();
+                if (outside.Count > 0)
+                {
+                    var ids = outside.Select(x => x.MaDichVu).Distinct().ToList();
+                    var names = await db.DichVuDuLich.Where(x => ids.Contains(x.MaDichVu)).ToDictionaryAsync(x => x.MaDichVu, x => x.TenDichVu);
+                    throw new BusinessException("Ngày đi mới không còn chứa dịch vụ đã đặt: " + string.Join("; ", outside.Select(x => "“" + names[x.MaDichVu] + "” " + x.NgayBatDau.ToString("dd/MM") + (x.NgayKetThuc is DateOnly e && e != x.NgayBatDau ? "–" + e.ToString("dd/MM") : ""))) + ". Hãy gửi đề nghị đổi ngày hoặc hủy các yêu cầu này trước.", 422, "0201-08");
+                }
+                if (!i.KeepActivities)
+                {
+                    // Doi ngay di: lich giu nguyen theo "ngay thu may" (Ngay 1 van la Ngay 1), chi chan khi rut ngan lam roi hoat dong ra ngoai.
+                    var delta = i.Start.DayNumber - p.NgayBatDau.DayNumber;
+                    var acts = await db.HoatDongLichTrinh.Where(x => x.MaKeHoach == i.Id).ToListAsync();
+                    if (delta != 0) foreach (var a in acts) a.Ngay = a.Ngay.AddDays(delta);
+                    Ensure(!acts.Any(x => x.Ngay < i.Start || x.Ngay > i.End), "0201-07");
+                }
+                await VeBanNhapAsync(p);
             }
 
             p.TenKeHoach = i.Name.Trim();
@@ -85,6 +101,17 @@ public partial class LapKeHoachService(AppDbContext context, IHttpContextAccesso
             CheckVersion(p, i.Version, "0201-05");
             Require(new[] { "Nhap", "DaChapNhan" }.Contains(i.Decision), "Trạng thái kế hoạch không hợp lệ.", 400);
             Require(p.TrangThai.ToString() != i.Decision, "Kế hoạch đã ở trạng thái này. Vui lòng tải lại.", 409);
+            if (i.Decision == "DaChapNhan")
+            {
+                Require(p.NgayKetThuc >= HomNay, "Chuyến đi đã qua, không cần xác nhận lịch trình.", 422);
+                var acts = await db.HoatDongLichTrinh.AsNoTracking().Where(x => x.MaKeHoach == p.MaKeHoach).ToListAsync();
+                Require(acts.Count > 0 || await db.YeuCauDatDichVu.AnyAsync(x => x.MaKeHoach == p.MaKeHoach), "Lịch trình chưa có hoạt động nào để xác nhận.", 422);
+                var issues = await Resolve<PlanCheckService>().Issues(p, acts);
+                var hard = issues.Where(x => x.Hard).ToList();
+                Require(hard.Count == 0, "Chưa xác nhận được lịch trình: " + string.Join(" ", hard.Take(4).Select(x => x.Text)) + (hard.Count > 4 ? " (và " + (hard.Count - 4) + " vấn đề khác)" : ""), 422);
+                // Luu y (dem chua co cho o, ngay trong, gio dong cua, vuot ngan sach, don chua xac nhan): chu chuyen da xem va dong y van chot.
+                Require(issues.Count == 0 || i.Agree == true, "Lịch trình còn " + issues.Count + " điều cần xem: " + string.Join(" ", issues.Take(4).Select(x => x.Text)), 422);
+            }
             p.TrangThai = System.Enum.Parse<HoTroDuLich.Web.Domain.TrangThaiKeHoach>(i.Decision);
             p.ThoiDiemCapNhat = Clock.BayGioUtc;
         });
@@ -126,7 +153,7 @@ public partial class LapKeHoachService(AppDbContext context, IHttpContextAccesso
             a.MaDiaDiem = i.PlaceId;
             if(i.UpdateTiming||i.DurationMinutes!=null||i.TravelMinutes!=null){a.ThoiLuongPhut=i.DurationMinutes;a.DiChuyenTruocPhut=i.TravelMinutes;}
             if(rescheduled){a.HoanThanhLuc=null;a.BoQuaLuc=null;}
-            p.TrangThai = HoTroDuLich.Web.Domain.TrangThaiKeHoach.Nhap;
+            await VeBanNhapAsync(p);
             p.ThoiDiemCapNhat = Clock.BayGioUtc;
         });
     }
@@ -145,7 +172,7 @@ public partial class LapKeHoachService(AppDbContext context, IHttpContextAccesso
             (items[index], items[target]) = (items[target], items[index]);
             for (var n = 0; n < items.Count; n++)
                 items[n].ThuTu = n + 1;
-            p.TrangThai = HoTroDuLich.Web.Domain.TrangThaiKeHoach.Nhap;
+            await VeBanNhapAsync(p);
             p.ThoiDiemCapNhat = Clock.BayGioUtc;
         });
     }
@@ -159,13 +186,28 @@ public partial class LapKeHoachService(AppDbContext context, IHttpContextAccesso
             CheckVersion(p, i.Version, "0201-05");
             Ensure(!await db.TinhHuongHoatDong.AnyAsync(x => x.MaHoatDong == i.Id), "0201-06");
             db.Remove(a);
-            p.TrangThai = HoTroDuLich.Web.Domain.TrangThaiKeHoach.Nhap;
+            await VeBanNhapAsync(p);
             p.ThoiDiemCapNhat = Clock.BayGioUtc;
         });
     }
 
+    /// <summary>
+    /// Lich da xac nhan bi sua thi ve ban nhap de chot lai. Nguoi sua khong phai chu chuyen: bao chu chuyen (mot lan, luc lich chuyen ve ban nhap).
+    /// </summary>
+    async Task VeBanNhapAsync(KeHoachChuyenDi p)
+    {
+        if (p.TrangThai == HoTroDuLich.Web.Domain.TrangThaiKeHoach.DaChapNhan && p.MaTaiKhoan != UserId)
+        {
+            var who = await db.HoSoNguoiDung.Where(x => x.MaTaiKhoan == UserId).Select(x => x.TenHienThi).FirstOrDefaultAsync() ?? "Một thành viên";
+            Resolve<IThongBaoService>().Tao(p.MaTaiKhoan, "LichTrinhDaSua", who + " vừa sửa lịch trình đã xác nhận của “" + p.TenKeHoach + "”. Lịch trở về bản nháp: xem lại rồi xác nhận lại.", "/Plans/Detail/" + p.MaKeHoach);
+        }
+        p.TrangThai = HoTroDuLich.Web.Domain.TrangThaiKeHoach.Nhap;
+    }
+
     /// <summary>Đặc tả 4.225 kiemTraNganSach: đúng khi tổng chi phí dự kiến của các hoạt động vượt ngân sách dự kiến (chỉ để cảnh báo, không chặn lưu).</summary>
     public static bool VuotNganSach(decimal? nganSach, IEnumerable<HoatDongLichTrinh> hoatDong) => nganSach is decimal n && hoatDong.Sum(x => x.ChiPhiDuKien ?? 0) > n;
+    /// <summary>Vuot ngan sach theo tam tinh thuc: don con hieu luc (gia that) + hoat dong chua co don.</summary>
+    public static bool VuotNganSach(decimal? nganSach, IEnumerable<HoatDongLichTrinh> hoatDong, IEnumerable<YeuCauDatDichVu> donDat) => nganSach is decimal n && PlanRules.Estimate(hoatDong, donDat) > n;
     public async Task<bool> KiemTraNganSachAsync(long maKeHoach)
     {
         var k = await XemKeHoachAsync(maKeHoach);

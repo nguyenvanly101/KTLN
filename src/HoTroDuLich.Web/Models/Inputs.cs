@@ -63,6 +63,8 @@ public class PlanInput : IValidatableObject {
  [Display(Name="Ngày kết thúc")] public DateOnly End {get;set;}=HoTroDuLich.Web.Services.TravelService.Today.AddDays(9);
  [Range(0,1000000000)] [Display(Name="Ngân sách")] public decimal? Budget {get;set;}
  public string Status {get;set;}="Nhap";
+ /// <summary>Chi dung noi bo (trang lap ke hoach): khong doi theo ngay di, ben goi tu dat lai ngay cua tung hang muc trong cung giao dich.</summary>
+ [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever,System.Text.Json.Serialization.JsonIgnore] public bool KeepActivities {get;set;}
  public IEnumerable<ValidationResult> Validate(ValidationContext context) {
   if(Start==default)yield return new("Vui lòng nhập ngày bắt đầu.",[nameof(Start)]);
   if(End<Start)yield return new("Ngày kết thúc phải từ ngày bắt đầu trở đi.",[nameof(End)]);

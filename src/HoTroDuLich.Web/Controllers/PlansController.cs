@@ -127,8 +127,10 @@ public class PlansController(TravelService s, TripWorkspaceService trips) : AppC
     [HttpPost]
     public async Task<IActionResult> Decision(CommandInput i)
     {
-        await S.PlanDecision(i);
-        return Done("/Plans/Detail/" + i.Id);
+        // Xac nhan bi chan (lich con van de) thi quay lai trang chuyen di va noi ro can sua gi, khong sang trang loi.
+        try { await S.PlanDecision(i); }
+        catch (BusinessException b) when (b.Status is 409 or 422) { TempData["PlanError"] = b.Message; return LocalRedirect("/Plans/Detail/" + i.Id); }
+        return Done("/Plans/Detail/" + i.Id, i.Decision == "DaChapNhan" ? "Đã xác nhận lịch trình." : "Lịch trình đã về bản nháp.");
     }
 
     [HttpPost]

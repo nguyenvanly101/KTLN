@@ -13,7 +13,7 @@
   <input type="hidden" name="PlanId" value="@plan.MaKeHoach"/>
   <fieldset class="ic-choices ic-levels"><legend>Mức độ</legend>
    @foreach(var l in IncidentCaseService.Levels){<label><input type="radio" name="Level" value="@l.Key" checked="@(Model.Level == l.Key)"/> <b>@l.Label</b> <small>@l.Hint</small></label>}
-   <small class="help">Không chọn thì hệ thống chọn theo loại sự cố. Khẩn cấp: báo ngay cả nhóm, người thân và quản trị viên trực.</small>
+   <small class="help">Không chọn thì hệ thống chọn theo loại sự cố. Khẩn cấp: báo ngay người đi cùng trong ứng dụng và nhóm chat. Nguy hiểm tính mạng thì gọi 115/113 trước: nền tảng không trực cứu hộ.</small>
   </fieldset>
   <div class="field"><label for="ic-type">Loại sự cố</label><select id="ic-type" class="form-select" name="Type">@foreach(var t in DanhMuc.LoaiTinhHuong){<option value="@t" selected="@(DanhMuc.ChuanHoa(Model.Type) == t)">@DanhMuc.Ten(t)</option>}</select></div>
   <div class="field full"><label for="ic-desc">Chuyện gì đang xảy ra</label><textarea id="ic-desc" name="Description" class="form-control" maxlength="2000" rows="3" placeholder="Ngắn gọn: việc gì, ai bị ảnh hưởng, bạn cần gì">@Model.Description</textarea></div>

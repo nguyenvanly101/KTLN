@@ -184,7 +184,7 @@
       fetch('/api/lapkehoach/su-co', { method: 'POST', headers: { 'Content-Type': 'application/json', RequestVerificationToken: token() }, body: JSON.stringify(payload) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (x) {
-          if (x.ok && x.j && x.j.url) msg.innerHTML = 'Đã báo sự cố. Người đi cùng' + (payload.level ? ', người thân và quản trị viên trực' : '') + ' đã được báo. <a href="' + esc(x.j.url) + '">Mở để làm từng bước</a>.';
+          if (x.ok && x.j && x.j.url) msg.innerHTML = 'Đã ghi sự cố và báo người đi cùng (nếu có) trong ứng dụng; họ thấy khi mở website, cần gấp hãy gọi điện. <a href="' + esc(x.j.url) + '">Mở để làm từng bước</a>.';
           else { btn.disabled = false; msg.textContent = (x.j && (x.j.message || x.j.error)) || 'Chưa báo được, hãy thử lại.'; }
         }).catch(function () { btn.disabled = false; msg.textContent = 'Chưa báo được, hãy thử lại.'; });
     };

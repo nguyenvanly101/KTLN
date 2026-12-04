@@ -15,6 +15,11 @@
  var branch=await BookingDb.Set<YeuCauDatCoSo>().AsNoTracking().SingleOrDefaultAsync(x=>x.RequestId==Model.MaYeuCau);
  var extras=(Model.NoiDungLuaChon??"").Replace("\r","").Split('\n',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
  var version=TravelService.Token(Model.RowVersion);
+ // De nghi doi yeu cau da xac nhan: don giu dieu kien cu cho toi khi co so chap nhan.
+ var changeReq=await BookingDb.DeNghiDieuChinhDichVu.AsNoTracking().Where(d=>d.MaYeuCau==Model.MaYeuCau).OrderByDescending(d=>d.MaDeNghi).FirstOrDefaultAsync();
+ var changeOpen=changeReq!=null&&changeReq.TrangThai==TrangThaiDeNghiDieuChinh.ChoPhanHoi;
+ var changeRefused=changeReq!=null&&Model.TrangThai==TrangThaiYeuCau.DaXacNhan&&changeReq.TrangThai is TrangThaiDeNghiDieuChinh.TuChoi or TrangThaiDeNghiDieuChinh.DaRut;
+ string Range(DateOnly a,DateOnly? b)=>b!=null&&b!=a?a.ToString("dd/MM/yyyy")+" – "+b.Value.ToString("dd/MM/yyyy"):a.ToString("dd/MM/yyyy");
  string[] steps=["Đã gửi","Cơ sở phản hồi","Đã xác nhận","Đã dùng"];
 }
 <div class="container-narrow bk-page">
@@ -39,6 +44,29 @@
    @if(Model.DieuKienDeXuat!=null){<p class="bk-note">Cơ sở: “@Model.DieuKienDeXuat”</p>}
   }
 
+  @if(changeOpen){
+   var c=changeReq!;
+   <div class="bk-changes" id="change-request"><strong>@(customer?"Bạn đã xin đổi, đang chờ cơ sở trả lời":"Khách xin đổi yêu cầu đã xác nhận")</strong>
+    <ul>
+     @if(c.NgayBatDauMoi!=null||c.NgayKetThucMoi!=null){<li><b>Ngày:</b> <s>@Range(Model.NgayBatDau,Model.NgayKetThuc)</s> → <strong>@Range(c.NgayBatDauMoi??Model.NgayBatDau,c.NgayKetThucMoi??Model.NgayKetThuc)</strong></li>}
+     @if(c.SoNguoiMoi!=null&&c.SoNguoiMoi!=Model.SoNguoi){<li><b>Số người:</b> <s>@Model.SoNguoi</s> → <strong>@c.SoNguoiMoi</strong></li>}
+     @if(c.SoLuongMoi!=null&&c.SoLuongMoi!=Model.SoLuong){<li><b>Số lượng:</b> <s>@Model.SoLuong</s> → <strong>@c.SoLuongMoi</strong></li>}
+    </ul>
+    <p class="help">Lý do: @c.LyDo</p>
+    <p class="help">Cho đến khi cơ sở chấp nhận, yêu cầu vẫn giữ điều kiện đã xác nhận ở trên. Cơ sở từ chối thì khách vẫn giữ chỗ cũ.</p>
+    @if(!customer){
+     <form action="/Bookings/ChangeAction" method="post" class="bk-actions">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@c.MaDeNghi"/><input type="hidden" name="Version" value="@TravelService.Token(c.RowVersion)"/><input type="hidden" name="bookingId" value="@Model.MaYeuCau"/><button class="btn btn-dark" name="Decision" value="ChapNhan" type="submit">Chấp nhận đổi</button></form>
+     <form action="/Bookings/ChangeAction" method="post" class="bk-actions">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@c.MaDeNghi"/><input type="hidden" name="Version" value="@TravelService.Token(c.RowVersion)"/><input type="hidden" name="bookingId" value="@Model.MaYeuCau"/><input type="hidden" name="Decision" value="TuChoi"/><input class="form-control" name="Reason" required maxlength="500" placeholder="Lý do không nhận đổi (ví dụ: hết phòng ngày mới)" aria-label="Lý do không nhận đổi"/><button class="btn btn-outline" type="submit">Từ chối, giữ như cũ</button></form>
+    }
+    else{
+     <form action="/Bookings/ChangeAction" method="post" class="bk-actions">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@c.MaDeNghi"/><input type="hidden" name="Version" value="@TravelService.Token(c.RowVersion)"/><input type="hidden" name="bookingId" value="@Model.MaYeuCau"/><button class="btn btn-outline" name="Decision" value="DaRut" type="submit">Rút đề nghị đổi</button></form>
+    }
+   </div>
+  }
+  else if(changeRefused&&changeReq!.ThoiDiemPhanHoi!=null){
+   <p class="bk-note">@(changeReq.TrangThai==TrangThaiDeNghiDieuChinh.TuChoi?"Cơ sở không nhận đổi"+(changeReq.QuyetDinh!=null?": “"+changeReq.QuyetDinh+"”":"")+".":"Đề nghị đổi đã rút.") Yêu cầu giữ điều kiện đã xác nhận.</p>
+  }
+
   @* Viec can lam: nut hien dung luc *@
   <div class="bk-actions">
    @if(customer&&group=="prop"){
@@ -56,14 +84,14 @@
   @if(customer&&Model.TrangThai==TrangThaiYeuCau.DaXacNhan&&!before){<p class="help">Cơ sở sẽ ghi nhận đã phục vụ sau ngày sử dụng; khi đó bạn đánh giá được dịch vụ.</p>}
   @if(!customer&&group=="prop"){<p class="help">Đã gửi đề xuất. Đang chờ khách đồng ý đúng điều kiện trên.</p>}
 
-  @* Sua (khach): khi cho phan hoi, hoac da xac nhan truoc ngay dung -> quay lai cho co so xac nhan lai *@
-  @if(customer&&(Model.TrangThai==TrangThaiYeuCau.ChoPhanHoi||(Model.TrangThai==TrangThaiYeuCau.DaXacNhan&&before)))
+  @* Sua (khach): khi cho phan hoi thi sua thang; da xac nhan (truoc ngay dung) thi gui de nghi doi, don giu dieu kien cu den khi co so chap nhan *@
+  @if(customer&&!changeOpen&&(Model.TrangThai==TrangThaiYeuCau.ChoPhanHoi||(Model.TrangThai==TrangThaiYeuCau.DaXacNhan&&before)))
   {
    <details class="bk-more"><summary>Đổi ngày hoặc số người</summary>
     <form action="/Bookings/Edit" method="post">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@Model.MaYeuCau"/><input type="hidden" name="ServiceId" value="@Model.MaDichVu"/><input type="hidden" name="Version" value="@version"/><input type="hidden" name="Quantity" value="@Model.SoLuong"/><input type="hidden" name="Cost" value="@Model.ChiPhiDuKien"/><input type="hidden" name="Selections" value="@Model.NoiDungLuaChon"/><input type="hidden" name="ArrivalDeparture" value="@Model.ThoiGianDenDi"/>
      <div class="book-fields"><label>Ngày<input class="form-control" type="date" name="Start" value="@Model.NgayBatDau.ToString("yyyy-MM-dd")" min="@today.ToString("yyyy-MM-dd")" required/></label><label>Đến ngày (nếu có)<input class="form-control" type="date" name="End" value="@Model.NgayKetThuc?.ToString("yyyy-MM-dd")"/></label><label>Số người<input class="form-control" type="number" name="People" value="@Model.SoNguoi" min="1" max="100" required/></label><label class="full">Ghi chú<textarea class="form-control" name="Notes" maxlength="1000" rows="2">@Model.GhiChu</textarea></label></div>
-     @if(Model.TrangThai==TrangThaiYeuCau.DaXacNhan){<p class="help">Yêu cầu đã xác nhận sẽ quay lại "Chờ phản hồi" để cơ sở xác nhận lại.</p>}
-     <button class="btn btn-dark" type="submit">Lưu thay đổi</button>
+     @if(Model.TrangThai==TrangThaiYeuCau.DaXacNhan){<p class="help">Yêu cầu đã xác nhận: thay đổi được gửi thành đề nghị. Chỗ đã xác nhận vẫn giữ nguyên cho đến khi cơ sở chấp nhận; cơ sở từ chối thì bạn vẫn giữ chỗ cũ.</p>}
+     <button class="btn btn-dark" type="submit">@(Model.TrangThai==TrangThaiYeuCau.DaXacNhan?"Gửi đề nghị đổi":"Lưu thay đổi")</button>
     </form>
    </details>
   }

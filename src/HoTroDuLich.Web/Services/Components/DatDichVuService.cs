@@ -95,7 +95,11 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
                 var branch=await Resolve<BranchService>().BookingBranch(i.ServiceId,i.BranchId);
                 if(branch!=null)Require(Token(branch.RowVersion)==i.BranchVersion,"Thông tin cơ sở đã thay đổi. Kiểm tra lại yêu cầu trước khi gửi.",409);
         await Resolve<AvailabilityService>().CheckNewRequest(s,i.Start,i.End);
-                if (i.PlanId is long planId) await Resolve<ILapKeHoachService>().XemKeHoachAsync(planId);
+                if (i.PlanId is long planId)
+                {
+                    var plan = await Resolve<ILapKeHoachService>().XemKeHoachAsync(planId);
+                    Require(!PlanRules.Outside(i.Start, i.End, plan.NgayBatDau, plan.NgayKetThuc), $"Ngày dùng dịch vụ nằm ngoài chuyến “{plan.TenKeHoach}” ({plan.NgayBatDau:dd/MM} – {plan.NgayKetThuc:dd/MM}). Chọn ngày trong chuyến đi.", 422);
+                }
                 var y = new YeuCauDatDichVu
                 {
                     MaTaiKhoan = UserId,
@@ -222,6 +226,9 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
                 type = i.Decision == "DaXacNhan" ? "YeuCauDaXacNhan" : i.Decision == "TuChoi" ? "YeuCauBiTuChoi" : "YeuCauCoDeXuatKhac";
             }
 
+            // Yeu cau thay the khan tu su co: co so xac nhan dau tien nhan don, cac yeu cau cung nhom tu rut (cung giao dich).
+            if (y.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan)
+                await IncidentCaseService.ReplacementConfirmed(db, serviceThongBao, y, Clock.BayGioUtc);
             y.ThoiDiemPhanHoi = Clock.BayGioUtc;
             y.PhienBan++;
             serviceNhatKy.Ghi(i.Decision=="DeXuatKhac"?"DeXuatDieuKien":"PhanHoiDatDichVu", "YeuCauDatDichVu", y.MaYeuCau, before, BookingSnapshot(y), i.Reason);

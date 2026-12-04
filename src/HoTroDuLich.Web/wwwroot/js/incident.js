@@ -16,6 +16,14 @@
     // Muc khan cap: lay vi tri ngay khi chon, khong bat nguoi dang gap chuyen bam them.
     document.querySelectorAll('input[name="Level"]').forEach(function (r) { r.addEventListener('change', function () { if (r.checked && r.value === 'KhanCap' && !lat.value) get(); }); });
   }
+  // Yeu cau thay the: khong cho chon qua so co so duoc phep (may chu van kiem tra lai).
+  document.querySelectorAll('form[data-ic-max]').forEach(function (f) {
+    var max = parseInt(f.getAttribute('data-ic-max'), 10) || 3, boxes = f.querySelectorAll('input[name="picks"]');
+    var send = f.querySelector('button[type="submit"]');
+    var sync = function () { var n = f.querySelectorAll('input[name="picks"]:checked').length; boxes.forEach(function (b) { b.disabled = !b.checked && n >= max; }); if (send) send.disabled = n === 0; };
+    boxes.forEach(function (b) { b.addEventListener('change', sync); });
+    sync();
+  });
   document.querySelectorAll('[data-ic-share]').forEach(function (b) {
     b.addEventListener('click', function () {
       var url = b.getAttribute('data-ic-share'), text = b.getAttribute('data-ic-text') || '';

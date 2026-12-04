@@ -40,13 +40,13 @@ public class BookingsController(TravelService s,TripWorkspaceService trips,Branc
  [SucAuthorize(SucAccess.BookingChange)]
  [Authorize(Roles=TravelService.Traveler),HttpGet] public async Task<IActionResult> Edit(long id){var y=await S.Booking(id);S.Require(y.MaTaiKhoan==S.UserId,"Không có quyền.",403);ViewBag.ServiceName=await S.BookingServiceName(id);return View(new BookingInput{Id=id,ServiceId=y.MaDichVu,Version=TravelService.Token(y.RowVersion),Start=y.NgayBatDau,End=y.NgayKetThuc,People=y.SoNguoi,Quantity=y.SoLuong,Notes=y.GhiChu});}
  [SucAuthorize(SucAccess.BookingChange)]
- [Authorize(Roles=TravelService.Traveler),HttpPost] public async Task<IActionResult> Edit(BookingInput i){await S.EditPendingBooking(i);return Done("/Bookings/Detail/"+i.Id);}
+ [Authorize(Roles=TravelService.Traveler),HttpPost] public async Task<IActionResult> Edit(BookingInput i){var confirmed=(await S.Booking(i.Id)).TrangThai==HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan;await S.EditPendingBooking(i);return Done("/Bookings/Detail/"+i.Id,confirmed?"Đã gửi đề nghị đổi. Yêu cầu giữ điều kiện đã xác nhận cho đến khi cơ sở chấp nhận.":"Đã lưu thay đổi thành công.");}
  [SucAuthorize(SucAccess.BookingChange)]
  [Authorize(Roles=TravelService.Traveler),HttpGet] public async Task<IActionResult> Change(long id){var y=await S.Booking(id);S.Require(y.MaTaiKhoan==S.UserId,"Không có quyền.",403);return View(new ChangeInput{Id=id,Version=TravelService.Token(y.RowVersion),Start=y.NgayBatDau,End=y.NgayKetThuc,People=y.SoNguoi,Quantity=y.SoLuong});}
  [SucAuthorize(SucAccess.BookingChange)]
  [Authorize(Roles=TravelService.Traveler),HttpPost] public async Task<IActionResult> Change(ChangeInput i){await S.ChangeBooking(i);return Done("/Bookings/Changes/"+i.Id,"Đề nghị đã gửi. Điều kiện hiện tại giữ hiệu lực cho đến khi hai bên chấp nhận.");}
  [SucAuthorize(SucAccess.BookingChange)]
- [HttpPost] public async Task<IActionResult> ChangeAction(CommandInput i,long bookingId){await S.ChangeAction(i);return Done("/Bookings/Changes/"+bookingId);}
+ [HttpPost] public async Task<IActionResult> ChangeAction(CommandInput i,long bookingId){await S.ChangeAction(i);return Done("/Bookings/Detail/"+bookingId,i.Decision switch{"ChapNhan"=>"Đã chấp nhận: yêu cầu cập nhật theo điều kiện mới.","TuChoi"=>"Đã từ chối đề nghị: yêu cầu giữ điều kiện đã xác nhận.","DaRut"=>"Đã rút đề nghị: yêu cầu giữ điều kiện đã xác nhận.",_=>"Đã lưu thay đổi thành công."});}
  [SucAuthorize(SucAccess.ServiceResult)]
  [Authorize(Roles=TravelService.ProviderRole),HttpPost] public async Task<IActionResult> Result(CommandInput i){await S.RecordResult(i);return Done("/Bookings/Outcome/"+i.Id);}
  [SucAuthorize(SucAccess.ServiceResult)]

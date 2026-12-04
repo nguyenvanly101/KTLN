@@ -21,7 +21,7 @@ public class AdminController(TravelService s):AppController(s){
  [SucAuthorize(SucAccess.ProviderVerification)]
  [HttpPost] public async Task<IActionResult> Verify(CommandInput i){await S.VerifyProvider(i);return Done("/Admin/Verifications");}
  [SucAuthorize(SucAccess.ProviderRights)]
- public async Task<IActionResult> Provider(long id){ViewBag.Assessment=await HttpContext.RequestServices.GetRequiredService<IQuyenHoatDongService>().LayDanhGiaAsync(id);return View(await S.RightsDetail(id));}
+ public async Task<IActionResult> Provider(long id){ViewBag.Assessment=await HttpContext.RequestServices.GetRequiredService<IQuyenHoatDongService>().LayDanhGiaAsync(id);ViewBag.IncidentStats=await HttpContext.RequestServices.GetRequiredService<IncidentCaseService>().StatsForProvider(id);return View(await S.RightsDetail(id));}
  [SucAuthorize(SucAccess.ProviderRights),HttpGet] public async Task<IActionResult> Consequences(long id,string decision)=>View(await S.RightsPreview(id,decision));
  [SucAuthorize(SucAccess.ProviderRights)]
  [HttpPost] public async Task<IActionResult> Rights(CommandInput i){await S.SetProviderRights(i);return Done("/Admin/Provider/"+i.Id);}
