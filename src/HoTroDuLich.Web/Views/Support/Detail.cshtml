@@ -19,6 +19,7 @@
  string Due(DateTime? at) => at == null ? "" : at < now ? "quá hạn " + IncidentCaseService.When(at) : "trước " + IncidentCaseService.When(at);
  var nowLocal = IncidentCaseService.Local(now);
  var safe = ViewBag.Safety as IncidentSafetyView; var myCheck = safe?.CheckIns.FirstOrDefault(m => m.Name == "Bạn")?.CheckIn;
+ var extras = ViewBag.Extras as IncidentExtras;
  var slowReps = confirmedRep == null && waitingReps.Count > 0 && waitingReps.Min(r => r.SentAt).AddMinutes(IncidentCaseService.ReplacementWaitMinutes) < DateTime.UtcNow;
 }
 <div class="container-narrow ic-page">
@@ -39,7 +40,10 @@
   <div class="ic-urgent">Nguy hiểm tính mạng? Gọi ngay <a href="tel:115">115</a> cấp cứu · <a href="tel:113">113</a> công an · <a href="tel:114">114</a> cứu hỏa · <a href="tel:112">112</a> cứu nạn.@if(Model.Emergency != null){<text> Người thân: <a href="tel:@Model.Emergency.SoDienThoai">@Model.Emergency.HoTen</a>.</text>}
    <br/>Nền tảng không trực cứu hộ: chỉ người ở gần và các số trên đến được chỗ bạn. Trang này giúp gọi nhanh, gửi vị trí và báo người đi cùng.</div>
  }
- @if(i.NguonTao != "Khach"){<p class="ic-source">@Ui.Icon("bell") @IncidentCaseService.SourceLabel(i.NguonTao): sự cố này do hệ thống tự mở, không cần ai bấm báo.</p>}
+ @if(i.NguonTao != "Khach"){<p class="ic-source">@Ui.Icon("bell") @IncidentCaseService.SourceLabel(i.NguonTao): sự cố này do hệ thống tự mở, không cần ai bấm báo.@if(extras?.Alert is CanhBaoKhuVuc al0){<text> Cảnh báo “@al0.TieuDe” (@al0.KhuVuc, @al0.TuNgay.ToString("dd/MM") – @al0.DenNgay.ToString("dd/MM"))@(al0.TrangThai == "DaKetThuc" ? " đã kết thúc" : "")@if(admin){<text> · <a class="text-link" href="/quan-tri/canh-bao/@al0.Id">xem cả khu vực</a></text>}.</text>}</p>}
+ @if(extras?.Book is KichBanSuCo bk0){<p class="ic-source">Theo kịch bản “@bk0.TenHienThi” phiên bản @bk0.PhienBan@if(admin){<text> · <a class="text-link" href="/quan-tri/kich-ban/@bk0.Khoa">sửa kịch bản</a></text>}.</p>}
+ @if(!provider && extras != null && (extras.Versions > 0 || extras.Branches.Count > 0 || (traveler && open && Model.Members.Count >= 2))){
+ <p class="ic-medbar">@if(extras.Versions > 0){<a class="text-link" href="/Support/@i.MaTinhHuong/lich-trinh">Phiên bản lịch trình (@extras.Versions)</a>}@if(extras.Versions > 0 && (extras.Branches.Count > 0 || (traveler && open && Model.Members.Count >= 2))){<text> · </text>}@if(extras.Branches.Any(b => !b.DaGop)){<a class="text-link" href="/Support/@i.MaTinhHuong/tach-nhom">Nhóm đang tách: @string.Join(" / ", extras.Branches.Where(b => !b.DaGop).Select(b => b.Ten))</a>}else if(traveler && open && Model.Members.Count >= 2){<a class="text-link" href="/Support/@i.MaTinhHuong/tach-nhom">Tách nhóm (một phần ở lại, một phần đi tiếp)</a>}else if(extras.Branches.Count > 0){<a class="text-link" href="/Support/@i.MaTinhHuong/tach-nhom">Nhóm đã tách trước đó</a>}</p>}
 
  @* ---------- Diem danh an toan (su co khan cap, chuyen nhieu nguoi) ---------- *@
  @if(safe != null && safe.CheckIns.Count > 0){
@@ -150,7 +154,7 @@
    <ol class="ic-options">
    @for(var k = 0; k < ins.Options.Count; k++){var o = ins.Options[k];
     <li class="@(k == 0 ? "is-best" : "")">
-     <div><strong>@o.Title</strong>@if(k == 0){<span class="ic-req">nên chọn</span>}</div>
+     <div><strong>@o.Title</strong>@if(o.Recommended){<span class="ic-req">kịch bản khuyên</span>}else if(k == 0){<span class="ic-req">nên chọn</span>}</div>
      <p>@o.Detail</p>
      <p class="help">@(o.Lost > 0 ? $"Mất {o.Lost} hoạt động · " : "")@(o.Problems > 0 ? $"còn {o.Problems} hoạt động trễ ({o.RemainingLate} phút{(o.Estimated ? ", ước tính" : "")})" : "không còn hoạt động bị trễ") · @o.Cost@if(o.Consent.Count > 0){<text> · cần @string.Join(", ", o.Consent) đồng ý</text>}</p>
      <form method="post" action="/Support/@i.MaTinhHuong/phuong-an">@Html.AntiForgeryToken()<input type="hidden" name="key" value="@o.Key"/><button class="btn btn-small @(k == 0 ? "btn-lime" : "btn-outline")" type="submit">Chọn phương án này</button></form>
@@ -353,7 +357,7 @@
     <form method="post" action="/Support/@i.MaTinhHuong/thay-the" class="ic-form" data-ic-max="@(IncidentCaseService.MaxReplacements - waitingReps.Count)">@Html.AntiForgeryToken()
      <ul class="ic-alts">
      @foreach(var al in Model.Alternatives){
-      <li><label><input type="checkbox" name="picks" value="@al.ServiceId:@al.BranchId"/> <span><strong>@al.Provider – @al.Branch</strong><small>@al.Service · @al.Address@if(al.Km != null){<text> · cách @al.Km km</text>}@if(al.Price != null){<text> · giá tham khảo @al.Price.Value.ToString("#,0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) ₫</text>}</small></span></label>
+      <li><label><input type="checkbox" name="picks" value="@al.ServiceId:@al.BranchId"/> <span><strong>@al.Provider – @al.Branch</strong><small>@al.Service · @al.Address@if(al.Km != null){<text> · cách @al.Km km</text>}@if(al.Price != null){<text> · giá tham khảo @al.Price.Value.ToString("#,0", System.Globalization.CultureInfo.GetCultureInfo("vi-VN")) ₫</text>}@if(al.Trust is ProviderTrust tr0 && tr0.Enough){<text> · tin cậy khi có sự cố @tr0.Score/100</text>}</small></span></label>
        @if(al.Phone != null){<a class="btn btn-small btn-outline" href="tel:@al.Phone">Gọi</a>}</li>}
      </ul>
      <button class="btn btn-lime" type="submit">Gửi yêu cầu khẩn</button></form>

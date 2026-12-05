@@ -30,3 +30,14 @@
   });
   sync();
 })();
+
+// Nhom tach (su co): chon nhanh nguoi chia theo nhom.
+(function () {
+  'use strict';
+  document.querySelectorAll('[data-split-branch]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var ids = (b.getAttribute('data-split-branch') || '').split(',');
+      b.closest('fieldset').querySelectorAll('input[name="Participants"]').forEach(function (c) { c.checked = ids.indexOf(c.value) >= 0; c.dispatchEvent(new Event('change', { bubbles: true })); });
+    });
+  });
+})();

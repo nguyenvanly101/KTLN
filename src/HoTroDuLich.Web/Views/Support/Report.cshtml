@@ -2,6 +2,7 @@
 @{
  Layout = null;
  var i = Model.Incident; var ins = Model.Insight; var safe = ViewBag.Safety as IncidentSafetyView; var no = 3;
+ var code = ViewBag.Code as string; var qr = ViewBag.Qr as string; var lastHash = Model.Log.Where(l => l.Log.MaBam != null).OrderBy(l => l.Log.ThuTuBam).LastOrDefault()?.Log.MaBam;
  var geo = i.ViDo != null && i.KinhDo != null ? i.ViDo.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) + ", " + i.KinhDo.Value.ToString(System.Globalization.CultureInfo.InvariantCulture) : null;
 }
 <!DOCTYPE html>
@@ -38,7 +39,7 @@
  <h2>2. Diễn biến</h2>
  <p>@i.MoTa</p>
  <p><b>Tác động:</b> @IncidentCaseService.ImpactText(i).</p>
- <p class="bb-note">Biên bản không kèm ảnh. Ảnh bằng chứng (@Model.EvidenceCount ảnh) lưu trên nền tảng, xem tại trang sự cố.</p>
+ <p class="bb-note">Biên bản không kèm ảnh. Ảnh bằng chứng (@Model.EvidenceCount ảnh) lưu trên nền tảng, xem tại trang sự cố; mã SHA-256 của từng tệp gốc ghi trong nhật ký lúc tải lên.</p>
 
  <h2>3. Các bước đã xử lý</h2>
  <table class="bb-grid">
@@ -63,8 +64,18 @@
 
  <h2>@(++no). Nhật ký</h2>
  <table class="bb-grid bb-log">
-  @foreach(var l in Model.Log.OrderBy(l => l.Log.ThoiDiem)){<tr><td>@IncidentCaseService.When(l.Log.ThoiDiem)</td><td>@l.Who</td><td>@l.Log.NoiDung</td></tr>}
+  @foreach(var l in Model.Log.OrderBy(l => l.Log.ThuTuBam ?? int.MaxValue).ThenBy(l => l.Log.Id)){<tr><td>@IncidentCaseService.When(l.Log.ThoiDiem)</td><td>@l.Who</td><td>@l.Log.NoiDung</td><td class="bb-hash">@(l.Log.MaBam?[..10] ?? "chưa niêm phong")</td></tr>}
  </table>
+ @if(code != null){
+ <section class="bb-verify">
+  @if(qr != null){<div class="bb-qr">@Html.Raw(qr)</div>}
+  <div>
+   <p><b>Mã xác minh: @IncidentCaseService.FormatCode(code)</b></p>
+   <p>Kiểm tra bản gốc tại <b>@ViewBag.VerifyUrl</b> (quét mã QR). Trang xác minh tính lại chuỗi mã băm của nhật ký và mã của ảnh gốc, không hiển thị thông tin cá nhân.</p>
+   @if(lastHash != null){<p class="bb-hash">Mã băm dòng cuối: @lastHash</p>}
+   <p class="bb-note">Nhật ký chỉ được ghi thêm, không sửa, không xóa; mỗi dòng niêm phong bằng SHA-256 nối với dòng trước.</p>
+  </div>
+ </section>}
 
  <footer>
   <div><b>Người báo / người gặp sự cố</b><span>(ký, ghi rõ họ tên)</span></div>

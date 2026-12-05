@@ -136,7 +136,7 @@ namespace HoTroDuLich.Web.Domain
     }
 
     /// <summary>Dong thoi gian cua su co: ai lam gi luc nao (co so de phan xu va lam ho so bao hiem).</summary>
-    public sealed class NhatKySuCo
+    public sealed partial class NhatKySuCo
     {
         public long Id { get; set; }
         public long MaTinhHuong { get; set; }

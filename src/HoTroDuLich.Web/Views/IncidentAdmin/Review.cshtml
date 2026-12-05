@@ -1,0 +1,38 @@
+@model ReviewPage
+@{ ViewData["Title"] = "Rà soát ca thật"; ViewData["DpTab"] = "review"; ViewData["DpReview"] = Model.Queue.Count; }
+<div class="container-wide ic-page">
+ <div class="page-head"><div><h1>Rà soát ca thật</h1><p>Sự cố loại “Khác” (chưa có kịch bản phù hợp) và sự cố đã đóng mà người trong chuyến bỏ qua từ một nửa số bước hướng dẫn trở lên (kịch bản chưa sát thực tế). Gắn nhãn để thống kê; tạo hoặc mở rộng kịch bản từ chính ca đó.</p></div></div>
+ <partial name="_Nav"/>
+ <datalist id="rs-labels">@foreach(var l in Model.Labels){<option value="@l"></option>}</datalist>
+ <section class="ic-box">
+  <h2>Hàng rà soát (@Model.Queue.Count)</h2>
+  @if(Model.Queue.Count == 0){<p class="help">Không có ca nào cần rà soát.</p>}
+  <table class="dp-table">
+   @foreach(var r in Model.Queue){var i = r.Incident;<tr>
+    <td><a class="text-link" href="/Support/Detail/@i.MaTinhHuong"><b>#@i.MaTinhHuong @DanhMuc.Ten(i.LoaiTinhHuong)</b></a><br/><small class="help">@r.Plan · @r.Destination · @IncidentCaseService.When(i.ThoiDiemGhiNhan) · @IncidentCaseService.StageLabel(i)</small><p>@(i.MoTa.Length > 200 ? i.MoTa[..199] + "…" : i.MoTa)</p><span class="dp-pill is-amber">@r.Reason</span></td>
+    <td><form method="post" action="/quan-tri/ra-soat/@i.MaTinhHuong" class="dp-inline">@Html.AntiForgeryToken()<input class="form-control" name="label" list="rs-labels" maxlength="60" required placeholder="Nhãn, ví dụ “ngộ độc thực phẩm”" aria-label="Nhãn rà soát"/><button class="btn btn-outline" type="submit">Gắn nhãn</button><button class="btn btn-dark" type="submit" name="next" value="kich-ban">Gắn nhãn và sửa kịch bản</button></form></td>
+   </tr>}
+  </table>
+ </section>
+ <div class="dp-cols">
+  <section class="ic-box">
+   <h2>Nhãn tăng đột biến</h2>
+   <p class="help">30 ngày gần nhất so với trung bình mỗi tháng của 11 tháng trước, theo nhãn và khu vực (tỉnh, thành của điểm đến).</p>
+   @if(Model.Trends.Count == 0){<p class="help">Chưa có ca nào được gắn nhãn.</p>}
+   <table class="dp-table"><tr><th>Nhãn</th><th>Khu vực</th><th>30 ngày</th><th>TB/tháng trước</th><th></th></tr>
+    @foreach(var t in Model.Trends){<tr><td>@t.Label</td><td>@t.Region</td><td>@t.Last30</td><td>@t.AvgBefore</td><td>@if(t.Spike){<span class="dp-pill is-red">Tăng đột biến</span>}</td></tr>}
+   </table>
+  </section>
+  <section class="ic-box">
+   <h2>Theo mùa</h2>
+   <p class="help">Số ca theo quý trong 12 tháng (quý 3–4 thường là mùa mưa bão miền Trung).</p>
+   <table class="dp-table"><tr><th>Nhãn</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th></tr>
+    @foreach(var s in Model.Seasons){<tr><td>@s.Label</td>@foreach(var q in s.Quarters){<td>@q</td>}</tr>}
+   </table>
+  </section>
+ </div>
+ @if(Model.Recent.Count > 0){
+ <section class="ic-box"><h2>Gắn nhãn gần đây</h2>
+  <ul>@foreach(var i in Model.Recent){<li><a class="text-link" href="/Support/Detail/@i.MaTinhHuong">#@i.MaTinhHuong</a> @DanhMuc.Ten(i.LoaiTinhHuong) → <b>@i.NhanRaSoat</b> (@IncidentCaseService.When(i.ThoiDiemRaSoat)) · <a class="text-link" href="/quan-tri/kich-ban/@i.LoaiTinhHuong?tuSuCo=@i.MaTinhHuong">tạo kịch bản từ ca này</a></li>}</ul>
+ </section>}
+</div>

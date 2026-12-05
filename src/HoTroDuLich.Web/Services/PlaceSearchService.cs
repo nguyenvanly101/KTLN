@@ -159,7 +159,10 @@ public sealed class PlaceSearchService(AppDbContext db,BranchService branches,Tr
    catch(BusinessException){notices.Add("Chưa tải được địa điểm Goong quanh mốc. Các cơ sở đã công bố vẫn hiển thị.");}
   }
   if(missing>0)notices.Add(anchor==null?"Một số cơ sở đang cần xác nhận lại vị trí bản đồ.":"Cơ sở chưa có vị trí sử dụng được chưa được tính vào kết quả quanh mốc.");
-  var ordered=f.Sort=="distance"&&anchor!=null?hits.OrderBy(x=>x.DistanceKm).ThenBy(x=>x.Name).ToList():hits.OrderBy(x=>x.Name).ToList();
+  // Co so co diem tin cay xu ly su co thap (du so ca) xuong sau cac co so khac cung muc.
+  var trust=await IncidentCaseService.TrustScores(db,rows.Select(x=>x.ProviderId).Distinct().ToList(),DateTime.UtcNow);
+  bool Low(PlaceHit h)=>h.Branch!=null&&trust.TryGetValue(h.Branch.ProviderId,out var t)&&t.Low;
+  var ordered=f.Sort=="distance"&&anchor!=null?hits.OrderBy(Low).ThenBy(x=>x.DistanceKm).ThenBy(x=>x.Name).ToList():hits.OrderBy(Low).ThenBy(x=>x.Name).ToList();
   var landmarkQuery=branches.PublicLandmarks().AsNoTracking();
   if(f.Area is long landmarkArea){var landmarkSub=geo.SubtreeQuery(landmarkArea);landmarkQuery=landmarkQuery.Where(x=>x.DonViId!=null&&landmarkSub.Contains(x.DonViId.Value));}
   if(f.Q!=null)

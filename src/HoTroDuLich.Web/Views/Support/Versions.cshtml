@@ -1,0 +1,30 @@
+@model ItineraryPage
+@{
+ ViewData["Title"] = "Phiên bản lịch trình · Sự cố";
+ var s = Model.Shown;
+ string Label(string c) => c switch { "Doi" => "Đổi", "BoQua" => "Bỏ qua", "KhoiPhuc" => "Không bỏ qua nữa", "Them" => "Mới", "Mat" => "Không còn", _ => "" };
+ string Item(VersionItem? x) => x == null ? "—" : $"{x.Day:dd/MM}{(x.Time != null ? " " + x.Time.Value.ToString("HH\\:mm") : "")} · thứ tự {x.Order}{(x.Skipped ? " · bỏ qua" : "")}";
+}
+<link rel="stylesheet" href="~/css/dieu-phoi.css" asp-append-version="true"/>
+<div class="container-narrow ic-page">
+ <a class="back" href="/Support/Detail/@Model.Incident.MaTinhHuong">← Về sự cố</a>
+ <h1>Phiên bản lịch trình</h1>
+ <p class="help">@Model.Plan.TenKeHoach · mỗi lần phương án phục hồi đổi lịch được lưu thành một phiên bản. v1 là lịch trước lần đổi đầu tiên. Khôi phục một phiên bản cũ khi cơ sở từ chối hoặc nhóm đổi ý; hoạt động có đơn đã xác nhận ngoài ngày của phiên bản cũ thì giữ nguyên.</p>
+ @if(TempData["IncidentError"] is string err){<div class="ic-error" role="alert">@err</div>}
+ @if(Model.Versions.Count == 0){<div class="empty"><h3>Chưa có phiên bản nào</h3><p>Phiên bản được lưu khi một phương án phục hồi đổi lịch trình.</p></div>}
+ else{
+ <nav class="dp-nav" aria-label="Các phiên bản">@foreach(var v in Model.Versions){<a class="@(s?.SoPhienBan == v.SoPhienBan ? "on" : "")" href="?v=@v.SoPhienBan">v@(v.SoPhienBan)</a>}</nav>
+ <section class="ic-box">
+  <h2>v@(s!.SoPhienBan)@(Model.IsLatest ? " · hiện tại" : "")</h2>
+  <p>@s.LyDo</p>
+  <p class="help">Lưu lúc @IncidentCaseService.When(s.ThoiDiemTao)@if(s.MaNguoiTao is long who){<text> bởi @(Model.Who.GetValueOrDefault(who) ?? "thành viên")</text>}else{<text> (tự động)</text>}@if(s.MaTinhHuong is long sid && sid != Model.Incident.MaTinhHuong){<text> · từ <a class="text-link" href="/Support/Detail/@sid">sự cố #@sid</a></text>}.</p>
+  <table class="dp-table dp-diff">
+   <tr><th>Hoạt động</th><th>@(s.SoPhienBan == 1 ? "" : "Trước (v" + Model.Versions.Last(v => v.SoPhienBan < s.SoPhienBan).SoPhienBan + ")")</th><th>v@(s.SoPhienBan)</th><th></th></tr>
+   @foreach(var d in Model.Diff){var x = d.After ?? d.Before!;<tr><td>@x.Name</td><td>@(s.SoPhienBan == 1 ? "" : Item(d.Before))</td><td class="is-@d.Change">@Item(d.After)</td><td>@Label(d.Change)</td></tr>}
+  </table>
+  @if(Model.CanRestore){
+   <form method="post" action="/Support/@Model.Incident.MaTinhHuong/lich-trinh/khoi-phuc" data-confirm="Đưa lịch trình về phiên bản v@(s.SoPhienBan)? Lịch hiện tại được lưu thành phiên bản mới nên vẫn quay lại được." data-confirm-ok="Khôi phục">@Html.AntiForgeryToken()<input type="hidden" name="v" value="@s.SoPhienBan"/><button class="btn btn-dark" type="submit">Khôi phục phiên bản v@(s.SoPhienBan)</button></form>
+  }
+ </section>
+ }
+</div>

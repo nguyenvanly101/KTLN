@@ -1,0 +1,61 @@
+@model SplitPageView
+@{
+ ViewData["Title"] = "Tách nhóm · Sự cố";
+ var active = Model.Branches.Where(b => !b.Branch.DaGop).ToList();
+ var id = Model.Incident.MaTinhHuong; var today = TravelService.Today;
+ var minDay = today > Model.Plan.NgayBatDau ? today : Model.Plan.NgayBatDau;
+ string When(HoatDongLichTrinh a) => a.Ngay.ToString("dd/MM") + (a.Gio != null ? " " + a.Gio.Value.ToString("HH\\:mm") : "");
+}
+<link rel="stylesheet" href="~/css/dieu-phoi.css" asp-append-version="true"/>
+<div class="container-narrow ic-page">
+ <a class="back" href="/Support/Detail/@id">← Về sự cố</a>
+ <h1>Tách nhóm</h1>
+ <p class="help">@Model.Plan.TenKeHoach · khi một phần nhóm phải ở lại (người ốm, chờ giấy tờ, xe hỏng) và phần còn lại đi tiếp. Lịch trình từ ngày tách chia theo nhóm; chia tiền chọn nhanh người theo nhóm.</p>
+ @if(TempData["IncidentError"] is string err){<div class="ic-error" role="alert">@err</div>}
+ @if(active.Count == 0 && Model.CanEdit){
+ <section class="ic-box">
+  <h2>Tách nhóm từ một ngày</h2>
+  <form method="post" action="/Support/@id/tach-nhom">
+   @Html.AntiForgeryToken()
+   <fieldset class="field"><legend>Ai ở lại</legend><div class="pv-checks">@foreach(var p in Model.People){<label><input type="checkbox" name="stay" value="@p.Id"/> @p.Name</label>}</div><small class="help">Người không chọn thuộc nhóm đi tiếp.</small></fieldset>
+   <div class="form-grid">
+    <div class="field"><label for="sp-from">Từ ngày</label><input class="form-control" id="sp-from" name="from" type="date" value="@minDay.ToString("yyyy-MM-dd")" min="@minDay.ToString("yyyy-MM-dd")" max="@Model.Plan.NgayKetThuc.ToString("yyyy-MM-dd")" required/></div>
+    <div class="field"><label for="sp-stay">Tên nhóm ở lại</label><input class="form-control" id="sp-stay" name="stayName" maxlength="60" placeholder="Nhóm ở lại"/></div>
+    <div class="field"><label for="sp-go">Tên nhóm đi tiếp</label><input class="form-control" id="sp-go" name="goName" maxlength="60" placeholder="Nhóm đi tiếp"/></div>
+   </div>
+   <p class="help">Các hoạt động từ ngày tách mặc định thuộc nhóm đi tiếp; chuyển sang nhóm ở lại hoặc để cả hai cùng đi sau khi tách.</p>
+   <div class="form-actions"><button class="btn btn-dark" type="submit">Tách nhóm</button></div>
+  </form>
+ </section>
+ }
+ @if(active.Count > 0){
+ <div class="dp-branches">
+  @foreach(var b in active){
+  <section class="dp-branch">
+   <h3>@b.Branch.Ten</h3>
+   <p class="help">Từ @b.Branch.TuNgay.ToString("dd/MM") · @string.Join(", ", b.Members.Select(m => m.Name))</p>
+   <ul class="dp-acts">
+    @if(b.Activities.Count == 0){<li class="help">Chưa có hoạt động riêng.</li>}
+    @foreach(var a in b.Activities){<li><span>@When(a) · @a.NoiDung</span>@if(Model.CanEdit){<form method="post" action="/Support/@id/tach-nhom/hoat-dong">@Html.AntiForgeryToken()<input type="hidden" name="activityId" value="@a.MaHoatDong"/><select class="form-select" name="branch" aria-label="Chuyển hoạt động">@foreach(var o in active){<option value="@o.Branch.Id" selected="@(o.Branch.Id == b.Branch.Id)">@o.Branch.Ten</option>}<option value="0">Cả hai nhóm</option></select><button class="btn btn-small btn-outline" type="submit">Lưu</button></form>}</li>}
+   </ul>
+   @if(Model.CanEdit){
+   <details class="mt-3"><summary>Thêm hoạt động cho @b.Branch.Ten</summary>
+    <form method="post" action="/Support/@id/tach-nhom/them">@Html.AntiForgeryToken()<input type="hidden" name="branch" value="@b.Branch.Id"/>
+     <div class="form-grid"><div class="field"><label for="ba-d-@b.Branch.Id">Ngày</label><input class="form-control" id="ba-d-@b.Branch.Id" name="day" type="date" min="@b.Branch.TuNgay.ToString("yyyy-MM-dd")" max="@Model.Plan.NgayKetThuc.ToString("yyyy-MM-dd")" value="@(b.Branch.TuNgay > today ? b.Branch.TuNgay.ToString("yyyy-MM-dd") : today.ToString("yyyy-MM-dd"))" required/></div><div class="field"><label for="ba-t-@b.Branch.Id">Giờ</label><input class="form-control" id="ba-t-@b.Branch.Id" name="time" type="time"/></div></div>
+     <div class="field"><label for="ba-x-@b.Branch.Id">Nội dung</label><input class="form-control" id="ba-x-@b.Branch.Id" name="text" maxlength="300" required placeholder="Tái khám ở bệnh viện, nghỉ ở khách sạn"/></div>
+     <button class="btn btn-outline" type="submit">Thêm</button>
+    </form>
+   </details>}
+  </section>}
+ </div>
+ <section class="ic-box">
+  <h2>Cả hai nhóm cùng đi</h2>
+  @if(Model.Shared.Count == 0){<p class="help">Không có hoạt động chung từ ngày tách.</p>}
+  <ul class="dp-acts">@foreach(var a in Model.Shared){<li><span>@When(a) · @a.NoiDung</span>@if(Model.CanEdit){<form method="post" action="/Support/@id/tach-nhom/hoat-dong">@Html.AntiForgeryToken()<input type="hidden" name="activityId" value="@a.MaHoatDong"/><select class="form-select" name="branch" aria-label="Chuyển hoạt động"><option value="0" selected>Cả hai nhóm</option>@foreach(var o in active){<option value="@o.Branch.Id">@o.Branch.Ten</option>}</select><button class="btn btn-small btn-outline" type="submit">Lưu</button></form>}</li>}</ul>
+  <p class="help">Chia tiền theo nhóm: trang <a class="text-link" href="/Plans/Split/@Model.Plan.MaKeHoach">Chia tiền nhóm</a> có nút chọn nhanh người của từng nhóm.</p>
+  @if(Model.CanEdit){<form method="post" action="/Support/@id/tach-nhom/gop" data-confirm="Gộp nhóm lại, đi chung từ bây giờ? Hoạt động riêng của từng nhóm vẫn ghi nhóm cũ." data-confirm-ok="Gộp nhóm">@Html.AntiForgeryToken()<button class="btn btn-dark" type="submit">Gộp nhóm lại</button></form>}
+ </section>
+ }
+ @foreach(var b in Model.Branches.Where(b => b.Branch.DaGop)){<p class="help">Đã tách: @b.Branch.Ten (@string.Join(", ", b.Members.Select(m => m.Name))) từ @b.Branch.TuNgay.ToString("dd/MM"), gộp lúc @IncidentCaseService.When(b.Branch.ThoiDiemGop).</p>}
+ @if(active.Count == 0 && !Model.CanEdit && Model.Branches.Count == 0){<p class="help">Sự cố đã đóng; không tách nhóm được.</p>}
+</div>

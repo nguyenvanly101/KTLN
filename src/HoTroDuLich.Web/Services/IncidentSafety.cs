@@ -54,23 +54,24 @@ public sealed partial class IncidentCaseService
 
  // ---------- Tao su co tu he thong ----------
  sealed record SystemIncident(long PlanId, long Reporter, string Type, string? Situation, string Source, string Description, long? BookingId, bool ProviderSteps,
-  bool Danger = false, bool LostStay = false, bool LostService = false, int? Delay = null, decimal? Lat = null, decimal? Lng = null, PlayStep[]? Steps = null, bool NotifyReporter = true, long? ActivityId = null);
+  bool Danger = false, bool LostStay = false, bool LostService = false, int? Delay = null, decimal? Lat = null, decimal? Lng = null, PlayStep[]? Steps = null, bool NotifyReporter = true, long? ActivityId = null, long[]? ActivityIds = null);
 
  /// <summary>Tao su co khong qua nguoi bam: buoc theo kich ban, gan hoat dong cua don, tinh muc do, bao ca chuyen. Don da co su co dang mo thi khong tao them.</summary>
  static async Task<TinhHuongPhatSinh?> CreateSystem(AppDbContext db, IThongBaoService notifications, SystemIncident x, DateTime now, DateOnly today)
  {
   if (x.BookingId is long b && await db.TinhHuongPhatSinh.AnyAsync(t => t.MaYeuCau == b && (t.GiaiDoan == "UngPho" || t.GiaiDoan == "KhacPhuc" || t.GiaiDoan == "ChoXacNhan"))) return null;
   var people = await PeopleOf(db, x.PlanId);
+  var (play, book) = x.Steps != null ? ((Play?)null, (KichBanSuCo?)null) : await ResolvePlay(db, x.Type, x.Situation, x.BookingId);
   var i = new TinhHuongPhatSinh
   {
    MaKeHoach = x.PlanId, LoaiTinhHuong = x.Type, MoTa = Cut(x.Description, 2000), ThoiDiemGhiNhan = now, ThoiDiemCapNhat = now, ThoiDiemXayRa = now,
    MaNguoiBao = x.Reporter, MaYeuCau = x.BookingId, MucDo = x.Danger ? "KhanCap" : "Gap", GiaiDoan = "KhacPhuc", MaNguoiPhuTrach = x.Reporter,
    NguyHiem = x.Danger, MatChoO = x.LostStay, MatDichVu = x.LostService, TreLichPhut = x.Delay, SoNguoiAnhHuong = people.Count, ViDo = x.Lat, KinhDo = x.Lng,
-   NguonTao = x.Source, TrangThaiXuLy = TrangThaiXuLyTinhHuong.ChuaGiaiQuyet
+   NguonTao = x.Source, TrangThaiXuLy = TrangThaiXuLyTinhHuong.ChuaGiaiQuyet, MaKichBan = book?.Id
   };
   db.Add(i); await db.SaveChangesAsync();
   var order = 0;
-  foreach (var s in x.Steps ?? PlayFor(x.Type, x.Situation).Steps)
+  foreach (var s in x.Steps ?? play!.Steps)
   {
    if (people.Count < 2 && s.Role == "DiCung") continue;
    db.Add(NewStep(i.MaTinhHuong, ++order, s.Text, s.Guide, false, s.Role, s.Action, null, now));
@@ -87,8 +88,10 @@ public sealed partial class IncidentCaseService
    foreach (var aid in await db.HoatDongLichTrinh.Where(a => a.MaKeHoach == x.PlanId && a.MaDichVu == y.MaDichVu && a.Ngay >= y.NgayBatDau && a.Ngay <= last && a.Ngay >= today).Select(a => a.MaHoatDong).ToListAsync())
     db.Add(new TinhHuongHoatDong { MaTinhHuong = i.MaTinhHuong, MaHoatDong = aid });
   }
-  if (x.ActivityId is long act && await db.HoatDongLichTrinh.AnyAsync(a => a.MaHoatDong == act && a.MaKeHoach == x.PlanId))
-   db.Add(new TinhHuongHoatDong { MaTinhHuong = i.MaTinhHuong, MaHoatDong = act });
+  var extra = (x.ActivityIds ?? []).Concat(x.ActivityId is long one ? [one] : Array.Empty<long>()).Distinct().ToList();
+  var linked = db.ChangeTracker.Entries<TinhHuongHoatDong>().Where(e => e.Entity.MaTinhHuong == i.MaTinhHuong).Select(e => e.Entity.MaHoatDong).ToHashSet();
+  foreach (var act in await db.HoatDongLichTrinh.Where(a => extra.Contains(a.MaHoatDong) && a.MaKeHoach == x.PlanId).Select(a => a.MaHoatDong).ToListAsync())
+   if (linked.Add(act)) db.Add(new TinhHuongHoatDong { MaTinhHuong = i.MaTinhHuong, MaHoatDong = act });
   LogSystem(db, i.MaTinhHuong, "GhiNhan", $"{SourceLabel(x.Source)}: {x.Description} Tác động: {ImpactText(i)}.", now);
   await db.SaveChangesAsync();
   var (sev, _) = await Evaluate(db, i, now, today);
@@ -96,7 +99,9 @@ public sealed partial class IncidentCaseService
   i.DiemNghiemTrong = sev.Score;
   foreach (var st in db.ChangeTracker.Entries<BuocXuLySuCo>().Select(e => e.Entity).Where(s => s.MaTinhHuong == i.MaTinhHuong && s.HanhDong == "TraLoiCoSo")) st.HanChot = now.AddMinutes(AnswerMinutes(i.MucDo));
   await Reassess(db, notifications, i, now, today, 0, "HeThong");
-  var head = (i.MucDo == "KhanCap" ? "KHẨN CẤP · " : "") + Cut(x.Description, 160);
+  var planName = await db.KeHoachChuyenDi.AsNoTracking().Where(p => p.MaKeHoach == x.PlanId).Select(p => p.TenKeHoach).SingleAsync();
+  if (book != null) LogSystem(db, i.MaTinhHuong, "KichBan", $"Áp dụng kịch bản “{book.TenHienThi}” phiên bản {book.PhienBan}.", now);
+  var head = (i.MucDo == "KhanCap" ? "KHẨN CẤP · " : "") + (book?.MauThongBao is string tpl ? Template(tpl, planName, x.Type, x.Description) : Cut(x.Description, 160));
   foreach (var p in people.Where(p => x.NotifyReporter || p != x.Reporter)) notifications.Tao(p, "SuCo", head, Url(i.MaTinhHuong));
   if (x.ProviderSteps && await ProviderOf(db, x.BookingId) is long pa) notifications.Tao(pa, "SuCo", $"Khách báo sự cố với dịch vụ đã đặt (yêu cầu #{x.BookingId}): {Cut(x.Description, 120)} Gửi đề xuất trong {AnswerText(i.MucDo)}.", Url(i.MaTinhHuong));
   await db.SaveChangesAsync();

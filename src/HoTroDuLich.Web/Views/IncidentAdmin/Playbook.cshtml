@@ -1,0 +1,65 @@
+@model PlaybookEditor
+@{
+ ViewData["Title"] = "Kịch bản: " + Model.Label; ViewData["DpTab"] = "playbooks";
+ var k = Model.Active;
+ var roles = new[] { ("NguoiGap", "Người gặp sự cố"), ("DiCung", "Người đi cùng") };
+}
+<div class="container-wide ic-page">
+ <a class="back" href="/quan-tri/kich-ban">← Kịch bản xử lý</a>
+ <div class="page-head"><div><h1>Kịch bản: @Model.Label</h1><p>@(k != null ? $"Đang dùng phiên bản {k.PhienBan} “{k.TenHienThi}”, lưu lúc {IncidentCaseService.When(k.ThoiDiemTao)}." : "Đang dùng kịch bản mặc định của hệ thống. Lưu để tạo phiên bản 1.")</p></div>
+  @if(k != null){<form method="post" action="/quan-tri/kich-ban/@Model.Key/ngung" data-confirm="Ngừng kịch bản của quản trị viên? Sự cố mới sẽ dùng kịch bản mặc định; sự cố đang chạy không đổi." data-confirm-ok="Ngừng">@Html.AntiForgeryToken()<button class="btn btn-outline" type="submit">Ngừng, dùng mặc định</button></form>}
+ </div>
+ <partial name="_Nav"/>
+ @if(Model.FromText != null){<div class="notice">Tạo từ ca thật @Model.FromText. Các việc nhóm đã làm và ghi chú của người trong chuyến được thêm thành bước cuối để bạn sửa lại.</div>}
+ <form method="post" action="/quan-tri/kich-ban/@Model.Key" class="ic-box">
+  @Html.AntiForgeryToken()
+  @if(Model.FromIncident is long fi){<input type="hidden" name="FromIncident" value="@fi"/>}
+  <div class="form-grid">
+   <div class="field"><label for="pb-name">Tên kịch bản</label><input class="form-control" id="pb-name" name="Name" value="@(k?.TenHienThi ?? Model.Label)" maxlength="100" required/></div>
+   <div class="field"><label for="pb-level">Mức mặc định</label><select class="form-select" id="pb-level" name="Level">@foreach(var l in IncidentCaseService.Levels){<option value="@l.Key" selected="@(Model.Level == l.Key)">@l.Label</option>}</select><small class="help">Khẩn cấp: coi như có nguy hiểm, mở điểm danh an toàn.</small></div>
+  </div>
+  <fieldset class="field"><legend>Điều kiện kích hoạt</legend>
+   <div class="form-grid">
+    <div class="field"><label for="pb-kind">Chỉ khi dịch vụ liên quan thuộc loại</label><input class="form-control" id="pb-kind" name="ServiceKind" value="@k?.LoaiDichVu" maxlength="40" placeholder="Để trống: mọi loại (ví dụ LuuTru, AnUong)"/></div>
+    <label class="pv-checks"><input type="checkbox" name="OnlyWithBooking" value="true" @(k?.ChiKhiCoDon == true ? "checked" : "")/> Chỉ khi sự cố gắn đơn đặt dịch vụ</label>
+   </div>
+   <small class="help">Không khớp điều kiện thì dùng kịch bản của loại chung, rồi tới mặc định của hệ thống.</small>
+  </fieldset>
+  <h2>Các bước hướng dẫn</h2>
+  <p class="help">Bước của người trong chuyến là hướng dẫn, không bắt buộc và không có hạn chót. Bước của cơ sở (trả lời, đề xuất) được thêm tự động khi có đơn đặt.</p>
+  <div data-dp-steps>
+   @foreach(var s in Model.Steps){
+   <div class="dp-step" data-dp-step>
+    <textarea class="form-control" data-name="Text" maxlength="200" required aria-label="Việc cần làm">@s.Text</textarea>
+    <textarea class="form-control" data-name="Guide" maxlength="400" aria-label="Hướng dẫn chi tiết" placeholder="Hướng dẫn chi tiết (không bắt buộc)">@s.Guide</textarea>
+    <select class="form-select" data-name="Role" aria-label="Ai làm">@foreach(var r in roles){<option value="@r.Item1" selected="@(s.Role == r.Item1)">@r.Item2</option>}</select>
+    <select class="form-select" data-name="Action" aria-label="Nút kèm theo">@foreach(var a in IncidentCaseService.StepActions){<option value="@a.Key" selected="@((s.Action ?? "") == a.Key)">@a.Label</option>}</select>
+    <button class="btn btn-outline" type="button" data-dp-remove aria-label="Bỏ bước">×</button>
+   </div>}
+  </div>
+  <template data-dp-step-template>
+   <div class="dp-step" data-dp-step>
+    <textarea class="form-control" data-name="Text" maxlength="200" required aria-label="Việc cần làm"></textarea>
+    <textarea class="form-control" data-name="Guide" maxlength="400" aria-label="Hướng dẫn chi tiết" placeholder="Hướng dẫn chi tiết (không bắt buộc)"></textarea>
+    <select class="form-select" data-name="Role" aria-label="Ai làm">@foreach(var r in roles){<option value="@r.Item1">@r.Item2</option>}</select>
+    <select class="form-select" data-name="Action" aria-label="Nút kèm theo">@foreach(var a in IncidentCaseService.StepActions){<option value="@a.Key">@a.Label</option>}</select>
+    <button class="btn btn-outline" type="button" data-dp-remove aria-label="Bỏ bước">×</button>
+   </div>
+  </template>
+  <button class="btn btn-outline" type="button" data-dp-add>+ Thêm bước</button>
+  <div class="form-grid mt-3">
+   <div class="field"><label for="pb-tpl">Mẫu thông báo cho cả nhóm</label><input class="form-control" id="pb-tpl" name="Template" value="@k?.MauThongBao" maxlength="300" placeholder="{loai} trong chuyến {chuyen}: {mota}. Mở trang sự cố để xem việc cần làm."/><small class="help">Dùng {chuyen}, {loai}, {mota}. Để trống: thông báo mặc định.</small></div>
+   <div class="field"><label for="pb-opt">Phương án phục hồi khuyên</label><select class="form-select" id="pb-opt" name="DefaultOption">@foreach(var o in IncidentCaseService.DefaultOptions){<option value="@o.Key" selected="@((k?.PhuongAnMacDinh ?? "") == o.Key)">@o.Label</option>}</select><small class="help">Nếu phương án này có trong danh sách, nó được đưa lên đầu và gắn nhãn “kịch bản khuyên”.</small></div>
+  </div>
+  <div class="field"><label for="pb-note">Ghi chú phiên bản</label><input class="form-control" id="pb-note" name="Note" maxlength="300" placeholder="Vì sao sửa (ví dụ: thêm bước gọi trạm y tế sau ca #48)"/></div>
+  <div class="form-actions"><button class="btn btn-dark" type="submit">Lưu thành phiên bản @((Model.History.Count == 0 ? 0 : Model.History.Max(h => h.PhienBan)) + 1)</button></div>
+ </form>
+ @if(Model.History.Count > 0){
+ <section class="ic-box">
+  <h2>Lịch sử phiên bản</h2>
+  <table class="dp-table"><tr><th>Phiên bản</th><th>Tên</th><th>Lưu lúc</th><th>Ghi chú</th><th></th></tr>
+   @foreach(var h in Model.History){<tr><td>v@(h.PhienBan)</td><td>@h.TenHienThi</td><td>@IncidentCaseService.When(h.ThoiDiemTao)</td><td>@h.GhiChu@if(h.MaTinhHuongNguon is long src){<text> · từ <a class="text-link" href="/Support/Detail/@src">#@src</a></text>}</td><td>@(h.DangDung ? "Đang dùng" : "")</td></tr>}
+  </table>
+ </section>}
+</div>
+@section Scripts{<script src="~/js/dieu-phoi.js" asp-append-version="true"></script>}

@@ -122,6 +122,7 @@
    <a class="sidebar-direct @(route=="TravelerAdmin"?"active":"")" href="/quan-tri/khach-du-lich">@Ui.Icon("users") Khách du lịch</a>
    <a class="sidebar-direct @(new[]{"Providers","Provider","Consequences"}.Contains(action)?"active":"")" href="/Admin/Providers">@Ui.Icon("shield") Nhà cung cấp</a>
    <a class="sidebar-direct @((route=="Chat"||(route=="Together"&&action=="Moderation")||route=="Reviews")?"active":"")" href="/quan-tri/bao-cao-bai-viet">@Ui.Icon("bell") Báo cáo bài viết</a>
+   <a class="sidebar-direct @(route=="IncidentAdmin"?"active":"")" href="/quan-tri/dieu-phoi">@Ui.Icon("compass") Điều phối sự cố</a>
    <a class="sidebar-direct @(route=="Support"?"active":"")" href="/quan-tri/su-co">@Ui.Icon("help") <span>Sự cố trong chuyến</span>@if(incidentCount>0){<span class="pv-nav-count">@incidentCount</span>}</a>
    <a class="sidebar-direct @(route=="ServiceReports"?"active":"")" href="/quan-tri/bao-cao-dich-vu">@Ui.Icon("bell") <span>Báo cáo dịch vụ</span>@if(svcReportCount>0){<span class="pv-nav-count">@svcReportCount</span>}</a>
    <a class="sidebar-direct @(route=="ResultDisputes"?"active":"")" href="/quan-tri/khieu-nai-ket-qua">@Ui.Icon("help") <span>Khiếu nại kết quả</span>@if(disputeCount>0){<span class="pv-nav-count">@disputeCount</span>}</a>

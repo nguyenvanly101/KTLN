@@ -854,3 +854,4 @@ dialog[open].pe-picker.pe-narrow{height:auto;max-height:calc(90vh/var(--pz,1));w
 /* Lap ke hoach: don da dat hien tren ngay (chi doc), thoi luong va so dem cua hang muc */
 .pe-items li.pe-booked{background:#f3f8ff;border-radius:8px}.pe-items li.pe-booked .pe-tag{font-size:12px;color:#0b5fd1;font-weight:600;white-space:nowrap}.pe-items li.pe-booked a{font-size:12px;color:#0b5fd1}
 .pe-items time small{display:block;font-size:11px;color:#6b7c88;font-weight:400}.pe-c em.pe-warnmark{background:#fff4da;color:#8a5a00;font-style:normal}
+.split-branch-pick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}

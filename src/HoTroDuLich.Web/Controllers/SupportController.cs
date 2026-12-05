@@ -68,7 +68,26 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
   }
  }
 
- [HttpGet] public async Task<IActionResult> Detail(long id) { var page = await cases.Page(id); ViewBag.Safety = await cases.SafetyFor(id); return View(page); }
+ [HttpGet] public async Task<IActionResult> Detail(long id) { var page = await cases.Page(id); ViewBag.Safety = await cases.SafetyFor(id); ViewBag.Extras = await cases.Extras(id); return View(page); }
+
+ // ---------- Dot 3: phien ban lich trinh, tach nhom ----------
+ [HttpGet("/Support/{id:long}/lich-trinh")] public async Task<IActionResult> Versions(long id, int? v) => View("Versions", await cases.Versions(id, v));
+ [HttpPost("/Support/{id:long}/lich-trinh/khoi-phuc")]
+ public async Task<IActionResult> Restore(long id, int v)
+ {
+  try { var n = await cases.RestoreVersion(id, v); return Done($"/Support/{id}/lich-trinh", $"Đã khôi phục theo phiên bản v{v} ({n} hoạt động)."); }
+  catch (BusinessException b) when (b.Status is 400 or 403 or 404 or 409 or 422) { TempData["IncidentError"] = b.Message; return LocalRedirect($"/Support/{id}/lich-trinh?v={v}"); }
+ }
+ [HttpGet("/Support/{id:long}/tach-nhom")] public async Task<IActionResult> Split(long id) => View("Split", await cases.SplitView(id));
+ async Task<IActionResult> SplitAct(long id, Func<Task> work, string ok)
+ {
+  try { await work(); return Done($"/Support/{id}/tach-nhom", ok); }
+  catch (BusinessException b) when (b.Status is 400 or 403 or 404 or 409 or 422) { TempData["IncidentError"] = b.Message; return LocalRedirect($"/Support/{id}/tach-nhom"); }
+ }
+ [HttpPost("/Support/{id:long}/tach-nhom")] public Task<IActionResult> CreateSplit(long id, List<long> stay, DateOnly? from, string? stayName, string? goName) => SplitAct(id, () => cases.CreateSplit(id, stay, from, stayName, goName), "Đã tách nhóm và báo mọi người.");
+ [HttpPost("/Support/{id:long}/tach-nhom/hoat-dong")] public Task<IActionResult> AssignBranch(long id, long activityId, long branch) => SplitAct(id, () => cases.AssignBranch(id, activityId, branch), "Đã chuyển hoạt động.");
+ [HttpPost("/Support/{id:long}/tach-nhom/them")] public Task<IActionResult> AddBranchActivity(long id, long branch, DateOnly? day, TimeOnly? time, string? text) => SplitAct(id, () => cases.AddBranchActivity(id, branch, day, time, text), "Đã thêm hoạt động cho nhóm.");
+ [HttpPost("/Support/{id:long}/tach-nhom/gop")] public Task<IActionResult> MergeSplit(long id) => SplitAct(id, () => cases.MergeSplit(id), "Đã gộp nhóm lại.");
 
  // ---------- Dot 2: an toan va nhom ----------
  [HttpPost("/Support/{id:long}/diem-danh")] public Task<IActionResult> CheckIn(long id, bool safe, string? note) => Act(id, () => cases.CheckIn(id, safe, note), safe ? "Đã báo bạn an toàn." : "Đã báo cả nhóm bạn cần giúp.");
@@ -91,7 +110,11 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
   if (page.Viewer == "NhaCungCap") return NotFound();
   TripShareController.PrivateHeaders(Response);
   ViewBag.Safety = await cases.SafetyFor(id, true);
-  return View("Report", page);
+  var code = await cases.SealForReport(id);
+  var verifyUrl = $"{Request.Scheme}://{Request.Host}/xac-minh/{code}";
+  ViewBag.Code = code; ViewBag.VerifyUrl = verifyUrl; ViewBag.Qr = QrSvg.Render(verifyUrl);
+  // Doc lai sau khi niem phong de bien ban in ma bam dong cuoi.
+  return View("Report", await cases.Page(id));
  }
 
  [Authorize(Roles = T), HttpPost("/Support/y-te")]

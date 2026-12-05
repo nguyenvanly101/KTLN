@@ -1,0 +1,73 @@
+@model CenterPage
+@{
+ ViewData["Title"] = "Trung tâm điều phối sự cố"; ViewData["DpTab"] = "center"; ViewData["DpReview"] = Model.ReviewCount;
+ var m = Model.Metrics;
+ var markers = System.Text.Json.JsonSerializer.Serialize(Model.Markers.Select(x => new { id = x.Id, lat = x.Lat, lng = x.Lng, level = x.Level, title = x.Title, plan = x.Plan, stage = x.Stage }));
+ string Iso(DateTime utc) => DateTime.SpecifyKind(utc, DateTimeKind.Utc).ToString("o");
+ string Pill(string level) => level == "KhanCap" ? "is-red" : level == "Gap" ? "is-amber" : "";
+}
+<link rel="stylesheet" href="~/lib/leaflet/leaflet.css" asp-append-version="true"/>
+<div class="container-wide ic-page">
+ <div class="page-head"><div><h1>Trung tâm điều phối sự cố</h1><p>Mọi sự cố đang mở trên một màn hình: bản đồ theo mức độ, hạn chót sắp tới, cụm theo khu vực và cơ sở, cảnh báo diện rộng đang chạy. Nền tảng không trực cứu hộ: việc của quản trị viên là kết luận tranh chấp, phát cảnh báo và xử lý cơ sở.</p></div></div>
+ <partial name="_Nav"/>
+ <div class="dp-kpis">
+  <div class="dp-kpi"><strong>@Model.OpenCount</strong><span>sự cố đang mở</span></div>
+  <div class="dp-kpi @(Model.Emergency > 0 ? "is-red" : "")"><strong>@Model.Emergency</strong><span>khẩn cấp</span></div>
+  <div class="dp-kpi @(m.Pending > 0 ? "is-red" : "")"><strong>@m.Pending</strong><span>tranh chấp chờ kết luận</span></div>
+  <div class="dp-kpi"><strong>@Model.Alerts.Count</strong><span>cảnh báo diện rộng đang chạy</span></div>
+  <div class="dp-kpi @(Model.Surges.Count > 0 ? "is-red" : "")"><strong>@Model.Surges.Count</strong><span>cơ sở nhiều sự cố chưa xử lý</span></div>
+ </div>
+ <div class="dp-grid">
+  <section class="ic-box">
+   <h2>Bản đồ sự cố đang mở</h2>
+   <div class="dp-map" data-dp-map data-markers="@markers"></div>
+   <p class="dp-legend"><span><i class="dp-dot KhanCap"></i>Khẩn cấp</span><span><i class="dp-dot Gap"></i>Gấp</span><span><i class="dp-dot Thuong"></i>Thường</span>@if(Model.Unplaced > 0){<span>· @Model.Unplaced sự cố chưa có vị trí</span>}</p>
+  </section>
+  <section class="ic-box">
+   <h2>Hạn chót sắp tới</h2>
+   @if(Model.Deadlines.Count == 0){<p class="help">Không có bước nào đang chờ có hạn chót.</p>}
+   <ul class="dp-board">
+    @foreach(var d in Model.Deadlines){<li><span class="dp-count" data-due="@Iso(d.Due)">@IncidentCaseService.When(d.Due)</span><a href="/Support/Detail/@d.IncidentId"><span class="dp-pill @Pill(d.Level)">@IncidentCaseService.LevelLabel(d.Level)</span> #@d.IncidentId · @d.What<small>@d.Plan · hạn @IncidentCaseService.When(d.Due)</small></a></li>}
+   </ul>
+  </section>
+ </div>
+ <div class="dp-cols">
+  <section class="ic-box">
+   <h2>Cụm theo khu vực</h2>
+   @if(Model.ByRegion.Count == 0){<p class="help">Không có khu vực nào từ 2 sự cố đang mở trở lên.</p>}
+   <table class="dp-table">@foreach(var c in Model.ByRegion){<tr><td><b>@c.Name</b></td><td>@c.Count sự cố</td><td><span class="dp-pill @Pill(c.Worst)">@IncidentCaseService.LevelLabel(c.Worst)</span></td><td>@foreach(var id in c.Ids.Take(6)){<a class="text-link" href="/Support/Detail/@id">#@id</a> }</td></tr>}</table>
+   @if(Model.ByRegion.Count > 0){<p class="help">Nhiều sự cố cùng một khu vực có thể là thời tiết, thiên tai: cân nhắc <a class="text-link" href="/quan-tri/canh-bao">phát cảnh báo diện rộng</a>.</p>}
+  </section>
+  <section class="ic-box">
+   <h2>Cụm theo cơ sở</h2>
+   @if(Model.ByProvider.Count == 0){<p class="help">Không có cơ sở nào từ 2 sự cố đang mở trở lên.</p>}
+   <table class="dp-table">@foreach(var c in Model.ByProvider){<tr><td><b>@c.Name</b></td><td>@c.Count sự cố</td><td><span class="dp-pill @Pill(c.Worst)">@IncidentCaseService.LevelLabel(c.Worst)</span></td><td>@foreach(var id in c.Ids.Take(6)){<a class="text-link" href="/Support/Detail/@id">#@id</a> }</td></tr>}</table>
+  </section>
+ </div>
+ <section class="ic-box">
+  <h2>Cảnh báo diện rộng đang chạy</h2>
+  @if(Model.Alerts.Count == 0){<p class="help">Không có cảnh báo nào. <a class="text-link" href="/quan-tri/canh-bao">Phát cảnh báo</a> khi có bão, lũ hoặc điểm đến đóng cửa.</p>}
+  else{<partial name="_AlertRows" model="Model.Alerts"/>}
+ </section>
+ <section class="ic-box" id="co-so">
+  <h2>Cơ sở có nhiều sự cố</h2>
+  <p class="help">Tự động khi một cơ sở có từ @IncidentCaseService.SurgeCount sự cố khách báo trong @IncidentCaseService.SurgeDays ngày. Tạm ngừng nhận khách mới @IncidentCaseService.PauseDays ngày không ảnh hưởng đơn đã xác nhận; muốn đình chỉ hẳn thì dùng trang quyền hoạt động của nhà cung cấp.</p>
+  @if(Model.Surges.Count == 0){<p class="help">Không có cảnh báo cơ sở nào chưa xử lý.</p>}
+  <table class="dp-table">
+   @foreach(var s in Model.Surges){<tr><td><a class="text-link" href="/Admin/Provider/@s.Alert.MaNhaCungCap"><b>@s.Provider</b></a><small class="help"> · lúc @IncidentCaseService.When(s.Alert.ThoiDiem)</small></td><td>@s.Alert.SoSuCo sự cố / @IncidentCaseService.SurgeDays ngày</td><td>Tin cậy: @(s.Trust.Enough ? s.Trust.Score + "/100" : s.Trust.Label)</td>
+    <td class="dp-inline"><form method="post" action="/quan-tri/co-so-canh-bao/@s.Alert.Id" data-confirm="Tạm ngừng nhận khách mới @IncidentCaseService.PauseDays ngày cho mọi dịch vụ của @s.Provider? Đơn đã xác nhận giữ nguyên." data-confirm-ok="Tạm ngừng">@Html.AntiForgeryToken()<input type="hidden" name="op" value="TamNgung"/><button class="btn btn-dark" type="submit">Tạm ngừng nhận khách mới</button></form><form method="post" action="/quan-tri/co-so-canh-bao/@s.Alert.Id">@Html.AntiForgeryToken()<input type="hidden" name="op" value="BoQua"/><button class="btn btn-outline" type="submit">Bỏ qua</button></form></td></tr>}
+  </table>
+ </section>
+ <section class="ic-box">
+  <h2>Chỉ số 30 ngày</h2>
+  <div class="dp-kpis">
+   <div class="dp-kpi"><strong>@m.Created</strong><span>sự cố mới · @m.Closed đã đóng</span></div>
+   <div class="dp-kpi"><strong>@(m.FirstActionMinutes is int f ? IncidentCaseService.Span(f) : "—")</strong><span>tới hành động đầu tiên (trung vị)</span></div>
+   <div class="dp-kpi"><strong>@(m.ResolveMinutes is int r ? IncidentCaseService.Span(r) : "—")</strong><span>tới khi giải quyết (trung vị)</span></div>
+   <div class="dp-kpi"><strong>@m.ReopenPercent%</strong><span>bị mở lại</span></div>
+   <div class="dp-kpi"><strong>@m.DisputePercent%</strong><span>cần quản trị viên (tranh chấp)</span></div>
+  </div>
+  <p class="help">Hành động đầu tiên: lần đầu một người (không phải hệ thống) cập nhật sau khi ghi nhận. Giải quyết: đóng có xác nhận của người gặp sự cố.</p>
+ </section>
+</div>
+@section Scripts{<script src="~/js/dieu-phoi.js" asp-append-version="true"></script>}

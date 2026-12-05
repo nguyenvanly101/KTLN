@@ -1,0 +1,36 @@
+@model List<AreaAlertRow>
+@{ ViewData["Title"] = "Cảnh báo diện rộng"; ViewData["DpTab"] = "alerts"; var x = (AreaAlertInput)ViewBag.Input; }
+<div class="container-wide ic-page">
+ <div class="page-head"><div><h1>Cảnh báo diện rộng</h1><p>Một cảnh báo cho một khu vực và khoảng ngày (ví dụ “Bão số 5, Đà Nẵng, 06–08/12”). Hệ thống tìm mọi chuyến đang ở hoặc sắp đến khu vực, tạo sự cố cho từng chuyến kèm các hoạt động bị ảnh hưởng, báo cả nhóm; cảnh báo nguy hiểm mở điểm danh an toàn. Chuyến tạo sau trong khoảng ngày cũng được thêm tự động.</p></div></div>
+ <partial name="_Nav"/>
+ <section class="ic-box">
+  <h2>Phát cảnh báo mới</h2>
+  <form method="post" action="/quan-tri/canh-bao">
+   @Html.AntiForgeryToken()
+   <div class="form-grid">
+    <div class="field"><label for="al-title">Tiêu đề</label><input class="form-control" id="al-title" name="Title" value="@x.Title" maxlength="150" required placeholder="Bão số 5 đổ bộ Đà Nẵng"/></div>
+    <div class="field"><label for="al-type">Loại</label><select class="form-select" id="al-type" name="Type"><option value="ThoiTiet" selected="@(x.Type == "ThoiTiet")">Thời tiết, thiên tai</option><option value="DiemDenKhongPhucVu" selected="@(x.Type == "DiemDenKhongPhucVu")">Điểm đến đóng cửa, không phục vụ</option></select></div>
+   </div>
+   <div class="form-grid">
+    <div class="field"><label for="al-area">Khu vực</label><input class="form-control" id="al-area" name="Area" value="@x.Area" maxlength="100" required placeholder="Đà Nẵng"/><small class="help">So khớp không dấu với điểm đến của chuyến và địa điểm của các hoạt động trong khoảng ngày.</small></div>
+    <div class="field"><label for="al-from">Từ ngày</label><input class="form-control" id="al-from" name="From" type="date" value="@x.From?.ToString("yyyy-MM-dd")" required/></div>
+    <div class="field"><label for="al-to">Đến ngày</label><input class="form-control" id="al-to" name="To" type="date" value="@x.To?.ToString("yyyy-MM-dd")" required/><small class="help">Tối đa @IncidentCaseService.AlertMaxDays ngày.</small></div>
+   </div>
+   <details class="field"><summary>Thêm vùng theo tọa độ (không bắt buộc)</summary>
+    <div class="form-grid">
+     <div class="field"><label for="al-lat">Vĩ độ tâm</label><input class="form-control" id="al-lat" name="Lat" value="@x.Lat" inputmode="decimal" placeholder="16.0544"/></div>
+     <div class="field"><label for="al-lng">Kinh độ tâm</label><input class="form-control" id="al-lng" name="Lng" value="@x.Lng" inputmode="decimal" placeholder="108.2022"/></div>
+     <div class="field"><label for="al-r">Bán kính (km)</label><input class="form-control" id="al-r" name="RadiusKm" type="number" min="1" max="300" value="@x.RadiusKm"/></div>
+    </div>
+    <small class="help">Hoạt động có địa điểm trong bán kính cũng tính là ở khu vực, kể cả khi tên khác.</small>
+   </details>
+   <div class="field"><label for="al-content">Hướng dẫn cho khách</label><textarea class="form-control" id="al-content" name="Content" rows="3" maxlength="1000" required placeholder="Không ra biển, tránh đèo; ở lại nơi lưu trú; theo dõi thông báo của chính quyền địa phương.">@x.Content</textarea></div>
+   <label class="pv-checks"><input type="checkbox" name="Danger" value="true" @(x.Danger ? "checked" : "")/> Nguy hiểm đến tính mạng (mở điểm danh an toàn cho mọi người trong các chuyến)</label>
+   <div class="form-actions"><button class="btn btn-dark" type="submit">Phát cảnh báo</button></div>
+  </form>
+ </section>
+ <section class="ic-box">
+  <h2>Các cảnh báo</h2>
+  @if(Model.Count == 0){<p class="help">Chưa có cảnh báo nào.</p>}else{<partial name="_AlertRows" model="Model"/>}
+ </section>
+</div>

@@ -19,3 +19,8 @@ th{width:32%;background:#f6f6f6;font-weight:600}
 footer{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:28px 0 70px;text-align:center}
 footer span{display:block;font-size:12px;font-style:italic}
 @media print{body.bb{background:#fff}.bb-tools{display:none}article{padding:0;margin:0;max-width:none}@page{size:A4;margin:15mm}tr{break-inside:avoid}}
+.bb-hash{font-family:Consolas,monospace;font-size:10px;color:#555;word-break:break-all}
+.bb-verify{display:flex;gap:16px;align-items:flex-start;margin:18px 0 0;padding:12px;border:1px solid #999;break-inside:avoid}
+.bb-qr{flex:0 0 120px}
+.bb-qr svg{width:120px;height:120px;display:block}
+.bb-verify p{margin:0 0 6px}

@@ -17,7 +17,7 @@ public sealed record CascadeResult(DateOnly Day, DateTime FreeAt, int Delay, Lis
 }
 
 /// <summary>Phuong an phuc hoi hoan chinh: chon mot lan, he thong tu lam cac thao tac (gui de nghi doi, bo hoat dong, sap lai, gui yeu cau thay the).</summary>
-public sealed record RecoveryOption(string Key, string Title, string Detail, int Lost, int Problems, int RemainingLate, string Cost, List<string> Consent, bool Estimated = false)
+public sealed record RecoveryOption(string Key, string Title, string Detail, int Lost, int Problems, int RemainingLate, string Cost, List<string> Consent, bool Estimated = false, bool Recommended = false)
 {
  /// <summary>Diem xep hang: cang thap cang tot (mat hoat dong nang nhat, roi so hoat dong con tre, phut tre, so ben phai dong y).</summary>
  public int Rank => Lost * 30 + Problems * 10 + RemainingLate / 10 + Consent.Count * 5;
@@ -278,7 +278,14 @@ public sealed partial class IncidentCaseService
      0, 0, 0, prices.Count == 0 ? "Giá theo cơ sở báo" : "Giá tham khảo " + (prices.Min() == prices.Max() ? Money(prices.Min()) : Money(prices.Min()) + " – " + Money(prices.Max())), ["Cơ sở mới xác nhận"]));
    }
   }
-  return list.OrderBy(o => o.Rank).ThenBy(o => o.Key).ToList();
+  var ordered = list.OrderBy(o => o.Rank).ThenBy(o => o.Key).ToList();
+  // Kich ban cua quan tri vien co phuong an mac dinh: dua phuong an do len dau va danh dau "kich ban khuyen".
+  if (await BookOf(i) is { PhuongAnMacDinh: string pick } && ordered.FindIndex(o => o.Key == pick || o.Key.StartsWith(pick + ":")) is int at and >= 0)
+  {
+   var o = ordered[at] with { Recommended = true };
+   ordered.RemoveAt(at); ordered.Insert(0, o);
+  }
+  return ordered;
  }
 
  /// <summary>Ngay trong chuyen (tu ngay cho truoc, khac ngay tranh) co it hoat dong nhat; null khi khong con ngay nao.</summary>
@@ -302,6 +309,8 @@ public sealed partial class IncidentCaseService
   var opt = options.FirstOrDefault(o => o.Key == key) ?? throw new BusinessException("Phương án không còn phù hợp (lịch hoặc tình hình đã thay đổi). Tải lại trang để xem phương án mới.", 409);
   var parts = opt.Key.Split(':');
   string done;
+  // Lan dau phuong an doi lich: luu lich hien tai lam v1 de xem truoc/sau va khoi phuc.
+  if (parts[0] is "bo" or "sap") await EnsureBaseVersion(db, a.I.MaKeHoach, id, UserId, now);
   switch (parts[0])
   {
    case "giu":
@@ -359,6 +368,7 @@ public sealed partial class IncidentCaseService
    Log(id, a.Viewer, "PhuongAn", "Chọn phương án: " + done);
    Tell(await TripPeople(i.MaKeHoach), "Đã chọn phương án phục hồi: " + Cut(done, 160), id);
    await db.SaveChangesAsync();
+   if (parts[0] is "bo" or "sap") await SnapshotVersion(db, i.MaKeHoach, id, "Phương án: " + opt.Title, UserId, now);
    await Reassess(db, notifications, i, now, today, UserId, a.Viewer);
   });
  }
