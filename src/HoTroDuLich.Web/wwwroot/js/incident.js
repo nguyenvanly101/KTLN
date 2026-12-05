@@ -13,9 +13,18 @@
       }, function () { status.textContent = 'Không lấy được vị trí. Hãy ghi địa điểm vào ô “Ở đâu”.'; }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
     };
     locate.addEventListener('click', get);
-    // Muc khan cap: lay vi tri ngay khi chon, khong bat nguoi dang gap chuyen bam them.
-    document.querySelectorAll('input[name="Level"]').forEach(function (r) { r.addEventListener('change', function () { if (r.checked && r.value === 'KhanCap' && !lat.value) get(); }); });
+    // Co nguy hiem den nguoi: lay vi tri ngay khi danh dau, khong bat nguoi dang gap chuyen bam them.
+    document.querySelectorAll('input[name="Danger"]').forEach(function (r) { r.addEventListener('change', function () { if (r.checked && !lat.value) get(); }); });
   }
+  // Hen gio an toan: gan vi tri luc di (neu duoc cho phep) truoc khi gui.
+  document.querySelectorAll('form[data-ic-timer]').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      if (f.dataset.geo || !navigator.geolocation) return;
+      e.preventDefault(); f.dataset.geo = '1';
+      var go = function () { f.submit(); };
+      navigator.geolocation.getCurrentPosition(function (p) { f.Lat.value = p.coords.latitude.toFixed(6); f.Lng.value = p.coords.longitude.toFixed(6); go(); }, go, { enableHighAccuracy: true, timeout: 8000, maximumAge: 120000 });
+    });
+  });
   // Bao su co: khoa nut sau lan bam dau, tranh tao hai su co khi mang cham hoac bam hai lan.
   document.querySelectorAll('form[data-ic-create]').forEach(function (f) {
     f.addEventListener('submit', function (e) {

@@ -1,0 +1,89 @@
+@model EmergencySheet
+@{
+ Layout = null;
+ var m = Model.Medical; var c = Model.Contact; var plan = Model.Plan;
+ string Tel(string? p) => "tel:" + (p ?? "").Replace(" ", "");
+}
+<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><meta name="robots" content="noindex"/>
+<title>Khẩn cấp · Hành Trình</title>
+<link rel="stylesheet" href="/css/khan-cap.css"/>
+</head>
+<body class="kc">
+<header class="kc-head">
+ <a href="/Support" class="kc-back">← Sự cố</a>
+ <h1>Khẩn cấp</h1>
+ <p>@Model.Name · bản lưu lúc @IncidentCaseService.When(Model.BuiltAt)<span data-kc-net></span></p>
+</header>
+<main>
+ <section class="kc-box kc-sos">
+  <h2>Gọi ngay</h2>
+  <div class="kc-calls">
+   <a href="tel:115"><b>115</b>Cấp cứu</a><a href="tel:113"><b>113</b>Công an</a><a href="tel:114"><b>114</b>Cứu hỏa</a><a href="tel:112"><b>112</b>Cứu nạn</a>
+  </div>
+  <p class="kc-note"><a href="tel:18001560">1800 1560</a> đường dây nóng du lịch · <a href="tel:111">111</a> bảo vệ trẻ em. Gọi điện và nhắn SMS không cần Internet. Trang này mở được khi mất mạng nếu đã mở một lần lúc có mạng.</p>
+ </section>
+
+ @if(c != null){
+ <section class="kc-box">
+  <h2>Người thân</h2>
+  <p><b>@c.HoTen</b>@if(c.QuanHe != null){<text> (@c.QuanHe)</text>}</p>
+  <div class="kc-row"><a class="kc-btn" href="@Tel(c.SoDienThoai)">Gọi @c.SoDienThoai</a><a class="kc-btn kc-alt" href="sms:@c.SoDienThoai" data-kc-sms>Nhắn kèm vị trí</a></div>
+ </section>
+ }
+
+ @if(Model.Members.Count > 0){
+ <section class="kc-box">
+  <h2>Người đi cùng · @plan!.TenKeHoach</h2>
+  <ul class="kc-list">@foreach(var p in Model.Members){<li><span>@p.Name</span>@if(p.Phone != null){<a class="kc-btn kc-small" href="@Tel(p.Phone)">Gọi</a>}else{<small>chưa có số</small>}</li>}</ul>
+ </section>
+ }
+
+ @if(Model.Stays.Count > 0){
+ <section class="kc-box">
+  <h2>Chỗ ở, dịch vụ sắp dùng</h2>
+  <ul class="kc-list">@foreach(var s in Model.Stays){
+   <li><span><b>@(s.Place ?? s.Service)</b> · @s.From.ToString("dd/MM")@(s.To != s.From ? " – " + s.To.ToString("dd/MM") : "")<br/><small>@s.Provider@if(s.Address != null){<text> · @s.Address</text>}</small></span>@if(s.Phone != null){<a class="kc-btn kc-small" href="@Tel(s.Phone)">Gọi</a>}</li>}
+  </ul>
+ </section>
+ }
+
+ <section class="kc-box">
+  <h2>Y tế của tôi</h2>
+  @if(m == null){<p class="kc-note">Chưa khai. <a href="/Support#y-te">Khai nhóm máu, dị ứng, bảo hiểm</a> để đưa cho nhân viên y tế khi cần.</p>}
+  else{
+   <dl class="kc-med">
+    <dt>Nhóm máu</dt><dd>@(m.NhomMau ?? "Không rõ")</dd>
+    @if(m.DiUng != null){<dt>Dị ứng</dt><dd>@m.DiUng</dd>}
+    @if(m.BenhNen != null){<dt>Bệnh nền</dt><dd>@m.BenhNen</dd>}
+    @if(m.ThuocDangDung != null){<dt>Thuốc</dt><dd>@m.ThuocDangDung</dd>}
+    @if(m.BaoHiemHang != null){<dt>Bảo hiểm</dt><dd>@m.BaoHiemHang@if(m.BaoHiemSoHopDong != null){<text> · HĐ @m.BaoHiemSoHopDong</text>}</dd>}
+   </dl>
+   @if(m.BaoHiemHotline != null){<a class="kc-btn" href="@Tel(m.BaoHiemHotline)">Gọi bảo hiểm @m.BaoHiemHotline</a>}
+  }
+ </section>
+
+ @if(plan != null){
+ <section class="kc-box" id="bao-offline">
+  <h2>Báo sự cố (cả khi mất mạng)</h2>
+  <p class="kc-note">Mất mạng thì báo được lưu trên máy và tự gửi khi có sóng lại; thời điểm xảy ra giữ đúng lúc bạn bấm.</p>
+  <form method="post" action="/Support/Create" data-kc-report>
+   @Html.AntiForgeryToken()
+   <input type="hidden" name="PlanId" value="@plan.MaKeHoach"/><input type="hidden" name="Lat"/><input type="hidden" name="Lng"/><input type="hidden" name="HappenedAt"/>
+   <label for="kc-type">Chuyện gì</label>
+   <select id="kc-type" name="Type">
+    <option value="SucKhoeCaNhan">Sức khỏe, tai nạn</option><option value="AnToanCaNhan">An toàn, lạc nhóm</option><option value="DiChuyenGapSuCo">Di chuyển gặp sự cố</option>
+    <option value="LuuTruCoVanDe">Chỗ ở có vấn đề</option><option value="ThoiTiet">Thời tiết, thiên tai</option><option value="MatGiayToTaiSan">Mất giấy tờ, tài sản</option><option value="Khac">Khác</option>
+   </select>
+   <label for="kc-desc">Mô tả ngắn</label>
+   <textarea id="kc-desc" name="Description" maxlength="2000" rows="3" placeholder="Đang ở đâu, chuyện gì, cần gì"></textarea>
+   <label class="kc-check"><input type="checkbox" name="Danger" value="true"/> Có nguy hiểm đến người</label>
+   <button class="kc-btn kc-wide" type="submit">Báo sự cố</button>
+   <p class="kc-status" data-kc-status role="status"></p>
+  </form>
+ </section>
+ }
+</main>
+<script src="/js/khan-cap.js"></script>
+</body></html>

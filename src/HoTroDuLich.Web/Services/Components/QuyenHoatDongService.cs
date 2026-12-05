@@ -143,9 +143,13 @@ public partial class QuyenHoatDongService(AppDbContext context, IHttpContextAcce
                             foreach (var d2 in await db.DeNghiDieuChinhDichVu.Where(x => x.MaYeuCau == y.MaYeuCau && (x.TrangThai == TrangThaiDeNghiDieuChinh.ChoPhanHoi || x.TrangThai == TrangThaiDeNghiDieuChinh.DeXuatKhac)).ToListAsync())
                             { d2.TrangThai = TrangThaiDeNghiDieuChinh.TuChoi; d2.QuyetDinh = "Tự đóng: đơn đã bị hủy"; d2.ThoiDiemPhanHoi = Clock.BayGioUtc; }
                             serviceThongBao.Tao(y.MaTaiKhoan, "YeuCauDaHuy", $"Đơn #{y.MaYeuCau} ({s.TenDichVu}, {y.NgayBatDau:dd/MM}) đã bị hủy vì nhà cung cấp bị thu hồi quyền hoạt động. Khoản cọc (nếu có) hãy liên hệ cơ sở để nhận lại, và tìm dịch vụ thay thế cho chuyến đi.", "/yeu-cau/" + y.MaYeuCau);
+                            await IncidentCaseService.ProviderProblem(db, serviceThongBao, y, "Nhà cung cấp bị thu hồi quyền hoạt động, đơn đã bị hủy", true, Clock.BayGioUtc, HomNay);
                         }
                         else
+                        {
                             serviceThongBao.Tao(y.MaTaiKhoan, "CoSoTamDinhChi", $"Nhà cung cấp của đơn #{y.MaYeuCau} ({s.TenDichVu}, {y.NgayBatDau:dd/MM}) đang bị tạm đình chỉ. Đơn vẫn giữ, nhưng bạn nên nhắn cơ sở xác nhận lại và chuẩn bị phương án dự phòng.", "/yeu-cau/" + y.MaYeuCau);
+                            await IncidentCaseService.ProviderProblem(db, serviceThongBao, y, "Nhà cung cấp bị tạm đình chỉ: đơn còn giữ nhưng không chắc được phục vụ", false, Clock.BayGioUtc, HomNay);
+                        }
                     }
                     foreach (var y in await db.YeuCauDatDichVu.Where(x => x.MaDichVu == s.MaDichVu && (x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.ChoPhanHoi || x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DeXuatKhac)).ToListAsync())
                     {

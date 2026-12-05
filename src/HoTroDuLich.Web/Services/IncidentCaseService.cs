@@ -1162,6 +1162,7 @@ public sealed partial class IncidentCaseService(AppDbContext context, IHttpConte
   }
   await db.SaveChangesAsync(token);
   await SweepAdvanced(db, notifications, now, today, admins, token);
+  await SweepSafety(db, notifications, now, today, token);
   await db.SaveChangesAsync(token);
  }
 }

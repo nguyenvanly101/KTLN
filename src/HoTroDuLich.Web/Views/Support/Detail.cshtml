@@ -18,6 +18,7 @@
  var canOffer = provider && open && i.PhanXu == null && pendingOffer == null && !ins.Offers.Any(o => o.TrangThai == "ChapNhan") && ins.OffersLeft > 0;
  string Due(DateTime? at) => at == null ? "" : at < now ? "quá hạn " + IncidentCaseService.When(at) : "trước " + IncidentCaseService.When(at);
  var nowLocal = IncidentCaseService.Local(now);
+ var safe = ViewBag.Safety as IncidentSafetyView; var myCheck = safe?.CheckIns.FirstOrDefault(m => m.Name == "Bạn")?.CheckIn;
  var slowReps = confirmedRep == null && waitingReps.Count > 0 && waitingReps.Min(r => r.SentAt).AddMinutes(IncidentCaseService.ReplacementWaitMinutes) < DateTime.UtcNow;
 }
 <div class="container-narrow ic-page">
@@ -37,6 +38,42 @@
  @if(open && i.MucDo == "KhanCap" && !provider){
   <div class="ic-urgent">Nguy hiểm tính mạng? Gọi ngay <a href="tel:115">115</a> cấp cứu · <a href="tel:113">113</a> công an · <a href="tel:114">114</a> cứu hỏa · <a href="tel:112">112</a> cứu nạn.@if(Model.Emergency != null){<text> Người thân: <a href="tel:@Model.Emergency.SoDienThoai">@Model.Emergency.HoTen</a>.</text>}
    <br/>Nền tảng không trực cứu hộ: chỉ người ở gần và các số trên đến được chỗ bạn. Trang này giúp gọi nhanh, gửi vị trí và báo người đi cùng.</div>
+ }
+ @if(i.NguonTao != "Khach"){<p class="ic-source">@Ui.Icon("bell") @IncidentCaseService.SourceLabel(i.NguonTao): sự cố này do hệ thống tự mở, không cần ai bấm báo.</p>}
+
+ @* ---------- Diem danh an toan (su co khan cap, chuyen nhieu nguoi) ---------- *@
+ @if(safe != null && safe.CheckIns.Count > 0){
+ <section class="ic-box ic-checkin" id="diem-danh" aria-labelledby="ic-chk">
+  <h2 id="ic-chk">Điểm danh an toàn</h2>
+  <p class="help">@safe.CheckIns.Count(m => m.CheckIn?.TrangThai == "AnToan")/@safe.CheckIns.Count người đã báo an toàn@(safe.CheckIns.Any(m => m.CheckIn?.TrangThai == "CanGiup") ? " · có người cần giúp" : "").</p>
+  <ul class="ic-people">
+  @foreach(var m in safe.CheckIns){
+   var st = m.CheckIn?.TrangThai ?? "Cho";
+   <li class="ic-chk-@st"><span><b>@m.Name</b> · @(st switch { "AnToan" => "an toàn", "CanGiup" => "CẦN GIÚP", _ => "chưa trả lời" })@if(m.CheckIn?.ThoiDiemTraLoi != null){<small> · @IncidentCaseService.When(m.CheckIn.ThoiDiemTraLoi)</small>}@if(m.CheckIn?.GhiChu != null){<small> · @m.CheckIn.GhiChu</small>}</span>
+    @if(m.Name != "Bạn" && m.Phone != null && st != "AnToan"){<a class="btn btn-small btn-outline" href="tel:@m.Phone">Gọi</a>}</li>
+  }
+  </ul>
+  @if(open && myCheck != null){
+   <form method="post" action="/Support/@i.MaTinhHuong/diem-danh" class="ic-inline">@Html.AntiForgeryToken()
+    <input class="form-control" name="note" maxlength="300" placeholder="Ghi chú (đang ở đâu, cần gì)"/>
+    <button class="btn btn-small btn-lime" name="safe" value="true" type="submit">Tôi an toàn</button>
+    <button class="btn btn-small btn-danger" name="safe" value="false" type="submit">Cần giúp</button>
+   </form>
+  }
+ </section>
+ }
+
+ @* ---------- Y te, bao hiem ---------- *@
+ @if(safe != null && traveler || admin){
+  var showMed = safe!.CanSeeMedical && (i.MucDo == "KhanCap" || safe.InsuranceRelevant);
+  if(showMed || (safe.InsuranceRelevant && safe.InsuranceHotline != null)){
+  <div class="ic-medbar">
+   @if(showMed){<a class="btn btn-small btn-outline" href="/Support/@i.MaTinhHuong/y-te">@Ui.Icon("shield") Thông tin y tế @(safe.AffectedName == "Bạn" ? "của tôi" : "của " + (safe.AffectedName ?? "người gặp sự cố"))</a>}
+   @if(safe.InsuranceRelevant && safe.InsuranceHotline != null){<a class="btn btn-small btn-outline" href="tel:@safe.InsuranceHotline">Gọi bảo hiểm @(safe.InsuranceName ?? "")</a>}
+   <a class="btn btn-small btn-outline" href="/Support/@i.MaTinhHuong/bien-ban" target="_blank" rel="noopener">In biên bản sự cố</a>
+  </div>
+  }
+  else{<p class="ic-medbar"><a class="text-link" href="/Support/@i.MaTinhHuong/bien-ban" target="_blank" rel="noopener">In biên bản sự cố</a> (gửi bảo hiểm, cơ quan chức năng)</p>}
  }
 
  @* ---------- Viec can lam ngay: nhan ho tro, xac nhan, con thieu gi ---------- *@
@@ -224,6 +261,31 @@
   }
   </ol>
  </section>
+
+ @* ---------- Viec trong nhom ---------- *@
+ @if(safe != null && (traveler || admin) && (safe.People.Count > 1 || safe.Tasks.Count > 0)){
+ <section class="ic-box" id="viec-nhom" aria-labelledby="ic-tasks">
+  <h2 id="ic-tasks">Việc trong nhóm</h2>
+  @if(safe.Tasks.Count == 0){<p class="help">Chia việc cho nhau: ai gọi cơ sở, ai đưa người bệnh đi viện, ai giữ đồ…</p>}
+  <ul class="ic-tasks">
+  @foreach(var t in safe.Tasks){
+   <li class="ic-task-@t.Task.TrangThai"><div><strong>@t.Task.NoiDung</strong><small> · @t.Doer làm (@t.By giao)@if(t.Task.Han != null && t.Task.TrangThai == "Cho"){<text> · hạn @Due(t.Task.Han)</text>}</small>
+    @if(t.Task.TrangThai != "Cho"){<p class="ic-done">@(t.Task.TrangThai == "Xong" ? "✓ Xong" : "— Bỏ") · @IncidentCaseService.When(t.Task.ThoiDiemXong)@if(t.Task.KetQua != null){<text>: @t.Task.KetQua</text>}</p>}</div>
+    @if(open && traveler && t.Task.TrangThai == "Cho" && (t.Doer == "Bạn" || t.By == "Bạn")){
+     <form method="post" action="/Support/@i.MaTinhHuong/viec/@t.Task.Id" class="ic-inline">@Html.AntiForgeryToken()<input class="form-control" name="note" maxlength="300" placeholder="Kết quả"/><button class="btn btn-small btn-lime" name="decision" value="Xong" type="submit">Xong</button><button class="btn btn-small btn-outline" name="decision" value="Huy" type="submit">Bỏ</button></form>
+    }
+   </li>}
+  </ul>
+  @if(open && traveler){
+   <form method="post" action="/Support/@i.MaTinhHuong/viec" class="ic-inline ic-task-form">@Html.AntiForgeryToken()
+    <input class="form-control" name="text" required minlength="3" maxlength="200" placeholder="Việc cần làm" aria-label="Việc cần làm"/>
+    <select class="form-select" name="assignee" aria-label="Ai làm">@foreach(var p in safe.People){<option value="@p.Id">@p.Name</option>}</select>
+    <input class="form-control" type="datetime-local" name="due" aria-label="Hạn (tùy chọn)" min="@nowLocal.ToString("yyyy-MM-ddTHH:mm")"/>
+    <button class="btn btn-small btn-dark" type="submit">Giao việc</button>
+   </form>
+  }
+ </section>
+ }
 
  @* ---------- Lich trinh bi anh huong ---------- *@
  @if(!provider){

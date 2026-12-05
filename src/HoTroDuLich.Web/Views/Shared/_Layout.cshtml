@@ -164,7 +164,7 @@
  <script src="~/js/google-maps.js" asp-append-version="true"></script>
  <script src="~/js/places.js" asp-append-version="true"></script>
 }
-<script src="~/js/date-vn.js" asp-append-version="true"></script><script src="~/js/site.js" asp-append-version="true"></script><script src="~/js/dia-gioi.js" asp-append-version="true"></script>@if(signed&&(traveler||provider)){<script src="~/js/chat-badge.js" asp-append-version="true"></script><script src="~/js/chat-dock.js" asp-append-version="true"></script>}
+<script src="~/js/date-vn.js" asp-append-version="true"></script><script src="~/js/site.js" asp-append-version="true"></script><script src="~/js/dia-gioi.js" asp-append-version="true"></script>@if(signed&&(traveler||provider)){<script src="~/js/chat-badge.js" asp-append-version="true"></script><script src="~/js/chat-dock.js" asp-append-version="true"></script>}@if(signed&&traveler){<script src="~/js/khan-cap.js" asp-append-version="true"></script>}
 <script src="~/js/journey-features.js" asp-append-version="true"></script><script src="~/js/companion-features.js" asp-append-version="true"></script>@await RenderSectionAsync("Scripts",required:false)
 </body></html>
 

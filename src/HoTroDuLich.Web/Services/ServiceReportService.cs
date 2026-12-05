@@ -198,8 +198,11 @@ public sealed class ServiceReportService(AppDbContext context,IHttpContextAccess
    if(result=="NgungCongBo"&&s.TrangThaiCongBo==TrangThaiCongBo.DaDuyet)
    {
     // Khach da co don xac nhan sap toi: bao de lien he xac nhan lai hoac tim phuong an khac (don khong tu huy vi chua co ket luan lua dao).
-    foreach(var y in await db.YeuCauDatDichVu.AsNoTracking().Where(y=>y.MaDichVu==serviceId&&y.TrangThai==TrangThaiYeuCau.DaXacNhan&&(y.NgayKetThuc??y.NgayBatDau)>=HomNay).Select(y=>new{y.MaYeuCau,y.MaTaiKhoan,y.NgayBatDau}).ToListAsync())
+    foreach(var y in await db.YeuCauDatDichVu.AsNoTracking().Where(y=>y.MaDichVu==serviceId&&y.TrangThai==TrangThaiYeuCau.DaXacNhan&&(y.NgayKetThuc??y.NgayBatDau)>=HomNay).ToListAsync())
+    {
+     await IncidentCaseService.ProviderProblem(db,notifications,y,"Dịch vụ bị ngừng công bố sau báo cáo vi phạm: đơn còn giữ nhưng không chắc được phục vụ",false,now,HomNay);
      notifications.Tao(y.MaTaiKhoan,"DichVuNgungCongBo",$"Dịch vụ {s.TenDichVu} của đơn #{y.MaYeuCau} ({y.NgayBatDau:dd/MM}) đã bị ngừng công bố sau khi quản trị viên xem xét báo cáo vi phạm: {response} Hãy nhắn cơ sở xác nhận lại hoặc tìm phương án khác.","/yeu-cau/"+y.MaYeuCau);
+    }
     audit.Ghi("NgungCongBoDoBaoCao","DichVuDuLich",serviceId,s.TrangThaiCongBo.ToString(),nameof(TrangThaiCongBo.NgungCongBo),response);
     s.TrangThaiCongBo=TrangThaiCongBo.NgungCongBo;s.ThoiDiemCapNhat=now;
    }

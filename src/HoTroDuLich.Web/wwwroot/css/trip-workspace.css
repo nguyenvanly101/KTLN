@@ -253,3 +253,19 @@
 .ic-offer-TuChoi,.ic-offer-HetHan,.ic-promise-Huy{opacity:.7}
 .ic-promise-ChuaNhan,.ic-promises li.is-late{border-color:#fda29b !important;background:#fffbfa}
 @media(max-width:760px){.ic-cascade{font-size:13px}}
+/* Su co dot 2: diem danh, viec nhom, y te, hen gio an toan */
+.ic-source{font-size:13px;color:#5b6b74;margin:0 0 12px;display:flex;gap:6px;align-items:center}.ic-source .icon{width:16px;height:16px}
+.ic-checkin{border-left:4px solid #bc5149}
+.ic-people,.ic-tasks,.ic-timer-list{list-style:none;margin:0 0 10px;padding:0}
+.ic-people li,.ic-tasks li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid #edf0f2;flex-wrap:wrap}
+.ic-people li:first-child,.ic-tasks li:first-child{border-top:0}
+.ic-chk-CanGiup b,.ic-chk-CanGiup{color:#a43b33}.ic-chk-AnToan{color:#14756c}.ic-chk-Cho{color:#6b5a1e}
+.ic-task-Xong strong,.ic-task-Huy strong{text-decoration:line-through;opacity:.7}
+.ic-task-form .form-control,.ic-task-form .form-select{flex:1 1 160px}
+.ic-medbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.ic-med{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 12px}.ic-med dt{color:#5b6b74}.ic-med dd{margin:0;font-weight:600}
+.ic-timer{margin-top:18px}.ic-timer h2,.ic-aside-h{font-size:19px;margin:0 0 8px}.ic-aside-h{margin-top:26px}
+.ic-timer-now{border:1px solid #cfe3df;background:#f4fbfa;border-radius:10px;padding:12px 14px;margin:0 0 10px}
+.ic-timer-now.is-late{border-color:#e6b4ae;background:#fdf3f2}
+.ic-timer-list li{font-size:13px;color:#5b6b74;padding:3px 0}
+.ic-signal-problem{margin-top:18px;padding-top:14px;border-top:1px solid #edf0f2}.ic-signal-problem h2{font-size:17px}

@@ -1,0 +1,25 @@
+@model HoSoYTe?
+@{
+ ViewData["Title"] = "Thông tin y tế · Sự cố";
+ var id = (long)ViewBag.Id; var name = (string)ViewBag.Name; var c = ViewBag.Contact as LienHeKhanCap; var self = ViewBag.Self is true;
+}
+<div class="container-narrow ic-page">
+ <a class="back" href="/Support/Detail/@id">← Về sự cố</a>
+ <h1>Thông tin y tế @(self ? "của tôi" : "của " + name)</h1>
+ <p class="help">@(self ? "Đưa trang này cho nhân viên y tế khi cần. Sửa tại trang Sự cố, mục Y tế và bảo hiểm." : $"Chỉ hiện khi có sự cố khẩn cấp đang mở. Lần xem này đã được ghi vào nhật ký sự cố và báo cho {name}.")</p>
+ <section class="ic-box">
+  @if(Model == null){<p>@name chưa khai thông tin y tế, bảo hiểm.</p>}
+  else{
+   <dl class="ic-med">
+    <dt>Nhóm máu</dt><dd>@(Model.NhomMau ?? "Không rõ")</dd>
+    <dt>Dị ứng</dt><dd>@(Model.DiUng ?? "Không ghi")</dd>
+    <dt>Bệnh nền</dt><dd>@(Model.BenhNen ?? "Không ghi")</dd>
+    <dt>Thuốc đang dùng</dt><dd>@(Model.ThuocDangDung ?? "Không ghi")</dd>
+    <dt>Bảo hiểm</dt><dd>@(Model.BaoHiemHang ?? "Không ghi")@if(Model.BaoHiemSoHopDong != null){<text> · hợp đồng @Model.BaoHiemSoHopDong</text>}</dd>
+   </dl>
+   @if(Model.BaoHiemHotline != null){<a class="btn btn-outline" href="tel:@Model.BaoHiemHotline">Gọi bảo hiểm @Model.BaoHiemHotline</a>}
+   <p class="help">Cập nhật lúc @IncidentCaseService.When(Model.ThoiDiemCapNhat).</p>
+  }
+  @if(c != null){<p>Người thân: <b>@c.HoTen</b>@if(c.QuanHe != null){<text> (@c.QuanHe)</text>} · <a class="text-link" href="tel:@c.SoDienThoai">@c.SoDienThoai</a></p>}
+ </section>
+</div>

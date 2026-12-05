@@ -93,6 +93,7 @@ public static class SchemaDatabase
             await ExecuteScript(db, Path.Combine(root, "Database", "052_TraTienChiaNhom.sql"));
             await ExecuteScript(db, Path.Combine(root, "Database", "053_KhieuNaiKetQua.sql"));
             await ExecuteScript(db, Path.Combine(root, "Database", "054_SuCoNangCao.sql"));
+            await ExecuteScript(db, Path.Combine(root, "Database", "055_SuCoAnToanNhom.sql"));
         }
         finally { await db.Database.CloseConnectionAsync(); }
     }

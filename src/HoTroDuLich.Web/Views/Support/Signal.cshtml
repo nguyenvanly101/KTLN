@@ -1,0 +1,27 @@
+@model TinHieuSuCo
+@{
+ ViewData["Title"] = Model.Loai == "NhanPhong" ? "Đã nhận phòng chưa?" : "Lịch có bị trễ không?";
+ var answered = Model.TraLoi != null;
+}
+<div class="container-narrow ic-page">
+ <a class="back" href="/Support">← Sự cố</a>
+ <h1>@ViewData["Title"]</h1>
+ <p class="help">@ViewBag.Plan · hệ thống hỏi lúc @IncidentCaseService.When(Model.ThoiDiemHoi)</p>
+ @if(TempData["IncidentError"] is string err){<div class="ic-error" role="alert">@err</div>}
+ <section class="ic-box">
+  <p>@Model.NoiDung</p>
+  @if(answered){
+   <p class="ic-ok">Bạn đã trả lời: @(Model.TraLoi == "On" ? "mọi thứ ổn" : "có vấn đề") lúc @IncidentCaseService.When(Model.ThoiDiemTraLoi).@if(Model.MaTinhHuong != null){<text> <a class="text-link" href="/Support/Detail/@Model.MaTinhHuong">Xem sự cố</a></text>}</p>
+  }
+  else{
+   <form method="post" class="ic-inline">@Html.AntiForgeryToken()<input type="hidden" name="problem" value="false"/><button class="btn btn-lime" type="submit">@(Model.Loai == "NhanPhong" ? "Đã nhận phòng, mọi thứ ổn" : "Không trễ, chỉ quên đánh dấu")</button></form>
+   <form method="post" class="ic-signal-problem">@Html.AntiForgeryToken()<input type="hidden" name="problem" value="true"/>
+    <h2>@(Model.Loai == "NhanPhong" ? "Chưa nhận được phòng / phòng có vấn đề" : "Có, lịch đang trễ")</h2>
+    @if(Model.Loai == "TreLich"){<div class="field"><label for="sg-min">Trễ khoảng bao nhiêu phút</label><input class="form-control" id="sg-min" name="minutes" type="number" min="10" max="1440" step="5" value="60" required/></div>}
+    <div class="field"><label for="sg-note">Ghi thêm (tùy chọn)</label><input class="form-control" id="sg-note" name="note" maxlength="500" placeholder="@(Model.Loai == "NhanPhong" ? "Lễ tân nói hết phòng, không liên lạc được cơ sở…" : "Kẹt xe, trời mưa…")"/></div>
+    <button class="btn btn-danger" type="submit">Báo sự cố</button>
+    <p class="help">@(Model.Loai == "NhanPhong" ? "Tạo sự cố mất chỗ ở: cơ sở phải gửi đề xuất trong hạn, bạn có thể tìm chỗ thay thế ngay." : "Tạo sự cố trễ lịch: hệ thống tính các hoạt động còn lại hôm nay bị ảnh hưởng và gợi ý phương án.")</p>
+   </form>
+  }
+ </section>
+</div>

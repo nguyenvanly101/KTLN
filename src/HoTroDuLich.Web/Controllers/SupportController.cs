@@ -31,6 +31,9 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
   var plan = planId == null ? trips.FirstOrDefault(p => p.NgayBatDau <= TravelService.Today && p.NgayKetThuc >= TravelService.Today) : trips.FirstOrDefault(p => p.MaKeHoach == planId);
   if (planId != null && plan == null) return NotFound();
   ViewBag.Plan = plan;
+  ViewBag.Medical = await cases.MyMedical();
+  ViewBag.Timers = await cases.MyTimers();
+  ViewBag.TimerActivities = plan == null ? new List<HoTroDuLich.Web.Domain.HoatDongLichTrinh>() : (await cases.TripActivities(plan.MaKeHoach)).Where(a => a.Ngay == TravelService.Today).ToList();
   return View(plan == null ? new List<IncidentRow>() : await cases.ForPlan(plan.MaKeHoach));
  }
 
@@ -65,7 +68,77 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
   }
  }
 
- [HttpGet] public async Task<IActionResult> Detail(long id) => View(await cases.Page(id));
+ [HttpGet] public async Task<IActionResult> Detail(long id) { var page = await cases.Page(id); ViewBag.Safety = await cases.SafetyFor(id); return View(page); }
+
+ // ---------- Dot 2: an toan va nhom ----------
+ [HttpPost("/Support/{id:long}/diem-danh")] public Task<IActionResult> CheckIn(long id, bool safe, string? note) => Act(id, () => cases.CheckIn(id, safe, note), safe ? "Đã báo bạn an toàn." : "Đã báo cả nhóm bạn cần giúp.");
+ [HttpPost("/Support/{id:long}/viec")] public Task<IActionResult> AddTask(long id, string? text, long assignee, DateTime? due) => Act(id, () => cases.AddTask(id, text, assignee, due), "Đã giao việc.");
+ [HttpPost("/Support/{id:long}/viec/{taskId:long}")] public Task<IActionResult> UpdateTask(long id, long taskId, string? decision, string? note) => Act(id, () => cases.UpdateTask(id, taskId, decision, note), "Đã cập nhật việc.");
+
+ [HttpGet("/Support/{id:long}/y-te")]
+ public async Task<IActionResult> Medical(long id)
+ {
+  TripShareController.PrivateHeaders(Response);
+  var (med, name, contact, self) = await cases.MedicalFor(id);
+  ViewBag.Id = id; ViewBag.Name = name; ViewBag.Contact = contact; ViewBag.Self = self;
+  return View("Medical", med);
+ }
+
+ [HttpGet("/Support/{id:long}/bien-ban")]
+ public async Task<IActionResult> Report(long id)
+ {
+  var page = await cases.Page(id);
+  if (page.Viewer == "NhaCungCap") return NotFound();
+  TripShareController.PrivateHeaders(Response);
+  ViewBag.Safety = await cases.SafetyFor(id, true);
+  return View("Report", page);
+ }
+
+ [Authorize(Roles = T), HttpPost("/Support/y-te")]
+ public async Task<IActionResult> SaveMedical(MedicalInput input, long? planId)
+ {
+  try { await cases.SaveMedical(input); TempData["Success"] = "Đã lưu thông tin y tế, bảo hiểm."; }
+  catch (BusinessException b) when (b.Status is 400 or 422) { TempData["IncidentError"] = b.Message; }
+  return LocalRedirect("/Support" + (planId != null ? "?planId=" + planId : "") + "#y-te");
+ }
+
+ [Authorize(Roles = T), HttpPost("/Support/hen-gio")]
+ public async Task<IActionResult> StartTimer(SafetyTimerInput input)
+ {
+  try { await cases.StartTimer(input); TempData["Success"] = "Đã hẹn giờ. Về đến nơi nhớ bấm “Đã về”."; }
+  catch (BusinessException b) when (b.Status is 400 or 403 or 409 or 422) { TempData["IncidentError"] = b.Message; }
+  return LocalRedirect("/Support?planId=" + input.PlanId + "#hen-gio");
+ }
+
+ [Authorize(Roles = T), HttpPost("/Support/hen-gio/{timerId:long}")]
+ public async Task<IActionResult> TimerAction(long timerId, string? op, int? minutes, long? planId)
+ {
+  try { await cases.TimerAction(timerId, op, minutes); TempData["Success"] = op switch { "DaVe" => "Đã ghi bạn về an toàn.", "GiaHan" => "Đã gia hạn.", _ => "Đã hủy hẹn giờ." }; }
+  catch (BusinessException b) when (b.Status is 400 or 404 or 409 or 422) { TempData["IncidentError"] = b.Message; }
+  return LocalRedirect("/Support" + (planId != null ? "?planId=" + planId : "") + "#hen-gio");
+ }
+
+ [Authorize(Roles = T), HttpGet("/Support/tin-hieu/{signalId:long}")]
+ public async Task<IActionResult> Signal(long signalId) { var (sig, plan) = await cases.Signal(signalId); ViewBag.Plan = plan; return View("Signal", sig); }
+
+ [Authorize(Roles = T), HttpPost("/Support/tin-hieu/{signalId:long}")]
+ public async Task<IActionResult> AnswerSignal(long signalId, bool problem, int? minutes, string? note)
+ {
+  try
+  {
+   var id = await cases.AnswerSignal(signalId, problem, minutes, note);
+   return id is long x ? Done(Url(x), "Đã tạo sự cố và báo các bên liên quan.") : Done("/Support", "Cảm ơn bạn đã xác nhận.");
+  }
+  catch (BusinessException b) when (b.Status is 400 or 409 or 422) { TempData["IncidentError"] = b.Message; return LocalRedirect("/Support/tin-hieu/" + signalId); }
+ }
+
+ /// <summary>Trang khan cap: service worker luu ban moi nhat de mo duoc khi mat mang.</summary>
+ [Authorize(Roles = T), HttpGet("/khan-cap/cua-toi")]
+ public async Task<IActionResult> Emergency()
+ {
+  Response.Headers.CacheControl = "private, no-cache";
+  return View("Emergency", await cases.Sheet());
+ }
 
  [HttpGet("/Support/{id:long}/anh/{index:int}")]
  public async Task<IActionResult> Photo(long id, int index)

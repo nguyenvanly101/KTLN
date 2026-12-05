@@ -135,6 +135,7 @@ public sealed partial class IncidentCaseService
   }
   if (IsOpen(i) && i.HanPhuongAn == null && i.ThoiDiemCoPhuongAn == null && NeedsPlan(i, await db.TinhHuongHoatDong.AnyAsync(l => l.MaTinhHuong == i.MaTinhHuong)))
    i.HanPhuongAn = now.AddMinutes(PlanMinutes(i.MucDo));
+  await EnsureCheckIn(db, notifications, i, now, actor);
   i.ThoiDiemCapNhat = now;
   return sev;
  }

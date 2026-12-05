@@ -170,6 +170,7 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
                 if (!customer && y.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan && y.NgayBatDau <= HomNay.AddDays(2))
                     foreach (var ad in await db.TaiKhoan.AsNoTracking().Where(a => a.VaiTro == VaiTro.QUAN_TRI_VIEN && a.TrangThai == TrangThaiTaiKhoan.HoatDong).Select(a => a.MaTaiKhoan).ToListAsync())
                         serviceThongBao.Tao(ad, "CoSoHuySatNgay", $"Cơ sở {p.TenDonVi} hủy đơn #{y.MaYeuCau} ({s.TenDichVu}) đã xác nhận, ngày dùng {y.NgayBatDau:dd/MM}: {(i.Reason!.Trim().Length > 140 ? i.Reason.Trim()[..139] + "…" : i.Reason.Trim())}", "/Admin/Provider/" + p.MaNhaCungCap);
+                var wasConfirmed = y.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan;
                 y.TrangThai = HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaHuy;
                 // De nghi doi dang cho cua don nay khong con y nghia.
                 foreach (var d in await db.DeNghiDieuChinhDichVu.Where(x => x.MaYeuCau == y.MaYeuCau && (x.TrangThai == TrangThaiDeNghiDieuChinh.ChoPhanHoi || x.TrangThai == TrangThaiDeNghiDieuChinh.DeXuatKhac)).ToListAsync())
@@ -177,6 +178,9 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
                 var why = i.Reason.Trim();
                 y.LyDo = ((customer ? "Khách hủy: " : "Cơ sở hủy: ") + why)[..Math.Min(500, (customer ? 11 : 11) + why.Length)];
                 type = "YeuCauDaHuy";
+                // Co so huy don da xac nhan trong vai ngay toi: tao san su co cho chuyen di de khach tim thay the ngay.
+                if (!customer && wasConfirmed)
+                    await IncidentCaseService.ProviderProblem(db, serviceThongBao, y, $"Cơ sở {p.TenDonVi} hủy đơn đã xác nhận: {IncidentCaseService.Short(why, 200)}", true, Clock.BayGioUtc, HomNay);
             }
             else if (i.Decision is "DaPhucVu" or "KhachKhongDen")
             {

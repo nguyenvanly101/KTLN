@@ -2,6 +2,9 @@
 @{
  ViewData["Title"] = "Sự cố trong chuyến đi";
  var trips = (List<KeHoachChuyenDi>)ViewBag.Trips; var plan = ViewBag.Plan as KeHoachChuyenDi; var ec = ViewBag.Emergency as LienHeKhanCap;
+ var med = ViewBag.Medical as HoSoYTe; var timers = (List<TimerView>)ViewBag.Timers; var timerActs = (List<HoatDongLichTrinh>)ViewBag.TimerActivities;
+ var active = timers.FirstOrDefault(t => t.Timer.TrangThai == "DangDi") ?? timers.FirstOrDefault(t => t.Timer.TrangThai == "SuCo" && t.Timer.BatDau > DateTime.UtcNow.AddHours(-24));
+ var nowVn = IncidentCaseService.Local(DateTime.UtcNow);
 }
 <div class="container-wide ic-page">
  <div class="page-head">
@@ -9,7 +12,9 @@
   @if(plan != null){<a class="btn btn-dark" href="/Support/Create?planId=@plan.MaKeHoach">@Ui.Icon("plus") Báo sự cố</a>}
  </div>
  @if(TempData["IncidentError"] is string err){<div class="ic-error" role="alert">@err</div>}
- <div class="ic-urgent">Nguy hiểm tính mạng? Gọi ngay <a href="tel:115">115</a> cấp cứu · <a href="tel:113">113</a> công an · <a href="tel:114">114</a> cứu hỏa · <a href="tel:112">112</a> cứu nạn. Sau đó báo sự cố tại đây để nhóm và nền tảng cùng hỗ trợ.</div>
+ <div class="ic-urgent">Nguy hiểm tính mạng? Gọi ngay <a href="tel:115">115</a> cấp cứu · <a href="tel:113">113</a> công an · <a href="tel:114">114</a> cứu hỏa · <a href="tel:112">112</a> cứu nạn. Sau đó báo sự cố tại đây để nhóm và nền tảng cùng hỗ trợ.
+  <br/><a class="text-link" href="/khan-cap/cua-toi">Trang khẩn cấp dùng khi mất mạng</a> (mở một lần khi có mạng, sau đó mở được cả khi mất sóng; báo sự cố lúc mất mạng sẽ tự gửi khi có lại sóng).</div>
+ @if(TempData["IncidentQueued"] is string q){<div class="ic-ok">@q</div>}
  <div class="ic-grid">
   <div>
    <form method="get" class="panel inline-form">
@@ -19,6 +24,34 @@
    </form>
    @if(plan != null){ViewData["Empty"] = "Chuyến này chưa có sự cố nào"; <partial name="_Rows" model="Model"/>}
    else{<div class="empty"><span class="eyebrow">Sự cố</span><h3>Chọn chuyến đi để xem hoặc báo sự cố</h3>@if(trips.Count == 0){<a class="btn btn-dark" href="/lapkehoach">Tạo chuyến đi</a>}</div>}
+
+   <section class="panel ic-timer" id="hen-gio" aria-labelledby="ic-timer-h">
+    <h2 id="ic-timer-h">Hẹn giờ an toàn</h2>
+    <p class="help">Đi leo núi, lặn, đi một mình buổi tối…: hẹn giờ về. Quá giờ @IncidentCaseService.TimerAskMinutes phút chưa bấm “Đã về”, hệ thống hỏi lại bạn; thêm @(IncidentCaseService.TimerAlarmMinutes - IncidentCaseService.TimerAskMinutes) phút không trả lời thì tự mở sự cố khẩn cấp và báo người đi cùng kèm vị trí lúc đi.</p>
+    @if(active != null){
+     var t = active.Timer; var late = t.TrangThai == "DangDi" && t.HenVe < DateTime.UtcNow;
+     <div class="ic-timer-now @(late || t.TrangThai == "SuCo" ? "is-late" : "")">
+      <p><b>@t.NoiDung</b> · @active.Plan<br/>Đi lúc @IncidentCaseService.When(t.BatDau) · hẹn về <b>@IncidentCaseService.When(t.HenVe)</b>@if(late){<text> · <b>đã quá giờ</b></text>}@if(t.TrangThai == "SuCo"){<text> · <b>đã báo động</b> — <a class="text-link" href="/Support/Detail/@t.MaTinhHuong">xem sự cố</a></text>}</p>
+      <div class="actions">
+       <form method="post" action="/Support/hen-gio/@t.Id">@Html.AntiForgeryToken()<input type="hidden" name="planId" value="@plan?.MaKeHoach"/><button class="btn btn-lime" name="op" value="DaVe" type="submit">@Ui.Icon("check") Đã về an toàn</button></form>
+       @if(t.TrangThai == "DangDi"){
+        <form method="post" action="/Support/hen-gio/@t.Id" class="ic-inline">@Html.AntiForgeryToken()<input type="hidden" name="planId" value="@plan?.MaKeHoach"/><input type="hidden" name="op" value="GiaHan"/><select class="form-select" name="minutes" aria-label="Gia hạn thêm"><option value="15">15 phút</option><option value="30" selected>30 phút</option><option value="60">1 giờ</option><option value="120">2 giờ</option></select><button class="btn btn-outline" type="submit">Gia hạn</button></form>
+        <form method="post" action="/Support/hen-gio/@t.Id">@Html.AntiForgeryToken()<input type="hidden" name="planId" value="@plan?.MaKeHoach"/><button class="btn btn-small text-button" name="op" value="Huy" type="submit">Hủy hẹn</button></form>
+       }
+      </div>
+     </div>
+    }
+    else if(plan != null && TravelService.Today >= plan.NgayBatDau.AddDays(-1) && TravelService.Today <= plan.NgayKetThuc){
+     <form method="post" action="/Support/hen-gio" data-ic-timer>@Html.AntiForgeryToken()<input type="hidden" name="PlanId" value="@plan.MaKeHoach"/><input type="hidden" name="Lat"/><input type="hidden" name="Lng"/>
+      @if(timerActs.Count > 0){<div class="field"><label for="tm-act">Hoạt động hôm nay (tùy chọn)</label><select class="form-select" id="tm-act" name="ActivityId"><option value="">— Không gắn —</option>@foreach(var a in timerActs){<option value="@a.MaHoatDong">@(a.Gio?.ToString("HH:mm")) @a.NoiDung</option>}</select></div>}
+      <div class="field"><label for="tm-text">Đi đâu, làm gì</label><input class="form-control" id="tm-text" name="Text" maxlength="200" placeholder="Leo đỉnh Fansipan theo đường Trạm Tôn"/></div>
+      <div class="field"><label for="tm-back">Hẹn về lúc</label><input class="form-control" id="tm-back" name="ReturnAt" type="datetime-local" required min="@nowVn.AddMinutes(10).ToString("yyyy-MM-ddTHH:mm")" max="@nowVn.AddHours(24).ToString("yyyy-MM-ddTHH:mm")" value="@nowVn.AddHours(3).ToString("yyyy-MM-ddTHH:mm")"/></div>
+      <button class="btn btn-dark" type="submit">@Ui.Icon("clock") Bắt đầu hẹn giờ</button> <small class="help">Gửi kèm vị trí hiện tại nếu trình duyệt cho phép.</small>
+     </form>
+    }
+    else{<p class="help">Chọn chuyến đi đang diễn ra để hẹn giờ.</p>}
+    @if(timers.Any(t => t != active)){<ul class="ic-timer-list">@foreach(var x in timers.Where(t => t != active).Take(5)){<li>@x.Timer.NoiDung · @IncidentCaseService.When(x.Timer.BatDau) · @(x.Timer.TrangThai switch { "DaVe" => "đã về " + IncidentCaseService.When(x.Timer.ThoiDiemVe), "SuCo" => "đã báo động", "Huy" => "đã hủy", _ => "đang đi" })</li>}</ul>}
+   </section>
   </div>
   <aside class="panel" id="lien-he-khan-cap">
    <h2>Người liên hệ khẩn cấp</h2>
@@ -29,6 +62,19 @@
     <div class="field"><label for="ec-phone">Số điện thoại</label><input class="form-control" id="ec-phone" name="phone" type="tel" maxlength="15" value="@ec?.SoDienThoai"/></div>
     <button class="btn btn-outline" type="submit">Lưu</button><small class="help"> Để trống cả hai ô rồi lưu để xóa.</small>
    </form>
+   <h2 id="y-te" class="ic-aside-h">Y tế và bảo hiểm</h2>
+   <p class="help">Chỉ bạn xem. Người đi cùng và quản trị viên chỉ xem được khi bạn gặp sự cố khẩn cấp đang mở, mỗi lần xem đều ghi nhật ký và báo bạn. Không ghi gì cũng được.</p>
+   <form method="post" action="/Support/y-te">@Html.AntiForgeryToken()<input type="hidden" name="planId" value="@plan?.MaKeHoach"/>
+    <div class="field"><label for="md-blood">Nhóm máu</label><select class="form-select" id="md-blood" name="BloodType"><option value="">Không rõ</option>@foreach(var b in IncidentCaseService.BloodTypes){<option selected="@(med?.NhomMau == b)">@b</option>}</select></div>
+    <div class="field"><label for="md-all">Dị ứng</label><input class="form-control" id="md-all" name="Allergies" maxlength="300" value="@med?.DiUng" placeholder="Penicillin, hải sản…"/></div>
+    <div class="field"><label for="md-con">Bệnh nền</label><input class="form-control" id="md-con" name="Conditions" maxlength="300" value="@med?.BenhNen" placeholder="Hen suyễn, tiểu đường…"/></div>
+    <div class="field"><label for="md-med">Thuốc đang dùng</label><input class="form-control" id="md-med" name="Medicines" maxlength="300" value="@med?.ThuocDangDung"/></div>
+    <div class="field"><label for="md-ins">Bảo hiểm du lịch</label><input class="form-control" id="md-ins" name="InsuranceName" maxlength="100" value="@med?.BaoHiemHang" placeholder="Tên công ty bảo hiểm"/></div>
+    <div class="field"><label for="md-no">Số hợp đồng</label><input class="form-control" id="md-no" name="InsuranceNumber" maxlength="50" value="@med?.BaoHiemSoHopDong"/></div>
+    <div class="field"><label for="md-hot">Hotline bảo hiểm</label><input class="form-control" id="md-hot" name="InsuranceHotline" type="tel" maxlength="15" value="@med?.BaoHiemHotline"/></div>
+    <button class="btn btn-outline" type="submit">Lưu</button>
+   </form>
   </aside>
  </div>
 </div>
+<script src="~/js/incident.js" asp-append-version="true"></script>
