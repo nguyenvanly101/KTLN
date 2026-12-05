@@ -56,9 +56,9 @@ public sealed class ServiceReportInput
  public List<IFormFile> BangChung { get; set; }=[];
  public Guid? SubmissionId { get; set; }
 }
-public sealed record ServiceReportRow(BaoCaoDichVu Report,string Reporter);
+public sealed record ServiceReportRow(BaoCaoDichVu Report,string Reporter,long? UsedBooking=null);
 public sealed record ServiceReportGroup(long ServiceId,string ServiceName,string Provider,TrangThaiCongBo State,int Count,DateTime Latest,List<string> Reasons,string? Result);
-public sealed record ServiceReportDetail(DichVuDuLich Service,NhaCungCapDichVu Provider,List<ServiceReportRow> Reports,int PastViolations);
+public sealed record ServiceReportDetail(DichVuDuLich Service,NhaCungCapDichVu Provider,List<ServiceReportRow> Reports,int PastViolations,int LateCancels=0);
 public sealed record MyServiceReport(BaoCaoDichVu Report,string ServiceName);
 
 public sealed class ServiceReportService(AppDbContext context,IHttpContextAccessor accessor,IWebHostEnvironment environment,IConfiguration configuration,IServiceProvider provider,IThongBaoService notifications,INhatKyService audit)
@@ -115,6 +115,11 @@ public sealed class ServiceReportService(AppDbContext context,IHttpContextAccess
    var stored=files.Count==0?[]:await StoreFiles(files);
    db.Add(new BaoCaoDichVu{MaDichVu=serviceId,MaNguoiBaoCao=UserId,LyDo=i.LyDo!,MoTa=moTa,DaSuDung=i.DaSuDung,
     BangChungJson=stored.Count==0?null:JsonSerializer.Serialize(stored.Select(x=>x.Path)),TrangThai="ChoXuLy",ThoiDiemGui=Clock.BayGioUtc,MaLuotGui=i.SubmissionId});
+   // Báo quản trị viên khi dịch vụ lần đầu bị báo (đang chờ) hoặc lý do nặng: lừa đảo, không an toàn.
+   var first=!await db.Set<BaoCaoDichVu>().AnyAsync(r=>r.MaDichVu==serviceId&&r.TrangThai=="ChoXuLy");
+   if(first||i.LyDo is "LuaDao" or "KhongAnToan")
+    foreach(var ad in await db.TaiKhoan.AsNoTracking().Where(a=>a.VaiTro==VaiTro.QUAN_TRI_VIEN&&a.TrangThai==TrangThaiTaiKhoan.HoatDong).Select(a=>a.MaTaiKhoan).ToListAsync())
+     notifications.Tao(ad,"BaoCaoDichVu",$"Dịch vụ {s.TenDichVu} bị báo cáo: {ReasonLabel(i.LyDo!)}.","/quan-tri/bao-cao-dich-vu/"+serviceId);
   });
  }
 
@@ -158,7 +163,23 @@ public sealed class ServiceReportService(AppDbContext context,IHttpContextAccess
   // Số lần dịch vụ của nhà cung cấp này từng bị kết luận vi phạm (mỗi lần xử lý một dịch vụ tính một lần).
   var past=await (from r in db.Set<BaoCaoDichVu>().AsNoTracking() join x in db.DichVuDuLich.AsNoTracking() on r.MaDichVu equals x.MaDichVu
    where x.MaNhaCungCap==p.MaNhaCungCap&&(r.KetQua=="YeuCauSua"||r.KetQua=="NgungCongBo") select new{r.MaDichVu,r.ThoiDiemXuLy}).Distinct().CountAsync();
-  return new(s,p,reports.Select(r=>new ServiceReportRow(r,names.GetValueOrDefault(r.MaNguoiBaoCao,"Người dùng"))).ToList(),past);
+  // "Đã sử dụng" đối chiếu với đơn thật của người báo cáo cho dịch vụ này (đã tới ngày và đã được nhận).
+  var reporterIds=reports.Select(r=>r.MaNguoiBaoCao).Distinct().ToList();var today=HomNay;
+  var used=(await db.YeuCauDatDichVu.AsNoTracking().Where(y=>y.MaDichVu==serviceId&&reporterIds.Contains(y.MaTaiKhoan)&&y.NgayBatDau<=today
+    &&(y.TrangThai==TrangThaiYeuCau.DaXacNhan||y.TrangThai==TrangThaiYeuCau.ChoKiemTra||y.TrangThai==TrangThaiYeuCau.HoanThanh||y.TrangThai==TrangThaiYeuCau.ThucHienMotPhan))
+   .Select(y=>new{y.MaTaiKhoan,y.MaYeuCau}).ToListAsync()).GroupBy(x=>x.MaTaiKhoan).ToDictionary(g=>g.Key,g=>g.Max(x=>x.MaYeuCau));
+  var late=await LateCancels(p.MaNhaCungCap);
+  return new(s,p,reports.Select(r=>new ServiceReportRow(r,names.GetValueOrDefault(r.MaNguoiBaoCao,"Người dùng"),used.TryGetValue(r.MaNguoiBaoCao,out var b)?b:null)).ToList(),past,late);
+ }
+
+ /// <summary>Số đơn đã xác nhận mà cơ sở tự hủy trong vòng 2 ngày trước ngày sử dụng, 90 ngày gần đây.</summary>
+ public async Task<int> LateCancels(long providerId)
+ {
+  var since90=HomNay.AddDays(-90);
+  var rows=await (from y in db.YeuCauDatDichVu.AsNoTracking() join x in db.DichVuDuLich.AsNoTracking() on y.MaDichVu equals x.MaDichVu
+   where x.MaNhaCungCap==providerId&&y.TrangThai==TrangThaiYeuCau.DaHuy&&y.NgayBatDau>=since90&&y.LyDo!=null&&y.LyDo.StartsWith("Cơ sở hủy")&&y.ThoiDiemPhanHoi!=null
+   select new{y.NgayBatDau,y.ThoiDiemPhanHoi}).ToListAsync();
+  return rows.Count(r=>DateOnly.FromDateTime(r.ThoiDiemPhanHoi!.Value.AddHours(7))>=r.NgayBatDau.AddDays(-2));
  }
 
  public async Task Decide(long serviceId,string? result,string? response)
@@ -176,6 +197,9 @@ public sealed class ServiceReportService(AppDbContext context,IHttpContextAccess
    foreach(var r in open){r.TrangThai="DaXuLy";r.KetQua=result;r.PhanHoi=response;r.MaNguoiXuLy=UserId;r.ThoiDiemXuLy=now;}
    if(result=="NgungCongBo"&&s.TrangThaiCongBo==TrangThaiCongBo.DaDuyet)
    {
+    // Khach da co don xac nhan sap toi: bao de lien he xac nhan lai hoac tim phuong an khac (don khong tu huy vi chua co ket luan lua dao).
+    foreach(var y in await db.YeuCauDatDichVu.AsNoTracking().Where(y=>y.MaDichVu==serviceId&&y.TrangThai==TrangThaiYeuCau.DaXacNhan&&(y.NgayKetThuc??y.NgayBatDau)>=HomNay).Select(y=>new{y.MaYeuCau,y.MaTaiKhoan,y.NgayBatDau}).ToListAsync())
+     notifications.Tao(y.MaTaiKhoan,"DichVuNgungCongBo",$"Dịch vụ {s.TenDichVu} của đơn #{y.MaYeuCau} ({y.NgayBatDau:dd/MM}) đã bị ngừng công bố sau khi quản trị viên xem xét báo cáo vi phạm: {response} Hãy nhắn cơ sở xác nhận lại hoặc tìm phương án khác.","/yeu-cau/"+y.MaYeuCau);
     audit.Ghi("NgungCongBoDoBaoCao","DichVuDuLich",serviceId,s.TrangThaiCongBo.ToString(),nameof(TrangThaiCongBo.NgungCongBo),response);
     s.TrangThaiCongBo=TrangThaiCongBo.NgungCongBo;s.ThoiDiemCapNhat=now;
    }

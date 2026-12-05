@@ -1,5 +1,6 @@
 @model TripDayPage
 @inject TravelService Travel
+@inject PlanCheckService PlanChecks
 @{
  var p=Model.Trip.Plan;var prog=Model.Progress;var today=TravelService.Today;
  var dayNo=Model.Day.DayNumber-p.NgayBatDau.DayNumber+1;var dayCount=p.NgayKetThuc.DayNumber-p.NgayBatDau.DayNumber+1;
@@ -35,8 +36,15 @@ else if(live){var nextDay=Model.Day.AddDays(1);<div class="next-stop is-quiet"><
 @if(inTrip){<section class="dr-panel today-route" id="today-route" data-plan="@p.MaKeHoach" data-day="@dayNo" data-next="@next?.MaHoatDong" aria-labelledby="today-route-title"><div class="section-head"><h2 id="today-route-title">Đường đi @(isToday?"hôm nay":"ngày "+dayNo)</h2></div><div class="dr-bar"><button type="button" class="btn btn-small btn-outline" data-route>@Ui.Icon("pin") Xem đường đi</button>@if(live&&departed){<label class="dr-mode">Tính <select data-scope><option value="left">Các điểm còn lại, từ chỗ tôi đang đứng</option><option value="all">Cả ngày theo lịch</option></select></label>}<label class="dr-mode">Đi bằng <select data-mode><option value="bike">Xe máy</option><option value="car">Ô tô</option><option value="foot">Đi bộ</option></select></label></div><div class="dr-out" hidden></div></section>}
 }
 </section><aside>
-@{var bookings=Model.Trip.Bookings.Where(x=>x.NgayBatDau<=Model.Day&&(x.NgayKetThuc??x.NgayBatDau)>=Model.Day).ToList();}
-@if(bookings.Count>0){<div class="panel"><h2>Dịch vụ đã đặt cho ngày này</h2>@foreach(var booking in bookings){<div class="day-booking"><strong>@Model.Trip.ServiceNames[booking.MaDichVu]</strong><span class="badge @Labels.Badge(booking.TrangThai.ToString())">@Labels.Status(booking.TrangThai.ToString())</span><a class="text-link" href="/Bookings/Detail/@booking.MaYeuCau">Xem yêu cầu #@booking.MaYeuCau</a></div>}</div>}
+@{
+ // Chi don con hieu luc (bo don da huy, bi tu choi, khong tiep tuc), xep theo gio dung; luu tru ghi nhan phong ngay dau, tra phong ngay cuoi.
+ var bookings=Model.Trip.Bookings.Where(PlanRules.Live).Where(x=>x.NgayBatDau<=Model.Day&&PlanRules.LastDay(x)>=Model.Day).ToList();
+ var bookingTimes=await PlanChecks.Times(bookings);
+ string When(YeuCauDatDichVu b){var t=bookingTimes[b.MaYeuCau];if(!t.Stay)return t.Start;if(b.NgayBatDau==Model.Day)return t.Start;if(PlanRules.LastDay(b)==Model.Day)return t.End??"Trả phòng";return "Đang ở";}
+ TimeOnly Order(YeuCauDatDichVu b){var t=bookingTimes[b.MaYeuCau];return (t.Stay?(PlanRules.LastDay(b)==Model.Day&&b.NgayBatDau!=Model.Day?t.CheckOut:b.NgayBatDau==Model.Day?t.CheckIn:null):t.Time)??new TimeOnly(23,59);}
+ bookings=bookings.OrderBy(Order).ToList();
+}
+@if(bookings.Count>0){<div class="panel"><h2>Dịch vụ đã đặt cho ngày này</h2>@foreach(var booking in bookings){<div class="day-booking"><span class="help">@When(booking)</span><strong>@Model.Trip.ServiceNames[booking.MaDichVu]</strong><span class="badge @Labels.Badge(booking.TrangThai.ToString())">@Labels.Status(booking.TrangThai.ToString())</span>@if(Model.Trip.BookedBy(booking.MaYeuCau) is string by){<span class="help">Do @by đặt</span>}else{<a class="text-link" href="/Bookings/Detail/@booking.MaYeuCau">Xem yêu cầu #@booking.MaYeuCau</a>}</div>}</div>}
 @if(live){<div class="panel around-me"><h2>Quanh đây có gì?</h2><p class="help">Tìm nhanh quanh @(next!=null&&Model.Trip.Locations.ContainsKey(next.MaHoatDong)?"điểm dừng kế tiếp":p.NoiDen) trên bản đồ.</p>@{var around=next!=null&&Model.Trip.Locations.TryGetValue(next.MaHoatDong,out var al2)?al2.Query:p.NoiDen+", Việt Nam";}<div class="chips">@foreach(var (label,term) in new[]{("ATM","ATM"),("Hiệu thuốc","hiệu thuốc"),("Bệnh viện","bệnh viện"),("Nhà vệ sinh","nhà vệ sinh công cộng"),("Quán cà phê","quán cà phê"),("Quán ăn","quán ăn"),("Trạm xăng","trạm xăng")}){<a class="chip" href="@Ui.MapSearch(term+" gần "+around)" target="_blank" rel="noopener noreferrer">@label<span class="sr-only"> (mở tab mới)</span></a>}</div></div>
 <div class="panel emergency-card"><h2>Khi cần gấp</h2><p><a href="tel:113"><strong>113</strong></a> Công an · <a href="tel:114"><strong>114</strong></a> Cứu hỏa · <a href="tel:115"><strong>115</strong></a> Cấp cứu</p><div data-share-location><button class="btn btn-outline" type="button" data-share-btn>Gửi vị trí của tôi cho người thân</button><p class="help" data-share-status role="status"></p><div data-share-result hidden><input class="form-control" readonly data-share-link aria-label="Liên kết vị trí"/><div class="actions"><button class="btn btn-outline" type="button" data-share-copy>Sao chép</button><a class="btn btn-outline" data-share-sms href="#">Gửi tin nhắn</a></div></div></div><a class="text-link" href="/khan-cap">Danh bạ khẩn cấp đầy đủ</a></div>
 <a class="journey-help-link" href="/Support/Create?planId=@p.MaKeHoach">@Ui.Icon("help") Gặp sự cố trên đường? @Ui.Icon("arrow")</a>}

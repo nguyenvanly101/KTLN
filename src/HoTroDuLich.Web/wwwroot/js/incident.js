@@ -16,6 +16,14 @@
     // Muc khan cap: lay vi tri ngay khi chon, khong bat nguoi dang gap chuyen bam them.
     document.querySelectorAll('input[name="Level"]').forEach(function (r) { r.addEventListener('change', function () { if (r.checked && r.value === 'KhanCap' && !lat.value) get(); }); });
   }
+  // Bao su co: khoa nut sau lan bam dau, tranh tao hai su co khi mang cham hoac bam hai lan.
+  document.querySelectorAll('form[data-ic-create]').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      if (f.dataset.sent) { e.preventDefault(); return; }
+      f.dataset.sent = '1';
+      var b = f.querySelector('button[type="submit"]'); if (b) { b.disabled = true; b.textContent = 'Đang gửi…'; }
+    });
+  });
   // Yeu cau thay the: khong cho chon qua so co so duoc phep (may chu van kiem tra lai).
   document.querySelectorAll('form[data-ic-max]').forEach(function (f) {
     var max = parseInt(f.getAttribute('data-ic-max'), 10) || 3, boxes = f.querySelectorAll('input[name="picks"]');

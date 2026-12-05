@@ -27,12 +27,14 @@
  workspace=workspace||(signed&&new[]{"Branches","BranchAdmin","Landmarks","Chat","Social"}.Contains(route));
  workspace=workspace||(signed&&route=="Discovery"&&new[]{"Library","Manage","Edit"}.Contains(action));
  workspace=workspace||(signed&&traveler&&route is "Discovery" or "Explore" or "Places" or "TripSplit");
+ var svcReportCount=workspace&&admin?await Travel.AdminServiceReportCount():0;
+ var disputeCount=workspace&&admin?await Travel.AdminDisputeCount():0;
  if(traveler)workspace=false; // khach: thanh tren duy nhat, khong thanh ben
  var tripArea=new[]{"Plans","Bookings","Support","Preparation","Expenses","Journey","Reviews"}.Contains(route);
  var companionArea=route is "Companions" or "Together";
  // Khong gian lam viec (nha cung cap, quan tri): thanh ben la dieu huong chinh; nha cung cap co so dem viec cho tren menu.
  var sideNav=workspace;
- var pvWaiting=workspace&&provider?await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.CountAsync(Travel.AccessibleBookings(),x=>x.TrangThai==TrangThaiYeuCau.ChoPhanHoi):0;
+ var pvWaiting=workspace&&provider?await Travel.ProviderWaitingCount():0;
  var roleName=admin?"Không gian quản trị":provider?"Nhà cung cấp":"Không gian của bạn";
  var pageSection=route switch {"Chat"=>"Tin nhắn","Social"=>"Bảng tin","Branches"=>"Cơ sở của tôi","BranchAdmin"=>"Xét duyệt cơ sở","TravelerAdmin"=>"Khách du lịch","ServiceKinds"=>"Loại dịch vụ","Landmarks"=>"Địa điểm & cửa vào","Places"=>"Địa điểm & dịch vụ","Discovery"=>"Thông tin tra cứu","Journey"=>"Hành trình","Reviews"=>"Đánh giá","Availability"=>"Lịch phục vụ","Preparation"=>"Chuẩn bị","Expenses"=>"Chi tiêu","Saved"=>"Đã lưu","Plans"=>"Chuyến đi","Bookings"=>"Đặt dịch vụ","Support"=>"Hỗ trợ chuyến đi","Companions"=>"Đồng hành","Together"=>"Đồng hành","Account"=>"Tài khoản","Provider"=>"Đối tác","Admin"=>"Quản trị",_=>"Khám phá"};
  if(admin&&route=="Branches")pageSection="Xét duyệt cơ sở"; // trang duyet co so cua quan tri dung chung thu muc view Branches
@@ -121,7 +123,8 @@
    <a class="sidebar-direct @(new[]{"Providers","Provider","Consequences"}.Contains(action)?"active":"")" href="/Admin/Providers">@Ui.Icon("shield") Nhà cung cấp</a>
    <a class="sidebar-direct @((route=="Chat"||(route=="Together"&&action=="Moderation")||route=="Reviews")?"active":"")" href="/quan-tri/bao-cao-bai-viet">@Ui.Icon("bell") Báo cáo bài viết</a>
    <a class="sidebar-direct @(route=="Support"?"active":"")" href="/quan-tri/su-co">@Ui.Icon("help") <span>Sự cố trong chuyến</span>@if(incidentCount>0){<span class="pv-nav-count">@incidentCount</span>}</a>
-   <a class="sidebar-direct @(route=="ServiceReports"?"active":"")" href="/quan-tri/bao-cao-dich-vu">@Ui.Icon("bell") Báo cáo dịch vụ</a>
+   <a class="sidebar-direct @(route=="ServiceReports"?"active":"")" href="/quan-tri/bao-cao-dich-vu">@Ui.Icon("bell") <span>Báo cáo dịch vụ</span>@if(svcReportCount>0){<span class="pv-nav-count">@svcReportCount</span>}</a>
+   <a class="sidebar-direct @(route=="ResultDisputes"?"active":"")" href="/quan-tri/khieu-nai-ket-qua">@Ui.Icon("help") <span>Khiếu nại kết quả</span>@if(disputeCount>0){<span class="pv-nav-count">@disputeCount</span>}</a>
    <a class="sidebar-direct @(action=="Audit"?"active":"")" href="/Admin/Audit">@Ui.Icon("clock") Nhật ký hoạt động</a>
   }
    @if(admin){<a class="sidebar-direct @(route=="Discovery"?"active":"")" href="/Discovery/Manage">@Ui.Icon("compass") Thông tin tra cứu</a>}

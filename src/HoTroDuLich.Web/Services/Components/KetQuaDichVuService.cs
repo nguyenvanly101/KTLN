@@ -33,6 +33,7 @@ public partial class KetQuaDichVuService(AppDbContext context, IHttpContextAcces
             CheckVersion(y, i.Version, "0901-04");
             Ensure(new HoTroDuLich.Web.Domain.TrangThaiYeuCau[] { HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan, HoTroDuLich.Web.Domain.TrangThaiYeuCau.ChoKiemTra }.Contains(y.TrangThai), "0901-02");
             Ensure(y.NgayBatDau <= HomNay, "0901-03");
+            Require(DaToiGioDung(y, s.LoaiDichVu), $"Chưa tới giờ hẹn {y.ThoiGianDenDi} của khách nên chưa ghi kết quả được.", 409);
             var items = await serviceDatDichVu.LayHangMucAsync(i.Id);
             var rows = await db.KetQuaCungCapDichVu.Where(x => x.MaYeuCau == i.Id).ToListAsync();
             var settled = rows.Where(x => x.KetQuaThucHien != HoTroDuLich.Web.Domain.KetQuaThucHien.ChuaXacDinh && x.TrangThaiKiemTra != HoTroDuLich.Web.Domain.TrangThaiKiemTra.ChoKiemTra).Select(x => x.HangMuc).ToHashSet();

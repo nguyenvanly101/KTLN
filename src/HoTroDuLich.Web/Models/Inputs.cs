@@ -148,6 +148,8 @@ public class BookingInput {
  [MaxLength(100)] public string? ArrivalDeparture {get;set;}
  [MaxLength(1000)] public string? Selections {get;set;}
  [Range(0,1000000000)] public decimal? Cost {get;set;}
+ /// <summary>Chi dung noi bo: yeu cau thay the khan tu su co (giu gio cua don cu, co the chua co gio).</summary>
+ [Microsoft.AspNetCore.Mvc.ModelBinding.BindNever,System.Text.Json.Serialization.JsonIgnore] public bool TimeOptional {get;set;}
 }
 public class ChangeInput {
  public long Id {get;set;} public string Version {get;set;}="";
@@ -155,6 +157,8 @@ public class ChangeInput {
  public DateOnly? Start {get;set;} public DateOnly? End {get;set;}
  [Range(1,100)] public int? People {get;set;}
  [Range(1,100)] public int? Quantity {get;set;}
+ /// <summary>Gio dung dich vu moi (HH:mm), de trong = giu gio cu.</summary>
+ [MaxLength(10)] public string? Time {get;set;}
  public string Kind {get;set;}="ThayDoi";
  [MaxLength(500)] [Display(Name="Lý do")] public string Reason {get;set;}="";
  [MaxLength(2000)] [Display(Name="Điều kiện phục vụ")] public string? Terms {get;set;}

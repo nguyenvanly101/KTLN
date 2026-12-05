@@ -73,8 +73,9 @@ public sealed class ChatBookingAction
  [Range(1,100)] public int? Quantity { get; set; }
  [Range(0,1000000000)] public decimal? Cost { get; set; }
 }
-public sealed record ChatServiceDto(long Id,string Name,string Type,decimal? Price,string? Unit);
-public sealed record ChatBookingCard(long Id,long ServiceId,string Service,string Status,string StatusLabel,DateOnly Start,DateOnly? End,int People,int Quantity,decimal? Cost,string? Notes,string? ArrivalDeparture,string? Terms,string? Reason,List<string> Actions,decimal? Deposit=null,string? DepositMethod=null,string? DepositStatus=null,string? DepositNote=null,bool CanReview=false,long? PlanId=null);
+/// <summary>Stay: dich vu luu tru (gio la gio den du kien, khong bat buoc); CheckIn/CheckOut: gio nhan/tra phong co so da ghi.</summary>
+public sealed record ChatServiceDto(long Id,string Name,string Type,decimal? Price,string? Unit,bool Stay=false,string? CheckIn=null,string? CheckOut=null);
+public sealed record ChatBookingCard(long Id,long ServiceId,string Service,string Status,string StatusLabel,DateOnly Start,DateOnly? End,int People,int Quantity,decimal? Cost,string? Notes,string? ArrivalDeparture,string? Terms,string? Reason,List<string> Actions,decimal? Deposit=null,string? DepositMethod=null,string? DepositStatus=null,string? DepositNote=null,bool CanReview=false,long? PlanId=null,string? CancelPolicy=null);
 
 public sealed class ChatConnectInput
 {

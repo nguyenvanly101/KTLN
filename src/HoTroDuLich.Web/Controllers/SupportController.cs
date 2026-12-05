@@ -43,6 +43,7 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
   ViewBag.Plan = plan;
   ViewBag.Activities = await cases.TripActivities(planId);
   ViewBag.Bookings = await cases.TripBookings(planId);
+  ViewBag.Members = await cases.TripMembers(planId);
   return View(new IncidentCreateInput { PlanId = planId, Type = type ?? "DichVuCoVanDe" });
  }
 
@@ -58,6 +59,7 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
    ViewBag.Plan = plan;
    ViewBag.Activities = await cases.TripActivities(i.PlanId);
    ViewBag.Bookings = await cases.TripBookings(i.PlanId);
+   ViewBag.Members = await cases.TripMembers(i.PlanId);
    Response.StatusCode = b.Status;
    return View(i);
   }
@@ -74,20 +76,22 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
   return await this.TepTrongKho(path, ext == ".png" ? "image/png" : ext == ".webp" ? "image/webp" : "image/jpeg");
  }
 
- [HttpPost("/Support/{id:long}/nhan")] public Task<IActionResult> Acknowledge(long id) => Act(id, () => cases.Acknowledge(id), "Bạn đã nhận hỗ trợ sự cố này.");
+ [HttpPost("/Support/{id:long}/nhan")] public Task<IActionResult> Acknowledge(long id) => Act(id, () => cases.Acknowledge(id), "Đã nhận xem xét tranh chấp.");
  [HttpPost("/Support/{id:long}/buoc")] public Task<IActionResult> Step(long id, long stepId, string decision, string? note) => Act(id, () => cases.Step(id, stepId, decision, note), "Đã cập nhật bước xử lý.");
  [HttpPost("/Support/{id:long}/hoat-dong")] public Task<IActionResult> Activity(long id, long activityId, string decision, DateOnly? newDate, string? note) => Act(id, () => cases.Activity(id, activityId, decision, newDate, note), "Đã cập nhật lịch trình.");
  [HttpPost("/Support/{id:long}/them-hoat-dong")] public Task<IActionResult> AddActivity(long id, long activityId) => Act(id, () => cases.AddActivity(id, activityId), "Đã thêm hoạt động bị ảnh hưởng.");
  [HttpPost("/Support/{id:long}/ghi-chu")] public Task<IActionResult> Note(long id, string? text) => Act(id, () => cases.Note(id, text), "Đã gửi cập nhật cho các bên.");
  [HttpPost("/Support/{id:long}/anh"), RequestSizeLimit(40 * 1024 * 1024)] public Task<IActionResult> Evidence(long id, List<IFormFile> photos) => Act(id, () => cases.AddEvidence(id, photos), "Đã thêm ảnh bằng chứng.");
- [HttpPost("/Support/{id:long}/chi-phi")] public Task<IActionResult> Expense(long id, string? title, decimal amount, bool shareAll) => Act(id, () => cases.Expense(id, title, amount, shareAll), "Đã ghi chi phí vào chia tiền của chuyến.");
- [HttpPost("/Support/{id:long}/bao-nhom")] public Task<IActionResult> Group(long id) => Act(id, () => cases.NotifyGroup(id), "Đã báo cả nhóm.");
  [HttpPost("/Support/{id:long}/gan-dich-vu")] public Task<IActionResult> Link(long id, long? bookingId) => Act(id, () => cases.LinkBooking(id, bookingId), "Đã gắn dịch vụ và báo cơ sở.");
  [HttpPost("/Support/{id:long}/thay-the"), EnableRateLimiting("chat")] public Task<IActionResult> Replace(long id, List<string> picks) => Act(id, () => cases.RequestReplacements(id, picks), "Đã gửi yêu cầu thay thế khẩn. Cơ sở xác nhận trước nhận khách; các yêu cầu còn lại tự rút.");
- [HttpPost("/Support/{id:long}/co-so-tra-loi")] public Task<IActionResult> Answer(long id, string answer, string? text) => Act(id, () => cases.ProviderAnswer(id, answer, text), "Đã gửi câu trả lời cho khách.");
- [HttpPost("/Support/{id:long}/khach-tra-loi")] public Task<IActionResult> Verdict(long id, bool accept, string? reason) => Act(id, () => cases.TravelerVerdict(id, accept, reason), accept ? "Đã đồng ý cách xử lý của cơ sở." : "Đã chuyển quản trị viên phân xử.");
+ [HttpPost("/Support/{id:long}/de-xuat")] public Task<IActionResult> Offer(long id, string? kind, string? text, decimal? amount, string? method, DateTime? due) => Act(id, () => cases.SendOffer(id, kind, text, amount, method, due), "Đã gửi đề xuất cho khách.");
+ [HttpPost("/Support/{id:long}/de-xuat/{offerId:long}")] public Task<IActionResult> DecideOffer(long id, long offerId, bool accept, string? reason) => Act(id, () => cases.DecideOffer(id, offerId, accept, reason), accept ? "Đã chấp nhận; đề xuất được ghi vào sổ cam kết." : "Đã từ chối đề xuất.");
+ [HttpPost("/Support/{id:long}/cam-ket/{commitId:long}/da-lam")] public Task<IActionResult> CommitmentDone(long id, long commitId, string? note) => Act(id, () => cases.CommitmentDone(id, commitId, note), "Đã báo khách xác nhận.");
+ [HttpPost("/Support/{id:long}/cam-ket/{commitId:long}")] public Task<IActionResult> CommitmentAnswer(long id, long commitId, bool received, string? note) => Act(id, () => cases.CommitmentAnswer(id, commitId, received, note), received ? "Đã xác nhận đã nhận." : "Đã báo cơ sở và quản trị viên.");
+ [HttpPost("/Support/{id:long}/phuong-an")] public Task<IActionResult> Option(long id, string? key) => Act(id, () => cases.ApplyOption(id, key), "Đã thực hiện phương án.");
+ [HttpPost("/Support/{id:long}/tac-dong")] public Task<IActionResult> Impact(long id, IncidentImpactInput input) => Act(id, () => cases.UpdateImpact(id, input), "Đã cập nhật tác động và tính lại mức độ.");
  [HttpPost("/Support/{id:long}/chuyen-cap")] public Task<IActionResult> Escalate(long id, string? reason) => Act(id, () => cases.Escalate(id, reason), "Đã chuyển quản trị viên hỗ trợ.");
- [HttpPost("/Support/{id:long}/phan-xu")] public Task<IActionResult> Rule(long id, string ruling, string? text) => Act(id, () => cases.Rule(id, ruling, text), "Đã kết luận và báo các bên.");
+ [HttpPost("/Support/{id:long}/phan-xu")] public Task<IActionResult> Rule(long id, string ruling, string? text, decimal? amount) => Act(id, () => cases.Rule(id, ruling, text, amount), "Đã kết luận và báo các bên.");
  [HttpPost("/Support/{id:long}/xac-nhan")] public Task<IActionResult> Confirm(long id, bool ok, string? text) => Act(id, () => cases.Confirm(id, ok, text), ok ? "Sự cố đã đóng." : "Đã thêm phần cần xử lý tiếp.");
  [HttpPost("/Support/{id:long}/mo-lai")] public Task<IActionResult> Reopen(long id, string? reason) => Act(id, () => cases.Reopen(id, reason), "Đã mở lại sự cố.");
  [HttpPost("/Support/{id:long}/dung")] public Task<IActionResult> Stop(long id, string? reason) => Act(id, () => cases.Stop(id, reason), "Đã dừng xử lý sự cố.");

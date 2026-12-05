@@ -127,6 +127,37 @@ public abstract class NghiepVuService(AppDbContext context, IHttpContextAccessor
         Ensure((people == null || people is >= 1 and <= 100) && (quantity == null || quantity is >= 1 and <= 100) && (terms?.Length ?? 0) <= 2000, "0801-05");
     }
 
+    /// <summary>
+    /// Gio dung dich vu cua yeu cau dat, luu dang HH:mm de lich chuyen di doc duoc. Luu tru: gio den du kien (khong bat buoc, phong giu theo gio nhan phong);
+    /// loai khac (ban an, ve, tour, xe): bat buoc khi batBuoc de co so giu dung gio va lich biet luc nao.
+    /// </summary>
+    public string? GioDat(string? value, string? loaiDichVu, bool batBuoc)
+    {
+        var v = (value ?? "").Trim();
+        if (v.Length == 0)
+        {
+            Require(!batBuoc || PlanRules.IsStayKind(loaiDichVu), "Chọn giờ dùng dịch vụ (ví dụ 19:00) để cơ sở giữ đúng giờ và lịch chuyến đi biết lúc nào.", 422);
+            return null;
+        }
+        var t = PlanRules.ParseTime(v);
+        Require(t != null, "Giờ cần dạng giờ:phút, ví dụ 19:00.", 422);
+        return t!.Value.ToString("HH:mm");
+    }
+
+    /// <summary>Gio dung dich vu da troi qua (ngay da qua, hoac hom nay ma gio da qua theo gio Viet Nam). Luu tru giu phong theo ngay nen chi xet ngay.</summary>
+    public bool DaQuaGio(DateOnly ngay, string? gio, string? loaiDichVu)
+    {
+        if (ngay != HomNay || PlanRules.IsStayKind(loaiDichVu)) return ngay < HomNay;
+        var t = PlanRules.ParseTime(gio);
+        return t != null && t.Value < TimeOnly.FromDateTime(Clock.DoiSangGioVN(Clock.BayGioUtc));
+    }
+    /// <summary>Da toi luc dung dich vu de co so ghi "Da phuc vu" / "Khach khong den": luu tru tu ngay nhan phong; loai khac tu gio hen (don cu chua co gio: tu ngay dung).</summary>
+    public bool DaToiGioDung(YeuCauDatDichVu y, string? loaiDichVu) =>
+        PlanRules.IsStayKind(loaiDichVu) ? y.NgayBatDau <= HomNay
+        : y.NgayBatDau < HomNay || (y.NgayBatDau == HomNay && (PlanRules.ParseTime(y.ThoiGianDenDi) == null || DaQuaGio(y.NgayBatDau, y.ThoiGianDenDi, loaiDichVu)));
+    public void KiemTraChuaQuaGio(DateOnly ngay, string? gio, string? loaiDichVu, string? thongBao = null) =>
+        Require(!DaQuaGio(ngay, gio, loaiDichVu), thongBao ?? $"Giờ {gio} hôm nay đã qua. Chọn giờ muộn hơn hoặc ngày khác.", 422);
+
     protected static void ApplyChange(YeuCauDatDichVu y, DeNghiDieuChinhDichVu d)
     {
         if (d.LoaiDeNghi == HoTroDuLich.Web.Domain.LoaiDeNghi.Huy)
@@ -140,6 +171,7 @@ public abstract class NghiepVuService(AppDbContext context, IHttpContextAccessor
             y.NgayKetThuc = d.NgayKetThucMoi ?? y.NgayKetThuc;
             y.SoNguoi = d.SoNguoiMoi ?? y.SoNguoi;
             y.SoLuong = d.SoLuongMoi ?? y.SoLuong;
+            y.ThoiGianDenDi = d.GioMoi ?? y.ThoiGianDenDi;
             y.DieuKienDeXuat = d.DieuKienDeXuat ?? d.DieuKienMoi ?? y.DieuKienDeXuat;
         }
 

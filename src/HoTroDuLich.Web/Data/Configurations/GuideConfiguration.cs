@@ -29,6 +29,15 @@ public sealed class GroupExpenseConfiguration:IEntityTypeConfiguration<GroupExpe
   e.Property(x=>x.CreatedAt).HasColumnType("datetime2(0)").HasDefaultValueSql("SYSUTCDATETIME()");
  }
 }
+public sealed class GroupSettlementConfiguration:IEntityTypeConfiguration<GroupSettlement>
+{
+ public void Configure(EntityTypeBuilder<GroupSettlement> e)
+ {
+  e.ToTable("KhoanTraChiaTien");e.HasKey(x=>x.Id);
+  e.Property(x=>x.Amount).HasColumnType("decimal(18,0)");e.Property(x=>x.PaidOn).HasColumnType("date");
+  e.Property(x=>x.CreatedAt).HasColumnType("datetime2(0)").HasDefaultValueSql("SYSUTCDATETIME()");
+ }
+}
 public sealed class GroupExpenseShareConfiguration:IEntityTypeConfiguration<GroupExpenseShare>
 {
  public void Configure(EntityTypeBuilder<GroupExpenseShare> e)

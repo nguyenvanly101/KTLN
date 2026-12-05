@@ -54,11 +54,11 @@
      <strong>Gửi yêu cầu đặt dịch vụ</strong><p class="help">Cơ sở sẽ xem yêu cầu ngay trong cuộc trò chuyện. Hai bên cùng trao đổi và thống nhất tại đây.</p>
      <div class="chat-book-grid">
       <label>Dịch vụ<select class="form-select" data-book="service"></select></label>
-      <label>Ngày bắt đầu<input class="form-control" type="date" data-book="start"/></label>
-      <label>Ngày kết thúc (nếu có)<input class="form-control" type="date" data-book="end"/></label>
+      <label><span data-book-start-label>Ngày bắt đầu</span><input class="form-control" type="date" data-book="start"/></label>
+      <label><span data-book-end-label>Ngày kết thúc (nếu có)</span><input class="form-control" type="date" data-book="end"/></label>
       <label>Số người<input class="form-control" type="number" min="1" max="100" value="1" data-book="people"/></label>
       <label>Số lượng<input class="form-control" type="number" min="1" max="100" value="1" data-book="quantity"/></label>
-      <label>Giờ đến/đi (tùy chọn)<input class="form-control" maxlength="100" placeholder="19:00 / 12:00" data-book="arrival"/></label>
+      <label><span data-book-arrival-label>Giờ dùng dịch vụ</span><input class="form-control" type="time" step="300" data-book="arrival"/><small class="help" data-book-arrival-help></small></label>
      </div>
      <label>Ghi chú cho cơ sở<textarea class="form-control" rows="2" maxlength="1000" data-book="notes" placeholder="Yêu cầu riêng, dị ứng, cần thêm giường phụ…"></textarea></label>
      <div class="chat-book-check" data-book-check aria-live="polite"></div>

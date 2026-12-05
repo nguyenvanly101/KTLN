@@ -31,6 +31,65 @@ namespace HoTroDuLich.Web.Domain
         public bool? LoiCoSo { get; set; }
         /// <summary>Co so qua han khong thuc hien viec theo ket luan (can cu de xem xet tam dinh chi).</summary>
         public bool CoSoKhongThucHien { get; set; }
+
+        // ----- Tac dong (054_SuCoNangCao.sql): muc do duoc tinh tu day, khong bat khach tu chon -----
+        /// <summary>Nguoi gap su co khi bao ho (null = nguoi bao).</summary>
+        public long? MaNguoiGap { get; set; }
+        public bool NguyHiem { get; set; }
+        public bool MatChoO { get; set; }
+        public bool MatDichVu { get; set; }
+        public int? TreLichPhut { get; set; }
+        public decimal? ThietHai { get; set; }
+        public int? SoNguoiAnhHuong { get; set; }
+        /// <summary>0-100, tinh lai sau moi su kien.</summary>
+        public int DiemNghiemTrong { get; set; }
+        /// <summary>Han phai co phuong an (de xuat cua co so, phuong an phuc hoi da chon, cho thay the da xac nhan).</summary>
+        public DateTime? HanPhuongAn { get; set; }
+        public DateTime? ThoiDiemCoPhuongAn { get; set; }
+        /// <summary>Han quan tri vien ket luan tranh chap.</summary>
+        public DateTime? HanKetLuan { get; set; }
+        /// <summary>Co da nhac han: 1 sap het han phuong an, 2 qua han phuong an, 4 sap het han ket luan, 8 qua han ket luan.</summary>
+        public byte MucNhacHan { get; set; }
+    }
+
+    /// <summary>De xuat co cau truc cua co so: khach chap nhan bang mot cham; chap nhan thi thanh cam ket co han.</summary>
+    public sealed class DeXuatCoSo
+    {
+        public long MaDeXuat { get; set; }
+        public long MaTinhHuong { get; set; }
+        public long MaNguoiGui { get; set; }
+        /// <summary>KhacPhuc, DoiDichVu, HoanTien, KhongDongY.</summary>
+        public string Loai { get; set; } = "KhacPhuc";
+        public string NoiDung { get; set; } = "";
+        public decimal? SoTien { get; set; }
+        public string? CachHoan { get; set; }
+        public DateTime? HanThucHien { get; set; }
+        /// <summary>Cho, ChapNhan, TuChoi, HetHan.</summary>
+        public string TrangThai { get; set; } = "Cho";
+        public DateTime ThoiDiemGui { get; set; }
+        public DateTime? ThoiDiemTraLoi { get; set; }
+        public string? LyDoTuChoi { get; set; }
+    }
+
+    /// <summary>So cam ket: moi loi hua cua co so (de xuat da chap nhan) hoac viec theo ket luan cua quan tri vien, co han va xac nhan cua khach.</summary>
+    public sealed class CamKetSuCo
+    {
+        public long MaCamKet { get; set; }
+        public long MaTinhHuong { get; set; }
+        public long? MaDeXuat { get; set; }
+        /// <summary>DeXuat, PhanXu.</summary>
+        public string Nguon { get; set; } = "DeXuat";
+        public string NoiDung { get; set; } = "";
+        public decimal? SoTien { get; set; }
+        public long MaBenThucHien { get; set; }
+        public DateTime Han { get; set; }
+        /// <summary>Cho, CoSoBao (co so bao da lam), DaNhan, ChuaNhan, Huy.</summary>
+        public string TrangThai { get; set; } = "Cho";
+        public DateTime? ThoiDiemCoSoBao { get; set; }
+        public DateTime? ThoiDiemKhachTraLoi { get; set; }
+        public string? GhiChu { get; set; }
+        public bool DaHoi { get; set; }
+        public DateTime ThoiDiemTao { get; set; }
     }
 
     public partial class TinhHuongHoatDong
@@ -72,6 +131,8 @@ namespace HoTroDuLich.Web.Domain
         public long? MaNguoiLam { get; set; }
         public DateTime? ThoiDiemXong { get; set; }
         public bool DaNhac { get; set; }
+        /// <summary>Da canh bao khi con 20% thoi gian.</summary>
+        public bool DaCanhBao { get; set; }
     }
 
     /// <summary>Dong thoi gian cua su co: ai lam gi luc nao (co so de phan xu va lam ho so bao hiem).</summary>
@@ -116,6 +177,49 @@ namespace HoTroDuLich.Web.Data.Configurations
             e.Property(x => x.ThoiDiemChoXacNhan).HasColumnType("datetime2(0)");
             e.Property(x => x.ThoiDiemDong).HasColumnType("datetime2(0)");
             e.Property(x => x.KieuDong).HasColumnType("varchar(12)").HasMaxLength(12).IsUnicode(false);
+            e.Property(x => x.ThietHai).HasColumnType("decimal(14,0)");
+            e.Property(x => x.HanPhuongAn).HasColumnType("datetime2(0)");
+            e.Property(x => x.ThoiDiemCoPhuongAn).HasColumnType("datetime2(0)");
+            e.Property(x => x.HanKetLuan).HasColumnType("datetime2(0)");
+            e.Property(x => x.MucNhacHan).HasColumnType("tinyint");
+        }
+    }
+
+    public sealed class DeXuatCoSoConfiguration : IEntityTypeConfiguration<DeXuatCoSo>
+    {
+        public void Configure(EntityTypeBuilder<DeXuatCoSo> e)
+        {
+            e.ToTable("DeXuatCoSo"); e.HasKey(x => x.MaDeXuat);
+            e.Property(x => x.Loai).HasColumnType("varchar(12)").HasMaxLength(12).IsUnicode(false);
+            e.Property(x => x.NoiDung).HasColumnType("nvarchar(500)").HasMaxLength(500).IsRequired();
+            e.Property(x => x.SoTien).HasColumnType("decimal(14,0)");
+            e.Property(x => x.CachHoan).HasColumnType("nvarchar(100)").HasMaxLength(100);
+            e.Property(x => x.HanThucHien).HasColumnType("datetime2(0)");
+            e.Property(x => x.TrangThai).HasColumnType("varchar(8)").HasMaxLength(8).IsUnicode(false);
+            e.Property(x => x.ThoiDiemGui).HasColumnType("datetime2(0)");
+            e.Property(x => x.ThoiDiemTraLoi).HasColumnType("datetime2(0)");
+            e.Property(x => x.LyDoTuChoi).HasColumnType("nvarchar(500)").HasMaxLength(500);
+            e.HasOne<TinhHuongPhatSinh>().WithMany().HasForeignKey(x => x.MaTinhHuong).OnDelete(DeleteBehavior.NoAction);
+            e.HasIndex(x => new { x.MaTinhHuong, x.MaDeXuat }, "IX_DeXuatCoSo_TinhHuong");
+        }
+    }
+
+    public sealed class CamKetSuCoConfiguration : IEntityTypeConfiguration<CamKetSuCo>
+    {
+        public void Configure(EntityTypeBuilder<CamKetSuCo> e)
+        {
+            e.ToTable("CamKetSuCo"); e.HasKey(x => x.MaCamKet);
+            e.Property(x => x.Nguon).HasColumnType("varchar(8)").HasMaxLength(8).IsUnicode(false);
+            e.Property(x => x.NoiDung).HasColumnType("nvarchar(600)").HasMaxLength(600).IsRequired();
+            e.Property(x => x.SoTien).HasColumnType("decimal(14,0)");
+            e.Property(x => x.Han).HasColumnType("datetime2(0)");
+            e.Property(x => x.TrangThai).HasColumnType("varchar(8)").HasMaxLength(8).IsUnicode(false);
+            e.Property(x => x.ThoiDiemCoSoBao).HasColumnType("datetime2(0)");
+            e.Property(x => x.ThoiDiemKhachTraLoi).HasColumnType("datetime2(0)");
+            e.Property(x => x.GhiChu).HasColumnType("nvarchar(500)").HasMaxLength(500);
+            e.Property(x => x.ThoiDiemTao).HasColumnType("datetime2(0)");
+            e.HasOne<TinhHuongPhatSinh>().WithMany().HasForeignKey(x => x.MaTinhHuong).OnDelete(DeleteBehavior.NoAction);
+            e.HasIndex(x => x.MaTinhHuong, "IX_CamKetSuCo_TinhHuong");
         }
     }
 

@@ -46,6 +46,10 @@ public sealed class YeuCauDatDichVuConfiguration : IEntityTypeConfiguration<YeuC
  e.Property(x=>x.ThoiDiemGui).HasColumnType("datetime2(0)");
  e.Property(x=>x.ThoiDiemGui).HasDefaultValueSql("SYSUTCDATETIME()", "DF_YeuCauDatDichVu_ThoiDiemGui");
  e.Property(x=>x.ThoiDiemPhanHoi).HasColumnType("datetime2(0)");
+ e.Property(x=>x.KhieuNaiKetQua).HasColumnType("nvarchar(1000)");
+ e.Property(x=>x.ThoiDiemKhieuNai).HasColumnType("datetime2(0)");
+ e.Property(x=>x.KetLuanQuanTri).HasColumnType("nvarchar(1000)");
+ e.Property(x=>x.ThoiDiemKetLuan).HasColumnType("datetime2(0)");
  e.Property(x=>x.LyDo).HasColumnType("nvarchar(500)");
  e.Property(x=>x.TrangThai).HasColumnType("varchar(30)");
  e.Property(x=>x.TrangThai).HasDefaultValueSql("'ChoPhanHoi'", "DF_YeuCauDatDichVu_TrangThai");

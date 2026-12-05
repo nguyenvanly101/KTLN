@@ -1,4 +1,5 @@
 @model DichVuDuLich
+@using Microsoft.EntityFrameworkCore
 @inject ChatService Chat
 @* Dat dich vu gon: mot bang noi tren trang dich vu, gui xong vao thang cuoc tro chuyen voi co so. *@
 @{
@@ -11,6 +12,16 @@
  var start = trip != null && trip.NgayBatDau >= today ? trip.NgayBatDau : today.AddDays(7);
  var unit = (Model.DonViGia ?? "").ToLowerInvariant();
  var ranged = unit.Contains("đêm") || unit.Contains("ngày") || DanhMuc.ChuanHoa(Model.LoaiDichVu) == "LuuTru";
+ // Gio: luu tru = gio den du kien (phong giu theo gio nhan phong cua co so); loai khac = gio dung dich vu, bat buoc.
+ var stay = PlanRules.IsStayKind(Model.LoaiDichVu);
+ var branchAttrs = branch == null ? null : await Context.RequestServices.GetRequiredService<HoTroDuLich.Web.Data.AppDbContext>().Set<CoSoDichVu>().Where(x => x.Id == branch).Select(x => x.AttributesJson).FirstOrDefaultAsync();
+ var (checkIn, checkOut) = stay ? PlanRules.StayTimes(Model.AttributesJson, branchAttrs) : (null, null);
+ // Dat tu mot hang muc trong chuyen di: dien san ngay va gio cua hang muc.
+ HoatDongLichTrinh? fromActivity = null;
+ if (trip != null && long.TryParse(Context.Request.Query["activityId"], out var actId))
+  fromActivity = (await Context.RequestServices.GetRequiredService<TravelService>().Activities(trip.MaKeHoach)).FirstOrDefault(a => a.MaHoatDong == actId && a.MaDichVu == Model.MaDichVu);
+ if (fromActivity != null && fromActivity.Ngay >= today) start = fromActivity.Ngay;
+ var time = fromActivity?.Gio?.ToString("HH:mm") ?? "";
 }
 @if (!signed)
 {
@@ -32,9 +43,11 @@ else
    <input type="hidden" name="ServiceId" value="@Model.MaDichVu"/><input type="hidden" name="BranchId" value="@branch"/><input type="hidden" name="Quantity" value="1"/><input type="hidden" name="SubmissionId" value="@Guid.NewGuid()"/>
    <div class="book-head"><div><h2 id="book-title">Đặt dịch vụ</h2><p>@Model.TenDichVu</p></div><button type="button" class="icon-button" data-book-close aria-label="Đóng">×</button></div>
    <div class="book-fields">
-    <label>Ngày@(ranged ? " đến" : "")<input class="form-control" type="date" name="Start" value="@start.ToString("yyyy-MM-dd")" min="@today.ToString("yyyy-MM-dd")" required/></label>
-    @if (ranged){<label>Ngày đi<input class="form-control" type="date" name="End" value="@start.AddDays(1).ToString("yyyy-MM-dd")" min="@today.ToString("yyyy-MM-dd")"/></label>}
+    <label>@(stay ? "Ngày nhận phòng" : ranged ? "Ngày đến" : "Ngày")<input class="form-control" type="date" name="Start" value="@start.ToString("yyyy-MM-dd")" min="@today.ToString("yyyy-MM-dd")" required/></label>
+    @if (ranged){<label>@(stay ? "Ngày trả phòng" : "Ngày đi")<input class="form-control" type="date" name="End" value="@start.AddDays(1).ToString("yyyy-MM-dd")" min="@today.ToString("yyyy-MM-dd")" @(stay ? "required" : "")/></label>}
     <label>Số người<input class="form-control" type="number" name="People" value="2" min="1" max="100" required/></label>
+    @if (stay){<label>Giờ đến dự kiến (tùy chọn)<input class="form-control" type="time" step="300" name="ArrivalDeparture" value="@time"/><small class="help">Nhận phòng @(checkIn != null ? "từ " + checkIn.Value.ToString("HH:mm") : "— cơ sở chưa ghi giờ") · trả phòng @(checkOut != null ? "trước " + checkOut.Value.ToString("HH:mm") : "— cơ sở chưa ghi giờ").</small></label>}
+    else{<label>Giờ dùng dịch vụ<input class="form-control" type="time" step="300" name="ArrivalDeparture" value="@time" required/><small class="help">Cơ sở giữ chỗ theo giờ này; lịch chuyến đi xếp theo giờ này.</small></label>}
     <label class="full">Ghi chú cho cơ sở (tùy chọn)<textarea class="form-control" name="Notes" maxlength="1000" rows="2" placeholder="Ví dụ: bàn gần cửa sổ, có trẻ em"></textarea></label>
    </div>
    <div class="book-warn" data-book-warn hidden></div>

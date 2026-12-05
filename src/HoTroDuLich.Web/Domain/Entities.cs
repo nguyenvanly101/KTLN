@@ -320,6 +320,12 @@ public partial class YeuCauDatDichVu
     public DateTime? ThoiDiemPhanHoi { get; set; }
     public string? LyDo { get; set; }
     public TrangThaiYeuCau TrangThai { get; set; } = default;
+    /// <summary>Khach khong dong y ket qua co so ghi (Da phuc vu / Khach khong den): chuyen quan tri vien ket luan.</summary>
+    public string? KhieuNaiKetQua { get; set; }
+    public DateTime? ThoiDiemKhieuNai { get; set; }
+    public string? KetLuanQuanTri { get; set; }
+    public DateTime? ThoiDiemKetLuan { get; set; }
+    public long? MaQuanTriKetLuan { get; set; }
     public Guid MaLuotGui { get; set; } = Guid.NewGuid();
     public byte[] RowVersion { get; set; } = [];
 }
@@ -334,6 +340,8 @@ public partial class DeNghiDieuChinhDichVu
     public DateOnly? NgayKetThucMoi { get; set; }
     public int? SoNguoiMoi { get; set; }
     public int? SoLuongMoi { get; set; }
+    /// <summary>Gio dung dich vu moi (HH:mm), null = giu gio cu.</summary>
+    public string? GioMoi { get; set; }
     public string? DieuKienMoi { get; set; }
     public string LyDo { get; set; } = "";
     public DateTime ThoiDiemGui { get; set; } = DateTime.UtcNow;

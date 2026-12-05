@@ -230,3 +230,26 @@
 .ic-reps small,.ic-alts small{display:block;color:#667085;font-size:.85rem}
 .ic-alts label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;flex:1;min-width:220px}
 .ic-alts input{margin-top:4px}
+/* Su co dot 1: muc do, han, day chuyen, phuong an, de xuat, cam ket */
+.ic-impact{border:1px solid #eaecf0;border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.ic-impact legend{font-size:14px;font-weight:700;padding:0 4px}
+.ic-danger{color:#912018;font-weight:600}
+.ic-two label{display:grid;gap:4px;font-size:14px}
+.ic-factors,.ic-deadlines{list-style:none;margin:8px 0;padding:0;display:grid;gap:4px;font-size:14px}
+.ic-factors li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-bottom:1px dashed #eaecf0}
+.ic-factors b{color:#9a4a00;font-variant-numeric:tabular-nums}
+.ic-deadlines li{padding:6px 10px;border-radius:10px;background:#f8f9fc}
+.ic-deadlines li.is-late{background:#fef3f2;color:#912018}
+.ic-cascade{width:100%;border-collapse:collapse;font-size:14px}
+.ic-cascade th,.ic-cascade td{padding:6px 8px;border-bottom:1px solid #eaecf0;text-align:left;vertical-align:top}
+.ic-cascade small{color:#667085}
+.ic-cas-Tre td:last-child{color:#b54708}
+.ic-cas-Lo td:last-child,.ic-cas-Dong td:last-child,.ic-cas-QuaNgay td:last-child{color:#b42318;font-weight:600}
+.ic-options,.ic-offers,.ic-promises{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:10px}
+.ic-options li,.ic-offers li,.ic-promises li{padding:12px 14px;border:1px solid #eaecf0;border-radius:12px}
+.ic-options li p,.ic-offers li p,.ic-promises li p{margin:6px 0}
+.ic-options li.is-best{border-color:#a6ef67;background:#fbfff5}
+.ic-offer-ChapNhan,.ic-promise-DaNhan{border-color:#75e0a7 !important;background:#f6fef9}
+.ic-offer-TuChoi,.ic-offer-HetHan,.ic-promise-Huy{opacity:.7}
+.ic-promise-ChuaNhan,.ic-promises li.is-late{border-color:#fda29b !important;background:#fffbfa}
+@media(max-width:760px){.ic-cascade{font-size:13px}}

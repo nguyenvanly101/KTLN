@@ -12,7 +12,7 @@
 
  <div class="panel pv-section"><h2>Nhà cung cấp</h2>
   <p><strong>@p.TenDonVi</strong> · <span class="badge @Labels.Badge(p.TrangThaiXacMinh.ToString())">@Labels.Status(p.TrangThaiXacMinh.ToString())</span> · <span class="badge @Labels.Badge(p.TrangThaiQuyenHoatDong.ToString())">@Labels.Status(p.TrangThaiQuyenHoatDong.ToString())</span></p>
-  <p>Đã từng bị kết luận vi phạm: <strong>@Model.PastViolations lần</strong></p>
+  <p>Đã từng bị kết luận vi phạm: <strong>@Model.PastViolations lần</strong></p>@if(Model.LateCancels>0){<p>Hủy đơn đã xác nhận sát ngày (90 ngày): <strong>@Model.LateCancels lần</strong></p>}
   <p><a class="text-link" href="/Explore/Detail/@s.MaDichVu" target="_blank" rel="noopener">Mở trang dịch vụ</a> · <a class="text-link" href="/Admin/Provider/@p.MaNhaCungCap">Quyền hoạt động của nhà cung cấp</a></p>
  </div>
 

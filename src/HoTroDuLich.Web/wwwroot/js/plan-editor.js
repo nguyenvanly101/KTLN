@@ -219,13 +219,13 @@
       var total = items.reduce(function (s, i) { return s + (covered(i) ? 0 : (i.cost || 0)); }, 0) + booked.reduce(function (s, b) { return s + (b.cost || 0); }, 0), count = items.length + booked.length;
       var others = []; for (var o = 1; o <= n; o++) if (o !== d) others.push(o);
       h += '<article class="pe-daycard" data-day="' + d + '" id="pe-day-' + d + '"><header><h3>Ngày ' + d + (s0 ? ' <small>' + fmt(shift(s0, d - 1)) + '</small>' : '') + '</h3><span class="pe-daytotal">' + (count ? count + ' mục · ' + money(total) : 'Chưa có gì') + '</span></header>';
-      if (count) h += '<ul class="pe-items">' + booked.map(function (b) {
-        return '<li class="pe-booked"><time>Đã đặt' + (rel(b.to) > d ? '<small>đến ' + fmt(b.to) + '</small>' : '') + '</time><span class="pe-c"><b>' + esc(b.name) + '</b><em>' + (GROUPS[b.group] || 'Dịch vụ') + ' · ' + b.people + ' người</em></span><span class="pe-cost">' + (b.cost != null ? money(b.cost) : '') + '</span><span class="pe-tag">' + esc(b.status) + '</span><a href="/Bookings/Detail/' + b.id + '">Xem</a></li>';
-      }).join('') + items.map(function (i) {
+      if (count) h += '<ul class="pe-items">' + booked.map(function (b) { return { t: b.time || (b.group === 'Stay' ? '99:98' : '99:99'), h: (function () {
+        return '<li class="pe-booked"><time>' + (b.time || 'Đã đặt') + (b.time && b.duration ? '<small>đến ' + clock(hm(b.time) + b.duration) + '</small>' : '') + (rel(b.to) > d ? '<small>đến ' + fmt(b.to) + '</small>' : '') + '</time><span class="pe-c"><b>' + esc(b.name) + '</b><em>' + (GROUPS[b.group] || 'Dịch vụ') + ' · ' + b.people + ' người</em><em>' + esc(b.startText || '') + (b.endText ? ' · ' + esc(b.endText) : '') + '</em></span><span class="pe-cost">' + (b.cost != null ? money(b.cost) : '') + '</span><span class="pe-tag">' + esc(b.status) + '</span><a href="/Bookings/Detail/' + b.id + '">Xem</a></li>';
+      })() }; }).concat(items.map(function (i) { return { t: i.time || '99:99', h: (function () {
         var end = i.time && i.duration ? '<small>đến ' + clock(hm(i.time) + i.duration) + '</small>' : (!i.time && i.duration ? '<small>' + i.duration + ' phút</small>' : '');
         var mark = marks[i.k] ? '<em class="pe-warnmark">' + esc(marks[i.k]) + '</em>' : '';
         return '<li data-k="' + i.k + '"><time>' + (i.time || '—') + end + '</time><span class="pe-c"><b>' + esc(i.content) + '</b>' + (i.kind && GROUPS[i.kind] ? '<em>' + GROUPS[i.kind] + (isStay(i) ? ' · ' + nightsAt(i.day, i.k) + ' đêm' : '') + '</em>' : (i.placeId ? '<em>Địa điểm</em>' : '')) + (covered(i) ? '<em>Đã đặt — tính theo giá đơn</em>' : '') + mark + '</span><span class="pe-cost">' + (i.cost ? money(i.cost) : '') + '</span><button type="button" class="pe-ib" data-edit aria-label="Sửa ' + esc(i.content) + '">Sửa</button><button type="button" class="pe-ib pe-del" data-del aria-label="Xóa ' + esc(i.content) + '">Xóa</button></li>';
-      }).join('') + '</ul>';
+      })() }; })).sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; }).map(function (x) { return x.h; }).join('') + '</ul>';
       h += '<div class="pe-note-wrap"' + (note ? '' : ' hidden') + '><label class="visually-hidden" for="pe-note-' + d + '">Ghi chú ngày ' + d + '</label><textarea class="form-control pe-note" id="pe-note-' + d + '" data-note maxlength="1000" rows="2" placeholder="Ghi chú cho ngày này: lưu ý, việc cần nhớ…">' + esc(note) + '</textarea></div>';
       var more = '';
       if (items.length) more = '<details class="pe-more"><summary>Khác</summary><div class="pe-more-body">' +
@@ -425,7 +425,8 @@
     // Chong gio: bat dau truoc khi hang muc truoc xong (theo thoi luong) cong thoi gian di chuyen, hoac trung dung mot gio.
     for (var d2 = 1; d2 <= n; d2++) {
       var prev = null, prevEnd = null, blocker = null;
-      st.items.filter(function (i) { return i.day === d2 && i.time; }).sort(function (a, b) { return hm(a.time) - hm(b.time); }).forEach(function (i) {
+      // Don da dat co gio (chua co hang muc tuong ung) cung chiem cho trong ngay.
+      st.items.filter(function (i) { return i.day === d2 && i.time; }).concat(st.bookings.filter(function (b) { return b.time && rel(b.from) === d2 && bookedRow(b); }).map(function (b) { return { k: 'b' + b.id, time: b.time, duration: b.duration, content: b.name + ' (đã đặt)' }; })).sort(function (a, b) { return hm(a.time) - hm(b.time); }).forEach(function (i) {
         var t = hm(i.time);
         if (prev && prev.time === i.time) { w.push({ t: 'Ngày ' + d2 + ': “' + prev.content + '” và “' + i.content + '” cùng lúc ' + i.time + '.', d: d2 }); marks[i.k] = 'Trùng giờ'; }
         else if (prevEnd != null && t < prevEnd + (i.travel || 0)) { w.push({ t: 'Ngày ' + d2 + ': “' + i.content + '” lúc ' + i.time + ' bắt đầu khi “' + blocker.content + '” chưa xong (' + clock(prevEnd) + (i.travel ? ' + ' + i.travel + ' phút di chuyển' : '') + ').', d: d2 }); marks[i.k] = 'Chồng giờ'; }
@@ -433,6 +434,9 @@
         prev = i;
       });
     }
+    // Gio trong lich lech gio cua don da dat cung dich vu.
+    st.items.forEach(function (i) { if (!i.serviceId || !i.time) return; st.bookings.forEach(function (b) { if (b.time && b.serviceId === i.serviceId && i.day >= rel(b.from) && i.day <= rel(b.to) && b.time !== i.time) { w.push({ t: 'Ngày ' + i.day + ': lịch ghi “' + i.content + '” lúc ' + i.time + ' nhưng đơn đã đặt lúc ' + b.time + '.', d: i.day }); marks[i.k] = 'Lệch giờ đơn'; } }); });
+    st.bookings.forEach(function (b) { if (!b.time && b.group !== 'Stay') w.push({ t: '“' + b.name + '” đã đặt nhưng chưa có giờ — hỏi cơ sở.', d: Math.max(1, rel(b.from)) }); });
     st.items.forEach(function (i) { var p = hoursProblem(i); if (p) { w.push({ t: 'Ngày ' + i.day + ': “' + i.content + '” — nơi này ' + p + '.', d: i.day }); marks[i.k] = marks[i.k] || 'Giờ đóng cửa'; } });
     if (n >= 2) for (var night = 1; night < n; night++) if (!st.items.some(function (i) { return isStay(i) && i.day <= night; }) && !st.bookings.some(function (b) { var f = rel(b.from), e = rel(b.to); return b.group === 'Stay' && f <= night && (e > night || (f === e && f === night)); })) w.push({ t: 'Đêm ' + night + ' (Ngày ' + night + ' sang Ngày ' + (night + 1) + ') chưa có chỗ ở.', d: night });
     return { list: w, total: total, marks: marks };

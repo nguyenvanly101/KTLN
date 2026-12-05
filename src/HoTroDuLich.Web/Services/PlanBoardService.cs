@@ -60,7 +60,7 @@ public sealed class RouteReorderInput{public int Day{get;set;}public List<long> 
 public sealed record PlanEditor(PlanDraft Draft,bool IsOwner,long? GroupId,List<string> MemberNames);
 public sealed record PlanMapPoint(string Name,string Title,double Lat,double Lng);
 /// <summary>Don dat con hieu luc gan voi chuyen, hien tren tung ngay cua trang lap ke hoach (khong sua o day).</summary>
-public sealed record BoardBooking(long Id,long ServiceId,string Name,int Day,int EndDay,decimal? Cost,string Status,bool Confirmed,string? Group,int People);
+public sealed record BoardBooking(long Id,long ServiceId,string Name,int Day,int EndDay,decimal? Cost,string Status,bool Confirmed,string? Group,int People,string? Time=null,string? StartText=null,string? EndText=null,int? Duration=null);
 public sealed record PickItem(long? EntryId,long? ServiceId,long? PlaceId,string Name,string Kind,string KindLabel,string Group,string Region,string? Summary,string? Address,string? Hours,string? Contact,decimal? PriceFrom,decimal? PriceTo,string? Unit,string? Photo,double? Lat,double? Lng,double? Rating,int Reviews,bool Saved,string? Url,string? OpenDays=null,string? Open=null,string? Close=null,int? Duration=null);
 public sealed record PickPage(List<PickItem> Items,int Total,int Page,int PageSize,bool HasMore=false);
 public sealed record DestHit(string Name,string? Path,long? AreaId,int Level,string Source,string? Summary,string? Photo,double? Lat,double? Lng);
@@ -95,7 +95,8 @@ public sealed class PlanBoardService(AppDbContext context,IHttpContextAccessor a
   {
    var bIds=live.Select(b=>b.MaDichVu).Distinct().ToList();
    var svc=await db.DichVuDuLich.AsNoTracking().Where(x=>bIds.Contains(x.MaDichVu)).ToDictionaryAsync(x=>x.MaDichVu,x=>new{x.TenDichVu,x.LoaiDichVu});
-   draft.Bookings=live.OrderBy(b=>b.NgayBatDau).Select(b=>new BoardBooking(b.MaYeuCau,b.MaDichVu,svc[b.MaDichVu].TenDichVu,b.NgayBatDau.DayNumber-plan.NgayBatDau.DayNumber+1,PlanRules.LastDay(b).DayNumber-plan.NgayBatDau.DayNumber+1,b.ChiPhiDuKien,Labels.Status(b.TrangThai.ToString()),b.TrangThai is TrangThaiYeuCau.DaXacNhan or TrangThaiYeuCau.HoanThanh or TrangThaiYeuCau.ThucHienMotPhan,ServiceKinds.Get(svc[b.MaDichVu].LoaiDichVu)?.Group,b.SoNguoi)).ToList();
+   var bt=await Resolve<PlanCheckService>().Times(live);
+   draft.Bookings=live.OrderBy(b=>b.NgayBatDau).Select(b=>new BoardBooking(b.MaYeuCau,b.MaDichVu,svc[b.MaDichVu].TenDichVu,b.NgayBatDau.DayNumber-plan.NgayBatDau.DayNumber+1,PlanRules.LastDay(b).DayNumber-plan.NgayBatDau.DayNumber+1,b.ChiPhiDuKien,Labels.Status(b.TrangThai.ToString()),b.TrangThai is TrangThaiYeuCau.DaXacNhan or TrangThaiYeuCau.HoanThanh or TrangThaiYeuCau.ThucHienMotPhan,ServiceKinds.Get(svc[b.MaDichVu].LoaiDichVu)?.Group,b.SoNguoi,bt[b.MaYeuCau].Stay?null:bt[b.MaYeuCau].Time?.ToString("HH:mm"),bt[b.MaYeuCau].Start,bt[b.MaYeuCau].End,bt[b.MaYeuCau].Duration??PlanRules.DefaultMinutes(bt[b.MaYeuCau].Group))).ToList();
   }
   draft.Hours=await Resolve<PlanCheckService>().Hours(acts.Where(a=>a.MaDichVu!=null).Select(a=>a.MaDichVu!.Value),acts.Where(a=>a.MaDiaDiem!=null).Select(a=>a.MaDiaDiem!.Value));
   draft.Notes=(await db.Set<TripDayNote>().AsNoTracking().Where(n=>n.PlanId==id).OrderBy(n=>n.DayNo).ToListAsync()).Select(n=>new DayNoteDto{Day=n.DayNo,Text=n.Note}).ToList();
@@ -358,14 +359,19 @@ public sealed class PlanBoardService(AppDbContext context,IHttpContextAccessor a
  {
   RoleRequired(Traveler);
   var plan=await Travel.OwnPlan(planId);
-  Require(!await db.YeuCauDatDichVu.AnyAsync(x=>x.MaKeHoach==planId),"Chuyến đi đã có yêu cầu đặt dịch vụ nên không xóa được. Hãy hủy các yêu cầu trước.",409);
+  // Chi chan khi con don hieu luc; don da huy / bi tu choi / khong tiep tuc chi la lich su, go khoi chuyen roi xoa (don van con trong "Yeu cau cua toi").
+  var planBookings=await db.YeuCauDatDichVu.Where(x=>x.MaKeHoach==planId).ToListAsync();
+  var live=planBookings.Count(PlanRules.Live);
+  Require(live==0,"Chuyến đi còn "+live+" yêu cầu đặt dịch vụ đang hiệu lực (chờ phản hồi, đã xác nhận hoặc đã dùng) nên không xóa được. Hãy hủy hoặc rút các yêu cầu đó trước.",409);
   Require(!await db.NhomDongHanh.AnyAsync(x=>x.MaKeHoach==planId),"Chuyến đi đang gắn với nhóm đồng hành nên không xóa được.",409);
   Require(!await db.TinhHuongPhatSinh.AnyAsync(x=>x.MaKeHoach==planId),"Chuyến đi đã ghi nhận tình huống phát sinh nên không xóa được.",409);
   await Execute(async()=>
   {
+   foreach(var b in planBookings)b.MaKeHoach=null;
    var expenseIds=await db.Set<GroupExpense>().Where(e=>e.PlanId==planId).Select(e=>e.Id).ToListAsync();
    db.RemoveRange(db.Set<GroupExpenseShare>().Where(s=>expenseIds.Contains(s.ExpenseId)));await db.SaveChangesAsync();
    db.RemoveRange(db.Set<GroupExpense>().Where(e=>e.PlanId==planId));
+   db.RemoveRange(db.Set<GroupSettlement>().Where(e=>e.PlanId==planId));
    db.RemoveRange(db.Set<TripChatLink>().Where(x=>x.PlanId==planId));
    db.RemoveRange(db.Set<TripDayNote>().Where(x=>x.PlanId==planId));
    db.RemoveRange(db.ChiaSeChuyenDi.Where(x=>x.MaKeHoach==planId));

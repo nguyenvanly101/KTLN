@@ -130,6 +130,23 @@ public partial class QuyenHoatDongService(AppDbContext context, IHttpContextAcce
                         }
                     }
 
+                    // Don da xac nhan sap toi: thu hoi thi co so khong con hoat dong tren nen tang, huy don va bao khach tim phuong an khac;
+                    // tam dinh chi thi don van giu (co so van co the phuc vu) nhung bao khach de lien he xac nhan lai va chuan bi phuong an du phong.
+                    foreach (var y in await db.YeuCauDatDichVu.Where(x => x.MaDichVu == s.MaDichVu && x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan && (x.NgayKetThuc ?? x.NgayBatDau) >= HomNay).ToListAsync())
+                    {
+                        if (i.Decision == "DaThuHoi")
+                        {
+                            y.TrangThai = TrangThaiYeuCau.DaHuy;
+                            y.LyDo = "Hệ thống hủy: nhà cung cấp bị thu hồi quyền hoạt động";
+                            y.ThoiDiemPhanHoi = Clock.BayGioUtc;
+                            y.PhienBan++;
+                            foreach (var d2 in await db.DeNghiDieuChinhDichVu.Where(x => x.MaYeuCau == y.MaYeuCau && (x.TrangThai == TrangThaiDeNghiDieuChinh.ChoPhanHoi || x.TrangThai == TrangThaiDeNghiDieuChinh.DeXuatKhac)).ToListAsync())
+                            { d2.TrangThai = TrangThaiDeNghiDieuChinh.TuChoi; d2.QuyetDinh = "Tự đóng: đơn đã bị hủy"; d2.ThoiDiemPhanHoi = Clock.BayGioUtc; }
+                            serviceThongBao.Tao(y.MaTaiKhoan, "YeuCauDaHuy", $"Đơn #{y.MaYeuCau} ({s.TenDichVu}, {y.NgayBatDau:dd/MM}) đã bị hủy vì nhà cung cấp bị thu hồi quyền hoạt động. Khoản cọc (nếu có) hãy liên hệ cơ sở để nhận lại, và tìm dịch vụ thay thế cho chuyến đi.", "/yeu-cau/" + y.MaYeuCau);
+                        }
+                        else
+                            serviceThongBao.Tao(y.MaTaiKhoan, "CoSoTamDinhChi", $"Nhà cung cấp của đơn #{y.MaYeuCau} ({s.TenDichVu}, {y.NgayBatDau:dd/MM}) đang bị tạm đình chỉ. Đơn vẫn giữ, nhưng bạn nên nhắn cơ sở xác nhận lại và chuẩn bị phương án dự phòng.", "/yeu-cau/" + y.MaYeuCau);
+                    }
                     foreach (var y in await db.YeuCauDatDichVu.Where(x => x.MaDichVu == s.MaDichVu && (x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.ChoPhanHoi || x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DeXuatKhac)).ToListAsync())
                     {
                         y.TrangThai = TrangThaiYeuCau.KhongTiepTuc;

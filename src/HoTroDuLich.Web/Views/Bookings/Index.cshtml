@@ -10,14 +10,16 @@
  var ids=Model.Select(x=>x.MaYeuCau).ToList();
  var branches=ids.Count==0?new Dictionary<long,string>():await BookingDb.Set<YeuCauDatCoSo>().AsNoTracking().Where(x=>ids.Contains(x.RequestId)).ToDictionaryAsync(x=>x.RequestId,x=>x.BranchName);
  var people=new Dictionary<long,string>();
+ var asking=ids.Count==0?new HashSet<long>():(await BookingDb.DeNghiDieuChinhDichVu.AsNoTracking().Where(d=>ids.Contains(d.MaYeuCau)&&d.TrangThai==TrangThaiDeNghiDieuChinh.ChoPhanHoi).Select(d=>d.MaYeuCau).ToListAsync()).ToHashSet();
  if(provider){var acc=Model.Select(x=>x.MaTaiKhoan).Distinct().ToList();people=await BookingDb.Set<HoSoNguoiDung>().AsNoTracking().Where(x=>acc.Contains(x.MaTaiKhoan)).ToDictionaryAsync(x=>x.MaTaiKhoan,x=>x.TenHienThi??"");}
- var byFilter=Model.GroupBy(x=>BookingUi.Filter(x,provider,today)).ToDictionary(g=>g.Key,g=>g.ToList());
+ // Don da xac nhan ma khach dang xin doi: co so can tra loi nen dua vao "Can xu ly".
+ var byFilter=Model.GroupBy(x=>provider&&asking.Contains(x.MaYeuCau)&&x.TrangThai==TrangThaiYeuCau.DaXacNhan?"can-tra-loi":BookingUi.Filter(x,provider,today)).ToDictionary(g=>g.Key,g=>g.ToList());
  var requested=Context.Request.Query["loc"].ToString();
  var current=BookingUi.Filters.Any(f=>f.Key==requested)?requested:BookingUi.Filters.FirstOrDefault(f=>byFilter.ContainsKey(f.Key)).Key??"can-tra-loi";
  // Yeu cau moi can tra loi len dau, roi theo ngay dung gan nhat; muc da xong xep moi nhat truoc.
  var open=current is "can-tra-loi" or "sap-toi";
  var shown=open
-  ?(byFilter.GetValueOrDefault(current)??[]).OrderBy(x=>x.TrangThai is TrangThaiYeuCau.ChoPhanHoi or TrangThaiYeuCau.DeXuatKhac?0:1).ThenBy(x=>x.NgayBatDau).ThenByDescending(x=>x.MaYeuCau).ToList()
+  ?(byFilter.GetValueOrDefault(current)??[]).OrderBy(x=>x.TrangThai is TrangThaiYeuCau.ChoPhanHoi or TrangThaiYeuCau.DeXuatKhac||asking.Contains(x.MaYeuCau)?0:1).ThenBy(x=>x.NgayBatDau).ThenByDescending(x=>x.MaYeuCau).ToList()
   :(byFilter.GetValueOrDefault(current)??[]).OrderByDescending(x=>x.ThoiDiemPhanHoi??x.ThoiDiemGui).ThenByDescending(x=>x.MaYeuCau).ToList();
 }
 <div class="container-narrow bk-page">
@@ -36,7 +38,7 @@
    <li class="bk-item">
     <a class="bk-item-main" href="/Bookings/Detail/@y.MaYeuCau"><b>@names.GetValueOrDefault(y.MaYeuCau,"Dịch vụ du lịch") · @BookingUi.Dates(y) · @y.SoNguoi người</b>
      <span class="help">@string.Join(" · ",new[]{provider?(people.GetValueOrDefault(y.MaTaiKhoan) is string n&&n.Length>0?n:"Khách #"+y.MaTaiKhoan):null,branches.GetValueOrDefault(y.MaYeuCau),y.ChiPhiDuKien!=null?Labels.Money(y.ChiPhiDuKien):null,"#"+y.MaYeuCau}.Where(s=>!string.IsNullOrEmpty(s)))</span></a>
-    <div class="bk-item-side"><span class="bk-pill bk-@group">@BookingUi.Label(y.TrangThai)</span>@if(provider&&y.TrangThai==TrangThaiYeuCau.DaXacNhan&&y.NgayBatDau<=today){<small class="bk-hint">Cần ghi kết quả: đã dùng hay khách không đến</small>}
+    <div class="bk-item-side"><span class="bk-pill bk-@group">@BookingUi.Label(y.TrangThai)</span>@if(asking.Contains(y.MaYeuCau)){<small class="bk-hint">@(provider?"Khách xin đổi hoặc hủy, cần bạn trả lời":"Đang chờ cơ sở trả lời đề nghị đổi")</small>}@if(provider&&y.TrangThai==TrangThaiYeuCau.DaXacNhan&&y.NgayBatDau<=today){<small class="bk-hint">Cần ghi kết quả: đã dùng hay khách không đến</small>}
      @if(provider&&y.TrangThai==TrangThaiYeuCau.ChoPhanHoi){<form action="/Bookings/Respond" method="post">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@y.MaYeuCau"/><input type="hidden" name="Version" value="@TravelService.Token(y.RowVersion)"/><input type="hidden" name="BusinessVersion" value="@y.PhienBan"/><button class="btn btn-dark btn-small" name="Decision" value="DaXacNhan" type="submit">Xác nhận</button></form>}
      <a class="btn btn-outline btn-small" href="/Bookings/Detail/@y.MaYeuCau">Mở</a></div>
    </li>

@@ -3,6 +3,7 @@
 @inject ChatService Chat
 @inject IDatDichVuService BookingDiff
 @inject HoTroDuLich.Web.Data.AppDbContext BookingDb
+@inject ResultDisputeService Disputes
 @using Microsoft.EntityFrameworkCore
 @{
  ViewData["Title"]="Yêu cầu #"+Model.MaYeuCau;
@@ -10,17 +11,21 @@
  var today=TravelService.Today;
  var group=BookingUi.Group(Model.TrangThai);var step=BookingUi.Step(Model.TrangThai);
  var before=Model.NgayBatDau>today;
+ var incidentRuling=await Disputes.IncidentRuling(Model.MaYeuCau);
  var chatId=await Chat.ConversationOfBooking(Model.MaYeuCau);var canChat=chatId!=null||await Chat.BookingHasBranch(Model.MaYeuCau);
  var proposed=await BookingDiff.ThayDoiDeXuatAsync(Model.MaYeuCau);
  var branch=await BookingDb.Set<YeuCauDatCoSo>().AsNoTracking().SingleOrDefaultAsync(x=>x.RequestId==Model.MaYeuCau);
  var extras=(Model.NoiDungLuaChon??"").Replace("\r","").Split('\n',StringSplitOptions.RemoveEmptyEntries|StringSplitOptions.TrimEntries);
  var version=TravelService.Token(Model.RowVersion);
+ var svcKind=await BookingDb.DichVuDuLich.AsNoTracking().Where(s=>s.MaDichVu==Model.MaDichVu).Select(s=>s.LoaiDichVu).SingleOrDefaultAsync();
  // De nghi doi yeu cau da xac nhan: don giu dieu kien cu cho toi khi co so chap nhan.
  var changeReq=await BookingDb.DeNghiDieuChinhDichVu.AsNoTracking().Where(d=>d.MaYeuCau==Model.MaYeuCau).OrderByDescending(d=>d.MaDeNghi).FirstOrDefaultAsync();
  var changeOpen=changeReq!=null&&changeReq.TrangThai==TrangThaiDeNghiDieuChinh.ChoPhanHoi;
  var changeRefused=changeReq!=null&&Model.TrangThai==TrangThaiYeuCau.DaXacNhan&&changeReq.TrangThai is TrangThaiDeNghiDieuChinh.TuChoi or TrangThaiDeNghiDieuChinh.DaRut;
  string Range(DateOnly a,DateOnly? b)=>b!=null&&b!=a?a.ToString("dd/MM/yyyy")+" – "+b.Value.ToString("dd/MM/yyyy"):a.ToString("dd/MM/yyyy");
  string[] steps=["Đã gửi","Cơ sở phản hồi","Đã xác nhận","Đã dùng"];
+ // Gio cua don: gio dung dich vu (bat buoc voi loai khong luu tru) hoac gio nhan/tra phong cua co so.
+ var bt=(await Context.RequestServices.GetRequiredService<PlanCheckService>().Times([Model]))[Model.MaYeuCau];
 }
 <div class="container-narrow bk-page">
  <a class="back" href="/Bookings">← Yêu cầu đặt dịch vụ</a>
@@ -31,7 +36,8 @@
   <dl class="bk-facts">
    @if(branch!=null){<dt>Cơ sở</dt><dd>@branch.BranchName<small>@branch.Address</small></dd>}
    @if(!customer){<dt>Khách</dt><dd id="booking-customer">@(await Chat.NameOf(Model.MaTaiKhoan))</dd>}
-   <dt>Ngày</dt><dd>@BookingUi.Dates(Model)@if(Model.ThoiGianDenDi!=null){<small>@Model.ThoiGianDenDi</small>}</dd>
+   <dt>Ngày</dt><dd>@BookingUi.Dates(Model)</dd>
+   <dt>Giờ</dt><dd>@bt.Start@if(bt.End!=null){<small>@bt.End (@PlanRules.LastDay(Model).ToString("dd/MM/yyyy"))</small>}@if(!bt.Stay&&bt.Time==null){<small>Đơn gửi trước khi có ô giờ. @(customer?"Hỏi cơ sở trong tin nhắn, hoặc sửa yêu cầu để ghi giờ.":"Hãy báo khách giờ cơ sở giữ chỗ.")</small>}</dd>
    <dt>Số người</dt><dd>@Model.SoNguoi người@(Model.SoLuong>1?" · "+Model.SoLuong+" đơn vị":"")</dd>
    <dt>Giá</dt><dd>@(Model.ChiPhiDuKien!=null?Labels.Money(Model.ChiPhiDuKien):"Cơ sở báo giá khi xác nhận")</dd>
    @if(!string.IsNullOrWhiteSpace(Model.GhiChu)){<dt>Ghi chú của khách</dt><dd>@Model.GhiChu</dd>}
@@ -48,7 +54,8 @@
    var c=changeReq!;
    <div class="bk-changes" id="change-request"><strong>@(customer?"Bạn đã xin đổi, đang chờ cơ sở trả lời":"Khách xin đổi yêu cầu đã xác nhận")</strong>
     <ul>
-     @if(c.NgayBatDauMoi!=null||c.NgayKetThucMoi!=null){<li><b>Ngày:</b> <s>@Range(Model.NgayBatDau,Model.NgayKetThuc)</s> → <strong>@Range(c.NgayBatDauMoi??Model.NgayBatDau,c.NgayKetThucMoi??Model.NgayKetThuc)</strong></li>}
+     @if((c.NgayBatDauMoi!=null&&c.NgayBatDauMoi!=Model.NgayBatDau)||(c.NgayKetThucMoi!=null&&c.NgayKetThucMoi!=Model.NgayKetThuc)){<li><b>Ngày:</b> <s>@Range(Model.NgayBatDau,Model.NgayKetThuc)</s> → <strong>@Range(c.NgayBatDauMoi??Model.NgayBatDau,c.NgayKetThucMoi??Model.NgayKetThuc)</strong></li>}
+     @if(c.GioMoi!=null){<li><b>Giờ:</b> <s>@(bt.Time?.ToString("HH:mm")??"chưa có")</s> → <strong>@c.GioMoi</strong></li>}
      @if(c.SoNguoiMoi!=null&&c.SoNguoiMoi!=Model.SoNguoi){<li><b>Số người:</b> <s>@Model.SoNguoi</s> → <strong>@c.SoNguoiMoi</strong></li>}
      @if(c.SoLuongMoi!=null&&c.SoLuongMoi!=Model.SoLuong){<li><b>Số lượng:</b> <s>@Model.SoLuong</s> → <strong>@c.SoLuongMoi</strong></li>}
     </ul>
@@ -75,7 +82,8 @@
    @if(!customer&&group=="wait"&&Model.TrangThai==TrangThaiYeuCau.ChoPhanHoi){
     <form action="/Bookings/Respond" method="post">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@Model.MaYeuCau"/><input type="hidden" name="Version" value="@version"/><input type="hidden" name="BusinessVersion" value="@Model.PhienBan"/><button class="btn btn-dark" name="Decision" value="DaXacNhan" type="submit">Xác nhận yêu cầu</button></form>
    }
-   @if(!customer&&Model.TrangThai==TrangThaiYeuCau.DaXacNhan&&!before){
+   @if(!customer&&Model.TrangThai==TrangThaiYeuCau.DaXacNhan&&!before&&!Travel.DaToiGioDung(Model,svcKind)){<p class="help">Ghi “Đã phục vụ” hoặc “Khách không đến” được sau giờ hẹn @Model.ThoiGianDenDi hôm nay.</p>}
+   @if(!customer&&Model.TrangThai==TrangThaiYeuCau.DaXacNhan&&!before&&Travel.DaToiGioDung(Model,svcKind)){
     <form action="/Bookings/Respond" method="post">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@Model.MaYeuCau"/><input type="hidden" name="Version" value="@version"/><input type="hidden" name="BusinessVersion" value="@Model.PhienBan"/><button class="btn btn-dark" name="Decision" value="DaPhucVu" type="submit">Đã phục vụ</button> <button class="btn btn-outline" name="Decision" value="KhachKhongDen" type="submit">Khách không đến</button></form>
    }
    @if(customer&&BookingUi.CanReview(Model,TravelService.Today)){<a class="btn btn-dark" href="/Reviews/Write?bookingId=@Model.MaYeuCau">Đánh giá dịch vụ</a>}
@@ -83,13 +91,21 @@
   </div>
   @if(customer&&Model.TrangThai==TrangThaiYeuCau.DaXacNhan&&!before){<p class="help">Cơ sở sẽ ghi nhận đã phục vụ sau ngày sử dụng; khi đó bạn đánh giá được dịch vụ.</p>}
   @if(!customer&&group=="prop"){<p class="help">Đã gửi đề xuất. Đang chờ khách đồng ý đúng điều kiện trên.</p>}
+  @* Khieu nai ket qua co so ghi: khach chuyen quan tri vien; ca hai ben thay tien do va ket luan *@
+  @if(Model.KhieuNaiKetQua!=null){<div class="notice warning bk-dispute"><strong>@(customer?"Bạn":"Khách") không đồng ý kết quả cơ sở ghi:</strong> @Model.KhieuNaiKetQua@if(Model.KetLuanQuanTri!=null){<p class="mt-2"><strong>Kết luận của quản trị viên:</strong> @Model.KetLuanQuanTri</p>}else{<p class="help mt-2">Quản trị viên đang xem xét. Kết luận là kết quả cuối cùng của yêu cầu.</p>}</div>}
+  else if(incidentRuling is var (rid,rtext)){<div class="notice bk-dispute"><strong>Quản trị viên đã kết luận trong <a class="text-link" href="/Support/Detail/@rid">sự cố #@rid</a>:</strong> @rtext</div>}
+  else if(customer&&ResultDisputeService.CanDispute(Model,TravelService.Today)){
+   <details class="bk-more"><summary>Kết quả “@(Model.TrangThai==TrangThaiYeuCau.HoanThanh?"Đã phục vụ":"Khách không đến")” không đúng?</summary>
+    <form action="/yeu-cau/@Model.MaYeuCau/khieu-nai-ket-qua" method="post">@Html.AntiForgeryToken()<div class="field"><label for="dispute-text">Điều gì chưa đúng</label><textarea id="dispute-text" class="form-control" name="text" minlength="10" maxlength="1000" required placeholder="Ví dụ: tôi đã tới lúc 10:20, nhân viên báo hết chỗ"></textarea><p class="help">Nên nhắn cơ sở trước. Nếu vẫn chưa thống nhất, quản trị viên xem xét và kết luận một lần. Khiếu nại được trong @ResultDisputeService.Days ngày sau ngày dùng.</p></div><button class="btn btn-outline" type="submit">Chuyển quản trị viên xem xét</button></form>
+   </details>
+  }
 
   @* Sua (khach): khi cho phan hoi thi sua thang; da xac nhan (truoc ngay dung) thi gui de nghi doi, don giu dieu kien cu den khi co so chap nhan *@
   @if(customer&&!changeOpen&&(Model.TrangThai==TrangThaiYeuCau.ChoPhanHoi||(Model.TrangThai==TrangThaiYeuCau.DaXacNhan&&before)))
   {
    <details class="bk-more"><summary>Đổi ngày hoặc số người</summary>
-    <form action="/Bookings/Edit" method="post">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@Model.MaYeuCau"/><input type="hidden" name="ServiceId" value="@Model.MaDichVu"/><input type="hidden" name="Version" value="@version"/><input type="hidden" name="Quantity" value="@Model.SoLuong"/><input type="hidden" name="Cost" value="@Model.ChiPhiDuKien"/><input type="hidden" name="Selections" value="@Model.NoiDungLuaChon"/><input type="hidden" name="ArrivalDeparture" value="@Model.ThoiGianDenDi"/>
-     <div class="book-fields"><label>Ngày<input class="form-control" type="date" name="Start" value="@Model.NgayBatDau.ToString("yyyy-MM-dd")" min="@today.ToString("yyyy-MM-dd")" required/></label><label>Đến ngày (nếu có)<input class="form-control" type="date" name="End" value="@Model.NgayKetThuc?.ToString("yyyy-MM-dd")"/></label><label>Số người<input class="form-control" type="number" name="People" value="@Model.SoNguoi" min="1" max="100" required/></label><label class="full">Ghi chú<textarea class="form-control" name="Notes" maxlength="1000" rows="2">@Model.GhiChu</textarea></label></div>
+    <form action="/Bookings/Edit" method="post">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@Model.MaYeuCau"/><input type="hidden" name="ServiceId" value="@Model.MaDichVu"/><input type="hidden" name="Version" value="@version"/><input type="hidden" name="Quantity" value="@Model.SoLuong"/><input type="hidden" name="Cost" value="@Model.ChiPhiDuKien"/><input type="hidden" name="Selections" value="@Model.NoiDungLuaChon"/>
+     <div class="book-fields"><label>Ngày<input class="form-control" type="date" name="Start" value="@Model.NgayBatDau.ToString("yyyy-MM-dd")" min="@today.ToString("yyyy-MM-dd")" required/></label><label>Đến ngày (nếu có)<input class="form-control" type="date" name="End" value="@Model.NgayKetThuc?.ToString("yyyy-MM-dd")"/></label><label>Số người<input class="form-control" type="number" name="People" value="@Model.SoNguoi" min="1" max="100" required/></label><label>@(bt.Stay?"Giờ đến dự kiến (tùy chọn)":"Giờ dùng dịch vụ")<input class="form-control" type="time" step="300" name="ArrivalDeparture" value="@bt.Time?.ToString("HH:mm")" @(bt.Stay?"":"required")/></label><label class="full">Ghi chú<textarea class="form-control" name="Notes" maxlength="1000" rows="2">@Model.GhiChu</textarea></label></div>
      @if(Model.TrangThai==TrangThaiYeuCau.DaXacNhan){<p class="help">Yêu cầu đã xác nhận: thay đổi được gửi thành đề nghị. Chỗ đã xác nhận vẫn giữ nguyên cho đến khi cơ sở chấp nhận; cơ sở từ chối thì bạn vẫn giữ chỗ cũ.</p>}
      <button class="btn btn-dark" type="submit">@(Model.TrangThai==TrangThaiYeuCau.DaXacNhan?"Gửi đề nghị đổi":"Lưu thay đổi")</button>
     </form>
@@ -101,7 +117,7 @@
    <details class="bk-more"><summary>Đề xuất điều kiện khác</summary>
     <form action="/Bookings/Respond" method="post">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@Model.MaYeuCau"/><input type="hidden" name="Version" value="@version"/><input type="hidden" name="BusinessVersion" value="@Model.PhienBan"/><input type="hidden" name="Decision" value="DeXuatKhac"/>
      <p class="help">Chỉ điền ô muốn đổi; ô trống giữ như yêu cầu của khách.</p>
-     <div class="book-fields"><label>Ngày<input id="proposal-start" class="form-control" name="Start" type="date"/></label><label>Đến ngày<input id="proposal-end" class="form-control" name="End" type="date"/></label><label>Số người<input id="proposal-people" class="form-control" name="People" type="number" min="1" max="100"/></label><label>Giá (₫)<input id="proposal-cost" class="form-control" name="Cost" type="number" min="0" max="1000000000"/></label><label class="full">Nhắn khách vì sao đổi<textarea id="proposal-explanation" class="form-control" name="Text" maxlength="2000" rows="2" required></textarea></label></div>
+     <div class="book-fields"><label>Ngày<input id="proposal-start" class="form-control" name="Start" type="date"/></label><label>Đến ngày<input id="proposal-end" class="form-control" name="End" type="date"/></label><label>Số người<input id="proposal-people" class="form-control" name="People" type="number" min="1" max="100"/></label><label>Giờ@(bt.Stay?" đến":"") (đang là @(bt.Time?.ToString("HH:mm")??"chưa có"))<input id="proposal-time" class="form-control" name="ArrivalDeparture" type="time" step="300"/></label><label>Giá (₫)<input id="proposal-cost" class="form-control" name="Cost" type="number" min="0" max="1000000000"/></label><label class="full">Nhắn khách vì sao đổi<textarea id="proposal-explanation" class="form-control" name="Text" maxlength="2000" rows="2" required></textarea></label></div>
      <button class="btn btn-dark" type="submit">Gửi đề xuất</button>
     </form>
    </details>
@@ -118,7 +134,17 @@
    <details class="bk-more bk-stop"><summary>@stopLabel</summary>
     <form action="/Bookings/Respond" method="post">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@Model.MaYeuCau"/><input type="hidden" name="Version" value="@version"/><input type="hidden" name="BusinessVersion" value="@Model.PhienBan"/><input type="hidden" name="Decision" value="@stopDecision"/>
      <label class="bk-reason">Lý do@(stopDecision=="Rut"?" (tùy chọn)":"")<textarea id="booking-reason" class="form-control" name="Reason" maxlength="480" rows="2" @(stopDecision=="Rut"?"":"required")></textarea></label>
-     @if(stopDecision=="Huy"){<p class="help">Hủy có hiệu lực ngay, bên kia nhận thông báo. Khoản cọc (nếu có) hai bên tự thỏa thuận.</p>}
+     @if(stopDecision=="Huy"){
+      var policy=await BookingDb.DichVuDuLich.AsNoTracking().Where(s=>s.MaDichVu==Model.MaDichVu).Select(s=>s.ChinhSachHuy).SingleOrDefaultAsync();
+      var deposit=await BookingDb.Set<DatCocChat>().AsNoTracking().SingleOrDefaultAsync(x=>x.RequestId==Model.MaYeuCau);
+      var daysLeft=Model.NgayBatDau.DayNumber-today.DayNumber;
+      <div class="bk-cancel-terms">
+       <p><strong>Còn @daysLeft ngày</strong> tới ngày dùng dịch vụ (@Model.NgayBatDau.ToString("dd/MM/yyyy")).</p>
+       <p><strong>Chính sách thay đổi / hủy của cơ sở:</strong> @(string.IsNullOrWhiteSpace(policy)?"Cơ sở chưa công bố chính sách riêng. Nên nhắn cơ sở trước khi hủy.":policy)</p>
+       @if(deposit?.Status=="Paid"){<p class="help is-warn">@(customer?"Bạn":"Khách") đã đặt cọc @Labels.Money(deposit.Amount) (@deposit.Method). Hủy ở đây không tự hoàn cọc: tiền cọc được hoàn hay không theo chính sách trên, hai bên tự chuyển lại cho nhau.</p>}
+       else if(deposit?.Status=="Requested"){<p class="help">Có đề nghị đặt cọc @Labels.Money(deposit.Amount) chưa thanh toán. Hủy thì không cần cọc nữa.</p>}
+       <p class="help">Hủy có hiệu lực ngay, bên kia nhận thông báo kèm lý do.</p>
+      </div>}
      <button class="btn btn-outline" type="submit">@stopLabel</button>
     </form>
    </details>

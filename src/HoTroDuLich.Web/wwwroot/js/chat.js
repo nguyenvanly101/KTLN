@@ -112,7 +112,7 @@
       holder.className = 'chat-card status-' + c.status;
       var top = h('div', 'chat-card-top'); top.appendChild(h('strong', null, c.service)); top.appendChild(h('span', 'chat-card-status', c.statusLabel)); holder.appendChild(top);
       var rows = [['Ngày', dmy(c.start) + (c.end ? ' – ' + dmy(c.end) : '')], ['Số người', c.people], ['Số lượng', c.quantity]];
-      if (c.arrivalDeparture) rows.push(['Giờ đến/đi', c.arrivalDeparture]);
+      if (c.arrivalDeparture) rows.push(['Giờ', c.arrivalDeparture]);
       if (c.cost != null) rows.push(['Chi phí dự kiến', MONEY.format(c.cost) + ' ₫']);
       var dl = h('dl', 'chat-card-facts'); rows.forEach(function (r) { dl.appendChild(h('dt', null, r[0])); dl.appendChild(h('dd', null, String(r[1]))); }); holder.appendChild(dl);
       if (c.notes) holder.appendChild(h('p', 'chat-card-note', 'Ghi chú: ' + c.notes));
@@ -260,7 +260,16 @@
       function addOpt() { if (optRows.children.length >= 3) return; var row = h('div', 'chat-option'); var t = h('textarea', 'form-control'); t.rows = 2; t.maxLength = 400; t.placeholder = 'Phương án ' + (optRows.children.length + 1) + ': hạng phòng, giờ khác, điều kiện…'; var cst = h('input', 'form-control'); cst.type = 'number'; cst.min = 0; cst.placeholder = 'Chi phí (₫)'; row.appendChild(t); row.appendChild(cst); optRows.appendChild(row); }
       addOpt(); form.appendChild(optRows);
       var more = h('button', 'text-link', '+ Thêm phương án (tối đa 3)'); more.type = 'button'; more.addEventListener('click', addOpt); form.appendChild(more);
-    } else field(a === 'TuChoi' ? 'Lý do từ chối' : a === 'Huy' ? 'Lý do hủy' : 'Lý do (tùy chọn)', 'textarea', 'Reason', '');
+    } else {
+      if (a === 'Huy') {
+        // Truoc khi huy: con bao nhieu ngay, chinh sach huy cua co so, khoan coc da tra (website khong tu hoan coc).
+        var days = Math.round((new Date(c.start + 'T00:00:00') - new Date(new Date().toDateString())) / 86400000);
+        form.appendChild(h('p', 'help', 'Còn ' + days + ' ngày tới ngày dùng dịch vụ (' + dmy(c.start) + ').'));
+        form.appendChild(h('p', 'help', 'Chính sách thay đổi / hủy của cơ sở: ' + (c.cancelPolicy || 'cơ sở chưa công bố chính sách riêng, nên nhắn trao đổi trước khi hủy.')));
+        if (c.depositStatus === 'Paid') form.appendChild(h('p', 'help is-warn', 'Đã đặt cọc ' + Number(c.deposit).toLocaleString('vi-VN') + ' ₫. Hủy không tự hoàn cọc: hoàn hay không theo chính sách trên, hai bên tự chuyển lại cho nhau.'));
+      }
+      field(a === 'TuChoi' ? 'Lý do từ chối' : a === 'Huy' ? 'Lý do hủy' : 'Lý do (tùy chọn)', 'textarea', 'Reason', '');
+    }
     var go = h('button', 'btn btn-dark', 'Gửi'); go.type = 'button';
     go.addEventListener('click', function () {
       var v = { Decision: a }; form.querySelectorAll('[name]').forEach(function (i) { if (i.value !== '') v[i.name] = i.value; });
@@ -578,11 +587,26 @@
       var start = el.book.querySelector('[data-book="start"]'), today = new Date(), iso = today.getFullYear() + '-' + two(today.getMonth() + 1) + '-' + two(today.getDate());
       start.min = iso; el.book.querySelector('[data-book="end"]').min = iso;
       if (!start.value) { var d = new Date(Date.now() + 7 * 86400000); start.value = d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
-      el.bookToggle.hidden = false;
+      el.bookToggle.hidden = false; sel.onchange = bookTimeMode;
       if (st.pickService && list.some(function (x) { return String(x.id) === st.pickService; })) { sel.value = st.pickService; el.book.hidden = false; st.pickService = null; }
+      bookTimeMode();
     }).catch(function () {});
   }
   function bookValue(n) { return el.book.querySelector('[data-book="' + n + '"]').value; }
+  // Gio theo loai dich vu: luu tru = gio den du kien (khong bat buoc, phong giu theo gio nhan phong); loai khac = gio dung dich vu (bat buoc).
+  function bookTimeMode() {
+    var sel = el.book.querySelector('[data-book="service"]'), s = (st.services || []).filter(function (x) { return String(x.id) === sel.value; })[0];
+    var input = el.book.querySelector('[data-book="arrival"]'), label = el.book.querySelector('[data-book-arrival-label]'), help = el.book.querySelector('[data-book-arrival-help]');
+    if (!input || !label) return;
+    var stay = !!(s && s.stay);
+    label.textContent = stay ? 'Giờ đến dự kiến (tùy chọn)' : 'Giờ dùng dịch vụ';
+    input.required = !stay;
+    var sl = el.book.querySelector('[data-book-start-label]'), el2 = el.book.querySelector('[data-book-end-label]'), endInput = el.book.querySelector('[data-book="end"]');
+    if (sl) sl.textContent = stay ? 'Ngày nhận phòng' : 'Ngày bắt đầu';
+    if (el2) el2.textContent = stay ? 'Ngày trả phòng' : 'Ngày kết thúc (nếu có)';
+    if (endInput) endInput.required = stay;
+    help.textContent = stay ? ('Nhận phòng ' + (s.checkIn ? 'từ ' + s.checkIn : '— cơ sở chưa ghi giờ') + ' · trả phòng ' + (s.checkOut ? 'trước ' + s.checkOut : '— cơ sở chưa ghi giờ') + '.') : 'Cơ sở giữ chỗ theo giờ này; lịch chuyến đi xếp theo giờ này.';
+  }
   var checkTimer;
   function bookingCheck() {
     clearTimeout(checkTimer);

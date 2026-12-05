@@ -53,6 +53,10 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
         await DienCoSoMacDinhAsync(i);
         KiemTraDuLieu(i);
         var s = await MoDatDichVuAsync(i.ServiceId);
+        // Xem truoc (khung chat kiem tra khi dang go): chi kiem dang gio; bat buoc co gio khi gui that.
+        i.ArrivalDeparture = GioDat(i.ArrivalDeparture, s.LoaiDichVu, false);
+        KiemTraChuaQuaGio(i.Start, i.ArrivalDeparture, s.LoaiDichVu);
+        if (PlanRules.IsStayKind(s.LoaiDichVu) && i.End != null) Require(i.End > i.Start, "Ngày trả phòng phải sau ngày nhận phòng.", 422);
         var branch=await Resolve<BranchService>().BookingBranch(i.ServiceId,i.BranchId);
         i.BranchId=branch?.Id;i.BranchVersion=branch!=null?Token(branch.RowVersion):null;
         await Resolve<AvailabilityService>().CheckNewRequest(s,i.Start,i.End);
@@ -92,6 +96,10 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
                 }
 
                 var s = await MoDatDichVuAsync(i.ServiceId);
+                i.ArrivalDeparture = GioDat(i.ArrivalDeparture, s.LoaiDichVu, !i.TimeOptional);
+                KiemTraChuaQuaGio(i.Start, i.ArrivalDeparture, s.LoaiDichVu);
+                // Luu tru: ngay ket thuc la ngay tra phong, sau ngay nhan phong it nhat mot dem.
+                if (PlanRules.IsStayKind(s.LoaiDichVu)) Require(i.End != null && i.End > i.Start, "Chọn ngày trả phòng sau ngày nhận phòng (ở ít nhất một đêm).", 422);
                 var branch=await Resolve<BranchService>().BookingBranch(i.ServiceId,i.BranchId);
                 if(branch!=null)Require(Token(branch.RowVersion)==i.BranchVersion,"Thông tin cơ sở đã thay đổi. Kiểm tra lại yêu cầu trước khi gửi.",409);
         await Resolve<AvailabilityService>().CheckNewRequest(s,i.Start,i.End);
@@ -158,7 +166,14 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
                 KiemTraLyDo(i.Reason);
                 Require(y.TrangThai is HoTroDuLich.Web.Domain.TrangThaiYeuCau.ChoPhanHoi or HoTroDuLich.Web.Domain.TrangThaiYeuCau.DeXuatKhac or HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan, "Yêu cầu này không còn hủy được.", 409);
                 Require(y.TrangThai != HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan || y.NgayBatDau > HomNay, "Đã tới ngày sử dụng, không hủy được nữa. Hãy nhắn tin với bên kia.", 409);
+                // Co so huy don da xac nhan sat ngay (trong 2 ngay) anh huong lon toi chuyen di: bao quan tri vien theo doi.
+                if (!customer && y.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan && y.NgayBatDau <= HomNay.AddDays(2))
+                    foreach (var ad in await db.TaiKhoan.AsNoTracking().Where(a => a.VaiTro == VaiTro.QUAN_TRI_VIEN && a.TrangThai == TrangThaiTaiKhoan.HoatDong).Select(a => a.MaTaiKhoan).ToListAsync())
+                        serviceThongBao.Tao(ad, "CoSoHuySatNgay", $"Cơ sở {p.TenDonVi} hủy đơn #{y.MaYeuCau} ({s.TenDichVu}) đã xác nhận, ngày dùng {y.NgayBatDau:dd/MM}: {(i.Reason!.Trim().Length > 140 ? i.Reason.Trim()[..139] + "…" : i.Reason.Trim())}", "/Admin/Provider/" + p.MaNhaCungCap);
                 y.TrangThai = HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaHuy;
+                // De nghi doi dang cho cua don nay khong con y nghia.
+                foreach (var d in await db.DeNghiDieuChinhDichVu.Where(x => x.MaYeuCau == y.MaYeuCau && (x.TrangThai == TrangThaiDeNghiDieuChinh.ChoPhanHoi || x.TrangThai == TrangThaiDeNghiDieuChinh.DeXuatKhac)).ToListAsync())
+                { d.TrangThai = TrangThaiDeNghiDieuChinh.DaRut; d.QuyetDinh = "Tự đóng: đơn đã bị hủy"; d.ThoiDiemPhanHoi = Clock.BayGioUtc; }
                 var why = i.Reason.Trim();
                 y.LyDo = ((customer ? "Khách hủy: " : "Cơ sở hủy: ") + why)[..Math.Min(500, (customer ? 11 : 11) + why.Length)];
                 type = "YeuCauDaHuy";
@@ -167,6 +182,7 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
             {
                 Require(p.MaTaiKhoan == UserId, "Không có quyền.", 404);
                 Require(y.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan && y.NgayBatDau <= HomNay, "Chỉ ghi nhận sau khi tới ngày sử dụng của yêu cầu đã xác nhận.", 409);
+                Require(DaToiGioDung(y, s.LoaiDichVu), $"Chưa tới giờ hẹn {y.ThoiGianDenDi} của khách. Chỉ ghi “Đã phục vụ” hoặc “Khách không đến” sau giờ hẹn.", 409);
                 y.TrangThai = i.Decision == "DaPhucVu" ? HoTroDuLich.Web.Domain.TrangThaiYeuCau.HoanThanh : HoTroDuLich.Web.Domain.TrangThaiYeuCau.KhongThucHien;
                 y.LyDo = i.Decision == "KhachKhongDen" ? "Khách không đến" : null;
                 type = i.Decision == "DaPhucVu" ? "YeuCauDaPhucVu" : "YeuCauKhachKhongDen";
@@ -181,6 +197,7 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
             else if (i.Decision is "KhachDongY" or "KhachKhongDongY")
             {
                 Ensure(y.MaTaiKhoan == UserId && y.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DeXuatKhac, "0701-05");
+                if (i.Decision == "KhachDongY") KiemTraChuaQuaGio(y.NgayBatDau, y.ThoiGianDenDi, s.LoaiDichVu, "Đã qua giờ dùng dịch vụ của đề xuất này nên không đồng ý được nữa. Hãy gửi yêu cầu mới.");
                 var available = await ProviderActive(p.MaNhaCungCap) && s.TrangThaiTiepNhan == HoTroDuLich.Web.Domain.TrangThaiTiepNhan.TiepNhan && s.TrangThaiCongBo == HoTroDuLich.Web.Domain.TrangThaiCongBo.DaDuyet;
                 y.TrangThai = System.Enum.Parse<HoTroDuLich.Web.Domain.TrangThaiYeuCau>(i.Decision == "KhachDongY" && available ? "DaXacNhan" : "KhongTiepTuc");
                 if (!available)
@@ -194,6 +211,8 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
                 Require(new[] { "DaXacNhan", "TuChoi", "DeXuatKhac" }.Contains(i.Decision), "Quyết định không hợp lệ.", 400);
                 if (i.Decision != "TuChoi")
                     await MoDatDichVuAsync(y.MaDichVu);
+                if (i.Decision == "DaXacNhan")
+                    KiemTraChuaQuaGio(y.NgayBatDau, y.ThoiGianDenDi, s.LoaiDichVu, "Đã qua giờ khách hẹn dùng dịch vụ nên không xác nhận được. Hãy từ chối hoặc đề xuất giờ khác.");
                 else
                 {
                     Ensure(!string.IsNullOrWhiteSpace(i.Reason), "0701-06", "Reason");
@@ -208,8 +227,9 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
                     var quantity = i.Quantity ?? y.SoLuong;
                     var cost = i.Cost ?? y.ChiPhiDuKien;
                     var selections = i.Selections == null ? y.NoiDungLuaChon : NormalizeSelections(i.Selections, "0701-03");
-                    var arrival = i.ArrivalDeparture ?? y.ThoiGianDenDi;
+                    var arrival = string.IsNullOrWhiteSpace(i.ArrivalDeparture) ? y.ThoiGianDenDi : GioDat(i.ArrivalDeparture, (await Find<DichVuDuLich>(y.MaDichVu)).LoaiDichVu, false);
                     Ensure(start >= HomNay && (end == null || end >= start) && people is >= 1 and <= 100 && quantity is >= 1 and <= 100 && (cost == null || cost is >= 0 and <= 1000000000) && (arrival?.Length ?? 0) <= 100, "0701-03");
+                    KiemTraChuaQuaGio(start, arrival, s.LoaiDichVu, "Giờ đề xuất đã qua. Chọn giờ hoặc ngày sau thời điểm hiện tại.");
                     Ensure(start != y.NgayBatDau || end != y.NgayKetThuc || people != y.SoNguoi || quantity != y.SoLuong || cost != y.ChiPhiDuKien || selections != y.NoiDungLuaChon || arrival != y.ThoiGianDenDi, "0701-07");
                     y.NgayBatDau = start;
                     y.NgayKetThuc = end;
@@ -255,4 +275,3 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
         return (await Find<DichVuDuLich>(y.MaDichVu)).TenDichVu;
     }
 }
-

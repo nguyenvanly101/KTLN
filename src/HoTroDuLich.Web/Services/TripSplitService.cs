@@ -23,6 +23,18 @@ public sealed class GroupExpenseShare
  public long AccountId { get; set; }
  public decimal Share { get; set; }
 }
+/// <summary>Mot lan da chuyen tien cho nhau ngoai doi ("Da tra"): nguoi no tra cho nguoi duoc nhan, so du hai ben giam tuong ung.</summary>
+public sealed class GroupSettlement
+{
+ public long Id { get; set; }
+ public long PlanId { get; set; }
+ public long FromId { get; set; }
+ public long ToId { get; set; }
+ public decimal Amount { get; set; }
+ public DateOnly PaidOn { get; set; }
+ public long CreatedBy { get; set; }
+ public DateTime CreatedAt { get; set; }
+}
 public sealed class GroupExpenseInput
 {
  public Guid? SubmissionId { get; set; }
@@ -32,11 +44,15 @@ public sealed class GroupExpenseInput
  public DateOnly SpentOn { get; set; }=TravelService.Today;
  public long PaidBy { get; set; }
  public List<long> Participants { get; set; }=[];
+ /// <summary>"Deu": chia deu cho Participants; "SoTien": moi nguoi chiu dung so tien ghi trong Custom (tong bang Amount).</summary>
+ public string Mode { get; set; }="Deu";
+ public Dictionary<long,decimal> Custom { get; set; }=[];
 }
 public sealed record ExpenseRow(long Id,string Title,decimal Amount,DateOnly SpentOn,string PaidByName,long PaidBy,List<(string Name,decimal Share)> Shares,bool CanDelete);
 public sealed record Balance(long AccountId,string Name,decimal Paid,decimal Owed,decimal Net);
-public sealed record Transfer(string From,string To,decimal Amount);
-public sealed record SplitPage(KeHoachChuyenDi Plan,List<TripMemberDto> People,List<ExpenseRow> Expenses,List<Balance> Balances,List<Transfer> Transfers,decimal Total);
+public sealed record Transfer(string From,string To,decimal Amount,long FromId=0,long ToId=0);
+public sealed record SettlementRow(long Id,string From,string To,decimal Amount,DateOnly PaidOn,bool CanDelete);
+public sealed record SplitPage(KeHoachChuyenDi Plan,List<TripMemberDto> People,List<ExpenseRow> Expenses,List<Balance> Balances,List<Transfer> Transfers,decimal Total,List<SettlementRow>? Settlements=null);
 
 /// <summary>Chia tien nhom: ghi khoan chi, chia deu cho nguoi tham gia, tinh ai tra ai it lan chuyen nhat. Chi ghi nhan, khong xu ly tien.</summary>
 public sealed class TripSplitService(AppDbContext context,IHttpContextAccessor accessor,IWebHostEnvironment environment,IConfiguration configuration,IServiceProvider provider,TripShareService share,INhatKyService audit)
@@ -95,6 +111,16 @@ public sealed class TripSplitService(AppDbContext context,IHttpContextAccessor a
   return result;
  }
 
+ /// <summary>So du tung nguoi cua chuyen: da tra - phai chiu, cong cac lan da chuyen cho nhau (nguoi tra tang, nguoi nhan giam).</summary>
+ public static async Task<Dictionary<long,decimal>> Nets(AppDbContext db,long planId)
+ {
+  var net=new Dictionary<long,decimal>();void Add(long id,decimal v)=>net[id]=net.GetValueOrDefault(id)+v;
+  foreach(var e in await db.Set<GroupExpense>().AsNoTracking().Where(e=>e.PlanId==planId).Select(e=>new{e.PaidBy,e.Amount}).ToListAsync())Add(e.PaidBy,e.Amount);
+  foreach(var x in await db.Set<GroupExpenseShare>().AsNoTracking().Where(x=>db.Set<GroupExpense>().Any(e=>e.Id==x.ExpenseId&&e.PlanId==planId)).Select(x=>new{x.AccountId,x.Share}).ToListAsync())Add(x.AccountId,-x.Share);
+  foreach(var t in await db.Set<GroupSettlement>().AsNoTracking().Where(t=>t.PlanId==planId).Select(t=>new{t.FromId,t.ToId,t.Amount}).ToListAsync()){Add(t.FromId,t.Amount);Add(t.ToId,-t.Amount);}
+  return net;
+ }
+
  public async Task<SplitPage> Page(long planId)
  {
   RoleRequired(Traveler);
@@ -109,10 +135,14 @@ public sealed class TripSplitService(AppDbContext context,IHttpContextAccessor a
   var rows=expenses.Select(e=>new ExpenseRow(e.Id,e.Title,e.Amount,e.SpentOn,Name(e.PaidBy),e.PaidBy,shares.Where(s=>s.ExpenseId==e.Id).Select(s=>(Name(s.AccountId),s.Share)).ToList(),e.CreatedBy==UserId||plan.MaTaiKhoan==UserId)).ToList();
   var paid=expenses.GroupBy(e=>e.PaidBy).ToDictionary(g=>g.Key,g=>g.Sum(e=>e.Amount));
   var owed=shares.GroupBy(s=>s.AccountId).ToDictionary(g=>g.Key,g=>g.Sum(s=>s.Share));
+  var settled=await db.Set<GroupSettlement>().AsNoTracking().Where(t=>t.PlanId==planId).OrderByDescending(t=>t.PaidOn).ThenByDescending(t=>t.Id).ToListAsync();
+  // Da tra cho nhau: nguoi tra coi nhu da gop them, nguoi nhan coi nhu da duoc hoan.
+  foreach(var t in settled){paid[t.FromId]=paid.GetValueOrDefault(t.FromId)+t.Amount;paid[t.ToId]=paid.GetValueOrDefault(t.ToId)-t.Amount;}
   var allIds=paid.Keys.Concat(owed.Keys).Concat(accepted.Select(m=>m.AccountId)).Distinct().ToList();
   var balances=allIds.Select(id=>new Balance(id,Name(id),paid.GetValueOrDefault(id),owed.GetValueOrDefault(id),paid.GetValueOrDefault(id)-owed.GetValueOrDefault(id))).OrderByDescending(b=>b.Net).ToList();
-  var transfers=Settle(balances.ToDictionary(b=>b.AccountId,b=>b.Net)).Select(t=>new Transfer(Name(t.From),Name(t.To),t.Amount)).ToList();
-  return new(plan,accepted,rows,balances,transfers,expenses.Sum(e=>e.Amount));
+  var transfers=Settle(balances.ToDictionary(b=>b.AccountId,b=>b.Net)).Select(t=>new Transfer(Name(t.From),Name(t.To),t.Amount,t.From,t.To)).ToList();
+  var settlementRows=settled.Select(t=>new SettlementRow(t.Id,Name(t.FromId),Name(t.ToId),t.Amount,t.PaidOn,t.CreatedBy==UserId||plan.MaTaiKhoan==UserId)).ToList();
+  return new(plan,accepted,rows,balances,transfers,expenses.Sum(e=>e.Amount),settlementRows);
  }
 
  /// <summary>Đặc tả 4.244 timTheoLuotGui: khoản chi do chính người đang đăng nhập ghi với mã lượt gửi này.</summary>
@@ -126,15 +156,68 @@ public sealed class TripSplitService(AppDbContext context,IHttpContextAccessor a
   var title=(i.Title??"").Trim();Require(title.Length is >=1 and <=200,"Nhập nội dung khoản chi (tối đa 200 ký tự).",422);
   Require(i.Amount==Math.Floor(i.Amount)&&i.Amount is >=1 and <=1000000000,"Số tiền là số nguyên từ 1 đến 1.000.000.000 ₫.",422);
   Require(accepted.Contains(i.PaidBy),"Người trả phải là thành viên của chuyến đi.",422);
-  var who=i.Participants.Distinct().ToList();Require(who.Count>=1&&who.All(accepted.Contains),"Chọn ít nhất một người cùng chia, chỉ trong thành viên chuyến đi.",422);
+  var plan=await db.KeHoachChuyenDi.AsNoTracking().SingleAsync(x=>x.MaKeHoach==i.PlanId);
+  // Ngay chi: da chi roi (khong o tuong lai), tu 90 ngay truoc ngay di (ve, coc dat truoc) den 30 ngay sau ngay ve.
+  Require(i.SpentOn<=Clock.HomNay,"Ngày chi không được ở tương lai. Ghi khoản chi khi đã trả tiền.",422);
+  Require(i.SpentOn>=plan.NgayBatDau.AddDays(-90)&&i.SpentOn<=plan.NgayKetThuc.AddDays(30),$"Ngày chi phải gần chuyến đi: từ {plan.NgayBatDau.AddDays(-90):dd/MM/yyyy} (chi trước như vé, cọc) đến {plan.NgayKetThuc.AddDays(30):dd/MM/yyyy}.",422);
+  List<long> who;List<decimal> amounts;
+  if(i.Mode=="SoTien")
+  {
+   // Chia theo so tien: moi nguoi chiu dung phan cua minh (vd. nguoi khong uong khong gop tien do uong).
+   var custom=i.Custom.Where(x=>x.Value>0).OrderBy(x=>x.Key).ToList();
+   Require(custom.Count>=1&&custom.All(x=>accepted.Contains(x.Key)&&x.Value==Math.Floor(x.Value)),"Nhập số tiền nguyên cho ít nhất một người cùng chia, chỉ trong thành viên chuyến đi.",422);
+   var sum=custom.Sum(x=>x.Value);
+   Require(sum==i.Amount,$"Tổng phần chia {sum:#,0} ₫ chưa khớp số tiền khoản chi {i.Amount:#,0} ₫ (lệch {Math.Abs(i.Amount-sum):#,0} ₫).",422);
+   who=custom.Select(x=>x.Key).ToList();amounts=custom.Select(x=>x.Value).ToList();
+  }
+  else
+  {
+   who=i.Participants.Distinct().OrderBy(x=>x).ToList();Require(who.Count>=1&&who.All(accepted.Contains),"Chọn ít nhất một người cùng chia, chỉ trong thành viên chuyến đi.",422);
+   amounts=EqualShares(i.Amount,who.Count);
+  }
   Require(await db.Set<GroupExpense>().CountAsync(e=>e.PlanId==i.PlanId)<200,"Mỗi chuyến đi ghi tối đa 200 khoản chi nhóm.",422);
   await Execute(async()=>
   {
    var e=new GroupExpense{PlanId=i.PlanId,PaidBy=i.PaidBy,Title=title,Amount=i.Amount,SpentOn=i.SpentOn,CreatedBy=UserId,CreatedAt=Clock.BayGioUtc,MaLuotGui=i.SubmissionId};
    db.Add(e);await db.SaveChangesAsync();
-   var parts=who.OrderBy(x=>x).ToList();var amounts=EqualShares(i.Amount,parts.Count);
-   for(var n=0;n<parts.Count;n++)db.Add(new GroupExpenseShare{ExpenseId=e.Id,AccountId=parts[n],Share=amounts[n]});
+   for(var n=0;n<who.Count;n++)db.Add(new GroupExpenseShare{ExpenseId=e.Id,AccountId=who[n],Share=amounts[n]});
    audit.Ghi("GhiChiNhom","KhoanChiNhom",e.Id,null,i.Amount.ToString("0"),null);
+  });
+ }
+
+ /// <summary>Ghi "Da tra": nguoi gui hoac nguoi nhan bam sau khi da chuyen tien that cho nhau. Khong vuot so con no giua hai nguoi.</summary>
+ public async Task Pay(long planId,long fromId,long toId,decimal amount)
+ {
+  RoleRequired(Traveler);
+  var members=await share.Members(planId);
+  Require(UserId==fromId||UserId==toId,"Chỉ người gửi hoặc người nhận tiền mới ghi được là đã trả.",403);
+  Require(fromId!=toId,"Người gửi và người nhận phải khác nhau.",400);
+  Require(amount==Math.Floor(amount)&&amount is >=1 and <=1000000000,"Số tiền đã trả là số nguyên từ 1 ₫.",422);
+  await Execute(async()=>
+  {
+   var net=await Nets(db,planId);
+   var owe=-net.GetValueOrDefault(fromId);var due=net.GetValueOrDefault(toId);
+   Require(owe>0&&due>0,"Hai người này không còn khoản nào cần chuyển cho nhau. Tải lại trang để xem số dư mới.",409);
+   Require(amount<=Math.Min(owe,due),$"Số tiền vượt phần còn phải trả ({Math.Min(owe,due):#,0} ₫).",422);
+   db.Add(new GroupSettlement{PlanId=planId,FromId=fromId,ToId=toId,Amount=amount,PaidOn=Clock.HomNay,CreatedBy=UserId,CreatedAt=Clock.BayGioUtc});
+   var names=members.Members.ToDictionary(m=>m.AccountId,m=>m.Name);
+   var other=UserId==fromId?toId:fromId;
+   var planName=await db.KeHoachChuyenDi.AsNoTracking().Where(x=>x.MaKeHoach==planId).Select(x=>x.TenKeHoach).SingleAsync();
+   Resolve<IThongBaoService>().Tao(other,"ChiaTienDaTra",$"{names.GetValueOrDefault(UserId,"Thành viên")} ghi nhận {names.GetValueOrDefault(fromId)} đã trả {names.GetValueOrDefault(toId)} {amount:#,0} ₫ (chia tiền chuyến “{planName}”). Nếu chưa đúng, mở trang chia tiền để bỏ lần trả này.","/Plans/Split/"+planId);
+   audit.Ghi("GhiDaTraChiaTien","KhoanTraChiaTien",planId,null,amount.ToString("0"),fromId+"->"+toId);
+  });
+ }
+ public async Task DeletePayment(long planId,long id)
+ {
+  RoleRequired(Traveler);
+  await share.Members(planId);
+  await Execute(async()=>
+  {
+   var t=await db.Set<GroupSettlement>().SingleOrDefaultAsync(x=>x.Id==id&&x.PlanId==planId)??throw new BusinessException("Không tìm thấy lần trả này.",404);
+   var ownerId=(await db.KeHoachChuyenDi.AsNoTracking().SingleAsync(x=>x.MaKeHoach==planId)).MaTaiKhoan;
+   Require(t.CreatedBy==UserId||ownerId==UserId,"Chỉ người ghi hoặc chủ chuyến đi mới bỏ được lần trả này.",403);
+   db.Remove(t);
+   audit.Ghi("BoDaTraChiaTien","KhoanTraChiaTien",id,t.Amount.ToString("0"),null,null);
   });
  }
 

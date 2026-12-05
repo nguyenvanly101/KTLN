@@ -70,6 +70,11 @@ public partial class TravelService(AppDbContext context, IHttpContextAccessor ac
     public Task<(BanCapNhatDichVu Pending, DichVuDuLich Current, NhaCungCapDichVu Provider)> ReviewDetail(long id) => Resolve<IXetDuyetDichVuService>().XemNoiDungAsync(id).HoacLoi("Không tìm thấy bản cập nhật.");
     public Task<FilteredPage<AdminReviewRow>> ServiceReviews(string? q, string status, int page) => Resolve<IXetDuyetDichVuService>().MoDanhSachChoDuyetAsync(q, status, page);
     public IQueryable<YeuCauDatDichVu> AccessibleBookings() => Resolve<IDatDichVuService>().TruyVanYeuCau();
+    /// <summary>Viec cho co so tra loi: yeu cau moi va de nghi doi/huy cua khach voi don da xac nhan.</summary>
+    public Task<int> ProviderWaitingCount() => AccessibleBookings().CountAsync(x => x.TrangThai == TrangThaiYeuCau.ChoPhanHoi
+        || (x.TrangThai == TrangThaiYeuCau.DaXacNhan && db.DeNghiDieuChinhDichVu.Any(d => d.MaYeuCau == x.MaYeuCau && d.TrangThai == TrangThaiDeNghiDieuChinh.ChoPhanHoi)));
+    public Task<int> AdminDisputeCount() => db.YeuCauDatDichVu.CountAsync(x => x.KhieuNaiKetQua != null && x.KetLuanQuanTri == null);
+    public Task<int> AdminServiceReportCount() => db.Set<BaoCaoDichVu>().Where(x => x.TrangThai == "ChoXuLy").Select(x => x.MaDichVu).Distinct().CountAsync();
     public Task<List<YeuCauDatDichVu>> Bookings() => Resolve<IDatDichVuService>().DanhSachCuaToiAsync();
     public Task<YeuCauDatDichVu> Booking(long id) => Resolve<IDatDichVuService>().ChiTietAsync(id);
     public void ValidateBooking(BookingInput i) => Resolve<IDatDichVuService>().KiemTraDuLieu(i);

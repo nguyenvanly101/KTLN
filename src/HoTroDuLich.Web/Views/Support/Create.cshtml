@@ -1,7 +1,7 @@
 @model IncidentCreateInput
 @{
  ViewData["Title"] = "Báo sự cố";
- var plan = (KeHoachChuyenDi)ViewBag.Plan; var activities = (List<HoatDongLichTrinh>)ViewBag.Activities; var bookings = (List<IncidentBookingView>)ViewBag.Bookings;
+ var plan = (KeHoachChuyenDi)ViewBag.Plan; var activities = (List<HoatDongLichTrinh>)ViewBag.Activities; var bookings = (List<IncidentBookingView>)ViewBag.Bookings; var members = (List<(long Id, string Name)>)ViewBag.Members;
  var today = TravelService.Today; var nowLocal = IncidentCaseService.Local(DateTime.UtcNow);
 }
 <div class="container-narrow ic-page">
@@ -11,12 +11,22 @@
  <form action="/Support/Create" method="post" enctype="multipart/form-data" class="panel ic-create" data-ic-create>@Html.AntiForgeryToken()
   <div asp-validation-summary="All" class="ic-error-list"></div>
   <input type="hidden" name="PlanId" value="@plan.MaKeHoach"/>
-  <fieldset class="ic-choices ic-levels"><legend>Mức độ</legend>
-   @foreach(var l in IncidentCaseService.Levels){<label><input type="radio" name="Level" value="@l.Key" checked="@(Model.Level == l.Key)"/> <b>@l.Label</b> <small>@l.Hint</small></label>}
-   <small class="help">Không chọn thì hệ thống chọn theo loại sự cố. Khẩn cấp: báo ngay người đi cùng trong ứng dụng và nhóm chat. Nguy hiểm tính mạng thì gọi 115/113 trước: nền tảng không trực cứu hộ.</small>
-  </fieldset>
   <div class="field"><label for="ic-type">Loại sự cố</label><select id="ic-type" class="form-select" name="Type">@foreach(var t in DanhMuc.LoaiTinhHuong){<option value="@t" selected="@(DanhMuc.ChuanHoa(Model.Type) == t)">@DanhMuc.Ten(t)</option>}</select></div>
   <div class="field full"><label for="ic-desc">Chuyện gì đang xảy ra</label><textarea id="ic-desc" name="Description" class="form-control" maxlength="2000" rows="3" placeholder="Ngắn gọn: việc gì, ai bị ảnh hưởng, bạn cần gì">@Model.Description</textarea></div>
+  <fieldset class="field full ic-impact"><legend>Tác động</legend>
+   <small class="help">Mức độ và hạn xử lý được tính từ tác động, không cần tự chọn. Cập nhật lại được trên trang sự cố khi tình hình thay đổi.</small>
+   <label class="ic-check ic-danger"><input type="checkbox" name="Danger" value="true" checked="@Model.Danger"/> Có người bị thương, bị đe dọa hoặc mất liên lạc</label>
+   <label class="ic-check"><input type="checkbox" name="LostStay" value="true" checked="@Model.LostStay"/> Mất chỗ ở đêm nay</label>
+   <label class="ic-check"><input type="checkbox" name="LostService" value="true" checked="@Model.LostService"/> Không dùng được dịch vụ đã đặt</label>
+   <div class="ic-two">
+    <div class="field"><label for="ic-delay">Lịch bị trễ khoảng (phút)</label><input id="ic-delay" class="form-control" type="number" name="DelayMinutes" min="0" max="1440" step="5" value="@Model.DelayMinutes" list="ic-delay-list" placeholder="0"/><datalist id="ic-delay-list"><option value="30"></option><option value="60"></option><option value="120"></option><option value="180"></option><option value="300"></option></datalist><small class="help">Hệ thống tính các hoạt động sau trong ngày sẽ trễ, lỡ đơn hay đóng cửa.</small></div>
+    <div class="field"><label for="ic-loss">Thiệt hại tiền, tài sản (đồng)</label><input id="ic-loss" class="form-control" type="number" name="Loss" min="0" step="1000" value="@Model.Loss" placeholder="0"/></div>
+   </div>
+   <div class="ic-two">
+    @if(members.Count > 1){<div class="field"><label for="ic-who">Ai gặp sự cố</label><select id="ic-who" class="form-select" name="AffectedId">@foreach(var m in members){<option value="@m.Id" selected="@(Model.AffectedId == m.Id)">@m.Name</option>}</select><small class="help">Báo hộ: người đó có quyền như người gặp sự cố.</small></div>}
+    <div class="field"><label for="ic-people">Số người bị ảnh hưởng</label><input id="ic-people" class="form-control" type="number" name="People" min="1" max="100" value="@(Model.People ?? 1)"/></div>
+   </div>
+  </fieldset>
   <div class="ic-two">
    <div class="field"><label for="ic-when">Xảy ra lúc</label><input id="ic-when" class="form-control" type="datetime-local" name="HappenedAt" value="@((Model.HappenedAt ?? nowLocal).ToString("yyyy-MM-ddTHH:mm"))" max="@nowLocal.ToString("yyyy-MM-ddTHH:mm")"/></div>
    <div class="field"><label for="ic-where">Ở đâu</label><input id="ic-where" class="form-control" name="Location" maxlength="300" value="@Model.Location" placeholder="Tên nơi, địa chỉ"/></div>
@@ -24,11 +34,11 @@
   <input type="hidden" name="Lat" value="@Model.Lat" data-ic-lat/><input type="hidden" name="Lng" value="@Model.Lng" data-ic-lng/>
   <p><button type="button" class="btn btn-small btn-outline" data-ic-locate>@Ui.Icon("pin") Gắn vị trí hiện tại</button> <small class="help" data-ic-locate-status>@(Model.Lat != null ? "Đã gắn vị trí." : "Giúp người hỗ trợ tìm bạn và tìm nơi giúp gần.")</small></p>
   @if(bookings.Count > 0){
-   <div class="field"><label for="ic-booking">Dịch vụ đã đặt liên quan</label><select id="ic-booking" class="form-select" name="BookingId"><option value="">Không liên quan dịch vụ đã đặt</option>@foreach(var b in bookings){<option value="@b.Booking.MaYeuCau" selected="@(Model.BookingId == b.Booking.MaYeuCau)">@b.Service · @b.Provider · @b.Booking.NgayBatDau.ToString("dd/MM")</option>}</select><small class="help">Chọn để cơ sở được báo ngay và phải trả lời trong hạn (quá hạn tự chuyển quản trị viên).</small></div>
+   <div class="field"><label for="ic-booking">Dịch vụ đã đặt liên quan</label><select id="ic-booking" class="form-select" name="BookingId"><option value="">Không liên quan dịch vụ đã đặt</option>@foreach(var b in bookings){<option value="@b.Booking.MaYeuCau" selected="@(Model.BookingId == b.Booking.MaYeuCau)">@b.Service · @b.Provider · @b.Booking.NgayBatDau.ToString("dd/MM")</option>}</select><small class="help">Chọn để cơ sở được báo ngay và gửi đề xuất trong hạn (khẩn cấp: 15 phút, gấp: 1 giờ, thường: 12 giờ). Cơ sở không hợp tác thì nhờ quản trị viên xem xét.</small></div>
   }
   @if(activities.Count > 0){
    <fieldset class="field full ic-act-pick"><legend>Hoạt động bị ảnh hưởng</legend>
-    <small class="help">Không chọn: hệ thống gắn các hoạt động còn lại của hôm nay (nếu đang trong chuyến).</small>
+    <small class="help">Chỉ chọn hoạt động thật sự bị ảnh hưởng; bạn sẽ quyết định giữ, dời, thay hay hủy cho từng cái.</small>
     <div class="ic-act-grid">@foreach(var a in activities.Where(a => a.Ngay >= today || Model.ActivityIds.Contains(a.MaHoatDong))){<label><input type="checkbox" name="ActivityIds" value="@a.MaHoatDong" checked="@Model.ActivityIds.Contains(a.MaHoatDong)"/> @a.Ngay.ToString("dd/MM") @(a.Gio?.ToString("HH:mm")) · @a.NoiDung</label>}</div>
    </fieldset>
   }

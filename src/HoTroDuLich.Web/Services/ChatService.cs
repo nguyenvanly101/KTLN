@@ -396,8 +396,11 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
   RoleRequired(Traveler,ProviderRole);
   Require(await branches.PublicBranches().AnyAsync(b=>b.Id==branchId),"Không tìm thấy cơ sở.",404);
   var ids=db.Set<DichVuCoSo>().Where(x=>x.BranchId==branchId).Select(x=>x.ServiceId);
-  return await Resolve<TravelService>().PublicServices().AsNoTracking().Where(s=>ids.Contains(s.MaDichVu)&&s.TrangThaiTiepNhan==TrangThaiTiepNhan.TiepNhan).OrderBy(s=>s.TenDichVu)
-   .Select(s=>new ChatServiceDto(s.MaDichVu,s.TenDichVu,s.LoaiDichVu,s.GiaThamKhao,s.DonViGia)).ToListAsync();
+  var rows=await Resolve<TravelService>().PublicServices().AsNoTracking().Where(s=>ids.Contains(s.MaDichVu)&&s.TrangThaiTiepNhan==TrangThaiTiepNhan.TiepNhan).OrderBy(s=>s.TenDichVu)
+   .Select(s=>new{s.MaDichVu,s.TenDichVu,s.LoaiDichVu,s.GiaThamKhao,s.DonViGia,s.AttributesJson}).ToListAsync();
+  var branchAttrs=await db.Set<CoSoDichVu>().AsNoTracking().Where(b=>b.Id==branchId).Select(b=>b.AttributesJson).FirstOrDefaultAsync();
+  return rows.Select(s=>{var stay=PlanRules.IsStayKind(s.LoaiDichVu);var (ci,co)=stay?PlanRules.StayTimes(s.AttributesJson,branchAttrs):(null,null);
+   return new ChatServiceDto(s.MaDichVu,s.TenDichVu,s.LoaiDichVu,s.GiaThamKhao,s.DonViGia,stay,ci?.ToString("HH:mm"),co?.ToString("HH:mm"));}).ToList();
  }
  async Task CheckRate()
  {
@@ -448,7 +451,7 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
   var (c,_,_,traveler)=await Open(conversationId);
   var ids=await db.Set<TinNhanChat>().AsNoTracking().Where(m=>m.ConversationId==c.Id&&m.Kind=="Booking"&&m.BookingRequestId!=null).Select(m=>m.BookingRequestId!.Value).Distinct().ToListAsync();
   if(ids.Count==0)return [];
-  var rows=await (from y in db.YeuCauDatDichVu.AsNoTracking() join s in db.DichVuDuLich.AsNoTracking() on y.MaDichVu equals s.MaDichVu where ids.Contains(y.MaYeuCau) orderby y.MaYeuCau select new{y,s.TenDichVu}).ToListAsync();
+  var rows=await (from y in db.YeuCauDatDichVu.AsNoTracking() join s in db.DichVuDuLich.AsNoTracking() on y.MaDichVu equals s.MaDichVu where ids.Contains(y.MaYeuCau) orderby y.MaYeuCau select new{y,s.TenDichVu,s.ChinhSachHuy,s.LoaiDichVu}).ToListAsync();
   var deposits=await db.Set<DatCocChat>().AsNoTracking().Where(d=>ids.Contains(d.RequestId)).ToListAsync();
   var today=HomNay;
   return rows.Select(r=>
@@ -457,11 +460,11 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
    if(traveler){if(y.TrangThai==TrangThaiYeuCau.ChoPhanHoi)actions.Add("Rut");else if(y.TrangThai==TrangThaiYeuCau.DeXuatKhac)actions.AddRange(["KhachDongY","KhachKhongDongY","Rut"]);}
    else if(y.TrangThai==TrangThaiYeuCau.ChoPhanHoi)actions.AddRange(["DaXacNhan","DeXuatKhac","TuChoi"]);
    if(y.TrangThai==TrangThaiYeuCau.DaXacNhan&&y.NgayBatDau>today)actions.Add("Huy");
-   if(!traveler&&y.TrangThai==TrangThaiYeuCau.DaXacNhan&&y.NgayBatDau<=today)actions.AddRange(["DaPhucVu","KhachKhongDen"]);
+   if(!traveler&&y.TrangThai==TrangThaiYeuCau.DaXacNhan&&DaToiGioDung(y,r.LoaiDichVu))actions.AddRange(["DaPhucVu","KhachKhongDen"]);
    var dep=deposits.FirstOrDefault(d=>d.RequestId==y.MaYeuCau);
    if(!traveler&&y.TrangThai is TrangThaiYeuCau.ChoPhanHoi or TrangThaiYeuCau.DaXacNhan&&(dep==null||dep.Status=="Requested"))actions.Add(dep==null?"YeuCauCoc":"DaNhanCoc");
    if(traveler&&y.TrangThai==TrangThaiYeuCau.DaXacNhan)actions.Add("ThemVaoChuyenDi");
-   return new ChatBookingCard(y.MaYeuCau,y.MaDichVu,r.TenDichVu,y.TrangThai.ToString(),Labels.Status(y.TrangThai.ToString()),y.NgayBatDau,y.NgayKetThuc,y.SoNguoi,y.SoLuong,y.ChiPhiDuKien,y.GhiChu,y.ThoiGianDenDi,y.DieuKienDeXuat,y.LyDo,actions,dep?.Amount,dep?.Method,dep?.Status,dep?.Note,traveler&&(y.TrangThai is TrangThaiYeuCau.HoanThanh or TrangThaiYeuCau.ThucHienMotPhan||(y.TrangThai==TrangThaiYeuCau.DaXacNhan&&(y.NgayKetThuc??y.NgayBatDau)<today)),y.MaKeHoach);
+   return new ChatBookingCard(y.MaYeuCau,y.MaDichVu,r.TenDichVu,y.TrangThai.ToString(),Labels.Status(y.TrangThai.ToString()),y.NgayBatDau,y.NgayKetThuc,y.SoNguoi,y.SoLuong,y.ChiPhiDuKien,y.GhiChu,y.ThoiGianDenDi,y.DieuKienDeXuat,y.LyDo,actions,dep?.Amount,dep?.Method,dep?.Status,dep?.Note,traveler&&(y.TrangThai is TrangThaiYeuCau.HoanThanh or TrangThaiYeuCau.ThucHienMotPhan||(y.TrangThai==TrangThaiYeuCau.DaXacNhan&&(y.NgayKetThuc??y.NgayBatDau)<today)),y.MaKeHoach,r.ChinhSachHuy);
   }).ToList();
  }
  /// <summary>Hai ben thoa thuan ngay trong chat: moi hanh dong dung quy trinh yeu cau dat san co va ghi mot dong su kien vao cuoc tro chuyen.</summary>

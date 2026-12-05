@@ -101,6 +101,12 @@ public sealed class TripShareService(AppDbContext context,IHttpContextAccessor a
    Require(plan.MaTaiKhoan==UserId||accountId==UserId,"Bạn không có quyền với chuyến đi này.",403);
    var m=await db.Set<ThanhVienChuyenDi>().SingleOrDefaultAsync(x=>x.PlanId==planId&&x.AccountId==accountId)??throw new BusinessException("Không tìm thấy thành viên.",404);
    Require(trangThai==null||m.Status==trangThai,m.Status=="Accepted"?"Người này vừa chấp nhận lời mời. Vui lòng tải lại.":"Thành viên đã thay đổi. Vui lòng tải lại.",409);
+   // Con no hoac con duoc nhan trong chia tien: rut di thi khoan do treo, khong ai thanh toan duoc nua.
+   if(m.Status=="Accepted"&&Math.Round((await TripSplitService.Nets(db,planId)).GetValueOrDefault(accountId))is var left&&left!=0)
+   {
+    var who=accountId==UserId?"Bạn":(await friends.Names([accountId])).GetValueOrDefault(accountId,"Thành viên này");
+    throw new BusinessException($"{who} còn {(left<0?"phải trả":"được nhận lại")} {Math.Abs(left):#,0} ₫ trong chia tiền nhóm. Thanh toán xong (bấm “Đã trả” ở trang Chia tiền) hoặc sửa khoản chi trước khi rời chuyến.",409);
+   }
    db.Remove(m);
    if(plan.MaTaiKhoan!=UserId){var who=(await friends.Names([UserId]))[UserId];notifications.Tao(plan.MaTaiKhoan,"ChuyenDiRoi",who+" đã rời chuyến đi \""+plan.TenKeHoach+"\".","/Plans/Detail/"+planId);}
   });

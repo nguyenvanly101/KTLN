@@ -40,3 +40,22 @@ public sealed class ServiceReportAdminController(TravelService travel,ServiceRep
   return Done("/quan-tri/bao-cao-dich-vu/"+id,"Đã xử lý báo cáo: "+ServiceReportService.ResultLabel(result)+".");
  }
 }
+
+/// <summary>Khách khiếu nại kết quả cơ sở ghi (Đã phục vụ / Khách không đến); quản trị viên kết luận cuối.</summary>
+public sealed class ResultDisputesController(TravelService travel,ResultDisputeService disputes):AppController(travel)
+{
+ [Authorize(Roles=TravelService.Traveler),HttpPost("/yeu-cau/{id:long}/khieu-nai-ket-qua")]
+ public async Task<IActionResult> Dispute(long id,string? text)
+ {
+  await disputes.Dispute(id,text);
+  return Done("/Bookings/Detail/"+id,"Đã chuyển quản trị viên xem xét. Bạn sẽ nhận thông báo khi có kết luận.");
+ }
+ [Authorize(Roles=TravelService.AdminRole),HttpGet("/quan-tri/khieu-nai-ket-qua")]
+ public async Task<IActionResult> Queue(string? status){var open=status!="DaXuLy";return V("ResultDisputes/Queue",(open,await disputes.Queue(open)));}
+ [Authorize(Roles=TravelService.AdminRole),HttpPost("/quan-tri/khieu-nai-ket-qua/{id:long}")]
+ public async Task<IActionResult> Decide(long id,string? decision,string? conclusion)
+ {
+  await disputes.Decide(id,decision,conclusion);
+  return Done("/quan-tri/khieu-nai-ket-qua","Đã kết luận khiếu nại, hai bên đã được thông báo.");
+ }
+}

@@ -131,6 +131,7 @@ public sealed class ChatReminderService(AppDbContext db,ChatBroker broker,IDongH
    sent++;
   }
   await ExpireAsync();
+  await ExpireChangesAsync();
   await PurgeOldAsync();
   return sent;
  }
@@ -139,16 +140,24 @@ public sealed class ChatReminderService(AppDbContext db,ChatBroker broker,IDongH
  {
   var today=clock.HomNay;var done=0;
   var late=await db.YeuCauDatDichVu.AsNoTracking().Where(y=>(y.TrangThai==TrangThaiYeuCau.ChoPhanHoi||y.TrangThai==TrangThaiYeuCau.DeXuatKhac)&&y.NgayBatDau<today).OrderBy(y=>y.MaYeuCau).Select(y=>y.MaYeuCau).Take(100).ToListAsync();
+  // Hom nay da qua gio hen (ban an, ve, tour...): cho tiep cung vo nghia, dong luon. Luu tru giu theo ngay nen khong xet gio.
+  var nowText=TimeOnly.FromDateTime(clock.DoiSangGioVN(clock.BayGioUtc)).ToString("HH:mm");
+  var pastHour=await (from y in db.YeuCauDatDichVu.AsNoTracking() join s in db.DichVuDuLich.AsNoTracking() on y.MaDichVu equals s.MaDichVu
+   where (y.TrangThai==TrangThaiYeuCau.ChoPhanHoi||y.TrangThai==TrangThaiYeuCau.DeXuatKhac)&&y.NgayBatDau==today&&y.ThoiGianDenDi!=null&&string.Compare(y.ThoiGianDenDi,nowText)<0
+   select new{y.MaYeuCau,s.LoaiDichVu}).Take(100).ToListAsync();
+  var hourIds=pastHour.Where(x=>!PlanRules.IsStayKind(x.LoaiDichVu)).Select(x=>x.MaYeuCau).ToHashSet();
+  late.AddRange(hourIds);
   foreach(var id in late)
   {
    try
    {
     var y=await db.YeuCauDatDichVu.SingleAsync(x=>x.MaYeuCau==id);
     if(y.TrangThai is not (TrangThaiYeuCau.ChoPhanHoi or TrangThaiYeuCau.DeXuatKhac))continue;
+    var byHour=hourIds.Contains(id);
     var before=y.TrangThai.ToString();var now=clock.BayGioUtc;
-    y.TrangThai=TrangThaiYeuCau.KhongTiepTuc;y.LyDo="Quá ngày sử dụng mà hai bên chưa thống nhất";y.ThoiDiemPhanHoi=now;y.PhienBan++;
+    y.TrangThai=TrangThaiYeuCau.KhongTiepTuc;y.LyDo=byHour?"Quá giờ sử dụng mà hai bên chưa thống nhất":"Quá ngày sử dụng mà hai bên chưa thống nhất";y.ThoiDiemPhanHoi=now;y.PhienBan++;
     db.NhatKyThaoTac.Add(new(){LoaiSuKien="PhanHoiDatDichVu",DoiTuong="YeuCauDatDichVu",MaDoiTuong=id,TrangThaiTruoc=before,TrangThaiSau="KhongTiepTuc",LyDo="Tự đóng: quá ngày sử dụng"});
-    var text="Yêu cầu #"+id+" đã tự đóng vì quá ngày sử dụng "+y.NgayBatDau.ToString("dd/MM/yyyy")+" mà hai bên chưa thống nhất.";
+    var text="Yêu cầu #"+id+" đã tự đóng vì quá "+(byHour?"giờ sử dụng "+y.ThoiGianDenDi+" hôm nay":"ngày sử dụng "+y.NgayBatDau.ToString("dd/MM/yyyy"))+" mà hai bên chưa thống nhất.";
     notifications.Tao(y.MaTaiKhoan,"YeuCauKhongTiepTuc",text,"/yeu-cau/"+id);
     var conv=await (from m in db.Set<TinNhanChat>().AsNoTracking() join c in db.Set<CuocTroChuyen>() on m.ConversationId equals c.Id where m.BookingRequestId==id&&m.Kind=="Booking" select c).FirstOrDefaultAsync();
     TinNhanChat? msg=null;
@@ -167,6 +176,27 @@ public sealed class ChatReminderService(AppDbContext db,ChatBroker broker,IDongH
    db.ChangeTracker.Clear();
   }
   return done;
+ }
+ /// <summary>
+ /// De nghi doi/huy cua khach con treo: don da qua ngay dung (co so khong tra loi kip) hoac don khong con o trang thai da xac nhan (da huy, da dung...)
+ /// thi tu dong, bao khach biet don giu dieu kien cu.
+ /// </summary>
+ public async Task<int> ExpireChangesAsync()
+ {
+  var today=clock.HomNay;var now=clock.BayGioUtc;
+  var stale=await (from d in db.DeNghiDieuChinhDichVu join y in db.YeuCauDatDichVu on d.MaYeuCau equals y.MaYeuCau
+   where (d.TrangThai==TrangThaiDeNghiDieuChinh.ChoPhanHoi||d.TrangThai==TrangThaiDeNghiDieuChinh.DeXuatKhac)&&(y.NgayBatDau<today||y.TrangThai!=TrangThaiYeuCau.DaXacNhan)
+   select new{d,y.MaTaiKhoan,y.NgayBatDau,y.TrangThai}).Take(100).ToListAsync();
+  foreach(var r in stale)
+  {
+   var late=r.TrangThai==TrangThaiYeuCau.DaXacNhan;
+   r.d.TrangThai=late?TrangThaiDeNghiDieuChinh.TuChoi:TrangThaiDeNghiDieuChinh.DaRut;r.d.ThoiDiemPhanHoi=now;
+   r.d.QuyetDinh=late?"Tự đóng: đã tới ngày dùng dịch vụ mà hai bên chưa thống nhất":"Tự đóng: đơn không còn ở trạng thái đã xác nhận";
+   if(late)notifications.Tao(r.MaTaiKhoan,"DeNghiDieuChinhBiTuChoi",$"Đề nghị đổi #{r.d.MaDeNghi} của đơn #{r.d.MaYeuCau} đã tự đóng vì tới ngày dùng {r.NgayBatDau:dd/MM} mà cơ sở chưa trả lời. Đơn giữ điều kiện cũ; hãy nhắn cơ sở nếu cần.","/Bookings/Detail/"+r.d.MaYeuCau);
+  }
+  if(stale.Count>0)await db.SaveChangesAsync();
+  db.ChangeTracker.Clear();
+  return stale.Count;
  }
  /// <summary>Chinh sach giu tin nhan: cau hinh Chat:RetentionMonths (0 = tat). Tin chu / anh / vi tri / tep cu hon moc bi thu hoi, tep bi xoa khoi dia; the dat cho va thoa thuan duoc giu.</summary>
  public async Task<int> PurgeOldAsync()

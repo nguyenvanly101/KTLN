@@ -1,0 +1,30 @@
+@model (bool Open,List<ResultDisputeRow> Items)
+@{ViewData["Title"]="Khiếu nại kết quả dịch vụ";var open=Model.Open;}
+<div class="container-wide pl-manage">
+ <div class="page-head"><div><span class="eyebrow">Xử lý khiếu nại</span><h1>Khiếu nại kết quả dịch vụ</h1><p>Cơ sở ghi “Đã phục vụ” hoặc “Khách không đến” mà khách không đồng ý. Kết luận của quản trị viên là kết quả cuối cùng của yêu cầu.</p></div>
+  <div class="soc-tabs"><a class="btn @(open?"btn-dark":"btn-outline")" href="/quan-tri/khieu-nai-ket-qua">Đang chờ</a> <a class="btn @(!open?"btn-dark":"btn-outline")" href="/quan-tri/khieu-nai-ket-qua?status=DaXuLy">Đã kết luận</a></div></div>
+ @if(Model.Items.Count==0){<div class="empty"><h3>Không có khiếu nại nào</h3></div>}
+ @foreach(var x in Model.Items)
+ {
+  var y=x.Booking;
+  <article class="panel pv-section">
+   <span class="eyebrow">Đơn #@y.MaYeuCau · ngày dùng @y.NgayBatDau.ToString("dd/MM/yyyy")@(y.ThoiGianDenDi!=null?" lúc "+y.ThoiGianDenDi:"") · @y.SoNguoi người</span>
+   <h2>@x.Service</h2>
+   <p>@x.Provider · khách <strong>@x.Traveler</strong></p>
+   @if(open){<p>Cơ sở ghi: <strong>@(y.TrangThai==TrangThaiYeuCau.HoanThanh?"Đã phục vụ":"Khách không đến")</strong></p>}
+   <div class="notice warning">Khách không đồng ý (@Ui.LocalTime(y.ThoiDiemKhieuNai!.Value).ToString("dd/MM/yyyy HH:mm")): @y.KhieuNaiKetQua</div>
+   @if(open)
+   {
+    <form method="post" action="/quan-tri/khieu-nai-ket-qua/@y.MaYeuCau">@Html.AntiForgeryToken()
+     <div class="field"><label for="d-@y.MaYeuCau">Kết luận</label><select id="d-@y.MaYeuCau" class="form-control" name="decision" required><option value="">Chọn kết luận</option>@foreach(var d in ResultDisputeService.Decisions){<option value="@d.Key">@d.Label</option>}</select></div>
+     <div class="field"><label for="c-@y.MaYeuCau">Giải thích gửi hai bên</label><textarea id="c-@y.MaYeuCau" class="form-control" name="conclusion" minlength="10" maxlength="1000" required></textarea></div>
+     <div class="form-actions"><button class="btn btn-dark" type="submit">Kết luận</button></div>
+    </form>
+   }
+   else
+   {
+    <p>Kết luận: <strong>@(y.TrangThai==TrangThaiYeuCau.HoanThanh?"Đã phục vụ":y.LyDo)</strong> · @Ui.LocalTime(y.ThoiDiemKetLuan!.Value).ToString("dd/MM/yyyy HH:mm")</p><p class="prose">@y.KetLuanQuanTri</p>
+   }
+  </article>
+ }
+</div>

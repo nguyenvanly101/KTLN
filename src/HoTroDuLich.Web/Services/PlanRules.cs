@@ -6,6 +6,13 @@ namespace HoTroDuLich.Web.Services;
 
 /// <summary>Mot van de cua lich trinh. Hard: phai sua truoc khi xac nhan lich (vd. don nam ngoai ngay di, chong gio); con lai la luu y.</summary>
 public sealed record PlanIssue(string Code,string Text,bool Hard,int? Day=null,long? ActivityId=null,long? BookingId=null);
+/// <summary>Gio cua mot don dat: Time = gio dung dich vu / gio den du kien (HH:mm); luu tru them gio nhan, tra phong cua co so.</summary>
+public sealed record BookingTime(bool Stay,TimeOnly? Time,TimeOnly? CheckIn,TimeOnly? CheckOut,string? Group,int? Duration)
+{
+ /// <summary>Mo ta ngan cho lich: "19:00", "Nhận phòng từ 14:00", "Chưa rõ giờ".</summary>
+ public string Start=>Stay?(CheckIn!=null?"Nhận phòng từ "+CheckIn.Value.ToString("HH:mm"):"Nhận phòng (cơ sở chưa ghi giờ)")+(Time!=null?" · dự kiến đến "+Time.Value.ToString("HH:mm"):""):Time?.ToString("HH:mm")??"Chưa rõ giờ — hỏi cơ sở";
+ public string? End=>Stay?(CheckOut!=null?"Trả phòng trước "+CheckOut.Value.ToString("HH:mm"):"Trả phòng (cơ sở chưa ghi giờ)"):null;
+}
 /// <summary>Gio mo cua da biet cua mot dich vu/dia diem (OpenDays: chu so 1..7, 1 = thu Hai).</summary>
 public sealed record OpenHours(string? Days,TimeOnly? Open,TimeOnly? Close,int? Duration);
 
@@ -25,6 +32,29 @@ public static class PlanRules
  {
   var live=bookings.Where(Live).ToList();
   return acts.Where(a=>!CoveredByBooking(a,live)).Sum(a=>a.ChiPhiDuKien??0)+live.Sum(b=>b.ChiPhiDuKien??0);
+ }
+ /// <summary>Doc gio dang "19:00", "7:30", "19h00", "19g" (lay gio dau tien neu chuoi cu co nhieu gio, vd. "19:00 / 12:00").</summary>
+ public static TimeOnly? ParseTime(string? v)
+ {
+  if(string.IsNullOrWhiteSpace(v))return null;
+  var m=System.Text.RegularExpressions.Regex.Match(v,@"(?<![\d])([01]?\d|2[0-3])\s*[:hHgG.]\s*([0-5]\d)?(?![\d])");
+  if(!m.Success)return null;
+  return new TimeOnly(int.Parse(m.Groups[1].Value),m.Groups[2].Success?int.Parse(m.Groups[2].Value):0);
+ }
+ /// <summary>Thoi luong uoc tinh khi chua biet (phut) theo nhom dich vu; null = khong uoc tinh (di chuyen, luu tru).</summary>
+ public static int? DefaultMinutes(string? group)=>group switch{"Eat"=>60,"Place"=>120,"Experience"=>120,"Local"=>60,"Health"=>60,"Utility"=>60,_=>null};
+ public static bool IsStayKind(string? loai)=>ServiceKinds.Get(loai)?.Group=="Stay";
+ /// <summary>Gio nhan phong / tra phong cua co so luu tru (thuoc tinh "nhanphong", "traphong" cua dich vu hoac co so).</summary>
+ public static (TimeOnly? CheckIn,TimeOnly? CheckOut) StayTimes(params string?[] attributeJsons)
+ {
+  TimeOnly? inT=null,outT=null;
+  foreach(var json in attributeJsons)
+  {
+   var d=BranchTemplates.Parse(json);
+   if(inT==null&&d.TryGetValue("nhanphong",out var a)&&a.ValueKind==System.Text.Json.JsonValueKind.String)inT=ParseTime(a.GetString());
+   if(outT==null&&d.TryGetValue("traphong",out var b)&&b.ValueKind==System.Text.Json.JsonValueKind.String)outT=ParseTime(b.GetString());
+  }
+  return (inT,outT);
  }
  public static int Weekday(DateOnly d)=>((int)d.DayOfWeek+6)%7+1;
  static readonly string[] DayNames=["","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy","Chủ nhật"];
@@ -87,6 +117,26 @@ public sealed class PlanCheckService(AppDbContext db)
  }
  public static OpenHours? HoursOf(Dictionary<string,OpenHours> hours,long? serviceId,long? placeId)=>serviceId!=null&&hours.TryGetValue("s"+serviceId,out var h)?h:placeId!=null&&hours.TryGetValue("p"+placeId,out var h2)?h2:null;
 
+ /// <summary>Gio cua tung don (theo MaYeuCau): gio khach chon khi dat, gio nhan/tra phong cua dich vu hoac co so nhan don.</summary>
+ public async Task<Dictionary<long,BookingTime>> Times(IEnumerable<YeuCauDatDichVu> bookings)
+ {
+  var list=bookings.ToList();if(list.Count==0)return [];
+  var sIds=list.Select(b=>b.MaDichVu).Distinct().ToList();var rIds=list.Select(b=>b.MaYeuCau).ToList();
+  var svc=await db.DichVuDuLich.AsNoTracking().Where(d=>sIds.Contains(d.MaDichVu)).Select(d=>new{d.MaDichVu,d.LoaiDichVu,d.AttributesJson}).ToDictionaryAsync(d=>d.MaDichVu);
+  var branchOf=await db.Set<YeuCauDatCoSo>().AsNoTracking().Where(x=>rIds.Contains(x.RequestId)).ToDictionaryAsync(x=>x.RequestId,x=>x.BranchId);
+  var bIds=branchOf.Values.Distinct().ToList();
+  var battrs=bIds.Count==0?new Dictionary<long,string?>():await db.Set<CoSoDichVu>().AsNoTracking().Where(b=>bIds.Contains(b.Id)).ToDictionaryAsync(b=>b.Id,b=>b.AttributesJson);
+  var hours=await Hours(sIds,[]);
+  var result=new Dictionary<long,BookingTime>();
+  foreach(var b in list)
+  {
+   var s=svc.GetValueOrDefault(b.MaDichVu);var stay=PlanRules.IsStayKind(s?.LoaiDichVu);
+   var (ci,co)=stay?PlanRules.StayTimes(s?.AttributesJson,branchOf.TryGetValue(b.MaYeuCau,out var bid)?battrs.GetValueOrDefault(bid):null):(null,null);
+   result[b.MaYeuCau]=new(stay,PlanRules.ParseTime(b.ThoiGianDenDi),ci,co,ServiceKinds.Get(s?.LoaiDichVu)?.Group,hours.GetValueOrDefault("s"+b.MaDichVu)?.Duration);
+  }
+  return result;
+ }
+
  public async Task<List<PlanIssue>> Issues(KeHoachChuyenDi plan,List<HoatDongLichTrinh> acts)
  {
   var bookings=await db.YeuCauDatDichVu.AsNoTracking().Where(b=>b.MaKeHoach==plan.MaKeHoach).ToListAsync();
@@ -99,7 +149,20 @@ public sealed class PlanCheckService(AppDbContext db)
   var days=plan.NgayKetThuc.DayNumber-plan.NgayBatDau.DayNumber+1;
   foreach(var b in live.Where(b=>PlanRules.Outside(b,plan.NgayBatDau,plan.NgayKetThuc)))
    list.Add(new("BookingOutside",$"“{Name(b.MaDichVu)}” đã đặt cho {b.NgayBatDau:dd/MM}{(b.NgayKetThuc is DateOnly e&&e!=b.NgayBatDau?"–"+e.ToString("dd/MM"):"")}, nằm ngoài ngày đi {plan.NgayBatDau:dd/MM}–{plan.NgayKetThuc:dd/MM}. Đổi ngày yêu cầu hoặc ngày đi.",true,BookingId:b.MaYeuCau));
-  list.AddRange(PlanRules.Overlaps(acts,plan.NgayBatDau));
+  // Gio cua don dat: don chua co gio, gio don lech gio trong lich, va don co gio duoc tinh vao kiem tra chong gio.
+  var times=await Times(live);
+  var timed=new List<HoatDongLichTrinh>(acts);
+  foreach(var b in live)
+  {
+   var t=times[b.MaYeuCau];if(t.Stay)continue;
+   var match=acts.Where(a=>a.MaDichVu==b.MaDichVu&&a.Ngay>=b.NgayBatDau&&a.Ngay<=PlanRules.LastDay(b)).ToList();
+   if(t.Time==null)list.Add(new("BookingNoTime",$"“{Name(b.MaDichVu)}” ({b.NgayBatDau:dd/MM}) đã đặt nhưng chưa có giờ. Hỏi cơ sở hoặc gửi đề nghị đổi để ghi giờ.",false,BookingId:b.MaYeuCau));
+   else if(match.FirstOrDefault(a=>a.Gio!=null&&a.Gio!=t.Time) is HoatDongLichTrinh diff)
+    list.Add(new("BookingTimeDiff",$"Lịch ghi “{diff.NoiDung}” lúc {diff.Gio!.Value.ToString("HH:mm")} nhưng đơn đã đặt lúc {t.Time!.Value.ToString("HH:mm")}. Sửa giờ trong lịch hoặc gửi đề nghị đổi giờ.",false,diff.Ngay.DayNumber-plan.NgayBatDau.DayNumber+1,diff.MaHoatDong,b.MaYeuCau));
+   else if(match.Count==0&&t.Time!=null)
+    timed.Add(new HoatDongLichTrinh{MaHoatDong=-b.MaYeuCau,MaKeHoach=plan.MaKeHoach,Ngay=b.NgayBatDau,Gio=t.Time,NoiDung=Name(b.MaDichVu)+" (đã đặt)",MaDichVu=b.MaDichVu,ThoiLuongPhut=t.Duration??PlanRules.DefaultMinutes(t.Group)});
+  }
+  list.AddRange(PlanRules.Overlaps(timed,plan.NgayBatDau));
   var hours=await Hours(acts.Where(a=>a.MaDichVu!=null).Select(a=>a.MaDichVu!.Value),acts.Where(a=>a.MaDiaDiem!=null).Select(a=>a.MaDiaDiem!.Value));
   foreach(var a in acts)
   {

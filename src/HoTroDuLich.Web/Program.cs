@@ -61,6 +61,7 @@ builder.Services.AddScoped<PlanBoardService>();
 builder.Services.AddHttpClient<GoongPlacesService>(c=>{c.BaseAddress=new Uri("https://rsapi.goong.io/");c.Timeout=TimeSpan.FromSeconds(6);});
 builder.Services.AddScoped<QaService>();
 builder.Services.AddScoped<ServiceReportService>();
+builder.Services.AddScoped<ResultDisputeService>();
 builder.Services.AddScoped<IncidentCaseService>();
 builder.Services.AddScoped<ServiceKindAdminService>();
 builder.Services.AddScoped<PlaceSearchService>();

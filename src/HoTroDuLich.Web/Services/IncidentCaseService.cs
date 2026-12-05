@@ -24,6 +24,15 @@ public sealed class IncidentCreateInput
  public List<long> ActivityIds { get; set; } = [];
  public long? ActivityId { get; set; }
  public List<IFormFile> Photos { get; set; } = [];
+ // Tac dong: muc do duoc tinh tu day.
+ public bool Danger { get; set; }
+ public bool LostStay { get; set; }
+ public bool LostService { get; set; }
+ public int? DelayMinutes { get; set; }
+ public decimal? Loss { get; set; }
+ /// <summary>Nguoi gap su co (bao ho); null = nguoi bao.</summary>
+ public long? AffectedId { get; set; }
+ public int? People { get; set; }
 }
 
 public sealed record IncidentStepView(BuocXuLySuCo Step, string? Doer, bool Overdue, bool CanAct);
@@ -35,11 +44,11 @@ public sealed record IncidentPage(TinhHuongPhatSinh Incident, KeHoachChuyenDi Pl
  List<HoatDongLichTrinh> PlanActivities, string Reporter, string? Handler, string? Admin, LienHeKhanCap? Emergency, int EvidenceCount,
  List<string> Missing, bool IsReporter, bool CanReopen, List<TripMemberDto> Members,
  List<IncidentReplacement> Replacements, List<IncidentAlternative> Alternatives, string? AlternativesNote, ProviderIncidentStats? ProviderStats, long? ProviderId,
- Dictionary<long, long> ProposalBookings);
+ Dictionary<long, long> ProposalBookings, IncidentInsight Insight);
 public sealed record IncidentReplacement(YeuCauDatDichVu Booking, string Service, string Provider, string? Branch, string? Phone, DateTime SentAt);
 public sealed record IncidentAlternative(long ServiceId, long BranchId, string Service, string Provider, string Branch, string Address, string? Phone, decimal? Price, double? Km);
 /// <summary>Ho so xu ly su co cua mot nha cung cap: chi cong khai khi du so truong hop (tranh mot vai bao cao lam lech).</summary>
-public sealed record ProviderIncidentStats(int Reviewed, int AtFault, int NotDone, int Answered, int AnsweredOnTime)
+public sealed record ProviderIncidentStats(int Reviewed, int AtFault, int NotDone, int Answered, int AnsweredOnTime, int Promised = 0, int Broken = 0)
 {
  public const int PublicMin = 5;
  public bool ShowFault => Reviewed >= PublicMin;
@@ -57,8 +66,8 @@ public sealed record IncidentRow(TinhHuongPhatSinh Incident, string Plan, string
 /// - Quan tri vien chi xem xet tranh chap voi co so; ket luan loi ghi vao ho so co so, khong thuc hien thi xem xet tam dinh chi.
 /// - Chi khach xac nhan moi tinh la da giai quyet; im lang thi dong o trang thai "khong phan hoi".
 /// </summary>
-public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccessor accessor, IWebHostEnvironment environment, IConfiguration configuration,
- IServiceProvider provider, IThongBaoService notifications, TripSplitService split) : NghiepVuService(context, accessor, environment, configuration, provider)
+public sealed partial class IncidentCaseService(AppDbContext context, IHttpContextAccessor accessor, IWebHostEnvironment environment, IConfiguration configuration,
+ IServiceProvider provider, IThongBaoService notifications) : NghiepVuService(context, accessor, environment, configuration, provider)
 {
  // ---------- Danh muc ----------
  public static readonly (string Key, string Label, string Hint)[] Levels =
@@ -91,7 +100,7 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
  /// <summary>Gio Viet Nam de hien thi (CSDL luu UTC).</summary>
  public static DateTime Local(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Unspecified), Vn);
  public static string When(DateTime? utc) => utc is DateTime u ? Local(u).ToString("HH:mm dd/MM") : "";
- public const int ReopenDays = 7, AutoCloseHours = 24, EmergencyAckMinutes = 5, ReportGraceDays = 1, StaleAfterTripDays = 7, MaxReplacements = 3, ReplacementWaitMinutes = 30;
+ public const int ReopenDays = 7, AutoCloseHours = 24, ReportGraceDays = 1, StaleAfterTripDays = 7, MaxReplacements = 3, ReplacementWaitMinutes = 30;
  const double NearbyKm = 25;
  static bool UsedState(TrangThaiYeuCau t) => t is TrangThaiYeuCau.DaXacNhan or TrangThaiYeuCau.ChoKiemTra or TrangThaiYeuCau.HoanThanh or TrangThaiYeuCau.ThucHienMotPhan or TrangThaiYeuCau.KhongThucHien;
 
@@ -104,81 +113,65 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
  sealed record PlayStep(string Text, string? Guide, bool Required, string Role, string? Action, int? Minutes);
  sealed record Play(string Level, PlayStep[] Steps);
 
+ /// <summary>Han co so tra loi tren website: gap/khan cap 1 gio, thuong 12 gio. Qua han khong tu thanh tranh chap: bao khach cac lua chon, ghi tra loi tre.</summary>
+ const string OfferStepText = "Cơ sở gửi đề xuất: khắc phục, đổi dịch vụ, hoàn tiền hoặc không đồng ý";
+ const string AcceptStepText = "Chấp nhận hoặc từ chối đề xuất của cơ sở";
+ const string AcceptStepGuide = "Chấp nhận thì đề xuất thành cam kết có hạn. Từ chối thì cơ sở được đề xuất lại (tối đa 3 lần); cơ sở không đồng ý hoặc hết lượt thì quản trị viên xem xét.";
+ const string AnswerGuide = "Quá hạn chưa trả lời: khách được báo để gọi cơ sở, tìm chỗ thay thế hoặc nhờ quản trị viên; cơ sở bị ghi trả lời trễ.";
  static PlayStep S(string text, string? guide = null, bool req = false, string role = "NguoiGap", string? action = null, int? min = null) => new(text, guide, req, role, action, min);
 
  /// <summary>Kich ban xu ly theo loai (hoac tinh huong cu the). Buoc cua nha cung cap duoc them rieng khi co dich vu lien quan.</summary>
  static readonly Dictionary<string, Play> Plays = new()
  {
+  // Buoc cua nguoi trong chuyen la huong dan (khong bat buoc, khong han chot, khong nhac): nguoi dang om, mat vi khong co thoi gian tick o tren web.
+  // Chi viec cua co so va quan tri vien moi co han chot (them rieng khi co dich vu lien quan).
   ["SucKhoeCaNhan"] = new("Gap", [
-   S("Đến nơi khám hoặc gọi 115 nếu nặng", "Sốt cao, khó thở, chảy máu nhiều, lơ mơ, đau ngực: gọi 115 ngay, không tự đi.", true, action: "Tim:BenhVien", min: 60),
+   S("Đến nơi khám hoặc gọi 115 nếu nặng", "Sốt cao, khó thở, chảy máu nhiều, lơ mơ, đau ngực: gọi 115 ngay, không tự đi.", action: "Tim:BenhVien"),
    S("Báo người thân", null, action: "BaoNguoiThan"),
-   S("Quyết định các hoạt động còn lại: nghỉ, dời hay hủy", null, true, action: "QuyetDinhHD", min: 240),
-   S("Ghi chi phí khám, thuốc", null, action: "GhiChiPhi"),
    S("Giữ hóa đơn, giấy khám để làm hồ sơ bảo hiểm", "Chụp lại hóa đơn, đơn thuốc, giấy ra viện.", action: "AnhBangChung")]),
   ["chanthuong"] = new("KhanCap", [
-   S("Gọi 115; nếu là tai nạn giao thông gọi thêm 113", "Không di chuyển người bị thương nếu nghi chấn thương đầu, cổ, lưng. Giữ hiện trường, chụp ảnh.", true, action: "GoiKhanCap", min: 5),
-   S("Một người đi cùng ở lại hỗ trợ và theo xe cấp cứu", null, false, "DiCung"),
-   S("Báo người thân", null, action: "BaoNguoiThan", min: 60),
-   S("Quyết định các hoạt động còn lại", null, true, action: "QuyetDinhHD", min: 720),
-   S("Ghi chi phí viện phí, đi lại", null, action: "GhiChiPhi"),
+   S("Gọi 115; nếu là tai nạn giao thông gọi thêm 113", "Không di chuyển người bị thương nếu nghi chấn thương đầu, cổ, lưng. Giữ hiện trường, chụp ảnh.", action: "GoiKhanCap"),
+   S("Một người đi cùng ở lại hỗ trợ và theo xe cấp cứu", null, role: "DiCung"),
+   S("Báo người thân", null, action: "BaoNguoiThan"),
    S("Lưu hồ sơ bệnh án, biên bản cho bảo hiểm", null, action: "AnhBangChung")]),
   ["AnToanCaNhan"] = new("KhanCap", [
-   S("Đến nơi đông người, sáng đèn; gọi 113 nếu bị đe dọa", "Không đối đầu. Vào cửa hàng, khách sạn, đồn công an gần nhất.", true, action: "GoiKhanCap", min: 5),
-   S("Chia sẻ vị trí cho người đi cùng", null, action: "ChiaSeViTri", min: 10),
-   S("Người đi cùng liên lạc được với bạn", null, true, "DiCung", min: 15),
+   S("Đến nơi đông người, sáng đèn; gọi 113 nếu bị đe dọa", "Không đối đầu. Vào cửa hàng, khách sạn, đồn công an gần nhất.", action: "GoiKhanCap"),
+   S("Chia sẻ vị trí cho người đi cùng", null, action: "ChiaSeViTri"),
    S("Lưu bằng chứng: ảnh, tin nhắn, biển số xe", null, action: "AnhBangChung"),
    S("Trình báo công an phường nếu bị mất tài sản hoặc bị hành hung", null, action: "Tim:CongAn")]),
   ["lua"] = new("Gap", [
-   S("Lưu bằng chứng: hóa đơn, tin nhắn, ảnh biển hiệu, số tài khoản đã chuyển", null, true, action: "AnhBangChung", min: 60),
+   S("Lưu bằng chứng: hóa đơn, tin nhắn, ảnh biển hiệu, số tài khoản đã chuyển", null, action: "AnhBangChung"),
    S("Gọi ngân hàng yêu cầu tra soát nếu đã chuyển khoản", "Gọi càng sớm càng tốt, ghi lại mã giao dịch."),
-   S("Trình báo công an phường hoặc gọi 113", null, action: "Tim:CongAn"),
-   S("Ghi khoản tiền bị mất vào chi tiêu chuyến", null, action: "GhiChiPhi")]),
+   S("Trình báo công an phường hoặc gọi 113", null, action: "Tim:CongAn")]),
   ["MatGiayToTaiSan"] = new("Gap", [
-   S("Khóa thẻ ngân hàng, ví điện tử, SIM bị mất", "Gọi tổng đài ngân hàng (số trên ứng dụng hoặc mặt sau thẻ), nhà mạng để khóa SIM.", false, min: 30),
-   S("Trình báo công an phường nơi mất, xin giấy xác nhận", "CCCD: giấy xác nhận dùng tạm để làm thủ tục. Hộ chiếu nước ngoài: liên hệ đại sứ quán.", true, action: "Tim:CongAn", min: 1440),
-   S("Kiểm tra vé, phòng cần giấy tờ; báo trước cho cơ sở", null, true, action: "QuyetDinhHD", min: 720),
-   S("Người đi cùng ứng tiền tạm (ghi vào chia tiền)", null, false, "DiCung", "GhiChiPhi")]),
+   S("Khóa thẻ ngân hàng, ví điện tử, SIM bị mất", "Gọi tổng đài ngân hàng (số trên ứng dụng hoặc mặt sau thẻ), nhà mạng để khóa SIM."),
+   S("Trình báo công an phường nơi mất, xin giấy xác nhận", "CCCD: giấy xác nhận dùng tạm để làm thủ tục. Hộ chiếu nước ngoài: liên hệ đại sứ quán.", action: "Tim:CongAn"),
+   S("Kiểm tra vé, phòng cần giấy tờ; báo trước cho cơ sở", null)]),
   ["DichVuCoVanDe"] = new("Gap", [
-   S("Chụp ảnh vấn đề làm bằng chứng", null, action: "AnhBangChung", min: 30),
-   S("Tìm dịch vụ thay thế nếu không thể dùng tiếp", "Gửi yêu cầu khẩn tới tối đa 3 cơ sở cùng loại; cơ sở xác nhận đầu tiên nhận đơn, các yêu cầu khác tự rút.", action: "TimThayThe"),
-   S("Quyết định hoạt động bị ảnh hưởng", null, true, action: "QuyetDinhHD", min: 240),
-   S("Ghi chi phí phát sinh", null, action: "GhiChiPhi")]),
+   S("Chụp ảnh vấn đề làm bằng chứng", null, action: "AnhBangChung"),
+   S("Tìm dịch vụ thay thế nếu không thể dùng tiếp", "Gửi yêu cầu khẩn tới tối đa 3 cơ sở cùng loại; cơ sở xác nhận đầu tiên nhận đơn, các yêu cầu khác tự rút.", action: "TimThayThe")]),
   ["LuuTruCoVanDe"] = new("Gap", [
-   S("Chụp ảnh phòng, vấn đề làm bằng chứng", null, action: "AnhBangChung", min: 30),
-   S("Tìm chỗ ở khác nếu không thể ở tiếp", "Gửi yêu cầu khẩn tới tối đa 3 cơ sở gần đó; cơ sở xác nhận đầu tiên nhận đơn, các yêu cầu khác tự rút.", action: "TimThayThe"),
-   S("Quyết định các đêm, hoạt động bị ảnh hưởng", null, true, action: "QuyetDinhHD", min: 240),
-   S("Ghi chi phí phát sinh", null, action: "GhiChiPhi")]),
+   S("Chụp ảnh phòng, vấn đề làm bằng chứng", null, action: "AnhBangChung"),
+   S("Tìm chỗ ở khác nếu không thể ở tiếp", "Gửi yêu cầu khẩn tới tối đa 3 cơ sở gần đó; cơ sở xác nhận đầu tiên nhận đơn, các yêu cầu khác tự rút.", action: "TimThayThe")]),
   ["DiChuyenGapSuCo"] = new("Gap", [
-   S("Có cách đi tiếp: sửa xe, chuyến khác hoặc đổi phương tiện", null, true, action: "Tim:SuaXe", min: 120),
-   S("Dời các hoạt động bị trễ", null, true, action: "QuyetDinhHD", min: 180),
-   S("Báo cơ sở ở điểm tiếp theo nếu đến muộn", null),
-   S("Ghi chi phí sửa xe, vé mới", null, action: "GhiChiPhi")]),
-  ["DiemDenKhongPhucVu"] = new("Thuong", [
-   S("Chọn thay thế hoặc dời ngày cho từng hoạt động bị ảnh hưởng", null, true, action: "QuyetDinhHD", min: 180),
-   S("Báo nhóm thay đổi", null, action: "BaoNhom")]),
+   S("Tìm cách đi tiếp: sửa xe, chuyến khác hoặc đổi phương tiện", null, action: "Tim:SuaXe"),
+   S("Báo cơ sở ở điểm tiếp theo nếu đến muộn", null)]),
+  ["DiemDenKhongPhucVu"] = new("Thuong", []),
   ["ThoiTiet"] = new("Gap", [
-   S("Tránh biển, suối, đèo núi khi có mưa lớn, gió mạnh", "Theo dõi cảnh báo của chính quyền địa phương, hỏi lễ tân nơi ở."),
-   S("Chọn thay thế (ưu tiên trong nhà) hoặc dời ngày cho hoạt động bị ảnh hưởng", null, true, action: "QuyetDinhHD", min: 180),
-   S("Báo nhóm thay đổi", null, action: "BaoNhom")]),
+   S("Tránh biển, suối, đèo núi khi có mưa lớn, gió mạnh", "Theo dõi cảnh báo của chính quyền địa phương, hỏi lễ tân nơi ở.")]),
   ["thientai"] = new("KhanCap", [
-   S("Đến nơi trú an toàn theo hướng dẫn của chính quyền", "Tránh sông suối, sườn dốc, cột điện. Gọi 112 khi cần cứu nạn.", true, action: "GoiKhanCap", min: 15),
-   S("Báo người thân", null, action: "BaoNguoiThan", min: 60),
-   S("Hủy hoặc dời hoạt động ngoài trời", null, true, action: "QuyetDinhHD", min: 360),
+   S("Đến nơi trú an toàn theo hướng dẫn của chính quyền", "Tránh sông suối, sườn dốc, cột điện. Gọi 112 khi cần cứu nạn.", action: "GoiKhanCap"),
+   S("Báo người thân", null, action: "BaoNguoiThan"),
    S("Liên hệ đổi vé, phòng", null)]),
   ["NhomDiCung"] = new("Thuong", [
-   S("Đưa ra các lựa chọn và biểu quyết trong nhóm chat", null, true, action: "BinhChon", min: 720),
-   S("Chốt phương án, cập nhật lịch trình", null, true, action: "QuyetDinhHD", min: 1440)]),
+   S("Thống nhất phương án trong nhóm chat của chuyến", null)]),
   ["lacnhom"] = new("KhanCap", [
-   S("Gọi, nhắn người bị lạc; hẹn một điểm gặp cố định", null, true, "DiCung", min: 15),
-   S("Hỏi bảo vệ, quầy thông tin gần nơi gặp cuối", null, false, "DiCung"),
-   S("Sau 2 giờ chưa liên lạc được: báo người thân của họ và 113", null, false, "DiCung", "GoiKhanCap", 120),
-   S("Xác nhận đã gặp lại", null, true, action: "XacNhanAnToan", min: 240)]),
+   S("Gọi, nhắn người bị lạc; hẹn một điểm gặp cố định", null, role: "DiCung"),
+   S("Hỏi bảo vệ, quầy thông tin gần nơi gặp cuối", null, role: "DiCung"),
+   S("Sau 2 giờ chưa liên lạc được: báo người thân của họ và 113", null, role: "DiCung", action: "GoiKhanCap")]),
   ["HetTienNganSach"] = new("Thuong", [
-   S("Có nguồn tiền: ATM, đổi tiền hoặc người đi cùng ứng", null, true, action: "Tim:Atm", min: 240),
-   S("Cắt hoặc đổi hạng mục đắt trong lịch trình", null, action: "QuyetDinhHD"),
-   S("Ghi khoản ứng vào chia tiền", null, action: "GhiChiPhi")]),
-  ["Khac"] = new("Thuong", [
-   S("Thực hiện cách xử lý đã thống nhất", null, true, min: 1440)]),
+   S("Tìm nguồn tiền: ATM, đổi tiền hoặc người đi cùng ứng", null, action: "Tim:Atm")]),
+  ["Khac"] = new("Thuong", []),
  };
 
  static Play PlayFor(string type, string? situation) => situation != null && Plays.TryGetValue(situation, out var p) ? p : Plays.GetValueOrDefault(type) ?? Plays["Khac"];
@@ -212,7 +205,7 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   string viewer;
   if (Role == AdminRole) viewer = "QuanTri";
   else if (Role == ProviderRole && i.MaYeuCau != null && await ProviderAccountOfBooking(i.MaYeuCau) == UserId) viewer = "NhaCungCap";
-  else if (Role == Traveler && await IsTripPeople(i.MaKeHoach, UserId)) viewer = i.MaNguoiBao == UserId || (i.MaNguoiBao == null && plan.MaTaiKhoan == UserId) ? "NguoiGap" : "DiCung";
+  else if (Role == Traveler && await IsTripPeople(i.MaKeHoach, UserId)) viewer = i.MaNguoiBao == UserId || i.MaNguoiGap == UserId || (i.MaNguoiBao == null && plan.MaTaiKhoan == UserId) ? "NguoiGap" : "DiCung";
   else throw new BusinessException("Không tìm thấy sự cố.", 404);
   return new(i, plan, viewer, viewer == "NguoiGap");
  }
@@ -259,7 +252,11 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   Require(DanhMuc.LoaiTinhHuong.Contains(type), "Chọn loại sự cố.", 422);
   Require(await IsTripPeople(i.PlanId, UserId), "Chỉ người trong chuyến đi mới ghi được sự cố.", 403);
   var play = PlayFor(type, i.Situation);
-  var level = Levels.Any(x => x.Key == i.Level) ? i.Level! : play.Level;
+  // Muc do khong do khach chon: tinh tu tac dong ngay sau khi ghi (Reassess). Kich ban nguy hiem (chan thuong, lac nhom...) coi nhu co nguy hiem.
+  var danger = i.Danger || play.Level == "KhanCap";
+  var level = danger ? "KhanCap" : "Gap";
+  CheckImpact(i.DelayMinutes, i.Loss, i.People);
+  if (i.AffectedId is long who && who != UserId) Require(await IsTripPeople(i.PlanId, who), "Người gặp sự cố phải là người trong chuyến.", 422);
   var ids = i.ActivityIds.Concat(i.ActivityId is long a ? [a] : Array.Empty<long>()).Distinct().ToList();
   Require(await db.HoatDongLichTrinh.CountAsync(x => ids.Contains(x.MaHoatDong) && x.MaKeHoach == i.PlanId) == ids.Count, "Hoạt động không thuộc chuyến đi này.", 422);
   if (i.BookingId is long chosen) await CheckReportable(i.PlanId, chosen, null);
@@ -269,11 +266,9 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   var photos = i.Photos.Where(f => f.Length > 0).ToList();
   CheckPhotos(photos, 0);
   var now = Clock.BayGioUtc;
-  // Lich trinh hom nay: neu chua chon, gan cac hoat dong con lai trong ngay (su co thuong lam hong phan con lai cua ngay).
+  // Chi gan hoat dong khach chon (hoac hang muc khach bam "co van de"): khong tu gan ca ngay roi bat quyet dinh tung cai.
   var today = Clock.HomNay;
   var plan = await db.KeHoachChuyenDi.AsNoTracking().SingleAsync(p => p.MaKeHoach == i.PlanId);
-  if (ids.Count == 0 && today >= plan.NgayBatDau && today <= plan.NgayKetThuc && type is not ("HetTienNganSach" or "MatGiayToTaiSan" or "Khac"))
-   ids = await db.HoatDongLichTrinh.Where(x => x.MaKeHoach == i.PlanId && x.Ngay == today).Select(x => x.MaHoatDong).ToListAsync();
   // Dich vu lien quan: neu chua chon ma co dung mot dich vu da xac nhan dien ra hom nay thuoc loai dich vu/luu tru thi tu gan.
   var bookingId = i.BookingId;
   if (bookingId == null && type is "DichVuCoVanDe" or "LuuTruCoVanDe")
@@ -288,16 +283,24 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   var others = people.Where(p => p != UserId).ToList();
   var providerAccount = await ProviderAccountOfBooking(bookingId);
   TinhHuongPhatSinh t = null!;
+  var duplicate = false;
   await Execute(async () =>
   {
+   // Gui lap (bam hai lan, mang cham gui lai): cung nguoi, cung chuyen, cung loai va mo ta trong 2 phut thi dung lai su co vua ghi, khong tao them.
+   var since = now.AddMinutes(-2);
+   var same = await db.TinhHuongPhatSinh.Where(x => x.MaKeHoach == i.PlanId && x.MaNguoiBao == UserId && x.LoaiTinhHuong == type && x.ThoiDiemGhiNhan >= since && x.GiaiDoan != "Dung")
+    .OrderByDescending(x => x.MaTinhHuong).Select(x => new { x.MaTinhHuong, x.MoTa }).FirstOrDefaultAsync();
+   if (same != null && same.MoTa == Cut(desc, 2000)) { t = new TinhHuongPhatSinh { MaTinhHuong = same.MaTinhHuong }; duplicate = true; return; }
    var stored = photos.Count == 0 ? [] : await StoreFiles(photos);
    t = new TinhHuongPhatSinh
    {
     MaKeHoach = i.PlanId, LoaiTinhHuong = type, MoTa = Cut(desc, 2000), ViTri = string.IsNullOrWhiteSpace(i.Location) ? null : i.Location.Trim(),
     ThoiDiemGhiNhan = now, ThoiDiemCapNhat = now, ThoiDiemXayRa = i.HappenedAt is DateTime h && TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(h, DateTimeKind.Unspecified), Vn) is var hu && hu <= now.AddMinutes(5) && hu >= now.AddDays(-30) ? hu : now,
     ViDo = lat, KinhDo = lng, MaNguoiBao = UserId, MaYeuCau = bookingId, MucDo = level,
-    // Khan cap co nguoi di cung: cho mot nguoi di cung nhan. Di mot minh hoac khong khan cap: nguoi bao tu xu ly, nen tang khong truc cuu ho.
-    GiaiDoan = level == "KhanCap" && others.Count > 0 ? "UngPho" : "KhacPhuc", MaNguoiPhuTrach = level == "KhanCap" && others.Count > 0 ? null : UserId,
+    MaNguoiGap = i.AffectedId is long af && af != UserId ? af : null, NguyHiem = danger, MatChoO = i.LostStay, MatDichVu = i.LostService,
+    TreLichPhut = i.DelayMinutes is > 0 ? i.DelayMinutes : null, ThietHai = i.Loss is > 0 ? Math.Round(i.Loss.Value) : null, SoNguoiAnhHuong = i.People,
+    // Khong cho ai "nhan" tren web: nguoi di cung thuong o ngay ben hoac duoc goi dien; he thong chi bao ho va hien nut goi nhanh.
+    GiaiDoan = "KhacPhuc", MaNguoiPhuTrach = UserId,
     BangChungJson = stored.Count == 0 ? null : JsonSerializer.Serialize(stored.Select(x => x.Path)),
     TrangThaiXuLy = TrangThaiXuLyTinhHuong.ChuaGiaiQuyet
    };
@@ -306,26 +309,32 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
    var order = 0;
    foreach (var s in play.Steps)
    {
-    if (s.Action == "QuyetDinhHD" && ids.Count == 0) continue; // khong co hoat dong nao bi anh huong
-    // Di mot minh: bo buoc danh cho nguoi di cung va buoc bao/binh chon nhom; buoc bat buoc cua nguoi di cung giao lai cho nguoi gap.
-    var role = s.Role;
-    if (others.Count == 0 && (s.Action is "BaoNhom" or "BinhChon" || (role == "DiCung" && !s.Required))) continue;
-    if (others.Count == 0 && role == "DiCung") role = "NguoiGap";
-    db.Add(NewStep(t.MaTinhHuong, ++order, s.Text, s.Guide, s.Required, role, s.Action, s.Minutes, now));
+    // Di mot minh: bo buoc danh cho nguoi di cung.
+    if (others.Count == 0 && s.Role == "DiCung") continue;
+    db.Add(NewStep(t.MaTinhHuong, ++order, s.Text, s.Guide, false, s.Role, s.Action, null, now));
    }
    if (bookingId != null)
    {
-    var answer = level == "KhanCap" ? 15 : level == "Gap" ? 30 : 240;
-    db.Add(NewStep(t.MaTinhHuong, ++order, "Cơ sở trả lời: khắc phục, đổi dịch vụ hoặc hoàn tiền", "Quá hạn chưa trả lời thì sự cố tự chuyển quản trị viên.", true, "NhaCungCap", "TraLoiCoSo", answer, now));
-    db.Add(NewStep(t.MaTinhHuong, ++order, "Đồng ý hoặc không với cách cơ sở đưa ra", "Không đồng ý thì quản trị viên phân xử.", true, "NguoiGap", "ChapNhan", null, now));
+    var answer = AnswerMinutes(level);
+    db.Add(NewStep(t.MaTinhHuong, ++order, OfferStepText, AnswerGuide, true, "NhaCungCap", "TraLoiCoSo", answer, now));
+    db.Add(NewStep(t.MaTinhHuong, ++order, AcceptStepText, AcceptStepGuide, true, "NguoiGap", "ChapNhan", null, now));
    }
-   Log(t.MaTinhHuong, "NguoiGap", "GhiNhan", $"Ghi nhận sự cố {DanhMuc.Ten(type)} ({LevelLabel(level)}): {desc}");
+   Log(t.MaTinhHuong, "NguoiGap", "GhiNhan", $"Ghi nhận sự cố {DanhMuc.Ten(type)}: {desc}" + (t.MaNguoiGap != null ? " (báo hộ người khác)" : "") + $". Tác động: {ImpactText(t)}.");
+   await db.SaveChangesAsync();
+   var (sev, _) = await Evaluate(db, t, now, today);
+   t.MucDo = level = sev.Level; t.DiemNghiemTrong = sev.Score;
+   await Reassess(db, notifications, t, now, today, UserId, "NguoiGap");
+   // Han tra loi theo muc vua tinh.
+   foreach (var st in db.ChangeTracker.Entries<BuocXuLySuCo>().Select(e => e.Entity).Where(x => x.MaTinhHuong == t.MaTinhHuong && x.HanhDong == "TraLoiCoSo")) st.HanChot = now.AddMinutes(AnswerMinutes(level));
+   Log(t.MaTinhHuong, "NguoiGap", "MucDo", $"Mức độ {LevelLabel(level).ToLowerInvariant()}, điểm {sev.Score}/100: " + string.Join("; ", sev.Factors.Where(f => f.Points > 0).Select(f => f.Label.ToLowerInvariant())) + ".");
+   if (t.MaNguoiGap is long ag) Tell([ag], "Bạn được báo là người gặp sự cố trong chuyến " + plan.TenKeHoach + ".", t.MaTinhHuong);
    if (stored.Count > 0) Log(t.MaTinhHuong, "NguoiGap", "BangChung", $"Thêm {stored.Count} ảnh bằng chứng.");
    var head = $"{(level == "KhanCap" ? "KHẨN CẤP · " : "")}{DanhMuc.Ten(type)} trong chuyến {plan.TenKeHoach}: {Cut(desc, 120)}";
-   Tell(others, head + (level == "KhanCap" ? " Mở để nhận hỗ trợ ngay." : ""), t.MaTinhHuong);
-   if (providerAccount is long pa) notifications.Tao(pa, "SuCo", $"Khách báo sự cố với dịch vụ đã đặt (yêu cầu #{bookingId}): {Cut(desc, 140)} Hãy trả lời trong hạn.", Url(t.MaTinhHuong));
+   Tell(others, head + (level == "KhanCap" ? " Gọi ngay cho người gặp sự cố." : ""), t.MaTinhHuong);
+   if (providerAccount is long pa) notifications.Tao(pa, "SuCo", $"Khách báo sự cố với dịch vụ đã đặt (yêu cầu #{bookingId}): {Cut(desc, 140)} Hãy trả lời trong {AnswerText(level)}.", Url(t.MaTinhHuong));
   });
-  await PostToGroup(i.PlanId, $"⚠ {DanhMuc.Ten(type)} ({LevelLabel(level)}): {Cut(desc, 200)} — theo dõi và nhận việc tại {Url(t.MaTinhHuong)}");
+  if (duplicate) return t.MaTinhHuong;
+  await PostToGroup(i.PlanId, $"⚠ {DanhMuc.Ten(type)} ({LevelLabel(level)}): {Cut(desc, 200)} — theo dõi tại {Url(t.MaTinhHuong)}");
   return t.MaTinhHuong;
  }
 
@@ -382,7 +391,7 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   planBookings = a.Viewer == "NhaCungCap" ? [] : bookingRows;
   var planActs = a.Viewer == "NhaCungCap" ? [] : await db.HoatDongLichTrinh.AsNoTracking().Where(x => x.MaKeHoach == i.MaKeHoach).OrderBy(x => x.Ngay).ThenBy(x => x.ThuTu).ToListAsync();
   var reporterId = i.MaNguoiBao ?? a.Plan.MaTaiKhoan;
-  var emergency = a.Viewer is "NguoiGap" or "DiCung" or "QuanTri" ? await db.Set<LienHeKhanCap>().AsNoTracking().SingleOrDefaultAsync(x => x.MaTaiKhoan == reporterId) : null;
+  var emergency = a.Viewer is "NguoiGap" or "DiCung" or "QuanTri" ? await db.Set<LienHeKhanCap>().AsNoTracking().SingleOrDefaultAsync(x => x.MaTaiKhoan == (i.MaNguoiGap ?? reporterId)) : null;
   var members = a.Viewer == "NhaCungCap" ? [] : (await TripPeople(i.MaKeHoach)).Select(x => new TripMemberDto(x, names.GetValueOrDefault(x) ?? "Thành viên", true, x == a.Plan.MaTaiKhoan)).ToList();
   if (a.Viewer != "NhaCungCap") { var more = members.Where(m => !names.ContainsKey(m.AccountId)).Select(m => m.AccountId).ToList(); if (more.Count > 0) { var extra = await db.HoSoNguoiDung.AsNoTracking().Where(p => more.Contains(p.MaTaiKhoan)).ToDictionaryAsync(p => p.MaTaiKhoan, p => p.TenHienThi); members = members.Select(m => m with { Name = extra.GetValueOrDefault(m.AccountId) ?? m.Name }).ToList(); } }
   var canReopen = i.GiaiDoan == "DaXong" && i.ThoiDiemDong is DateTime closed && closed.AddDays(ReopenDays) > now && a.Viewer is "NguoiGap" or "QuanTri";
@@ -400,19 +409,20 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   var stats = a.Viewer == "QuanTri" && providerId is long pid ? await StatsForProvider(pid) : null;
   var proposalIds = links.Where(l => l.MaDeNghi != null).Select(l => l.MaDeNghi!.Value).ToList();
   var proposalBookings = proposalIds.Count == 0 ? [] : await db.DeNghiDieuChinhDichVu.AsNoTracking().Where(d => proposalIds.Contains(d.MaDeNghi)).ToDictionaryAsync(d => d.MaDeNghi, d => d.MaYeuCau);
+  var insight = await Insight(i, a.Plan, a.Viewer, IsOpen(i));
   return new(i, a.Plan, a.Viewer, stepViews, acts.Select(x => new IncidentActivityView(x, links.Single(l => l.MaHoatDong == x.MaHoatDong))).ToList(),
    logs.Select(l => new IncidentLogView(l, l.MaNguoi == null ? "Hệ thống" : Name(l.MaNguoi) + " · " + RoleLabel(l.VaiTro))).ToList(),
    booking, planBookings, planActs, Name(reporterId), i.MaNguoiPhuTrach == null ? null : Name(i.MaNguoiPhuTrach), i.MaQuanTriXuLy == null ? null : Name(i.MaQuanTriXuLy),
-   emergency, Evidence(i).Count, Missing(i, steps, links), a.IsReporter, canReopen, members, replacements, alternatives, altNote, stats, providerId, proposalBookings);
+   emergency, Evidence(i).Count, Missing(i, steps, links, insight.Commitments), a.IsReporter, canReopen, members, replacements, alternatives, altNote, stats, providerId, proposalBookings, insight);
  }
 
  public static List<string> Evidence(TinhHuongPhatSinh i) => string.IsNullOrEmpty(i.BangChungJson) ? [] : JsonSerializer.Deserialize<List<string>>(i.BangChungJson) ?? [];
 
  /// <summary>Dieu kien con thieu de su co duoc coi la da xu ly xong (he thong kiem tra, khong dua vao viec tu bam).</summary>
- static List<string> Missing(TinhHuongPhatSinh i, List<BuocXuLySuCo> steps, List<TinhHuongHoatDong> links)
+ static List<string> Missing(TinhHuongPhatSinh i, List<BuocXuLySuCo> steps, List<TinhHuongHoatDong> links, List<CamKetSuCo> promises)
  {
   var m = new List<string>();
-  if (i.GiaiDoan == "UngPho") m.Add("Chưa có người nhận hỗ trợ.");
+  foreach (var c in promises.Where(c => c.TrangThai is "Cho" or "CoSoBao")) m.Add($"Cam kết chưa xác nhận đã nhận: {c.NoiDung} (hạn {When(c.Han)}).");
   foreach (var s in steps.Where(s => s.BatBuoc && s.TrangThai == "Cho")) m.Add("Bước bắt buộc chưa xong: " + s.NoiDung + ".");
   var open = links.Count(l => l.QuyetDinh == null);
   if (open > 0) m.Add($"Còn {open} hoạt động bị ảnh hưởng chưa có quyết định (giữ, dời, thay, hủy).");
@@ -435,8 +445,10 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   if (!IsOpen(i)) return;
   var steps = await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == i.MaTinhHuong).ToListAsync();
   var links = await db.TinhHuongHoatDong.Where(x => x.MaTinhHuong == i.MaTinhHuong).ToListAsync();
-  var missing = Missing(i, steps, links);
-  if (missing.Count == 0 && i.GiaiDoan == "KhacPhuc")
+  var promises = await db.Set<CamKetSuCo>().Where(c => c.MaTinhHuong == i.MaTinhHuong).ToListAsync();
+  var missing = Missing(i, steps, links, promises);
+  // Chi cho nguoi gap xac nhan khi co ben khac (co so, quan tri vien) da lam gi do; su co tu xu ly thi nguoi gap tu bam "Da on, dong".
+  if (missing.Count == 0 && i.GiaiDoan == "KhacPhuc" && (i.MaYeuCau != null || i.DaChuyenCap))
   {
    i.GiaiDoan = "ChoXacNhan"; i.ThoiDiemChoXacNhan = now;
    db.Add(new NhatKySuCo { MaTinhHuong = i.MaTinhHuong, MaNguoi = actor > 0 ? actor : null, VaiTro = actor > 0 ? viewer : "HeThong", Loai = "ChoXacNhan", ThoiDiem = now,
@@ -453,16 +465,15 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
  public async Task Acknowledge(long id)
  {
   var a = await Open(id); RequireOpen(a.I);
-  Require(a.Viewer is "DiCung" or "QuanTri" or "NguoiGap", "Bạn không nhận hỗ trợ sự cố này được.", 403);
-  // Quan tri vien chi nhan xem xet tranh chap da chuyen cap, khong nhan cuu ho.
-  if (a.Viewer == "QuanTri") Require(a.I.DaChuyenCap, "Quản trị viên chỉ nhận xem xét tranh chấp đã chuyển tới nền tảng.", 409);
+  // Chi quan tri vien "nhan" xem xet tranh chap da chuyen cap; nguoi trong chuyen khong can nhan tren web.
+  Require(a.Viewer == "QuanTri", "Chỉ quản trị viên nhận xem xét tranh chấp.", 403);
+  Require(a.I.DaChuyenCap, "Quản trị viên chỉ nhận xem xét tranh chấp đã chuyển tới nền tảng.", 409);
   await Execute(async () =>
   {
-   var i = a.I; var first = i.GiaiDoan == "UngPho";
-   i.MaNguoiPhuTrach = UserId; if (a.Viewer == "QuanTri") i.MaQuanTriXuLy = UserId;
-   if (first) i.GiaiDoan = "KhacPhuc";
-   Log(id, a.Viewer, "NhanHoTro", a.Viewer == "QuanTri" ? "Quản trị viên nhận xem xét tranh chấp." : a.Viewer == "NguoiGap" ? "Tự xử lý, không cần người đi cùng nhận." : "Nhận hỗ trợ sự cố.");
-   Tell(await TripPeople(i.MaKeHoach), a.Viewer == "QuanTri" ? "Quản trị viên đã nhận xem xét tranh chấp của sự cố." : a.Viewer == "NguoiGap" ? "Người gặp sự cố báo đã tự xử lý được." : "Một người đi cùng đã nhận hỗ trợ sự cố.", id);
+   var i = a.I;
+   i.MaQuanTriXuLy = UserId;
+   Log(id, a.Viewer, "NhanHoTro", "Quản trị viên nhận xem xét tranh chấp.");
+   Tell(await TripPeople(i.MaKeHoach), "Quản trị viên đã nhận xem xét tranh chấp của sự cố.", id);
    await Advance(i, a.Viewer);
   });
  }
@@ -587,12 +598,7 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
    var act = await db.HoatDongLichTrinh.SingleOrDefaultAsync(x => x.MaHoatDong == activityId && x.MaKeHoach == a.I.MaKeHoach) ?? throw new BusinessException("Hoạt động không thuộc chuyến đi.", 404);
    Require(!await db.TinhHuongHoatDong.AnyAsync(x => x.MaTinhHuong == id && x.MaHoatDong == activityId), "Hoạt động đã có trong sự cố.", 409);
    db.Add(new TinhHuongHoatDong { MaTinhHuong = id, MaHoatDong = activityId });
-   if (!await db.Set<BuocXuLySuCo>().AnyAsync(s => s.MaTinhHuong == id && s.HanhDong == "QuyetDinhHD"))
-   {
-    var order = await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id).MaxAsync(s => (int?)s.ThuTu) ?? 0;
-    db.Add(NewStep(id, order + 1, "Quyết định hoạt động bị ảnh hưởng", null, true, "NguoiGap", "QuyetDinhHD", 240, Clock.BayGioUtc));
-   }
-   else foreach (var s in await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id && s.HanhDong == "QuyetDinhHD" && s.TrangThai == "Xong").ToListAsync()) { s.TrangThai = "Cho"; s.ThoiDiemXong = null; }
+   foreach (var s in await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id && s.HanhDong == "QuyetDinhHD" && s.TrangThai == "Xong").ToListAsync()) { s.TrangThai = "Cho"; s.ThoiDiemXong = null; }
    Log(id, a.Viewer, "LichTrinh", $"Thêm hoạt động bị ảnh hưởng: “{act.NoiDung}” ({act.Ngay:dd/MM}).");
    await Advance(a.I, a.Viewer);
   });
@@ -642,39 +648,6 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   return list[index];
  }
 
- /// <summary>Ghi chi phi phat sinh vao chia tien cua chuyen (nguoi ghi tra, chia deu nguoi duoc chon).</summary>
- public async Task Expense(long id, string? title, decimal amount, bool shareAll)
- {
-  var a = await Open(id);
-  Require(a.Viewer is "NguoiGap" or "DiCung", "Chỉ người trong chuyến ghi chi phí.", 403);
-  var people = shareAll ? await TripPeople(a.I.MaKeHoach) : [UserId];
-  var name = "Sự cố: " + (string.IsNullOrWhiteSpace(title) ? DanhMuc.Ten(a.I.LoaiTinhHuong) : title.Trim());
-  await split.Add(new GroupExpenseInput { PlanId = a.I.MaKeHoach, Title = Cut(name, 200), Amount = amount, SpentOn = Clock.HomNay, PaidBy = UserId, Participants = people, SubmissionId = Guid.NewGuid() });
-  await Execute(async () =>
-  {
-   Log(id, a.Viewer, "ChiPhi", $"Ghi chi phí phát sinh {amount:#,0} ₫ — {name}{(shareAll && people.Count > 1 ? $", chia đều {people.Count} người" : "")}.".Replace(',', '.'));
-   foreach (var s in await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id && s.HanhDong == "GhiChiPhi" && s.TrangThai == "Cho").ToListAsync())
-   { s.TrangThai = "Xong"; s.MaNguoiLam = UserId; s.ThoiDiemXong = Clock.BayGioUtc; s.KetQua = $"Đã ghi {amount:#,0} ₫".Replace(',', '.'); }
-   await Advance(a.I, a.Viewer);
-  });
- }
-
- public async Task NotifyGroup(long id)
- {
-  var a = await Open(id);
-  Require(a.Viewer is "NguoiGap" or "DiCung", "Chỉ người trong chuyến.", 403);
-  var pending = await db.TinhHuongHoatDong.AsNoTracking().Where(x => x.MaTinhHuong == id && x.QuyetDinh != null).CountAsync();
-  await PostToGroup(a.I.MaKeHoach, $"Cập nhật sự cố {DanhMuc.Ten(a.I.LoaiTinhHuong)}: {StageLabel(a.I.GiaiDoan)}; {pending} hoạt động đã có quyết định. Chi tiết: {Url(id)}");
-  await Execute(async () =>
-  {
-   Tell(await TripPeople(a.I.MaKeHoach), "Có cập nhật về sự cố của chuyến đi.", id);
-   Log(id, a.Viewer, "BaoNhom", "Đã báo cả nhóm.");
-   foreach (var s in await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id && (s.HanhDong == "BaoNhom" || s.HanhDong == "BinhChon") && s.TrangThai == "Cho").ToListAsync())
-    if (s.HanhDong == "BaoNhom") { s.TrangThai = "Xong"; s.MaNguoiLam = UserId; s.ThoiDiemXong = Clock.BayGioUtc; }
-   await Advance(a.I, a.Viewer);
-  });
- }
-
  public async Task LinkBooking(long id, long? bookingId)
  {
   var a = await Open(id); RequireOpen(a.I);
@@ -686,61 +659,14 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   {
    a.I.MaYeuCau = bookingId;
    var order = await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id).MaxAsync(s => (int?)s.ThuTu) ?? 0;
-   var answer = a.I.MucDo == "KhanCap" ? 15 : a.I.MucDo == "Gap" ? 30 : 240;
+   var answer = AnswerMinutes(a.I.MucDo);
    var now = Clock.BayGioUtc;
-   db.Add(NewStep(id, order + 1, "Cơ sở trả lời: khắc phục, đổi dịch vụ hoặc hoàn tiền", "Quá hạn chưa trả lời thì sự cố tự chuyển quản trị viên.", true, "NhaCungCap", "TraLoiCoSo", answer, now));
-   db.Add(NewStep(id, order + 2, "Đồng ý hoặc không với cách cơ sở đưa ra", "Không đồng ý thì quản trị viên phân xử.", true, "NguoiGap", "ChapNhan", null, now));
+   db.Add(NewStep(id, order + 1, OfferStepText, AnswerGuide, true, "NhaCungCap", "TraLoiCoSo", answer, now));
+   db.Add(NewStep(id, order + 2, AcceptStepText, AcceptStepGuide, true, "NguoiGap", "ChapNhan", null, now));
    Log(id, a.Viewer, "DichVu", $"Gắn dịch vụ đã đặt (yêu cầu #{bookingId}); đã báo cơ sở.");
-   if (await ProviderAccountOfBooking(bookingId) is long pa) notifications.Tao(pa, "SuCo", $"Khách báo sự cố với dịch vụ đã đặt (yêu cầu #{bookingId}): {Cut(a.I.MoTa, 140)} Hãy trả lời trong {answer} phút.", Url(id));
-   await Advance(a.I, a.Viewer);
-  });
- }
-
- // ---------- Nha cung cap ----------
- public async Task ProviderAnswer(long id, string answer, string? text)
- {
-  var a = await Open(id); RequireOpen(a.I);
-  Require(a.Viewer == "NhaCungCap", "Chỉ cơ sở cung cấp dịch vụ trả lời được.", 403);
-  Require(ProviderAnswers.Any(x => x.Key == answer), "Chọn cách xử lý.", 422);
-  var t = (text ?? "").Trim();
-  Require(t.Length is >= 10 and <= 500, "Nói rõ cách làm và thời gian (10–500 ký tự).", 422);
-  await Execute(async () =>
-  {
-   var step = await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id && s.HanhDong == "TraLoiCoSo" && s.TrangThai == "Cho").OrderBy(s => s.ThuTu).FirstOrDefaultAsync()
-    ?? throw new BusinessException("Cơ sở đã trả lời. Gửi thêm thông tin bằng mục cập nhật.", 409);
-   step.TrangThai = "Xong"; step.KetQua = AnswerLabel(answer) + ": " + t; step.MaNguoiLam = UserId; step.ThoiDiemXong = Clock.BayGioUtc;
-   // Khach phai tra loi lai: mo lai buoc chap nhan neu lan truoc da tu choi.
-   foreach (var s in await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id && s.HanhDong == "ChapNhan").ToListAsync())
-    if (s.TrangThai != "Cho" && s.KetQua?.StartsWith("Không đồng ý") == true) { s.TrangThai = "Cho"; s.ThoiDiemXong = null; s.KetQua = null; }
-   Log(id, "NhaCungCap", "TraLoiCoSo", step.KetQua);
-   Tell(await TripPeople(a.I.MaKeHoach), "Cơ sở đã trả lời sự cố: " + Cut(step.KetQua, 140) + " Hãy đồng ý hoặc không.", id);
-   if (a.I.MaQuanTriXuLy is long ad) notifications.Tao(ad, "SuCo", "Cơ sở đã trả lời sự cố đang chuyển cấp.", Url(id));
-   await Advance(a.I, "NhaCungCap");
-  });
- }
-
- /// <summary>Khach dong y cach co so dua ra (buoc xong) hoac khong (chuyen quan tri vien phan xu).</summary>
- public async Task TravelerVerdict(long id, bool accept, string? reason)
- {
-  var a = await Open(id); RequireOpen(a.I);
-  Require(a.Viewer is "NguoiGap" or "DiCung", "Chỉ người trong chuyến.", 403);
-  var answered = await db.Set<BuocXuLySuCo>().AnyAsync(s => s.MaTinhHuong == id && s.HanhDong == "TraLoiCoSo" && s.TrangThai == "Xong");
-  Require(answered, "Cơ sở chưa trả lời.", 409);
-  var r = (reason ?? "").Trim();
-  if (!accept) Require(r.Length is >= 10 and <= 500, "Nêu lý do không đồng ý (10–500 ký tự) để quản trị viên phân xử.", 422);
-  await Execute(async () =>
-  {
-   var step = await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id && s.HanhDong == "ChapNhan" && s.TrangThai == "Cho").FirstOrDefaultAsync() ?? throw new BusinessException("Bạn đã trả lời.", 409);
-   var now = Clock.BayGioUtc;
-   if (accept) { step.TrangThai = "Xong"; step.KetQua = "Đồng ý" + (r.Length > 0 ? ": " + r : ""); step.MaNguoiLam = UserId; step.ThoiDiemXong = now; Log(id, a.Viewer, "ChapNhan", "Đồng ý cách cơ sở xử lý." + (r.Length > 0 ? " " + r : "")); }
-   else
-   {
-    // Khach da tra loi (khong dong y): buoc xong; viec dong su co gio cho phan xu cua quan tri vien.
-    step.TrangThai = "Xong"; step.KetQua = "Không đồng ý: " + r; step.MaNguoiLam = UserId; step.ThoiDiemXong = now;
-    Log(id, a.Viewer, "TuChoi", "Không đồng ý cách cơ sở xử lý: " + r);
-    await EscalateCore(a.I, "Khách không đồng ý cách cơ sở xử lý: " + r, now);
-   }
-   if (await ProviderAccountOfBooking(a.I.MaYeuCau) is long pa) notifications.Tao(pa, "SuCo", accept ? "Khách đồng ý cách xử lý của cơ sở." : "Khách không đồng ý; quản trị viên sẽ phân xử.", Url(id));
+   await db.SaveChangesAsync();
+   await Reassess(db, notifications, a.I, now, Clock.HomNay, UserId, a.Viewer);
+   if (await ProviderAccountOfBooking(bookingId) is long pa) notifications.Tao(pa, "SuCo", $"Khách báo sự cố với dịch vụ đã đặt (yêu cầu #{bookingId}): {Cut(a.I.MoTa, 140)} Hãy trả lời trong {AnswerText(a.I.MucDo)}.", Url(id));
    await Advance(a.I, a.Viewer);
   });
  }
@@ -752,6 +678,7 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   Require(a.Viewer is "NguoiGap" or "DiCung", "Chỉ người trong chuyến yêu cầu nền tảng hỗ trợ.", 403);
   Require(!a.I.DaChuyenCap, "Sự cố đã chuyển quản trị viên.", 409);
   Require(a.I.MaYeuCau != null, "Quản trị viên chỉ xem xét tranh chấp với cơ sở đã đặt qua website. Gắn dịch vụ đã đặt vào sự cố trước; bị lừa đảo bên ngoài website hãy trình báo công an (113).", 422);
+  Require(!await db.YeuCauDatDichVu.AnyAsync(y => y.MaYeuCau == a.I.MaYeuCau && y.KhieuNaiKetQua != null), "Đơn này đã được khiếu nại kết quả với quản trị viên. Theo dõi kết luận trên trang đơn đặt.", 409);
   var r = (reason ?? "").Trim();
   Require(r.Length is >= 10 and <= 300, "Nêu điều cần nền tảng hỗ trợ (10–300 ký tự).", 422);
   await Execute(async () => { Log(id, a.Viewer, "ChuyenCap", "Yêu cầu quản trị viên hỗ trợ: " + r); await EscalateCore(a.I, r, Clock.BayGioUtc); await Advance(a.I, a.Viewer); });
@@ -761,6 +688,8 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
  {
   if (i.DaChuyenCap && i.PhanXu == null) return;
   i.DaChuyenCap = true; i.ThoiDiemChuyenCap = now; i.LyDoChuyenCap = Cut(reason, 300); i.PhanXu = null;
+  i.HanKetLuan = now.AddMinutes(RulingMinutes(i.MucDo)); i.MucNhacHan = (byte)(i.MucNhacHan & ~12);
+  db.Add(new NhatKySuCo { MaTinhHuong = i.MaTinhHuong, VaiTro = "HeThong", Loai = "ChuyenCap", NoiDung = $"Quản trị viên kết luận trước {When(i.HanKetLuan)} ({Span(RulingMinutes(i.MucDo))}, mức {LevelLabel(i.MucDo).ToLowerInvariant()}).", ThoiDiem = now });
   foreach (var ad in await Admins()) notifications.Tao(ad, "SuCo", $"Tranh chấp với cơ sở cần xem xét: {Cut(reason, 140)}", Url(i.MaTinhHuong));
  }
 
@@ -774,7 +703,7 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
    "tat-ca" => q.Where(i => i.GiaiDoan == "UngPho" || i.GiaiDoan == "KhacPhuc" || i.GiaiDoan == "ChoXacNhan"),
    _ => q.Where(i => (i.GiaiDoan == "UngPho" || i.GiaiDoan == "KhacPhuc" || i.GiaiDoan == "ChoXacNhan") && ((i.DaChuyenCap && i.PhanXu == null) || i.CoSoKhongThucHien)),
   };
-  return await Rows(q.OrderByDescending(i => i.CoSoKhongThucHien).ThenBy(i => i.ThoiDiemChuyenCap ?? i.ThoiDiemGhiNhan).Take(200));
+  return await Rows(q.OrderByDescending(i => i.CoSoKhongThucHien).ThenBy(i => i.HanKetLuan ?? i.ThoiDiemChuyenCap ?? i.ThoiDiemGhiNhan).ThenByDescending(i => i.DiemNghiemTrong).Take(200));
  }
 
  async Task<List<IncidentRow>> Rows(IQueryable<TinhHuongPhatSinh> q)
@@ -792,7 +721,7 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
  public async Task<int> AdminOpenCount() => Role != AdminRole ? 0 : await db.TinhHuongPhatSinh.CountAsync(i => (i.GiaiDoan == "UngPho" || i.GiaiDoan == "KhacPhuc" || i.GiaiDoan == "ChoXacNhan") && ((i.DaChuyenCap && i.PhanXu == null) || i.CoSoKhongThucHien));
 
  /// <summary>Phan xu cua quan tri vien: rang buoc cac ben. Neu co so phai lam gi thi them buoc cho co so (han 24 gio).</summary>
- public async Task Rule(long id, string ruling, string? text)
+ public async Task Rule(long id, string ruling, string? text, decimal? amount = null)
  {
   var a = await Open(id); RequireOpen(a.I);
   Require(a.Viewer == "QuanTri", "Chỉ quản trị viên phân xử.", 403);
@@ -809,13 +738,15 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
    a.I.LoiCoSo = ruling is "CoSoKhacPhuc" or "CoSoHoanTien"; a.I.CoSoKhongThucHien = false;
    foreach (var s in await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id && (s.HanhDong == "TraLoiCoSo" || s.HanhDong == "ChapNhan") && s.TrangThai == "Cho").ToListAsync())
    { s.TrangThai = "Xong"; s.KetQua = "Theo phân xử của quản trị viên."; s.MaNguoiLam = UserId; s.ThoiDiemXong = now; }
+   foreach (var o in await db.Set<DeXuatCoSo>().Where(o => o.MaTinhHuong == id && o.TrangThai == "Cho").ToListAsync()) { o.TrangThai = "HetHan"; o.ThoiDiemTraLoi = now; }
    var pa = await ProviderAccountOfBooking(a.I.MaYeuCau);
-   if (pa != null && ruling is "CoSoKhacPhuc" or "CoSoHoanTien")
+   // Viec co so phai lam theo ket luan vao so cam ket (han 24 gio): den han ma co so chua bao lam thi ghi khong thuc hien.
+   if (pa is long owner && ruling is "CoSoKhacPhuc" or "CoSoHoanTien")
    {
-    var order = await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id).MaxAsync(s => (int?)s.ThuTu) ?? 0;
-    db.Add(NewStep(id, order + 1, ruling == "CoSoHoanTien" ? "Hoàn tiền cho khách theo kết luận" : "Khắc phục hoặc đổi dịch vụ theo kết luận",
-     Cut(t + " Quá hạn không làm: ghi là không thực hiện, quản trị viên xem xét tạm đình chỉ.", 600), true, "NhaCungCap", "ThucHienKetLuan", 1440, now));
-    db.Add(NewStep(id, order + 2, "Xác nhận đã nhận được theo kết luận", "Cơ sở không làm thì để quá hạn hoặc báo trong mục cập nhật.", true, "NguoiGap", null, 2880, now));
+    if (ruling == "CoSoHoanTien") Require(amount is > 0 and <= 10_000_000_000, "Ghi số tiền cơ sở phải hoàn.", 422);
+    db.Add(new CamKetSuCo { MaTinhHuong = id, Nguon = "PhanXu", NoiDung = Cut((ruling == "CoSoHoanTien" ? "Hoàn tiền theo kết luận: " : "Khắc phục hoặc đổi dịch vụ theo kết luận: ") + t, 600),
+     SoTien = ruling == "CoSoHoanTien" ? Math.Round(amount!.Value) : null, MaBenThucHien = owner, Han = now.AddHours(24), TrangThai = "Cho", ThoiDiemTao = now });
+    HasPlan(a.I, now);
    }
    Log(id, "QuanTri", "PhanXu", a.I.PhanXu);
    Tell(await TripPeople(a.I.MaKeHoach), "Quản trị viên đã kết luận sự cố: " + Cut(a.I.PhanXu, 160), id);
@@ -830,7 +761,8 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
  {
   var a = await Open(id);
   Require(a.Viewer == "NguoiGap" || (a.Viewer == "QuanTri" && ok), "Chỉ người gặp sự cố xác nhận.", 403);
-  Require(a.I.GiaiDoan == "ChoXacNhan" || (a.Viewer == "QuanTri" && IsOpen(a.I)), "Sự cố chưa đến bước xác nhận.", 409);
+  // Nguoi gap su co dong luc nao cung duoc khi thay da on; "chua on" chi co nghia khi dang cho xac nhan.
+  Require(ok ? IsOpen(a.I) : a.I.GiaiDoan == "ChoXacNhan", ok ? "Sự cố đã đóng." : "Sự cố chưa đến bước xác nhận.", 409);
   var t = (text ?? "").Trim();
   Require(t.Length <= 1000, "Tối đa 1000 ký tự.", 422);
   if (!ok) Require(t.Length >= 5, "Nói rõ phần còn chưa ổn.", 422);
@@ -843,12 +775,16 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
     a.I.GiaiDoan = "DaXong"; a.I.ThoiDiemDong = now; a.I.KieuDong = a.Viewer == "QuanTri" ? "QuanTri" : "XacNhan"; a.I.KetQuaXuLy = Cut(t.Length > 0 ? t : "Người gặp sự cố xác nhận đã ổn.", 2000);
     Log(id, a.Viewer, "Dong", a.Viewer == "QuanTri" ? "Quản trị viên đóng sự cố: " + t : "Xác nhận đã ổn" + (t.Length > 0 ? ": " + t : "."));
     Tell(await TripPeople(a.I.MaKeHoach), "Sự cố đã được giải quyết.", id);
+    // Dong khi co so hoac quan tri vien con viec dang do: bao ho biet khong can lam tiep.
+    if (await ProviderAccountOfBooking(a.I.MaYeuCau) is long pa) notifications.Tao(pa, "SuCo", "Khách báo sự cố đã ổn và đã đóng.", Url(id));
+    if (a.I.MaQuanTriXuLy is long ad2 && a.Viewer != "QuanTri") notifications.Tao(ad2, "SuCo", "Khách đã đóng sự cố đang xem xét: đã ổn.", Url(id));
+    foreach (var st in await db.Set<BuocXuLySuCo>().Where(x => x.MaTinhHuong == id && x.TrangThai == "Cho").ToListAsync()) { st.TrangThai = "KhongCan"; st.KetQua = "Sự cố đã đóng."; st.ThoiDiemXong = now; }
    }
    else
    {
     a.I.GiaiDoan = "KhacPhuc"; a.I.ThoiDiemChoXacNhan = null;
     var order = await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id).MaxAsync(s => (int?)s.ThuTu) ?? 0;
-    db.Add(NewStep(id, order + 1, Cut("Xử lý phần còn lại: " + t, 300), null, true, "NguoiGap", null, a.I.MucDo == "Thuong" ? 1440 : 240, now));
+    db.Add(NewStep(id, order + 1, Cut("Xử lý phần còn lại: " + t, 300), null, true, "NguoiGap", null, null, now));
     Log(id, a.Viewer, "ChuaOn", "Chưa ổn: " + t);
     if (a.I.MaQuanTriXuLy is long ad) notifications.Tao(ad, "SuCo", "Khách báo sự cố chưa ổn: " + Cut(t, 140), Url(id));
    }
@@ -869,7 +805,7 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
    var now = Clock.BayGioUtc;
    a.I.GiaiDoan = "KhacPhuc"; a.I.ThoiDiemDong = null; a.I.ThoiDiemChoXacNhan = null; a.I.KieuDong = null;
    var order = await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id).MaxAsync(s => (int?)s.ThuTu) ?? 0;
-   db.Add(NewStep(id, order + 1, Cut("Xử lý vấn đề tái diễn: " + r, 300), null, true, "NguoiGap", null, 240, now));
+   db.Add(NewStep(id, order + 1, Cut("Xử lý vấn đề tái diễn: " + r, 300), null, true, "NguoiGap", null, null, now));
    Log(id, a.Viewer, "MoLai", "Mở lại: " + r);
    if (a.I.MaQuanTriXuLy is long ad) notifications.Tao(ad, "SuCo", "Sự cố được mở lại: " + Cut(r, 140), Url(id));
    if (await ProviderAccountOfBooking(a.I.MaYeuCau) is long pa) notifications.Tao(pa, "SuCo", "Khách mở lại sự cố liên quan dịch vụ của bạn: " + Cut(r, 140), Url(id));
@@ -886,6 +822,8 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   await Execute(async () =>
   {
    a.I.GiaiDoan = "Dung"; a.I.ThoiDiemDong = Clock.BayGioUtc; a.I.KieuDong = null; a.I.KetQuaXuLy = Cut("Dừng: " + r, 2000);
+   foreach (var c in await db.Set<CamKetSuCo>().Where(c => c.MaTinhHuong == id && (c.TrangThai == "Cho" || c.TrangThai == "CoSoBao")).ToListAsync()) { c.TrangThai = "Huy"; c.GhiChu = "Sự cố đã dừng xử lý."; }
+   foreach (var o in await db.Set<DeXuatCoSo>().Where(o => o.MaTinhHuong == id && o.TrangThai == "Cho").ToListAsync()) { o.TrangThai = "HetHan"; o.ThoiDiemTraLoi = Clock.BayGioUtc; }
    Log(id, a.Viewer, "Dung", "Dừng xử lý: " + r);
    if (await ProviderAccountOfBooking(a.I.MaYeuCau) is long pa) notifications.Tao(pa, "SuCo", "Khách đã dừng sự cố liên quan dịch vụ của bạn.", Url(id));
    await db.SaveChangesAsync(); SyncStatus(a.I, true, Clock.BayGioUtc);
@@ -920,6 +858,15 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   return await (from y in db.YeuCauDatDichVu.AsNoTracking() join sv in db.DichVuDuLich.AsNoTracking() on y.MaDichVu equals sv.MaDichVu join p in db.NhaCungCapDichVu.AsNoTracking() on sv.MaNhaCungCap equals p.MaNhaCungCap
                 where y.MaKeHoach == planId && (y.TrangThai == TrangThaiYeuCau.DaXacNhan || y.TrangThai == TrangThaiYeuCau.HoanThanh || y.TrangThai == TrangThaiYeuCau.ThucHienMotPhan)
                 orderby y.NgayBatDau select new IncidentBookingView(y, sv.TenDichVu, sv.MaDichVu, p.TenDonVi, p.SoDienThoai)).ToListAsync();
+ }
+
+ /// <summary>Nguoi trong chuyen (de chon "ai gap su co" khi bao ho).</summary>
+ public async Task<List<(long Id, string Name)>> TripMembers(long planId)
+ {
+  RoleRequired(Traveler); Require(await IsTripPeople(planId, UserId), "Không tìm thấy chuyến đi.", 404);
+  var ids = await TripPeople(planId);
+  var names = await db.HoSoNguoiDung.AsNoTracking().Where(p => ids.Contains(p.MaTaiKhoan)).ToDictionaryAsync(p => p.MaTaiKhoan, p => p.TenHienThi);
+  return ids.Select(x => (x, x == UserId ? "Tôi" : names.GetValueOrDefault(x) ?? "Thành viên")).OrderBy(x => x.Item1 != UserId).ToList();
  }
 
  public async Task<List<IncidentRow>> ForProvider()
@@ -1015,7 +962,7 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
    Require(!sentBefore.Any(y => y.MaDichVu == c.Service), "Đã gửi yêu cầu thay thế tới cơ sở này rồi.", 409);
    var input = new BookingInput
    {
-    ServiceId = c.Service, BranchId = c.Branch, PlanId = a.Plan.MaTaiKhoan == UserId ? a.I.MaKeHoach : null, Start = start, End = end, People = original.SoNguoi, Quantity = original.SoLuong,
+    ServiceId = c.Service, BranchId = c.Branch, PlanId = a.Plan.MaTaiKhoan == UserId ? a.I.MaKeHoach : null, Start = start, End = end, People = original.SoNguoi, Quantity = original.SoLuong, ArrivalDeparture = original.ThoiGianDenDi, TimeOptional = true,
     Notes = Cut($"KHẨN – khách đang gặp sự cố với dịch vụ đã đặt nơi khác, cần thay thế từ {start:dd/MM}" + (end != null ? $" đến {end:dd/MM}" : "") + ". Yêu cầu cũng gửi tới cơ sở khác: cơ sở xác nhận trước nhận khách, các yêu cầu còn lại tự rút.", 1000),
     SubmissionId = Stable($"thay-the:{id}:{c.Service}:{c.Branch}:{sentBefore.Count(y => y.MaDichVu == c.Service)}")
    };
@@ -1067,6 +1014,9 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   { st.TrangThai = "Xong"; st.ThoiDiemXong = now; st.KetQua = $"{name} nhận khách (yêu cầu #{y.MaYeuCau})."; }
   var i = await db.TinhHuongPhatSinh.SingleAsync(x => x.MaTinhHuong == link.MaTinhHuong);
   foreach (var who in await PeopleOf(db, i.MaKeHoach)) notifications.Tao(who, "SuCo", $"Đã có chỗ thay thế: {name} xác nhận yêu cầu #{y.MaYeuCau}.", Url(i.MaTinhHuong));
+  HasPlan(i, now);
+  await db.SaveChangesAsync();
+  if (IsOpen(i)) await Reassess(db, notifications, i, now, DateOnly.FromDateTime(Local(now)), 0, "HeThong");
  }
 
  static async Task<List<long>> PeopleOf(AppDbContext db, long planId)
@@ -1088,7 +1038,8 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
    .Select(s => new { s.TrangThai, s.ThoiDiemXong, s.HanChot, s.KetQua }).ToListAsync();
   // Buoc tra loi duoc dong boi phan xu cua quan tri vien (co so khong tra loi) tinh la khong dung han.
   var onTime = answers.Count(s => s.TrangThai == "Xong" && s.ThoiDiemXong <= s.HanChot && s.KetQua != "Theo phân xử của quản trị viên.");
-  return new(verdicts.Count(v => v.LoiCoSo != null), verdicts.Count(v => v.LoiCoSo == true), verdicts.Count(v => v.CoSoKhongThucHien), answers.Count, onTime);
+  var promises = await db.Set<CamKetSuCo>().AsNoTracking().Where(c => incidents.Any(i => i.MaTinhHuong == c.MaTinhHuong) && c.TrangThai != "Huy").Select(c => c.TrangThai).ToListAsync();
+  return new(verdicts.Count(v => v.LoiCoSo != null), verdicts.Count(v => v.LoiCoSo == true), verdicts.Count(v => v.CoSoKhongThucHien), answers.Count, onTime, promises.Count, promises.Count(x => x == "ChuaNhan"));
  }
 
  // ---------- Nguoi lien he khan cap ----------
@@ -1122,21 +1073,9 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
  public static async Task Sweep(AppDbContext db, IThongBaoService notifications, DateTime now, DateOnly today, CancellationToken token)
  {
   var admins = await db.TaiKhoan.AsNoTracking().Where(a => a.VaiTro == VaiTro.QUAN_TRI_VIEN && a.TrangThai == TrangThaiTaiKhoan.HoatDong).Select(a => a.MaTaiKhoan).ToListAsync(token);
-  void Escalate(TinhHuongPhatSinh i, string reason)
-  {
-   i.DaChuyenCap = true; i.ThoiDiemChuyenCap = now; i.LyDoChuyenCap = Cut(reason, 300); i.PhanXu = null; i.LoiCoSo = null; i.ThoiDiemCapNhat = now;
-   LogSystem(db, i.MaTinhHuong, "ChuyenCap", "Tự chuyển quản trị viên: " + reason, now);
-   foreach (var ad in admins) notifications.Tao(ad, "SuCo", $"Tranh chấp với cơ sở cần xem xét: {Cut(reason, 140)}", Url(i.MaTinhHuong));
-  }
   async Task<long> Reporter(TinhHuongPhatSinh i) => i.MaNguoiBao ?? await db.KeHoachChuyenDi.AsNoTracking().Where(p => p.MaKeHoach == i.MaKeHoach).Select(p => p.MaTaiKhoan).SingleAsync(token);
-  // 1. Khan cap chua ai nhan: nhac lai nguoi di cung mot lan.
-  var ackBefore = now.AddMinutes(-EmergencyAckMinutes);
-  foreach (var i in await db.TinhHuongPhatSinh.Where(i => i.GiaiDoan == "UngPho" && i.ThoiDiemGhiNhan <= ackBefore && !db.Set<NhatKySuCo>().Any(l => l.MaTinhHuong == i.MaTinhHuong && l.Loai == "NhacKhanCap")).Take(50).ToListAsync(token))
-  {
-   LogSystem(db, i.MaTinhHuong, "NhacKhanCap", $"Quá {EmergencyAckMinutes} phút chưa có người đi cùng nhận; đã báo lại cả nhóm.", now);
-   var reporter = await Reporter(i);
-   foreach (var p in await PeopleOf(db, i.MaKeHoach)) if (p != reporter) notifications.Tao(p, "SuCo", "NHẮC LẠI: sự cố khẩn cấp trong chuyến chưa có ai nhận. Gọi ngay cho người gặp sự cố; nguy hiểm thì gọi 115 hoặc 113.", Url(i.MaTinhHuong));
-  }
+  // 1. Ban cu con su co "cho nguoi di cung nhan": chuyen sang dang khac phuc (khong con buoc nhan tren web).
+  foreach (var i in await db.TinhHuongPhatSinh.Where(i => i.GiaiDoan == "UngPho").Take(50).ToListAsync(token)) { i.GiaiDoan = "KhacPhuc"; i.MaNguoiPhuTrach ??= i.MaNguoiBao; i.ThoiDiemCapNhat = now; }
   // 2. Buoc qua han.
   var late = await (from s in db.Set<BuocXuLySuCo>() join i in db.TinhHuongPhatSinh on s.MaTinhHuong equals i.MaTinhHuong
                     where s.TrangThai == "Cho" && s.HanChot < now && !s.DaNhac && (i.GiaiDoan == "UngPho" || i.GiaiDoan == "KhacPhuc" || i.GiaiDoan == "ChoXacNhan")
@@ -1153,8 +1092,9 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
    }
    else if (x.S.VaiTro == "NhaCungCap")
    {
-    if (!x.I.DaChuyenCap || x.I.PhanXu != null) Escalate(x.I, "Cơ sở quá hạn: " + x.S.NoiDung + ".");
-    foreach (var p in await PeopleOf(db, x.I.MaKeHoach)) notifications.Tao(p, "SuCo", "Cơ sở chưa trả lời đúng hạn; quản trị viên đã được báo. Bạn có thể gửi yêu cầu thay thế ngay.", Url(x.I.MaTinhHuong));
+    // Khong tu thanh tranh chap (khach co the da goi dien va xong): ghi tra loi tre (tinh vao ho so co so), bao khach cac lua chon.
+    LogSystem(db, x.I.MaTinhHuong, "TraLoiTre", "Cơ sở chưa trả lời đúng hạn: " + x.S.NoiDung + ".", now);
+    foreach (var p in await PeopleOf(db, x.I.MaKeHoach)) notifications.Tao(p, "SuCo", "Cơ sở chưa trả lời sự cố trên website. Gọi cơ sở, gửi yêu cầu thay thế, hoặc nhờ quản trị viên xem xét nếu cơ sở không hợp tác.", Url(x.I.MaTinhHuong));
    }
    else
    {
@@ -1213,12 +1153,15 @@ public sealed class IncidentCaseService(AppDbContext context, IHttpContextAccess
   var staleDay = today.AddDays(-StaleAfterTripDays);
   foreach (var i in await (from i in db.TinhHuongPhatSinh join p in db.KeHoachChuyenDi on i.MaKeHoach equals p.MaKeHoach
                            where (i.GiaiDoan == "UngPho" || i.GiaiDoan == "KhacPhuc") && p.NgayKetThuc < staleDay && !(i.DaChuyenCap && i.PhanXu == null) && !i.CoSoKhongThucHien
+                            && !db.Set<CamKetSuCo>().Any(c => c.MaTinhHuong == i.MaTinhHuong && (c.TrangThai == "Cho" || c.TrangThai == "CoSoBao"))
                            select i).Take(50).ToListAsync(token))
   {
    i.GiaiDoan = "DaXong"; i.KieuDong = "KhongPhanHoi"; i.ThoiDiemDong = now; i.KetQuaXuLy ??= $"Đóng vì chuyến đi đã kết thúc hơn {StaleAfterTripDays} ngày mà không có cập nhật.";
    SyncStatus(i, true, now);
    LogSystem(db, i.MaTinhHuong, "Dong", $"Đóng vì chuyến đi đã kết thúc hơn {StaleAfterTripDays} ngày mà không có cập nhật. Mở lại được trong {ReopenDays} ngày.", now);
   }
+  await db.SaveChangesAsync(token);
+  await SweepAdvanced(db, notifications, now, today, admins, token);
   await db.SaveChangesAsync(token);
  }
 }

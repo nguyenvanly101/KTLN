@@ -8,6 +8,9 @@
  var postReports=await Db.Set<BaoCaoBaiViet>().CountAsync(x=>x.Status=="Open");
  var chatReports=await Db.Set<BaoCaoChat>().CountAsync(x=>x.Status=="Open");
  var infoReports=await Db.Set<DiscoveryReport>().CountAsync(x=>x.Status=="Pending")+await Db.Set<DiscoveryExperience>().CountAsync(x=>x.Status=="Pending");
+ var serviceReports=await Db.Set<BaoCaoDichVu>().Where(x=>x.TrangThai=="ChoXuLy").Select(x=>x.MaDichVu).Distinct().CountAsync();
+ var resultDisputes=await Db.Set<YeuCauDatDichVu>().CountAsync(x=>x.KhieuNaiKetQua!=null&&x.KetLuanQuanTri==null);
+ var companionReports=await Db.Set<BaoCaoDongHanh>().CountAsync(x=>x.TrangThai=="ChoXuLy");
  var tasks=new List<(string Title,string Hint,int Count,string Href,string Icon)>{
   ("Cơ sở chờ duyệt","Kiểm tra địa chỉ, vị trí và quyền quản lý trước khi công bố",branchPending,"/quan-tri/co-so","pin"),
   ("Dịch vụ chờ duyệt","So sánh phiên bản, duyệt hoặc yêu cầu chỉnh sửa",Model.PendingServices,"/Admin/ServiceReviews","check"),
@@ -15,6 +18,9 @@
   ("Giải trình của nhà cung cấp","Xem xét đình chỉ, khôi phục, thu hồi",Model.PendingExplanations,"/Admin/Providers","users"),
   ("Báo cáo bài viết","Bài viết bị người dùng báo cáo",postReports,"/quan-tri/bao-cao-bai-viet","bell"),
   ("Báo cáo tin nhắn","Tin nhắn hoặc cuộc trò chuyện bị báo cáo",chatReports,"/quan-tri/bao-cao-chat","chat"),
+  ("Báo cáo dịch vụ","Dịch vụ bị khách báo lừa đảo, sai sự thật, không an toàn",serviceReports,"/quan-tri/bao-cao-dich-vu","bell"),
+  ("Khiếu nại kết quả dịch vụ","Khách không đồng ý “Đã phục vụ” hoặc “Khách không đến” cơ sở ghi",resultDisputes,"/quan-tri/khieu-nai-ket-qua","help"),
+  ("Báo cáo nhóm đồng hành","Tin nhắn hoặc nhóm đồng hành bị báo cáo",companionReports,"/Together/Moderation","users"),
   ("Góp ý thông tin tra cứu","Khách báo sai hoặc chia sẻ trải nghiệm chờ duyệt",infoReports,"/Discovery/Manage","compass"),
  };
  var open=tasks.Where(t=>t.Count>0).ToList();var done=tasks.Where(t=>t.Count==0).ToList();

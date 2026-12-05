@@ -20,8 +20,8 @@ public sealed class DeNghiDieuChinhDichVuConfiguration : IEntityTypeConfiguratio
  e.ToTable(t => t.HasCheckConstraint("CK_DeNghiDieuChinhDichVu_TrangThai", "[TrangThai] IN ('ChoPhanHoi','DeXuatKhac','ChapNhan','TuChoi','DaRut')"));
  e.Property(x => x.RowVersion).IsRowVersion();
  e.ToTable(t => t.HasCheckConstraint("CK_DeNghiDieuChinhDichVu_LyDo", "(LyDo IS NOT NULL AND LEN(LTRIM(LyDo)) > 0)"));
- e.ToTable(t => t.HasCheckConstraint("CK_DeNghiDieuChinhDichVu_DieuKienMoi", "LoaiDeNghi <> 'ThayDoi' OR NgayBatDauMoi IS NOT NULL OR NgayKetThucMoi IS NOT NULL OR SoNguoiMoi IS NOT NULL OR SoLuongMoi IS NOT NULL OR (DieuKienMoi IS NOT NULL AND LEN(LTRIM(DieuKienMoi)) > 0)"));
- e.ToTable(t => t.HasCheckConstraint("CK_DeNghiDieuChinhDichVu_Huy", "LoaiDeNghi <> 'Huy' OR (NgayBatDauMoi IS NULL AND NgayKetThucMoi IS NULL AND SoNguoiMoi IS NULL AND SoLuongMoi IS NULL)"));
+ e.ToTable(t => t.HasCheckConstraint("CK_DeNghiDieuChinhDichVu_DieuKienMoi", "LoaiDeNghi <> 'ThayDoi' OR NgayBatDauMoi IS NOT NULL OR NgayKetThucMoi IS NOT NULL OR SoNguoiMoi IS NOT NULL OR SoLuongMoi IS NOT NULL OR GioMoi IS NOT NULL OR (DieuKienMoi IS NOT NULL AND LEN(LTRIM(DieuKienMoi)) > 0)"));
+ e.ToTable(t => t.HasCheckConstraint("CK_DeNghiDieuChinhDichVu_Huy", "LoaiDeNghi <> 'Huy' OR (NgayBatDauMoi IS NULL AND NgayKetThucMoi IS NULL AND SoNguoiMoi IS NULL AND SoLuongMoi IS NULL AND GioMoi IS NULL)"));
  e.ToTable(t => t.HasCheckConstraint("CK_DeNghiDieuChinhDichVu_NgayMoi", "NgayBatDauMoi IS NULL OR NgayKetThucMoi IS NULL OR NgayKetThucMoi >= NgayBatDauMoi"));
  e.ToTable(t => t.HasCheckConstraint("CK_DeNghiDieuChinhDichVu_DeXuat", "TrangThai <> 'DeXuatKhac' OR (DieuKienDeXuat IS NOT NULL AND LEN(LTRIM(DieuKienDeXuat)) > 0)"));
  e.ToTable(t => t.HasCheckConstraint("CK_DeNghiDieuChinhDichVu_TuChoi", "TrangThai <> 'TuChoi' OR (QuyetDinh IS NOT NULL AND LEN(LTRIM(QuyetDinh)) > 0)"));
@@ -35,6 +35,7 @@ public sealed class DeNghiDieuChinhDichVuConfiguration : IEntityTypeConfiguratio
  e.Property(x=>x.NgayKetThucMoi).HasColumnType("date");
  e.Property(x=>x.SoNguoiMoi).HasColumnType("int");
  e.Property(x=>x.SoLuongMoi).HasColumnType("int");
+ e.Property(x=>x.GioMoi).HasColumnType("varchar(5)");
  e.Property(x=>x.DieuKienMoi).HasColumnType("nvarchar(2000)");
  e.Property(x=>x.LyDo).HasColumnType("nvarchar(500)");
  e.Property(x=>x.ThoiDiemGui).HasColumnType("datetime2(0)");

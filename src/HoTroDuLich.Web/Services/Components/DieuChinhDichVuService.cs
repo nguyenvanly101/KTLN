@@ -27,7 +27,8 @@ public partial class DieuChinhDichVuService(AppDbContext context, IHttpContextAc
             {
                 Id = i.Id, Version = i.Version, SubmissionId = i.SubmissionId, Kind = "ThayDoi",
                 Start = i.Start, End = i.End, People = i.People, Quantity = i.Quantity,
-                Reason = "Khách xin đổi ngày hoặc số người của yêu cầu đã xác nhận."
+                Time = PlanRules.ParseTime(i.ArrivalDeparture)?.ToString("HH:mm") == PlanRules.ParseTime(current.ThoiGianDenDi)?.ToString("HH:mm") ? null : i.ArrivalDeparture,
+                Reason = "Khách xin đổi ngày, giờ hoặc số người của yêu cầu đã xác nhận."
             });
             return;
         }
@@ -41,7 +42,9 @@ public partial class DieuChinhDichVuService(AppDbContext context, IHttpContextAc
             CheckVersion(y, i.Version, "0801-03");
             y.NgayBatDau = i.Start;
             y.NgayKetThuc = i.End;
-            y.ThoiGianDenDi = i.ArrivalDeparture;
+            var kind = (await Find<DichVuDuLich>(y.MaDichVu)).LoaiDichVu;
+            y.ThoiGianDenDi = GioDat(i.ArrivalDeparture, kind, true);
+            KiemTraChuaQuaGio(y.NgayBatDau, y.ThoiGianDenDi, kind);
             y.SoNguoi = i.People;
             y.SoLuong = i.Quantity;
             y.NoiDungLuaChon = i.Selections;
@@ -79,7 +82,10 @@ public partial class DieuChinhDichVuService(AppDbContext context, IHttpContextAc
             if (i.Kind == "ThayDoi")
             {
                 ValidateChange(y, i.Start, i.End, i.People, i.Quantity, i.Terms);
-                Ensure((i.Start != null && i.Start != y.NgayBatDau) || (i.End != null && i.End != y.NgayKetThuc) || (i.People != null && i.People != y.SoNguoi) || (i.Quantity != null && i.Quantity != y.SoLuong) || (!string.IsNullOrWhiteSpace(i.Terms) && i.Terms != y.DieuKienDeXuat), "0801-05");
+                i.Time = string.IsNullOrWhiteSpace(i.Time) ? null : GioDat(i.Time, (await Find<DichVuDuLich>(y.MaDichVu)).LoaiDichVu, false);
+                if (i.Time == y.ThoiGianDenDi) i.Time = null;
+                if (i.Time != null || i.Start != null) KiemTraChuaQuaGio(i.Start ?? y.NgayBatDau, i.Time ?? y.ThoiGianDenDi, (await Find<DichVuDuLich>(y.MaDichVu)).LoaiDichVu, "Ngày giờ mới đã qua. Chọn thời điểm sau bây giờ.");
+                Ensure((i.Time != null) || (i.Start != null && i.Start != y.NgayBatDau) || (i.End != null && i.End != y.NgayKetThuc) || (i.People != null && i.People != y.SoNguoi) || (i.Quantity != null && i.Quantity != y.SoLuong) || (!string.IsNullOrWhiteSpace(i.Terms) && i.Terms != y.DieuKienDeXuat), "0801-05");
                 // Yeu cau dang gan voi chuyen di: ngay moi phai nam trong ngay di (muon doi ra ngoai thi doi ngay chuyen truoc).
                 if (y.MaKeHoach is long planId && (i.Start != null || i.End != null))
                 {
@@ -89,7 +95,7 @@ public partial class DieuChinhDichVuService(AppDbContext context, IHttpContextAc
                 }
             }
 
-            db.Add(new DeNghiDieuChinhDichVu { MaLuotGui = i.SubmissionId, MaYeuCau = i.Id, LoaiDeNghi = System.Enum.Parse<HoTroDuLich.Web.Domain.LoaiDeNghi>(i.Kind), DieuKienCu = BookingSnapshot(y), NgayBatDauMoi = i.Kind == "ThayDoi" ? i.Start : null, NgayKetThucMoi = i.Kind == "ThayDoi" ? i.End : null, SoNguoiMoi = i.Kind == "ThayDoi" ? i.People : null, SoLuongMoi = i.Kind == "ThayDoi" ? i.Quantity : null, DieuKienMoi = i.Kind == "ThayDoi" ? i.Terms : null, LyDo = i.Reason.Trim(), TrangThai = HoTroDuLich.Web.Domain.TrangThaiDeNghiDieuChinh.ChoPhanHoi });
+            db.Add(new DeNghiDieuChinhDichVu { MaLuotGui = i.SubmissionId, MaYeuCau = i.Id, LoaiDeNghi = System.Enum.Parse<HoTroDuLich.Web.Domain.LoaiDeNghi>(i.Kind), DieuKienCu = BookingSnapshot(y), NgayBatDauMoi = i.Kind == "ThayDoi" ? i.Start : null, NgayKetThucMoi = i.Kind == "ThayDoi" ? i.End : null, SoNguoiMoi = i.Kind == "ThayDoi" ? i.People : null, SoLuongMoi = i.Kind == "ThayDoi" ? i.Quantity : null, GioMoi = i.Kind == "ThayDoi" ? i.Time : null, DieuKienMoi = i.Kind == "ThayDoi" ? i.Terms : null, LyDo = i.Reason.Trim(), TrangThai = HoTroDuLich.Web.Domain.TrangThaiDeNghiDieuChinh.ChoPhanHoi });
             var s = await Find<DichVuDuLich>(y.MaDichVu);
             var p = await Find<NhaCungCapDichVu>(s.MaNhaCungCap);
             serviceThongBao.Tao(p.MaTaiKhoan,"DeNghiDieuChinhMoi","Có đề nghị điều chỉnh yêu cầu #" + i.Id,"/Bookings/Detail/" + i.Id);
@@ -152,6 +158,9 @@ public partial class DieuChinhDichVuService(AppDbContext context, IHttpContextAc
                 d.QuyetDinh = string.IsNullOrWhiteSpace(i.Reason) ? null : i.Reason;
             }
 
+            // Chap nhan doi ngay/gio ma thoi diem moi da qua: khong ap dung.
+            if (d.TrangThai == HoTroDuLich.Web.Domain.TrangThaiDeNghiDieuChinh.ChapNhan && d.LoaiDeNghi == HoTroDuLich.Web.Domain.LoaiDeNghi.ThayDoi && (d.GioMoi != null || d.NgayBatDauMoi != null))
+                KiemTraChuaQuaGio(y.NgayBatDau, y.ThoiGianDenDi, s.LoaiDichVu, "Ngày giờ mới của đề nghị đã qua nên không áp dụng được nữa.");
             d.ThoiDiemPhanHoi = Clock.BayGioUtc;
             serviceThongBao.Tao(customer ? p.MaTaiKhoan : y.MaTaiKhoan,d.TrangThai==TrangThaiDeNghiDieuChinh.ChapNhan?"DeNghiDieuChinhDuocChapNhan":d.TrangThai==TrangThaiDeNghiDieuChinh.TuChoi?"DeNghiDieuChinhBiTuChoi":d.TrangThai==TrangThaiDeNghiDieuChinh.DeXuatKhac?"DeNghiDieuChinhCoDeXuatKhac":"DeNghiDieuChinhDaRut","Đề nghị điều chỉnh #" + d.MaDeNghi + ": " + Labels.Status((d.TrangThai).ToString()),"/Bookings/Detail/" + y.MaYeuCau);
         });
