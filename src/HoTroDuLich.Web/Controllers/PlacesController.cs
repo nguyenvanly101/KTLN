@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace HoTroDuLich.Web.Controllers;
 
 [AllowAnonymous]
-public sealed class PlacesController(TravelService travel,BranchService branches,PlaceSearchService search):AppController(travel)
+public sealed class PlacesController(TravelService travel,BranchService branches,PlaceSearchService search,DiscoveryService discovery):AppController(travel)
 {
  [HttpGet("/kham-pha"),EnableRateLimiting("maps-search")]
  public async Task<IActionResult> Index([FromQuery]PlaceSearchFilter filter,CancellationToken ct)
@@ -17,10 +17,12 @@ public sealed class PlacesController(TravelService travel,BranchService branches
   await LoadTripContext(filter.PlanId);return V("Places/Index",await search.Search(filter,ct));
  }
  [HttpGet("/co-so/{id:long}")]
- public async Task<IActionResult> Branch(long id,long? planId,CancellationToken ct)
+ public async Task<IActionResult> Branch(long id,long? planId,string? topic,CancellationToken ct)
  {
   await LoadTripContext(planId);
-  return V("Places/Branch",await branches.Detail(id,ct).HoacLoi("Cơ sở không còn được công bố."));
+  var page=await branches.Detail(id,ct).HoacLoi("Cơ sở không còn được công bố.");
+  ViewBag.Community=await discovery.ForBranch(id,topic);ViewData["ExperienceTopic"]=topic;
+  return V("Places/Branch",page);
  }
  [HttpGet("/dia-diem/{id:long}")]
  public async Task<IActionResult> Landmark(long id,long? planId,CancellationToken ct)

@@ -185,6 +185,8 @@ public sealed partial class DiscoveryService(AppDbContext db,TravelService trave
   items.AddRange(rows.Where(e=>!(e.Kind=="Destination"&&e.DonViId!=null&&areaIds.Contains(e.DonViId.Value))).Select(e=>(object)new{id=e.Id,title=e.Title,kind=DiscoveryText.Kind(e.Kind),url=e.BranchId!=null?"/co-so/"+e.BranchId:DiscoveryText.Link(e.Id),lat=e.Latitude,lng=e.Longitude}));
   return items;
  }
+ /// <summary>Mục tra cứu gắn với một cơ sở (hỏi đáp, kinh nghiệm, điều kiện) để hiện trên trang cơ sở; null nếu cơ sở chưa có mục.</summary>
+ public async Task<DiscoveryDetailPage?> ForBranch(long branchId,string? topic=null){var id=await Public().Where(e=>e.BranchId==branchId).OrderBy(e=>e.Id).Select(e=>(long?)e.Id).FirstOrDefaultAsync();return id==null?null:await Detail(id.Value,topic:topic);}
  public async Task<DiscoveryDetailPage> Detail(long id,DiscoveryCommand? input=null,string? topic=null)
  {
   var e=await PublicEntry(id);await Hydrate([e]);Need(string.IsNullOrEmpty(topic)||DiscoveryText.Topics.ContainsKey(topic),"Chủ đề kinh nghiệm không hợp lệ.",400);

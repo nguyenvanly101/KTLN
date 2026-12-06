@@ -1,5 +1,5 @@
 @model List<SavedChoice>
-@{ViewData["Title"]="Đã lưu";var fromDiscovery=(ViewBag.FromDiscovery as List<DiscoveryEntry>)??[];}
+@{ViewData["Title"]="Đã lưu";var fromDiscovery=(ViewBag.FromDiscovery as List<DiscoveryEntry>)??[];var branchInfo=(ViewBag.BranchInfo as Dictionary<long,BranchSavedInfo>)??[];}
 <partial name="/Views/Shared/_ExploreTabs.cshtml" model='"saved"'/>
 <div class="container-wide product-page">
  <header class="product-heading"><div><span class="eyebrow">Khám phá / bộ sưu tập của bạn</span><h1>Thích thì lưu.<br/>Sẵn sàng thì lên đường.</h1><p>Gom những nơi muốn đến và dịch vụ đang cân nhắc. Chọn chuyến đi khi bạn đã sẵn sàng.</p></div><a class="btn btn-dark" href="/">@Ui.Icon("search") Khám phá thêm</a></header>
@@ -7,7 +7,7 @@
  @if(fromDiscovery.Count>0)
  {
   <section class="saved-discovery" aria-labelledby="saved-ds-title"><h2 id="saved-ds-title">Lưu từ Khám phá <small>@fromDiscovery.Count</small></h2>
-   <div class="saved-ds-list">@foreach(var e in fromDiscovery){<article class="saved-ds-item"><a href="@DiscoveryText.LinkTo(e)"><span class="saved-ds-kind">@DiscoveryText.Kind(e.Kind)</span><strong>@e.Title</strong><small>@e.Region</small></a><form method="post" action="/Saved/RemoveEntry">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@e.Id"/><button class="btn btn-outline btn-sm" type="submit">Bỏ lưu</button></form></article>}</div>
+   <div class="saved-ds-list">@foreach(var e in fromDiscovery){<article class="saved-ds-item">@{var bi=e.BranchId is long bid?branchInfo.GetValueOrDefault(bid):null;var price=bi?.PriceFrom??e.PriceFrom;var unit=bi!=null?bi.PriceUnit:e.PriceUnit;}<a href="@DiscoveryText.LinkTo(e)"><span class="saved-ds-kind">@(bi!=null?DanhMuc.Ten(bi.Type):DiscoveryText.Kind(e.Kind))</span><strong>@e.Title</strong><small>@(bi?.Region??e.Region)</small><span class="saved-ds-price">@if(price!=null){<text>Giá tham khảo từ <b>@Labels.Money(price)</b>@(unit!=null?" / "+unit:"")</text>}else{<text>Giá tham khảo: chưa công bố</text>}</span></a><form method="post" action="/Saved/RemoveEntry">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@e.Id"/><button class="btn btn-outline btn-sm" type="submit">Bỏ lưu</button></form></article>}</div>
   </section>
  }
  @if(Model.Count==0&&fromDiscovery.Count==0){<div class="empty">@Ui.Icon("compass")<h2>Điều bạn thích sẽ ở đây</h2><p>Bấm “Lưu” trên thẻ ở Khám phá, hoặc “Lưu lựa chọn” trong trang dịch vụ. Bạn chưa cần chọn ngày đi.</p><a class="btn btn-dark" href="/">Tìm cảm hứng đầu tiên</a></div>}

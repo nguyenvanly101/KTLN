@@ -48,6 +48,13 @@ public sealed partial class DiscoveryService
   Signed();if(await QuickItems().AnyAsync(x=>x.EntryId==entryId))return false;
   await Collection(new DiscoveryCommand{Decision="Import",Name=QuickListName,EntryIds=[entryId]});return true;
  }
+ /// <summary>Lưu một cơ sở (qua mục tra cứu của cơ sở) vào danh sách "Đã lưu". Trả về false nếu đã lưu từ trước.</summary>
+ public async Task<bool> SaveBranch(long branchId)
+ {
+  Signed();var id=await Public().Where(e=>e.BranchId==branchId).OrderBy(e=>e.Id).Select(e=>(long?)e.Id).FirstOrDefaultAsync();
+  Need(id!=null,"Cơ sở này chưa được công bố hoặc chưa sẵn sàng để lưu.",404);
+  return await QuickSave(id!.Value);
+ }
  public async Task QuickRemove(long entryId)
  {
   Signed();var rows=await QuickItems().Where(x=>x.EntryId==entryId).ToListAsync();Need(rows.Count>0,"Mục này không còn trong danh sách đã lưu.",404);

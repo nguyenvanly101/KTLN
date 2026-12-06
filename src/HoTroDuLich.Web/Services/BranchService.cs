@@ -318,6 +318,14 @@ public sealed class BranchService(AppDbContext context,IHttpContextAccessor acce
    audit.Ghi("HienThiCoSo","CoSoDichVu",b.Id,before,b.Status,null);
   });
  }
+ /// <summary>Loại, khu vực và giá tham khảo thấp nhất (trong các dịch vụ đang công bố) của các cơ sở đã lưu, cho trang "Đã lưu".</summary>
+ public async Task<Dictionary<long,BranchSavedInfo>> SavedInfo(List<long> ids)
+ {
+  if(ids.Count==0)return [];
+  var rows=await PublicBranches().AsNoTracking().Where(b=>ids.Contains(b.Id)).Select(b=>new{b.Id,b.Type,b.Region}).ToListAsync();
+  var prices=await db.Set<DichVuCoSo>().Where(x=>ids.Contains(x.BranchId)).Join(PublicServices().Where(s=>s.GiaThamKhao!=null),x=>x.ServiceId,s=>s.MaDichVu,(x,s)=>new{x.BranchId,s.GiaThamKhao,s.DonViGia}).ToListAsync();
+  return rows.ToDictionary(b=>b.Id,b=>{var p=prices.Where(x=>x.BranchId==b.Id).OrderBy(x=>x.GiaThamKhao).FirstOrDefault();return new BranchSavedInfo(b.Type,b.Region,p?.GiaThamKhao,p?.DonViGia);});
+ }
  public async Task<BranchPublicPage?> Detail(long id,CancellationToken ct=default)
  {
   var b=await PublicBranches().AsNoTracking().SingleOrDefaultAsync(x=>x.Id==id);if(b==null)return null;

@@ -1003,3 +1003,20 @@ html.nav-open,html.nav-open body{overflow:hidden}
 .dr-mode{max-width:100%;min-width:0}
 .dr-mode select{min-width:0;max-width:100%;text-overflow:ellipsis}
 .experience-refresh .dr-go,.dr-go{white-space:normal;max-width:100%;height:auto;min-height:44px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+/* Trang co so: dieu kien su dung, hoi dap, kinh nghiem */
+.pl-branch-block{margin-top:16px}
+.pl-branch-block h3{font-size:16px;margin:18px 0 8px}
+.pl-block-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.pl-block-head h2{margin:0}
+.pl-branch-block .ds-topic-nav a[aria-current="true"]{background:var(--ink,#16302b);color:#fff;border-color:transparent}
+.pl-branch-block #ds-question{scroll-margin-top:120px}
+/* Trang co so: nut ban do + luu lua chon; danh sach da luu: gia tham khao */
+.pl-detail-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pl-detail-actions form{margin:0}
+.saved-ds-price{font-size:13px;color:var(--muted)}
+.saved-ds-price b{color:var(--ink);font-weight:700}
+/* Bang tin > Tim ban dong hanh: loc theo diem den + khoang ngay */
+.soc-companion-filter{grid-template-columns:minmax(0,1fr) 160px 160px auto}
+.soc-companion-filter .soc-filter-clear{align-self:end;min-height:40px;padding:0 10px;border:0;background:none;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer}
+.soc-companion-filter .soc-filter-clear[hidden]{display:none}
+@media(max-width:640px){.soc-companion-filter{grid-template-columns:1fr 1fr}.soc-companion-filter>label:first-child,.soc-companion-filter .soc-filter-clear{grid-column:1/-1}.soc-companion-filter .soc-filter-clear{justify-self:start;min-height:0}}

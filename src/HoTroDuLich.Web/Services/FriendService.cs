@@ -220,23 +220,34 @@ public sealed class FriendService(AppDbContext context,IHttpContextAccessor acce
   else if(row.Status=="Pending")
   {
    Require(row.RequesterId!=UserId,"Bạn đã gửi lời mời rồi.",409);
-   row.Status="Accepted";row.RespondedAt=now;await db.SaveChangesAsync();Notify(other,"Đã đồng ý kết bạn với bạn.");await db.SaveChangesAsync();return "friends";
+   row.Status="Accepted";row.RespondedAt=now;await db.SaveChangesAsync();await Notify(other,"đã chấp nhận lời mời kết bạn của bạn. Hai bạn giờ là bạn bè.",true);await NotifyMeFriends(other);await db.SaveChangesAsync();return "friends";
   }
   else
   {
    Require(row.AddresseeId==UserId||(row.RespondedAt!=null&&now-row.RespondedAt.Value>TimeSpan.FromDays(30)),"Lời mời trước đó đã bị từ chối. Hãy thử lại sau.",409);
    row.RequesterId=UserId;row.AddresseeId=other;row.Status="Pending";row.CreatedAt=now;row.RespondedAt=null;
   }
-  await db.SaveChangesAsync();Notify(other,"Gửi cho bạn lời mời kết bạn.");await db.SaveChangesAsync();return "sent";
+  await db.SaveChangesAsync();await Notify(other,"đã gửi cho bạn lời mời kết bạn.",false);await db.SaveChangesAsync();return "sent";
  }
- void Notify(long to,string text)=>notifications.Tao(to,"KetBan",text,"/ban-be?tab=loi-moi");
+ // Thong bao ket ban phai noi ro ai (ten nguoi lam) va dan toi dung cho: loi moi -> tab loi moi; da chap nhan -> trang ca nhan nguoi do.
+ // Nguoi vua chap nhan cung can mot thong bao luu lai (khong chi dong bao thoang qua tren man hinh).
+ async Task NotifyMeFriends(long other)
+ {
+  var name=(await Names([other])).GetValueOrDefault(other,"người này");
+  notifications.Tao(UserId,"KetBan","Bạn và "+name+" đã trở thành bạn bè.","/nguoi/"+other);
+ }
+ async Task Notify(long to,string action,bool accepted)
+ {
+  var me=(await Names([UserId])).GetValueOrDefault(UserId,"Một người dùng");
+  notifications.Tao(to,"KetBan",me+" "+action,accepted?"/nguoi/"+UserId:"/ban-be?tab=loi-moi");
+ }
  async Task<KetBan> Pending(long id)=>await db.Set<KetBan>().SingleOrDefaultAsync(x=>x.Id==id&&x.Status=="Pending"&&(x.RequesterId==UserId||x.AddresseeId==UserId))??throw new BusinessException("Không tìm thấy lời mời.",404);
  public async Task Respond(long requestId,bool accept)
  {
   Me();var row=await Pending(requestId);
   Require(row.AddresseeId==UserId,"Chỉ người nhận mới phản hồi được lời mời.",403);
   row.Status=accept?"Accepted":"Declined";row.RespondedAt=Clock.BayGioUtc;await db.SaveChangesAsync();
-  if(accept){Notify(row.RequesterId,"Đã chấp nhận lời mời kết bạn của bạn.");await db.SaveChangesAsync();}
+  if(accept){await Notify(row.RequesterId,"đã chấp nhận lời mời kết bạn của bạn. Hai bạn giờ là bạn bè.",true);await NotifyMeFriends(row.RequesterId);await db.SaveChangesAsync();}
  }
  public async Task Cancel(long requestId)
  {

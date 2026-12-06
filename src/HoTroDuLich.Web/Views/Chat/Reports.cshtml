@@ -6,7 +6,7 @@
  @if(Model.Items.Count==0){<div class="empty"><h3>Không có báo cáo nào</h3></div>}
  @foreach(var r in Model.Items)
  {
-  <article class="panel pv-section"><h2>#@r.Id · @r.Reason</h2>
+  <article class="panel pv-section"><h2>#@r.Id · @ChatService.ReasonLabel(r.Reason)</h2>
    <p><strong>@r.Reporter</strong> báo cáo @(r.Target??"cuộc trò chuyện") · @Ui.LocalTime(r.At).ToString("dd/MM/yyyy HH:mm")</p>
    @if(!string.IsNullOrWhiteSpace(r.Note)){<p class="prose">Ghi chú: @r.Note</p>}
    @if(r.Context.Count>0){<pre class="prose">@string.Join("\n",r.Context)</pre>}

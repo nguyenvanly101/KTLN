@@ -91,8 +91,8 @@ public sealed partial class ChatService
    var ctx=new List<string>();
    if(r.MessageId is long mid)
    {
-    var around=await db.Set<TinNhanChat>().AsNoTracking().Where(m=>m.ConversationId==r.ConversationId&&m.Id<=mid&&m.DeletedAt==null).OrderByDescending(m=>m.Id).Take(4).ToListAsync();
-    ctx=around.OrderBy(m=>m.Id).Select(m=>(m.Id==mid?"▶ ":"")+(m.SenderId!=null?names.GetValueOrDefault(m.SenderId.Value,"#"+m.SenderId):"Hệ thống")+": "+Cut(m.Body,200)).ToList();
+    var around=await db.Set<TinNhanChat>().AsNoTracking().Where(m=>m.ConversationId==r.ConversationId&&m.Id<=mid&&(m.DeletedAt==null||m.Id==mid)).OrderByDescending(m=>m.Id).Take(4).ToListAsync();
+    ctx=around.OrderBy(m=>m.Id).Select(m=>(m.Id==mid?"▶ ":"")+(m.SenderId!=null?names.GetValueOrDefault(m.SenderId.Value,"#"+m.SenderId):"Hệ thống")+": "+Cut(m.Body,200)+(m.DeletedAt!=null?" (đã ẩn)":"")).ToList();
    }
    result.Add(new ChatReportDto(r.Id,r.ReporterId,names.GetValueOrDefault(r.ReporterId,"#"+r.ReporterId),r.TargetId,r.TargetId==null?null:names.GetValueOrDefault(r.TargetId.Value,"#"+r.TargetId),r.ConversationId,r.Reason,r.Note,Utc(r.CreatedAt),ctx,r.MessageId));
   }
@@ -102,13 +102,36 @@ public sealed partial class ChatService
  public async Task CloseReport(long id,bool anTin=true)
  {
   RoleRequired(AdminRole);
-  var r=await db.Set<BaoCaoChat>().SingleOrDefaultAsync(x=>x.Id==id)??throw new BusinessException("Không tìm thấy báo cáo.",404);
-  Require(r.Status=="Open","Báo cáo đã được xử lý.",409);
+  Require(await db.Set<BaoCaoChat>().AnyAsync(x=>x.Id==id),"Không tìm thấy báo cáo.",404);
+  CuocTroChuyen? changed=null;long? hiddenId=null;
   await Execute(async()=>
   {
+   var r=await db.Set<BaoCaoChat>().SingleAsync(x=>x.Id==id);
+   Require(r.Status=="Open","Báo cáo đã được xử lý.",409);
    r.Status="Done";r.HandledAt=Clock.BayGioUtc;
+   var hidden=false;
    if(anTin&&r.MessageId is long mid)
-    await db.Set<TinNhanChat>().Where(m=>m.Id==mid&&m.ConversationId==r.ConversationId&&m.DeletedAt==null).ExecuteUpdateAsync(u=>u.SetProperty(m=>m.DeletedAt,Clock.BayGioUtc));
+   {
+    var m=await db.Set<TinNhanChat>().SingleOrDefaultAsync(x=>x.Id==mid&&x.ConversationId==r.ConversationId);
+    if(m!=null&&m.DeletedAt==null)
+    {
+     // An tin: khong con hien trong cuoc tro chuyen, anh/tep/vi tri khong mo duoc nua. Giu noi dung chu (Body) de quan tri doi chieu;
+     // Body con lai cung la dau hieu "bi an do vi pham" (thu hoi thi Body rong) de giao dien ghi dung.
+     m.DeletedAt=Clock.BayGioUtc;m.ImagePath=null;m.FilePath=null;m.FileName=null;m.Lat=null;m.Lng=null;
+     if(string.IsNullOrEmpty(m.Body))m.Body="[nội dung không phải chữ]";
+     db.RemoveRange(await db.Set<PhanUngTin>().Where(x=>x.MessageId==m.Id).ToListAsync());
+     var c=await db.Set<CuocTroChuyen>().SingleAsync(x=>x.Id==r.ConversationId);
+     if(c.LastMessageId==m.Id)c.LastPreview=HiddenText;
+     changed=c;hiddenId=m.Id;hidden=true;
+    }
+   }
+   // Bao ket qua cho nguoi bao cao.
+   var result=hidden?"Tin nhắn vi phạm đã bị ẩn khỏi cuộc trò chuyện.":r.MessageId!=null?"Quản trị viên đã xem xét và không ẩn tin nhắn này.":"Quản trị viên đã xem xét cuộc trò chuyện bạn báo cáo.";
+   Resolve<IThongBaoService>().Tao(r.ReporterId,"BaoCaoChat","Báo cáo tin nhắn của bạn ("+ReasonLabel(r.Reason).ToLowerInvariant()+") đã được xử lý. "+result,"/tin-nhan/"+r.ConversationId);
   });
+  if(changed!=null&&hiddenId!=null)await PublishUpdate(changed,hiddenId.Value);
  }
+ public const string HiddenText="Tin nhắn đã bị ẩn do vi phạm quy định";
+ public static string ReasonLabel(string code)=>code switch{"Spam"=>"Spam, quảng cáo","QuayRoi"=>"Quấy rối","LuaDao"=>"Lừa đảo","NoiDungXau"=>"Nội dung xấu","Khac"=>"Lý do khác",_=>code};
 }
+

@@ -22,7 +22,7 @@ public sealed partial class ChatService
   var ids=rows.Select(m=>m.Id).ToList();
   var reacts=await db.Set<PhanUngTin>().AsNoTracking().Where(r=>ids.Contains(r.MessageId)).Select(r=>new{r.MessageId,r.AccountId,r.Emoji}).ToListAsync();
   bool Mine(TinNhanChat m)=>cv.IsGroup?m.SenderId==UserId:(m.Side=="System"?false:(m.Side=="Traveler")==side1);
-  string ReplyText(TinNhanChat r)=>r.DeletedAt!=null?"Tin nhắn đã được thu hồi":r.Kind switch{"Image"=>"[Ảnh]","Location"=>"[Vị trí]","File"=>"[Tệp] "+r.FileName,"Booking"=>"[Yêu cầu đặt]","Connection"=>"[Lời rủ đi cùng]",_=>Cut(r.Body.Replace('\n',' '),80)};
+  string ReplyText(TinNhanChat r)=>r.DeletedAt!=null?(string.IsNullOrEmpty(r.Body)?"Tin nhắn đã được thu hồi":HiddenText):r.Kind switch{"Image"=>"[Ảnh]","Location"=>"[Vị trí]","File"=>"[Tệp] "+r.FileName,"Booking"=>"[Yêu cầu đặt]","Connection"=>"[Lời rủ đi cùng]",_=>Cut(r.Body.Replace('\n',' '),80)};
   return rows.Select(m=>
   {
    var r=m.ReplyToId==null?null:replied.FirstOrDefault(x=>x.Id==m.ReplyToId);
@@ -30,7 +30,8 @@ public sealed partial class ChatService
    var mine=reacts.Where(x=>x.MessageId==m.Id&&x.AccountId==UserId).Select(x=>x.Emoji).FirstOrDefault();
    var counts=reacts.Where(x=>x.MessageId==m.Id).GroupBy(x=>x.Emoji).Select(g=>new ChatReactionDto(g.Key,g.Count(),g.Key==mine)).ToList();
    var deleted=m.DeletedAt!=null;
-   return new ChatMessageDto(m.Id,m.Side,m.Kind,deleted?"":m.Body,!deleted&&m.ImagePath!=null,Utc(m.CreatedAt),m.BookingRequestId,m.ConnectionId,m.SenderId,m.SenderId!=null&&cv.IsGroup?names.GetValueOrDefault(m.SenderId.Value):null,Mine(m),
+   // Tin da xoa: thu hoi thi Body rong; quan tri an do vi pham thi con Body -> gui cau bao "da bi an" thay vi noi dung.
+   return new ChatMessageDto(m.Id,m.Side,m.Kind,deleted?(string.IsNullOrEmpty(m.Body)?"":HiddenText):m.Body,!deleted&&m.ImagePath!=null,Utc(m.CreatedAt),m.BookingRequestId,m.ConnectionId,m.SenderId,m.SenderId!=null&&cv.IsGroup?names.GetValueOrDefault(m.SenderId.Value):null,Mine(m),
     m.ReplyToId,r==null?null:ReplyText(r),rAuthor,m.EditedAt!=null&&!deleted,deleted,deleted?null:m.Lat,deleted?null:m.Lng,deleted?null:m.FileName,!deleted&&m.FilePath!=null,counts.Count==0?null:counts,m.AgreementId);
   }).ToList();
  }

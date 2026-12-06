@@ -25,6 +25,7 @@
     return box;
   }
   window.Soc = { h: h, api: api, form: form, token: function () { return token; }, toast: toast, avatar: avatar };
+  try { var flash0 = sessionStorage.getItem('soc-flash'); if (flash0) { sessionStorage.removeItem('soc-flash'); setTimeout(function () { toast(flash0); }, 300); } } catch (e) { }
 
   /** Cac nut theo quan he; onChange duoc goi sau moi hanh dong thanh cong. */
   function actionsFor(p, onChange) {
@@ -40,10 +41,13 @@
     } else if (p.relation === 'sent') {
       btn('Hủy lời mời', 'btn-outline', function () { return api('/api/mxh/ban-be/' + p.requestId + '/huy', { method: 'POST' }); });
     } else if (p.relation === 'received') {
-      btn('Chấp nhận', 'btn-dark', function () { return api('/api/mxh/ban-be/' + p.requestId + '/chap-nhan', { method: 'POST' }); });
+      btn('Chấp nhận', 'btn-dark', function () { return api('/api/mxh/ban-be/' + p.requestId + '/chap-nhan', { method: 'POST' }).then(function () { var msg = 'Bạn và ' + p.name + ' đã là bạn bè.'; toast(msg); try { sessionStorage.setItem('soc-flash', msg); } catch (e) { } }); });
       btn('Từ chối', 'btn-outline', function () { return api('/api/mxh/ban-be/' + p.requestId + '/tu-choi', { method: 'POST' }); });
     } else if (p.relation === 'none') {
-      btn('Thêm bạn bè', 'btn-dark', function () { return api('/api/mxh/ban-be/gui', { method: 'POST', body: form({ accountId: p.id }) }); });
+      btn('Thêm bạn bè', 'btn-dark', function () { return api('/api/mxh/ban-be/gui', { method: 'POST', body: form({ accountId: p.id }) }).then(function (r) {
+        // Nguoi kia da gui loi moi tu truoc (trang chua kip cap nhat): may chu chap nhan luon -> phai bao ro, ke ca khi trang tai lai.
+        if (r && r.relation === 'friends') { var msg = p.name + ' đã gửi lời mời cho bạn từ trước, nên hai bạn đã thành bạn bè.'; toast(msg); try { sessionStorage.setItem('soc-flash', msg); } catch (e) { } }
+      }); });
     } else if (p.relation === 'declined-by-them') {
       wrap.appendChild(h('span', 'soc-meta', 'Lời mời trước đó chưa được nhận'));
     }

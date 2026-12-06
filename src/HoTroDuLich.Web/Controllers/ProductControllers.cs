@@ -6,9 +6,23 @@ using Microsoft.AspNetCore.Mvc;
 namespace HoTroDuLich.Web.Controllers;
 
 [Authorize(Roles=TravelService.Traveler)]
-public sealed class SavedController(TravelService travel,ProductService product,DiscoveryService discovery):AppController(travel)
+public sealed class SavedController(TravelService travel,ProductService product,DiscoveryService discovery,BranchService branches):AppController(travel)
 {
-    public async Task<IActionResult> Index(){ViewBag.FromDiscovery=await discovery.QuickSaved();return View(await product.Saved());}
+    public async Task<IActionResult> Index()
+    {
+        var fromDiscovery=await discovery.QuickSaved();ViewBag.FromDiscovery=fromDiscovery;
+        ViewBag.BranchInfo=await branches.SavedInfo(fromDiscovery.Where(e=>e.BranchId!=null).Select(e=>e.BranchId!.Value).ToList());
+        return View(await product.Saved());
+    }
+    // UC02: luu co so roi mo danh sach lua chon.
+    [HttpPost] public async Task<IActionResult> AddBranch(long branchId){var added=await discovery.SaveBranch(branchId);return Done("/Saved",added?"Đã lưu cơ sở vào danh sách lựa chọn.":"Cơ sở này đã có trong danh sách lựa chọn.");}
+    // Khach vang lai bam "Luu lua chon" -> dang nhap -> quay ve day: luu ngay roi mo danh sach (luu lai mot muc da co thi khong doi gi).
+    [HttpGet("/Saved/SauDangNhap")] public async Task<IActionResult> AfterLogin(long? coSo,long? dichVu,long? diaDiem)
+    {
+        if(coSo is long b){var added=await discovery.SaveBranch(b);TempData["Success"]=added?"Đã lưu cơ sở vào danh sách lựa chọn.":"Cơ sở này đã có trong danh sách lựa chọn.";}
+        else if(dichVu!=null||diaDiem!=null){await product.Save(new SavedInput{ServiceId=dichVu,PlaceId=diaDiem});TempData["Success"]="Đã lưu lựa chọn của bạn.";}
+        return Redirect("/Saved");
+    }
     [HttpPost] public async Task<IActionResult> RemoveEntry(CommandInput input){await discovery.QuickRemove(input.Id);return Done("/Saved","Đã bỏ khỏi danh sách đã lưu.");}
     [HttpPost] public async Task<IActionResult> Add(SavedInput input){await product.Save(input);return Done(Url.IsLocalUrl(input.ReturnUrl)?input.ReturnUrl!:"/Saved","Đã lưu lựa chọn của bạn.");}
     [HttpPost] public async Task<IActionResult> Remove(CommandInput input){await product.RemoveSaved(input.Id);return Done("/Saved","Đã bỏ mục khỏi danh sách lưu.");}

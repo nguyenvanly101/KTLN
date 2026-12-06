@@ -45,7 +45,7 @@ public sealed class PostsApiController(PostService posts):ControllerBase
  [HttpGet("bai-viet/{id:long}/muon-di-cung")] public Task<IActionResult> Interested(long id)=>Run(async()=>await posts.Interested(id));
  [HttpPost("bai-viet/{id:long}/du-nguoi")] public Task<IActionResult> Full(long id,[FromForm]bool full)=>Run(async()=>await posts.SetFull(id,full));
  [HttpGet("gan-the"),EnableRateLimiting("discovery")] public Task<IActionResult> TagSearch(string? q)=>Run(async()=>await posts.TagSearch(q));
- [HttpGet("bai-viet")] public Task<IActionResult> Feed(string? scope,long? before,long? branchId,string? q,DateOnly? ngay)=>Run(async()=>await posts.Feed(scope is "all" or "public" or "branch" or "companion" or "home" or "saved" or "friends"?scope:"all",before,branchId,q,ngay));
+ [HttpGet("bai-viet")] public Task<IActionResult> Feed(string? scope,long? before,long? branchId,string? q,DateOnly? ngay,DateOnly? tuNgay,DateOnly? denNgay)=>Run(async()=>await posts.Feed(scope is "all" or "public" or "branch" or "companion" or "home" or "saved" or "friends"?scope:"all",before,branchId,q,ngay,tuNgay,denNgay));
  [HttpPost("bao-cao"),EnableRateLimiting("chat")] public Task<IActionResult> Report([FromForm]long postId,[FromForm]long? commentId,[FromForm]string reason,[FromForm]string? note,[FromForm]Guid? submissionId)=>Run(async()=>{await posts.Report(postId,commentId,reason,note,submissionId);return new{ok=true};});
  [HttpGet("nguoi/{id:long}/anh")] public Task<IActionResult> PhotosOf(long id)=>Run(async()=>await posts.PhotosOf(id));
  [HttpGet("nguoi/{id:long}/bai-viet")] public Task<IActionResult> ByAuthor(long id,long? before)=>Run(async()=>await posts.ByAuthor(id,before));

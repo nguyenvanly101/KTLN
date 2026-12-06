@@ -119,7 +119,7 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
  }
  /// <summary>Bang tin: "friends" = minh + ban be; "public" = bai cong khai cua moi nguoi. Phan trang bang moc <paramref name="before"/>.</summary>
  /// <summary>Truy van bai viet theo pham vi: home (ban be + co so dang theo doi + cua toi), friends, public, companion, branch, saved.</summary>
- async Task<(IQueryable<BaiViet> Query,bool ByTrip)> ScopeQuery(string scope,long? branchId,string? search,DateOnly? day=null)
+ async Task<(IQueryable<BaiViet> Query,bool ByTrip)> ScopeQuery(string scope,long? branchId,string? search,DateOnly? day=null,DateOnly? from=null,DateOnly? to=null)
  {
   var q=await Visible();
   switch(scope)
@@ -132,6 +132,10 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
     if(term.Length>0)q=q.Where(p=>EF.Functions.Collate(p.Destination!,"Latin1_General_100_CI_AI").Contains(term)||EF.Functions.Collate(p.Content,"Latin1_General_100_CI_AI").Contains(term));
     // Co mat o noi do vao ngay da chon (chuyen di trong khoang ngay nay).
     if(day is DateOnly d)q=q.Where(p=>p.TripStart<=d&&p.TripEnd>=d);
+    // Khoang thoi gian ban co the di: lay bai co chuyen di giao voi khoang [tu, den] (chi co mot dau thi loc mot phia).
+    if(from!=null&&to!=null&&to<from)(from,to)=(to,from);
+    if(from is DateOnly lo)q=q.Where(p=>p.TripEnd>=lo);
+    if(to is DateOnly hi)q=q.Where(p=>p.TripStart<=hi);
     return (q,true);
    }
    case "branch":
@@ -159,11 +163,18 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
     return (q.Where(p=>p.Visibility=="Public"),false);
   }
  }
- public async Task<List<PostDto>> Feed(string scope,long? before,long? branchId=null,string? search=null,DateOnly? day=null)
+ public async Task<List<PostDto>> Feed(string scope,long? before,long? branchId=null,string? search=null,DateOnly? day=null,DateOnly? from=null,DateOnly? to=null)
  {
   Me();
-  var (q,byTrip)=await ScopeQuery(scope,branchId,search,day);
-  if(before!=null)q=q.Where(p=>p.Id<before);
+  var (q,byTrip)=await ScopeQuery(scope,branchId,search,day,from,to);
+  if(before!=null)
+  {
+   // Danh sach tim ban xep theo ngay di (roi Id giam dan) nen trang sau phai tiep tuc tu vi tri (ngay di, Id) cua bai cuoi,
+   // khong phai "Id nho hon" (cach do bo sot bai dang sau nhung di som hon). Bai moc da bi xoa van con dong nen van tra duoc ngay di.
+   var cursor=byTrip?await db.Set<BaiViet>().AsNoTracking().Where(p=>p.Id==before).Select(p=>new{p.TripStart}).SingleOrDefaultAsync():null;
+   if(byTrip&&cursor!=null){var s=cursor.TripStart;q=q.Where(p=>p.TripStart>s||(p.TripStart==s&&p.Id<before));}
+   else q=q.Where(p=>p.Id<before);
+  }
   var ordered=byTrip?q.AsNoTracking().OrderBy(p=>p.TripStart).ThenByDescending(p=>p.Id):q.AsNoTracking().OrderByDescending(p=>p.Id);
   return await Project(await ordered.Take(PageSize).ToListAsync());
  }

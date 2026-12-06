@@ -318,7 +318,7 @@
     var mine = isMine(m);
     var w = h('div', 'chat-msg ' + (mine ? 'mine' : 'theirs') + (m.kind === 'Auto' ? ' auto' : '')); w.dataset.id = m.id; w.dataset.day = dayOf(m.at); w.dataset.mine = mine ? '1' : '';
     if (inGroup() && !mine && m.sender) w.appendChild(h('small', 'chat-sender', m.sender));
-    if (m.deleted) { w.appendChild(h('div', 'chat-bubble chat-gone', 'Tin nhắn đã được thu hồi')); w.appendChild(h('small', 'chat-time', timeOf(m.at))); return w; }
+    if (m.deleted) { w.appendChild(h('div', 'chat-bubble chat-gone', m.body || 'Tin nhắn đã được thu hồi')); w.appendChild(h('small', 'chat-time', timeOf(m.at))); return w; }
     var b = h('div', 'chat-bubble');
     if (m.replyTo) { var qt = h('button', 'chat-quote'); qt.type = 'button'; qt.appendChild(h('strong', null, m.replyAuthor || 'Tin nhắn')); qt.appendChild(h('span', null, m.replyText || '')); qt.addEventListener('click', function () { jumpTo(m.replyTo); }); b.appendChild(qt); }
     if (m.kind === 'Auto') b.appendChild(h('small', 'chat-auto-tag', 'Trả lời tự động'));
@@ -378,7 +378,7 @@
     }).catch(function () {});
   }
   function setReply(m) {
-    var text = m.deleted ? 'Tin nhắn đã được thu hồi' : (m.body || (m.kind === 'Image' ? '[Ảnh]' : m.kind === 'Location' ? '[Vị trí]' : m.file ? '[Tệp] ' + m.fileName : ''));
+    var text = m.deleted ? (m.body || 'Tin nhắn đã được thu hồi') : (m.body || (m.kind === 'Image' ? '[Ảnh]' : m.kind === 'Location' ? '[Vị trí]' : m.file ? '[Tệp] ' + m.fileName : ''));
     st.replyTo = m.id; mEl.replyText.textContent = 'Đang trả lời ' + (isMine(m) ? 'chính bạn' : (m.sender || 'tin nhắn')) + ': ' + text.slice(0, 80);
     mEl.replyBar.hidden = false; el.input.focus();
   }

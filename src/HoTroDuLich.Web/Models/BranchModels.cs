@@ -66,6 +66,7 @@ public sealed record BranchCompleteness(int Percent,List<string> Missing);
 public sealed record BranchOwnerPage(List<CoSoDichVu> Branches,Dictionary<long,BanCapNhatCoSo> Pending,Dictionary<long,int> ServiceCounts,bool CanSubmit,Dictionary<long,BranchCompleteness>? Completeness=null,bool Verified=true,Dictionary<long,List<(long Id,string Name,decimal? Price,string State)>>? BranchServices=null);
 public sealed record BranchEditPage(BranchInput Input,CoSoDichVu? Current,List<BanCapNhatCoSo> History,bool CanSubmit,BranchCompleteness? Completeness=null);
 public sealed record BranchReviewPage(BanCapNhatCoSo Revision,CoSoDichVu Current,NhaCungCapDichVu Provider,List<TaiLieuXacMinh>? Documents=null);
+public sealed record BranchSavedInfo(string Type,string Region,decimal? PriceFrom,string? PriceUnit);
 public sealed record BranchPublicPage(CoSoDichVu Branch,NhaCungCapDichVu Provider,List<DichVuDuLich> Services,MapPosition? Position,string? Warning);
 
 public sealed class PlaceSearchFilter

@@ -616,24 +616,33 @@
     tabs.setAttribute('role', 'group'); tabs.setAttribute('aria-label', 'Lọc bài viết');
     var savedHead = h('div', 'soc-saved-head'); savedHead.hidden = true; savedHead.appendChild(h('strong', null, 'Bài đã lưu')); var back = h('a', null, '← Về bảng tin'); back.href = '/bang-tin'; savedHead.appendChild(back);
     var searchBox = h('input', 'form-control'); searchBox.type = 'search'; searchBox.placeholder = 'Lọc theo điểm đến, ví dụ: Đà Lạt'; searchBox.maxLength = 100; searchBox.setAttribute('aria-label', 'Lọc theo điểm đến'); var searchTimer = null;
-    var dayBox = h('input', 'form-control'); dayBox.type = 'date'; dayBox.setAttribute('aria-label', 'Có mặt ở đó vào ngày');
+    // Loc theo thoi gian: lay bai co chuyen di giao voi khoang ngay ban chon (bo trong mot dau = khong gioi han dau do).
+    var fromBox = h('input', 'form-control'); fromBox.type = 'date'; fromBox.setAttribute('aria-label', 'Đi từ ngày');
+    var toBox = h('input', 'form-control'); toBox.type = 'date'; toBox.setAttribute('aria-label', 'Đến ngày');
+    var clearDays = h('button', 'soc-filter-clear', 'Bỏ lọc ngày'); clearDays.type = 'button'; clearDays.hidden = true;
     var filterBar = h('div', 'soc-companion-filter'); filterBar.hidden = true;
     var fDest = h('label', null); fDest.appendChild(h('span', null, 'Điểm đến')); fDest.appendChild(searchBox);
-    var fDay = h('label', null); fDay.appendChild(h('span', null, 'Có mặt ngày')); fDay.appendChild(dayBox);
-    filterBar.appendChild(fDest); filterBar.appendChild(fDay); filterBar.appendChild(h('small', 'soc-meta', 'Chỉ hiện bài tìm bạn còn hạn, xếp theo ngày đi.'));
+    var fFrom = h('label', null); fFrom.appendChild(h('span', null, 'Đi từ ngày')); fFrom.appendChild(fromBox);
+    var fTo = h('label', null); fTo.appendChild(h('span', null, 'Đến ngày')); fTo.appendChild(toBox);
+    filterBar.appendChild(fDest); filterBar.appendChild(fFrom); filterBar.appendChild(fTo); filterBar.appendChild(clearDays); filterBar.appendChild(h('small', 'soc-meta', 'Chỉ hiện bài tìm bạn còn hạn có ngày đi trùng khoảng bạn chọn, xếp theo ngày đi.'));
     var handle;
     var comp = composer(function (p) { if (handle) handle.prepend(p); }, { name: feed.dataset.name || 'Tôi', avatar: feed.dataset.avatar || null }, { provider: isProv, branches: JSON.parse(feed.dataset.branches || '[]'), saved: JSON.parse(feed.dataset.saved || '[]'), userId: feed.dataset.userId });
     feed.appendChild(comp); if (filters.length) { feed.appendChild(tabs); feed.appendChild(filterBar); } feed.appendChild(savedHead); feed.appendChild(area);
-    function open(s) { scope = s; Object.keys(btns).forEach(function (k) { btns[k].classList.toggle('active', k === s); btns[k].setAttribute('aria-pressed', String(k === s)); }); var saved = s === 'saved'; tabs.hidden = saved; savedHead.hidden = !saved; comp.hidden = saved; filterBar.hidden = s !== 'companion'; area.replaceChildren(); if (handle && handle.stop) handle.stop(); handle = list(area, function (before) { return '/api/mxh/bai-viet?scope=' + scope + (scope === 'branch' ? '&branchId=' + branches0[0].id : '') + (scope === 'companion' && searchBox.value.trim() ? '&q=' + encodeURIComponent(searchBox.value.trim()) : '') + (scope === 'companion' && dayBox.value ? '&ngay=' + dayBox.value : '') + (before ? '&before=' + before : ''); }, {
+    function open(s) { scope = s; Object.keys(btns).forEach(function (k) { btns[k].classList.toggle('active', k === s); btns[k].setAttribute('aria-pressed', String(k === s)); }); var saved = s === 'saved'; tabs.hidden = saved; savedHead.hidden = !saved; comp.hidden = saved; filterBar.hidden = s !== 'companion'; area.replaceChildren(); if (handle && handle.stop) handle.stop(); handle = list(area, function (before) { return '/api/mxh/bai-viet?scope=' + scope + (scope === 'branch' ? '&branchId=' + branches0[0].id : '') + (scope === 'companion' && searchBox.value.trim() ? '&q=' + encodeURIComponent(searchBox.value.trim()) : '') + (scope === 'companion' && fromBox.value ? '&tuNgay=' + fromBox.value : '') + (scope === 'companion' && toBox.value ? '&denNgay=' + toBox.value : '') + (before ? '&before=' + before : ''); }, {
       emptyText: s === 'home' ? 'Chưa có bài của bạn bè. Kết bạn hoặc theo dõi cơ sở để thấy thêm bài viết.' : s === 'saved' ? 'Bạn chưa lưu bài viết nào. Bấm 🔖 Lưu dưới một bài để xem lại ở đây.' : s === 'companion' ? 'Chưa có bài tìm bạn đồng hành phù hợp.' : 'Chưa có bài viết nào.',
       unsaveRemoves: s === 'saved',
       onShared: function (np) { if ((scope === 'home' || scope === 'all') && handle) handle.prepend(np); },
       pollUrl: s === 'saved' ? null : function (since) { return '/api/mxh/bai-viet-moi?scope=' + scope + '&since=' + since + (scope === 'branch' ? '&branchId=' + branches0[0].id : ''); }
     }); }
     searchBox.addEventListener('input', function () { clearTimeout(searchTimer); searchTimer = setTimeout(function () { open('companion'); }, 350); });
-    dayBox.addEventListener('change', function () { open('companion'); });
+    var today0 = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); fromBox.min = today0; toBox.min = today0;
+    var onDays = function () { if (fromBox.value && toBox.value && toBox.value < fromBox.value) toBox.value = fromBox.value; toBox.min = fromBox.value || today0; clearDays.hidden = !fromBox.value && !toBox.value; open('companion'); };
+    fromBox.addEventListener('change', onDays); toBox.addEventListener('change', onDays);
+    clearDays.addEventListener('click', function () { fromBox.value = ''; toBox.value = ''; onDays(); });
     var q0 = location.search;
-    var dest0 = new URLSearchParams(q0).get('noiDen'); if (dest0) searchBox.value = dest0.slice(0, 100);
+    var p0 = new URLSearchParams(q0), dest0 = p0.get('noiDen'); if (dest0) searchBox.value = dest0.slice(0, 100);
+    var isDay = function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v || ''); };
+    if (isDay(p0.get('tuNgay'))) { fromBox.value = p0.get('tuNgay'); dest0 = dest0 || fromBox.value; } if (isDay(p0.get('denNgay'))) { toBox.value = p0.get('denNgay'); dest0 = dest0 || toBox.value; } clearDays.hidden = !fromBox.value && !toBox.value;
     open(feed.dataset.scope === 'branch' && branches0.length ? 'branch' : (!isProv && /[?&]tab=da-luu(&|$)/.test(q0) ? 'saved' : (!isProv && (/[?&]tab=dong-hanh(&|$)/.test(q0) || dest0) ? 'companion' : 'all')));
   }
 
@@ -657,7 +666,7 @@
         var row = h('div', 'fb-person'); row.appendChild(S.avatar({ name: p.name, avatar: p.avatar }, 'small'));
         var a = h('a', null, p.name); a.href = '/nguoi/' + p.id; row.appendChild(a);
         var add = h('button', 'btn btn-outline', 'Kết bạn'); add.type = 'button';
-        add.addEventListener('click', function () { add.disabled = true; api('/api/mxh/ban-be/gui', { method: 'POST', body: form({ accountId: p.id }) }).then(function () { add.textContent = 'Đã gửi'; }).catch(function (e) { add.disabled = false; toast(e.message); }); });
+        add.addEventListener('click', function () { add.disabled = true; api('/api/mxh/ban-be/gui', { method: 'POST', body: form({ accountId: p.id }) }).then(function (r) { if (r && r.relation === 'friends') { add.textContent = 'Đã là bạn bè'; toast(p.name + ' đã gửi lời mời cho bạn từ trước, nên hai bạn đã thành bạn bè.'); } else add.textContent = 'Đã gửi'; }).catch(function (e) { add.disabled = false; toast(e.message); }); });
         row.appendChild(add); sug.appendChild(row);
       });
     }).catch(function () { sug.replaceChildren(); });
@@ -666,7 +675,7 @@
       var inc = (r && r.incoming) || []; if (!inc.length || !reqBox) return; reqBox.hidden = false; var host = reqBox.querySelector('[data-soc-requests-list]');
       inc.slice(0, 3).forEach(function (q) {
         var row = h('div', 'fb-person'); var a = h('a', null, q.name || q.requesterName || 'Người dùng'); a.href = '/nguoi/' + q.id; row.appendChild(a);
-        var ok = h('button', 'btn btn-dark', 'Chấp nhận'); ok.type = 'button'; ok.addEventListener('click', function () { api('/api/mxh/ban-be/' + (q.requestId || q.id) + '/chap-nhan', { method: 'POST' }).then(function () { row.remove(); }).catch(function (e) { toast(e.message); }); });
+        var ok = h('button', 'btn btn-dark', 'Chấp nhận'); ok.type = 'button'; ok.addEventListener('click', function () { api('/api/mxh/ban-be/' + (q.requestId || q.id) + '/chap-nhan', { method: 'POST' }).then(function () { row.remove(); toast('Bạn và ' + (q.name || q.requesterName || 'người này') + ' đã là bạn bè.'); }).catch(function (e) { toast(e.message); }); });
         row.appendChild(ok); host.appendChild(row);
       });
     }).catch(function () { });

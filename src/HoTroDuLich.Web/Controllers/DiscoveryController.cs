@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.WebUtilities;
 using HoTroDuLich.Web.Models;
 using HoTroDuLich.Web.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -17,7 +18,7 @@ public sealed class DiscoveryController(TravelService travel,DiscoveryService di
  }
  [HttpGet("/diem-den")] public async Task<IActionResult> Destinations(string? viec=null){ViewData["Viec"]=viec;return V("Discovery/DestinationIndex",await discovery.DestinationIndex());}
  [HttpGet("/diem-den/{id:long}")] public async Task<IActionResult> Destination(long id,string? tab=null,string? q=null,long? area=null,long? planId=null){await LoadTripContext(planId);return V("Discovery/Destination",await discovery.Destination(id,tab,q,area));}
- [HttpGet] public async Task<IActionResult> Entry(long id,string? topic=null,long? planId=null){await LoadTripContext(planId);ViewData["ExperienceTopic"]=topic;var page=await discovery.Detail(id,topic:topic);if(page.Entry.BranchId!=null)return LocalRedirect("/co-so/"+page.Entry.BranchId);if(page.Entry.ServiceId!=null)return LocalRedirect("/Explore/Detail/"+page.Entry.ServiceId+(planId!=null?"?planId="+planId:""));return V("Discovery/Entry",page);}
+ [HttpGet] public async Task<IActionResult> Entry(long id,string? topic=null,long? planId=null){await LoadTripContext(planId);ViewData["ExperienceTopic"]=topic;var page=await discovery.Detail(id,topic:topic);if(page.Entry.BranchId!=null)return LocalRedirect(QueryHelpers.AddQueryString("/co-so/"+page.Entry.BranchId,new Dictionary<string,string?>{["topic"]=topic,["planId"]=planId?.ToString()}.Where(x=>x.Value!=null)));if(page.Entry.ServiceId!=null)return LocalRedirect("/Explore/Detail/"+page.Entry.ServiceId+(planId!=null?"?planId="+planId:""));return V("Discovery/Entry",page);}
  [HttpGet] public async Task<IActionResult> Compare([FromQuery]long[] ids){if(ids.Distinct().Count()<2){TempData["Success"]="Đánh dấu ít nhất 2 lựa chọn cùng loại rồi bấm So sánh.";return Redirect("/Discovery");}var rows=await discovery.Compare(ids);if(rows.Count<2){TempData["Success"]="Lựa chọn đã chọn không còn được công bố; chọn ít nhất 2 lựa chọn còn hiển thị để so sánh.";return Redirect("/Discovery");}return V("Discovery/Compare",rows);}
  [Authorize,HttpGet] public async Task<IActionResult> Library()=>V("Discovery/Library",await discovery.Library());
  [Authorize(Roles=TravelService.AdminRole+","+TravelService.ProviderRole),HttpGet]public async Task<IActionResult> Manage(string tab="entries")=>V("Discovery/Manage",await discovery.Manage(tab));
@@ -39,7 +40,15 @@ public sealed class DiscoveryController(TravelService travel,DiscoveryService di
  {
   if(Request.HasFormContentType){var f=await Request.ReadFormAsync();ViewData["RejectedForm"]=System.Text.Json.JsonSerializer.Serialize(f.Where(x=>x.Key!="__RequestVerificationToken").ToDictionary(x=>x.Key,x=>x.Value.ToArray()));}
   if(i is DiscoveryEditInput edit){if(edit.Id>0)edit.LinkedKind=(await discovery.EditForm(edit.Id).HoacLoi("Không tìm thấy thông tin.")).LinkedKind;ViewBag.DsParents=await discovery.ParentChoices();ViewData["UiController"]="Discovery";return V("Discovery/Edit",edit);}
-  var action=RouteData.Values["action"]?.ToString();if(action is "Ask" or "Experience" or "Report" or "Follow")return V("Discovery/Entry",await discovery.Detail(i.EntryId,i));
+  var action=RouteData.Values["action"]?.ToString();
+  if(action is "Ask" or "Experience" or "Report" or "Follow")
+  {
+   var page=await discovery.Detail(i.EntryId,i);
+   // Muc cua mot co so: bao loi ngay tren trang co so (noi nguoi dung vua go), khong day sang trang tra cuu.
+   if(action=="Experience"&&page.Entry.BranchId is long branchId&&await HttpContext.RequestServices.GetRequiredService<BranchService>().Detail(branchId,HttpContext.RequestAborted) is {} branchPage)
+   {ViewBag.Community=page;return V("Places/Branch",branchPage);}
+   return V("Discovery/Entry",page);
+  }
   if(action is "Collection" or "SaveRoute" or "ArchiveRoute")return V("Discovery/Library",await discovery.Library(i));
   var tab=action switch{"Answer"=>"questions","HandleReport"=>"reports","ModerateExperience"=>"experiences","ReviewProposal"=>"proposals",_=>"entries"};return V("Discovery/Manage",await discovery.Manage(tab,i));
  }
