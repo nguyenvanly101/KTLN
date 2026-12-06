@@ -63,6 +63,7 @@ public sealed class GoongPlacesService(HttpClient http,IConfiguration configurat
   return poi;
  }
  /// <summary>Tam cua mot diem den (geocode), luu dem 24 gio; null neu khong tim duoc.</summary>
+ public Task<(double Lat,double Lng)?> Geocode(string text,CancellationToken ct)=>Center(text,ct);
  async Task<(double Lat,double Lng)?> Center(string dest,CancellationToken ct)
  {
   var cacheKey="goong.ct."+dest.ToLowerInvariant();
@@ -122,6 +123,24 @@ public sealed class GoongPlacesService(HttpClient http,IConfiguration configurat
    }
   if(doc!=null)cache.Set(cacheKey,list,TimeSpan.FromMinutes(15));
   return (list,doc!=null);
+ }
+
+ /// <summary>
+ /// Tim dia diem cho trang ban do cua website (/ban-do): quanh mot toa do (15 km, xep theo khoang cach),
+ /// quanh mot noi viet bang chu, hoac khap Viet Nam. Lay toa do cho toi da 6 ket qua dau.
+ /// </summary>
+ public async Task<List<GoongPoi>> Search(string? q,double? lat,double? lng,string? near,CancellationToken ct)
+ {
+  var term=(q??"").Trim();if(term.Length<2||!Enabled)return [];if(term.Length>100)term=term[..100];
+  var hasPoint=lat is >=5.0 and <=24.0&&lng is >=101.5 and <=118.5;
+  if(!hasPoint&&!string.IsNullOrWhiteSpace(near))return (await Nearby(null,near,term,ct)).Take(6).ToList();
+  var hits=hasPoint?(await AutocompleteNear(term,lat!.Value,lng!.Value,5,ct)).Hits:await Autocomplete(term,ct);
+  hits=hits.Where(h=>h.PlaceId.Length>0).GroupBy(h=>h.PlaceId).Select(g=>g.First()).Take(hasPoint?8:6).ToList();
+  var details=await Task.WhenAll(hits.Select(h=>Detail(h.PlaceId,ct)));
+  var list=details.Where(d=>d!=null&&d.Lat is >=5.0 and <=24.0&&d.Lng is >=101.5 and <=118.5).Select(d=>d!).GroupBy(d=>d.PlaceId).Select(g=>g.First()).ToList();
+  if(!hasPoint)return list;
+  // Quanh mot diem: bo noi xa hon 8 km (goi y cua Goong co the lan sang huyen khac), gan truoc.
+  return list.Where(d=>Km(lat!.Value,lng!.Value,d.Lat,d.Lng)<=8).OrderBy(d=>Km(lat!.Value,lng!.Value,d.Lat,d.Lng)).ToList();
  }
 
  /// <summary>Dia diem theo loai quanh mot toa do (trong 10 km), xep theo khoang cach; dung khi khach can giup ngay.</summary>
@@ -200,6 +219,55 @@ public sealed class GoongPlacesService(HttpClient http,IConfiguration configurat
   if(r.TryGetProperty("legs",out var legs)&&legs.ValueKind==JsonValueKind.Array)foreach(var l in legs.EnumerateArray()){if(l.TryGetProperty("distance",out var d)&&d.TryGetProperty("value",out var dv)&&dv.TryGetDouble(out var dm))m+=dm;if(l.TryGetProperty("duration",out var u)&&u.TryGetProperty("value",out var uv)&&uv.TryGetDouble(out var us))sec+=us;}
   if(m<=0||!r.TryGetProperty("overview_polyline",out var op)||!op.TryGetProperty("points",out var pp)||pp.ValueKind!=JsonValueKind.String)return null;
   var leg=new Leg(m/1000,Minutes(vehicle,m,sec),DecodePolyline(pp.GetString()!),false);cache.Set(cacheKey,leg,TimeSpan.FromDays(7));return leg;
+ }
+ /// <summary>Mot buoc re trong chi duong: cau huong dan (tieng Viet tu Goong), loai re, quang/thoi gian cua buoc va vi tri ket thuc buoc (chi so tren Line).</summary>
+ public sealed record NavStep(string Text,string? Maneuver,double Meters,double Seconds,double Lat,double Lng,int LineEnd);
+ public sealed record NavRoute(double Km,double Minutes,List<double[]> Line,List<NavStep> Steps,bool Estimated);
+ /// <summary>
+ /// Chi duong tung buoc tu vi tri hien tai den mot diem (Goong Direction, lay ca cac buoc re). Di bo: dung tuyen "bike" (khong vao cao toc),
+ /// thoi gian theo 4,5 km/h. Goong khong tra loi thi tra tuyen thang uoc tinh, khong co buoc re. Luu dem 2 phut theo vi tri lam tron ~10 m.
+ /// </summary>
+ public async Task<NavRoute> Navigate(double la1,double lo1,double la2,double lo2,string vehicle,CancellationToken ct)
+ {
+  vehicle=vehicle is "car" or "bike" or "foot"?vehicle:"bike";var api=vehicle=="car"?"car":"bike";
+  var ci=System.Globalization.CultureInfo.InvariantCulture;string P(double d)=>d.ToString("0.0000",ci);
+  var cacheKey=$"goong.nav.{vehicle}.{P(la1)},{P(lo1)}>{P(la2)},{P(lo2)}";
+  if(cache.TryGetValue(cacheKey,out NavRoute? hit)&&hit!=null)return hit;
+  if(Enabled)
+  {
+   using var doc=await Get($"Direction?origin={la1.ToString("0.######",ci)},{lo1.ToString("0.######",ci)}&destination={la2.ToString("0.######",ci)},{lo2.ToString("0.######",ci)}&vehicle={api}",ct);
+   if(doc!=null&&doc.RootElement.TryGetProperty("routes",out var rs)&&rs.ValueKind==JsonValueKind.Array&&rs.GetArrayLength()>0)
+   {
+    var r=rs[0];double m=0,sec=0;var line=new List<double[]>();var steps=new List<NavStep>();
+    double Num(JsonElement e,string n)=>e.ValueKind==JsonValueKind.Object&&e.TryGetProperty(n,out var o)&&o.ValueKind==JsonValueKind.Object&&o.TryGetProperty("value",out var v)&&v.TryGetDouble(out var x)?x:0;
+    if(r.TryGetProperty("legs",out var legs)&&legs.ValueKind==JsonValueKind.Array)
+     foreach(var l in legs.EnumerateArray())
+     {
+      m+=Num(l,"distance");sec+=Num(l,"duration");
+      if(!l.TryGetProperty("steps",out var ss)||ss.ValueKind!=JsonValueKind.Array)continue;
+      foreach(var s in ss.EnumerateArray())
+      {
+       var seg=s.TryGetProperty("polyline",out var pl)&&pl.TryGetProperty("points",out var pp)&&pp.ValueKind==JsonValueKind.String?DecodePolyline(pp.GetString()!):[];
+       double eLat=0,eLng=0;if(s.TryGetProperty("end_location",out var el)){if(el.TryGetProperty("lat",out var a)&&a.TryGetDouble(out var av))eLat=av;if(el.TryGetProperty("lng",out var b)&&b.TryGetDouble(out var bv))eLng=bv;}
+       if(seg.Count==0&&eLat!=0)seg=[[eLat,eLng]];
+       if(line.Count>0&&seg.Count>0&&Math.Abs(line[^1][0]-seg[0][0])<1e-6&&Math.Abs(line[^1][1]-seg[0][1])<1e-6)seg=seg.Skip(1).ToList();
+       line.AddRange(seg);
+       var text=s.TryGetProperty("html_instructions",out var hi)&&hi.ValueKind==JsonValueKind.String?System.Net.WebUtility.HtmlDecode(System.Text.RegularExpressions.Regex.Replace(hi.GetString()!,"<[^>]+>"," ")):"";
+       text=System.Text.RegularExpressions.Regex.Replace(text,@"\s+"," ").Trim();
+       var man=s.TryGetProperty("maneuver",out var mv)&&mv.ValueKind==JsonValueKind.String?mv.GetString():null;
+       steps.Add(new(text,string.IsNullOrWhiteSpace(man)?null:man,Num(s,"distance"),Num(s,"duration"),eLat==0&&line.Count>0?line[^1][0]:eLat,eLng==0&&line.Count>0?line[^1][1]:eLng,Math.Max(0,line.Count-1)));
+      }
+     }
+    if(line.Count<2&&r.TryGetProperty("overview_polyline",out var op)&&op.TryGetProperty("points",out var ov)&&ov.ValueKind==JsonValueKind.String){line=DecodePolyline(ov.GetString()!);steps.Clear();}
+    if(m>0&&line.Count>=2)
+    {
+     var minutes=vehicle=="foot"?m/1000/4.5*60:Minutes(api,m,sec);
+     var nav=new NavRoute(Math.Round(m/1000,2),Math.Max(1,Math.Round(minutes)),line,steps,false);cache.Set(cacheKey,nav,TimeSpan.FromMinutes(2));return nav;
+    }
+   }
+  }
+  var km=Haversine(la1,lo1,la2,lo2)*1.35;
+  return new(Math.Round(km,2),Math.Max(1,Math.Round(km/Speed[vehicle]*60)),[[la1,lo1],[la2,lo2]],[],true);
  }
  public async Task<Leg> Route(double la1,double lo1,double la2,double lo2,string vehicle,bool allowCall,CancellationToken ct)
  {

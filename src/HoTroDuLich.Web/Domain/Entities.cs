@@ -326,6 +326,8 @@ public partial class YeuCauDatDichVu
     public string? KetLuanQuanTri { get; set; }
     public DateTime? ThoiDiemKetLuan { get; set; }
     public long? MaQuanTriKetLuan { get; set; }
+    /// <summary>Tong tien co so da hoan cho don (khach xac nhan da nhan qua su co).</summary>
+    public decimal? SoTienDaHoan { get; set; }
     public Guid MaLuotGui { get; set; } = Guid.NewGuid();
     public byte[] RowVersion { get; set; } = [];
 }

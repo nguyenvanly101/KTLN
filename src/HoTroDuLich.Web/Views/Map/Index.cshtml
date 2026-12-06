@@ -1,0 +1,30 @@
+@model HoTroDuLich.Web.Controllers.MapController.MapQuery
+@{
+ ViewData["Title"] = Model.Tim != null ? Model.Tim + " · Bản đồ" : Model.Den ?? Model.Ten ?? "Bản đồ";
+ var query = System.Text.Json.JsonSerializer.Serialize(new { tim = Model.Tim, gan = Model.Gan, den = Model.Den, ten = Model.Ten, lat = Model.Lat, lng = Model.Lng, danDuong = Model.DanDuong });
+}
+@* Ban do cua website: tim dia diem, xem vi tri, chi duong tung buoc. Khong mo ban do ben ngoai. *@
+<div class="bd" id="bd" data-query="@query">
+ <div class="bd-map" role="region" aria-label="Bản đồ"></div>
+ <section class="bd-panel" aria-label="Tìm trên bản đồ">
+  <form class="bd-search" role="search">
+   <label class="sr-only" for="bd-q">Tìm địa điểm</label>
+   <input id="bd-q" type="search" name="tim" autocomplete="off" placeholder="Tìm địa điểm, quán ăn, ATM…" maxlength="100"/>
+   <button type="submit" class="bd-search-btn" aria-label="Tìm">@Ui.Icon("search")</button>
+  </form>
+  <p class="bd-status" role="status"></p>
+  <ol class="bd-list" hidden></ol>
+  <div class="bd-card" hidden>
+   <button type="button" class="bd-card-x" data-close aria-label="Đóng">×</button>
+   <h1 class="bd-card-name"></h1>
+   <p class="bd-card-addr"></p>
+   <p class="bd-card-dist"></p>
+   <div class="bd-card-acts">
+    <button type="button" class="btn btn-dark" data-go>@Ui.Icon("l-navigation") Chỉ đường</button>
+    <button type="button" class="btn btn-outline" data-share>Chia sẻ vị trí</button>
+   </div>
+  </div>
+ </section>
+ <button type="button" class="bd-me" aria-label="Về vị trí của tôi">@Ui.Icon("l-navigation")</button>
+</div>
+@section Scripts{<script src="~/js/route-core.js" asp-append-version="true"></script><script src="~/js/navigate.js" asp-append-version="true"></script><script src="~/js/map-page.js" asp-append-version="true"></script>}

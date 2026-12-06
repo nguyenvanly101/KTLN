@@ -9,13 +9,16 @@ public static class Ui
     public static string ServiceImageLabel(DichVuDuLich service)=>ServicePhotos(service.AnhJson).Length>0?"Ảnh dịch vụ":"Ảnh minh họa";
     public static string ProviderImage(DichVuDuLich service)=>ServicePhotos(service.AnhJson).Length>0?"/service-photos/review/"+service.MaDichVu+"/0":ServiceImage(service);
     public static string PlaceQuery(DiaDiemDuLich place) => string.Join(", ", new[] { place.TenDiaDiem, place.DiaChi, place.KhuVuc, "Việt Nam" }.Where(x => !string.IsNullOrWhiteSpace(x)));
-    public static string MapSearch(string query) => "https://www.google.com/maps/search/?api=1&query=" + Uri.EscapeDataString(query);
-    public static string Directions(string destination) => "https://www.google.com/maps/dir/?api=1&destination=" + Uri.EscapeDataString(destination);
+    // Ban do cua website (/ban-do): moi lien ket ban do, chi duong, tim quanh day deu mo trong website, khong mo ban do ben ngoai.
+    public static string MapSearch(string query) => "/ban-do?tim=" + Uri.EscapeDataString(query);
+    public static string MapNear(string what, string near) => "/ban-do?tim=" + Uri.EscapeDataString(what) + "&gan=" + Uri.EscapeDataString(near);
+    public static string Directions(string destination) => "/ban-do?den=" + Uri.EscapeDataString(destination) + "&danDuong=true";
+    public static string MapPoint(double lat, double lng, string? name = null) => "/ban-do?lat=" + lat.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) + "&lng=" + lng.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture) + (string.IsNullOrWhiteSpace(name) ? "" : "&ten=" + Uri.EscapeDataString(name));
     public static DateTime LocalTime(DateTime utc)=>TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc,DateTimeKind.Utc),TimeZoneInfo.FindSystemTimeZoneById(OperatingSystem.IsWindows()?"SE Asia Standard Time":"Asia/Ho_Chi_Minh"));
     public static string Initial(string name)=>string.IsNullOrWhiteSpace(name)?"?":System.Globalization.StringInfo.GetNextTextElement(name.Trim());
 
     /// <summary>Phien ban sprite: tang moi khi them, sua bieu tuong trong wwwroot/images/icons.svg, de trinh duyet khong dung ban cu da luu.</summary>
-    public const string SpriteVersion = "2";
+    public const string SpriteVersion = "3";
     public static IHtmlContent Icon(string name) => new HtmlString($"<svg class=\"icon\" aria-hidden=\"true\"><use href=\"/images/icons.svg?v={SpriteVersion}#{name}\"></use></svg>");
     /// <summary>Anh that cua diem den neu he thong co; null khi chua co (giao dien dung khoi mau thay vi anh sai).</summary>
     public static string? DestinationPhoto(string name) => name.Contains("Hội An") ? "/images/hoian.jpg" : name.Contains("Hải Phòng") || name.Contains("Lan Hạ") || name.Contains("Hạ Long") || name.Contains("Quảng Ninh") ? "/images/vietnam-bay.jpg" : name.Contains("Đà Lạt") || name.Contains("Lâm Đồng") ? "/images/dalat.jpg" : null;

@@ -13,7 +13,8 @@ public abstract class AppController(TravelService service):Controller
 {
  protected readonly TravelService S=service;
  protected async Task LoadTripContext(long? planId) {
-  if(planId is long id && User.IsInRole(TravelService.Traveler)) ViewBag.TripPlan=await S.OwnPlan(id);
+  // Chuyen cua minh hoac chuyen duoc moi di cung; khong xem duoc thi bo ngu canh chuyen (trang van mo), khong bao loi.
+  if(planId is long id && User.IsInRole(TravelService.Traveler)){try{ViewBag.TripPlan=await S.SharedPlan(id);}catch(BusinessException){ViewBag.TripPlan=null;}}
  }
  protected ViewResult V(string path,object? model=null){var parts=path.Split('/');ViewData["UiController"]=parts[0];ViewData["UiAction"]=parts.Length>1?parts[1]:"Index";return View("/Views/"+path+".cshtml",model);}
  public override async Task OnActionExecutionAsync(ActionExecutingContext context,ActionExecutionDelegate next){

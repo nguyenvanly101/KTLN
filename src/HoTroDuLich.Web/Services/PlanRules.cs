@@ -75,24 +75,40 @@ public static class PlanRules
   return t>=open||t<close?null:"chỉ mở "+span;
  }
  /// <summary>Chong gio trong tung ngay: bat dau truoc khi hang muc truoc ket thuc (theo thoi luong) cong thoi gian di chuyen, hoac trung dung mot gio.</summary>
- public static List<PlanIssue> Overlaps(IEnumerable<HoatDongLichTrinh> acts,DateOnly start)
+ /// <remarks>Cho o (dich vu luu tru trong <paramref name="stays"/>) khong tinh: gio cua no la gio nhan phong, khach van di choi trong ngay.</remarks>
+ /// <param name="coords">Toa do cua tung hoat dong (theo MaHoatDong): chua nhap thoi gian di chuyen thi uoc tinh tu khoang cach (tu 15 phut) va bao "khong kip di".</param>
+ public static List<PlanIssue> Overlaps(IEnumerable<HoatDongLichTrinh> acts,DateOnly start,ISet<long>? stays=null,IReadOnlyDictionary<long,(double Lat,double Lng)>? coords=null)
  {
   var list=new List<PlanIssue>();
-  foreach(var day in acts.Where(a=>a.Gio!=null).GroupBy(a=>a.Ngay))
+  foreach(var day in acts.Where(a=>a.Gio!=null&&!(a.MaDichVu is long sv&&stays!=null&&stays.Contains(sv))).GroupBy(a=>a.Ngay))
   {
-   HoatDongLichTrinh? prev=null;DateTime? prevEnd=null;HoatDongLichTrinh? blocker=null;
+   HoatDongLichTrinh? prev=null;DateTime? prevEnd=null;HoatDongLichTrinh? blocker=null;(double Lat,double Lng)? lastGeo=null;
    foreach(var a in day.OrderBy(x=>x.Gio).ThenBy(x=>x.ThuTu).ThenBy(x=>x.MaHoatDong))
    {
     var at=a.Ngay.ToDateTime(a.Gio!.Value);var no=a.Ngay.DayNumber-start.DayNumber+1;
+    (double Lat,double Lng)? here=coords!=null&&coords.TryGetValue(a.MaHoatDong,out var g)?g:null;
+    var est=a.DiChuyenTruocPhut==null&&lastGeo is var (la,lo)&&here is var (hl,hg)?EstTravel(Km(la,lo,hl,hg)):0;if(est<15)est=0;
+    if(here!=null)lastGeo=here;
     if(prev!=null&&prev.Gio==a.Gio)list.Add(new("Overlap",$"Ngày {no}: “{prev.NoiDung}” và “{a.NoiDung}” cùng lúc {a.Gio:HH\\:mm}.",true,no,a.MaHoatDong));
     else if(prevEnd is DateTime e&&at<e.AddMinutes(a.DiChuyenTruocPhut??0))
      list.Add(new("Overlap",$"Ngày {no}: “{a.NoiDung}” lúc {a.Gio:HH\\:mm} bắt đầu khi “{blocker!.NoiDung}” chưa xong ({e:HH\\:mm}{(a.DiChuyenTruocPhut>0?" + "+a.DiChuyenTruocPhut+" phút di chuyển":"")}).",true,no,a.MaHoatDong));
+    else if(prevEnd is DateTime e2&&est>0&&at<e2.AddMinutes(est))
+     list.Add(new("TravelTight",$"Ngày {no}: từ “{blocker!.NoiDung}” (xong {e2:HH\\:mm}) đến “{a.NoiDung}” cần khoảng {est} phút đi đường (ước tính), không kịp {a.Gio:HH\\:mm}.",false,no,a.MaHoatDong));
     if(a.ThoiLuongPhut is int m){var end=at.AddMinutes(m);if(prevEnd==null||end>prevEnd){prevEnd=end;blocker=a;}}
     prev=a;
    }
   }
   return list;
  }
+ /// <summary>Khoang cach duong chim bay (km).</summary>
+ public static double Km(double lat1,double lng1,double lat2,double lng2)
+ {
+  var r=Math.PI/180;var dLat=(lat2-lat1)*r;var dLng=(lng2-lng1)*r;
+  var x=Math.Pow(Math.Sin(dLat/2),2)+Math.Cos(lat1*r)*Math.Cos(lat2*r)*Math.Pow(Math.Sin(dLng/2),2);
+  return 12742*Math.Asin(Math.Sqrt(x));
+ }
+ /// <summary>Phut di duong uoc tinh: duong thuc ~1,3 lan duong chim bay, 30 km/h trung binh (cung cach voi trang lap ke hoach).</summary>
+ public static int EstTravel(double km)=>(int)Math.Round(km*1.3/30*60);
 }
 
 /// <summary>Kiem tra lich trinh cua mot chuyen theo thuc te: don ngoai ngay, chong gio, gio dong cua, dem chua co cho o, ngay trong, vuot ngan sach, don chua xac nhan.</summary>
@@ -137,6 +153,21 @@ public sealed class PlanCheckService(AppDbContext db)
   return result;
  }
 
+ /// <summary>Toa do cua tung hoat dong (theo MaHoatDong): tu Kham pha cho dich vu/dia diem, hoac toa do rieng cua hoat dong tu nhap.</summary>
+ public async Task<Dictionary<long,(double Lat,double Lng)>> Coords(IEnumerable<HoatDongLichTrinh> activities)
+ {
+  var acts=activities.ToList();var result=new Dictionary<long,(double Lat,double Lng)>();
+  var sIds=acts.Where(a=>a.MaDichVu!=null).Select(a=>a.MaDichVu!.Value).Distinct().ToList();var pIds=acts.Where(a=>a.MaDiaDiem!=null).Select(a=>a.MaDiaDiem!.Value).Distinct().ToList();
+  var entries=sIds.Count+pIds.Count==0?[]:await db.Set<DiscoveryEntry>().AsNoTracking().Where(e=>e.Status=="Published"&&e.Latitude!=null&&e.Longitude!=null&&((e.ServiceId!=null&&sIds.Contains(e.ServiceId.Value))||(e.PlaceId!=null&&pIds.Contains(e.PlaceId.Value)))).Select(e=>new{e.ServiceId,e.PlaceId,e.Latitude,e.Longitude}).ToListAsync();
+  foreach(var a in acts)
+  {
+   var hit=entries.FirstOrDefault(e=>(a.MaDichVu!=null&&e.ServiceId==a.MaDichVu)||(a.MaDichVu==null&&a.MaDiaDiem!=null&&e.PlaceId==a.MaDiaDiem));
+   if(hit!=null)result[a.MaHoatDong]=((double)hit.Latitude!.Value,(double)hit.Longitude!.Value);
+   else if(a.ViDo!=null&&a.KinhDo!=null)result[a.MaHoatDong]=((double)a.ViDo.Value,(double)a.KinhDo.Value);
+  }
+  return result;
+ }
+
  public async Task<List<PlanIssue>> Issues(KeHoachChuyenDi plan,List<HoatDongLichTrinh> acts)
  {
   var bookings=await db.YeuCauDatDichVu.AsNoTracking().Where(b=>b.MaKeHoach==plan.MaKeHoach).ToListAsync();
@@ -162,7 +193,7 @@ public sealed class PlanCheckService(AppDbContext db)
    else if(match.Count==0&&t.Time!=null)
     timed.Add(new HoatDongLichTrinh{MaHoatDong=-b.MaYeuCau,MaKeHoach=plan.MaKeHoach,Ngay=b.NgayBatDau,Gio=t.Time,NoiDung=Name(b.MaDichVu)+" (đã đặt)",MaDichVu=b.MaDichVu,ThoiLuongPhut=t.Duration??PlanRules.DefaultMinutes(t.Group)});
   }
-  list.AddRange(PlanRules.Overlaps(timed,plan.NgayBatDau));
+  list.AddRange(PlanRules.Overlaps(timed,plan.NgayBatDau,services.Where(s=>ServiceKinds.Get(s.Value.Kind)?.Group=="Stay").Select(s=>s.Key).ToHashSet(),await Coords(acts)));
   var hours=await Hours(acts.Where(a=>a.MaDichVu!=null).Select(a=>a.MaDichVu!.Value),acts.Where(a=>a.MaDiaDiem!=null).Select(a=>a.MaDiaDiem!.Value));
   foreach(var a in acts)
   {

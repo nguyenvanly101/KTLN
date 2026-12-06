@@ -863,3 +863,143 @@ body.experience-refresh.is-workspace.is-provider{--pv-bg:#f3f4f6;--pv-card:#fff;
 .ht-date-btn:disabled{opacity:.4;cursor:default}
 .ht-date-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ht-date.is-time:not(.is-block) .ht-date-text{width:9ch;min-width:110px}
+/* Theo doi vi tri truc tiep tren ban do duong di (trang Hom nay) */
+.dr-live{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0;padding:10px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:14px}
+.dr-live-text{flex:1 1 220px}
+.dr-live-dot{width:10px;height:10px;border-radius:50%;background:#2563eb;box-shadow:0 0 0 0 rgba(37,99,235,.5);animation:dr-live-pulse 1.8s infinite}
+.dr-me span{display:block;width:22px;height:22px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 2px rgba(37,99,235,.35),0 2px 6px rgba(0,0,0,.3)}
+.dr-me span::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(37,99,235,.45);animation:dr-live-ring 1.8s infinite}
+.dr-me{position:relative}
+@keyframes dr-live-pulse{0%{box-shadow:0 0 0 0 rgba(37,99,235,.5)}70%{box-shadow:0 0 0 8px rgba(37,99,235,0)}100%{box-shadow:0 0 0 0 rgba(37,99,235,0)}}
+@keyframes dr-live-ring{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.dr-live-dot,.dr-me span::after{animation:none}}
+/* Dan duong trong ung dung (toan man hinh) */
+html.nav-open,html.nav-open body{overflow:hidden}
+.nav-ui{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;background:#e8eaed;font-size:15px}
+.nav-banner{display:flex;align-items:center;gap:14px;padding:14px 16px calc(14px);background:#0b6b3a;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);z-index:2}
+.nav-banner.is-done{background:#1a73e8}
+.nav-arrow{flex:0 0 52px;height:52px;display:grid;place-items:center;font-size:40px;line-height:1;font-weight:700}
+.nav-instr{display:grid;gap:2px;min-width:0}
+.nav-dist{font-size:26px;line-height:1.1}
+.nav-text{font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+.nav-ui .nav-then{margin:0;padding:6px 16px;background:#0a5a31;color:#d7f5e3;font-size:14px;z-index:2}
+.nav-mapwrap{position:relative;flex:1;min-height:0;z-index:1}.nav-map{position:absolute;inset:0}
+.nav-recenter{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;z-index:1000;border:0;border-radius:999px;padding:10px 16px;background:#fff;color:#1a73e8;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.nav-recenter[hidden],.nav-more[hidden]{display:none}
+.nav-fab{position:absolute;right:14px;top:14px;z-index:1000;width:46px;height:46px;border:0;border-radius:50%;background:#fff;font-size:20px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.nav-sheet{display:grid;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:#fff;border-radius:18px 18px 0 0;box-shadow:0 -2px 10px rgba(0,0,0,.15);z-index:2}
+.nav-row{display:flex;align-items:center;gap:12px}
+.nav-round{flex:0 0 44px;height:44px;border:1px solid #dadce0;border-radius:50%;background:#fff;color:#3c4043;font-size:18px;line-height:1}
+.nav-round[aria-expanded="true"]{background:#e8f0fe;border-color:#1a73e8;color:#1a73e8}
+.nav-eta{flex:1;display:grid;justify-items:center;gap:2px;text-align:center}
+.nav-eta-time{font-size:24px;line-height:1.1;color:#0b6b3a}
+.nav-eta-sub{font-size:14.5px;color:#5f6368}
+.nav-more{display:grid;gap:10px;padding-top:10px;border-top:1px solid #eceef1}
+.nav-dest{color:#3c4043;font-size:14px}
+.nav-modes{display:flex;gap:6px}
+.nav-modes button{flex:1;border:1px solid #dadce0;background:#fff;border-radius:999px;padding:8px 10px;font-size:14px;color:#3c4043}
+.nav-modes button.on{background:#e8f0fe;border-color:#1a73e8;color:#1a73e8;font-weight:600}
+.nav-gmap{color:#1a73e8;font-weight:600;font-size:14px;text-decoration:none}
+.nav-acts{display:flex;flex-wrap:wrap;gap:8px}
+.nav-acts .btn{flex:1 1 auto;justify-content:center}
+.nav-ui .nav-note{margin:0;font-size:13.5px;color:#5f6368;text-align:center}.nav-ui .nav-note:empty{display:none}
+.nav-arrived{position:absolute;left:16px;right:16px;bottom:110px;z-index:4;display:grid;gap:6px;padding:16px;border-radius:16px;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.nav-arrived[hidden]{display:none}
+.nav-ui.is-arrived .nav-then,.nav-ui.is-arrived .nav-sheet,.nav-ui.is-arrived .nav-fab,.nav-ui.is-arrived .nav-recenter{display:none}
+.nav-ui.is-arrived .nav-arrived{bottom:24px}
+.nav-arrived b{font-size:20px;color:#0b6b3a}
+.nav-me{position:relative}
+.nav-me-dot{position:absolute;left:11px;top:11px;width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.nav-me-cone{position:absolute;left:0;top:0;width:40px;height:40px;transform-origin:50% 50%}
+.nav-me-cone::before{content:"";position:absolute;left:12px;top:-6px;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:22px solid rgba(26,115,232,.45)}
+.nav-dest-pin span{display:block;width:28px;height:28px;border-radius:50% 50% 50% 0;background:#d93025;border:3px solid #fff;transform:rotate(-45deg);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+@media (min-width:900px){.nav-sheet{position:absolute;left:16px;bottom:16px;width:380px;border-radius:18px}.nav-recenter{left:auto;transform:none;right:16px;bottom:24px}.nav-arrived{bottom:150px}.nav-arrived{left:16px;right:auto;width:380px;bottom:120px}}
+
+/* Hop xin quyen vi tri (route-core.js: htAskLocation) */
+.nav-ui~.loc-ask,.loc-ask{position:fixed;inset:0;margin:auto;height:fit-content;max-height:calc(100dvh - 32px);overflow:auto;width:min(420px,calc(100vw - 32px));border:0;border-radius:20px;padding:24px 22px 20px;box-shadow:0 18px 50px rgba(0,0,0,.3);color:#202124;z-index:2500}
+.loc-ask::backdrop{background:rgba(15,23,42,.55)}
+.loc-ask-icon{width:52px;height:52px;margin:0 auto 10px;display:grid;place-items:center;border-radius:50%;background:#e8f0fe;color:#1a73e8;font-size:24px;transform:rotate(-45deg)}
+.loc-ask h2{margin:0 0 8px;font-size:19px;line-height:1.3;text-align:center}
+.loc-ask p{margin:0 0 10px;font-size:15px;line-height:1.5;color:#3c4043}
+.loc-ask .loc-small{font-size:13px;color:#5f6368}
+.loc-ask .loc-msg{color:#b3261e}
+.loc-track{display:flex;gap:10px;align-items:flex-start;margin:4px 0 12px;padding:10px 12px;border-radius:12px;background:#f1f3f4;font-size:14.5px;line-height:1.4;cursor:pointer}
+.loc-track input{margin-top:2px;width:18px;height:18px;accent-color:#1a73e8;flex:0 0 auto}
+.loc-steps{margin:0 0 12px;padding-left:20px;font-size:14.5px;line-height:1.6;color:#3c4043}
+.loc-acts{display:flex;gap:10px;margin-top:6px}
+.loc-acts .btn{flex:1;justify-content:center}
+
+/* Quanh day co gi: nam trong phan Duong di hom nay (chuc nang ban do) */
+.today-route .around-me{margin-top:18px;padding-top:16px;border-top:1px solid var(--line,#e5e7eb)}
+.today-route .around-me h3{margin:0 0 4px;font-size:16px}
+.today-route .around-me .help{margin:0 0 10px}
+.today-route .around-me .chips{display:flex;flex-wrap:wrap;gap:8px}
+.today-route .around-me .chip{min-height:40px;display:inline-flex;align-items:center}
+/* Trang bao su co: chia se vi tri + danh ba ngay duoi cac so khan cap */
+.icx-sos__more{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:12px;padding-top:12px;border-top:1px solid var(--icx-red-line,#f3c4c4)}
+.icx-sos__more .btn{background:#fff}
+.icx-sos__more .help{flex-basis:100%;margin:0}.icx-sos__more .help:empty{display:none}
+.icx-share{flex-basis:100%;display:grid;gap:8px}
+.icx-share[hidden]{display:none}
+.icx-share .actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Trang bao su co: dang bao cho mot diem trong lich trinh */
+.icx-target{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 18px;padding:12px 14px;border-radius:14px;background:#eef4ff;border:1px solid #c9dafc}
+.icx-target__ic{flex:0 0 36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#fff;color:#1a56db}
+.icx-target>div{flex:1;min-width:0;display:grid;gap:1px}
+.icx-target__k{font-size:12.5px;color:#475467}
+.icx-target strong{font-size:15.5px;overflow-wrap:anywhere}
+.icx-target small{color:#475467}
+.icx-target .text-link{font-size:14px}
+
+/* Trang ban do cua website (/ban-do) */
+.bd{position:relative;height:calc(100dvh - var(--bd-top,72px));min-height:460px;overflow:hidden;background:#e8eaed}
+.bd-map{position:absolute;inset:0;z-index:1}
+.bd-panel{position:absolute;z-index:500;left:16px;top:16px;width:380px;max-height:calc(100% - 32px);display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.bd-panel>*{pointer-events:auto}
+.bd-search{display:flex;align-items:center;background:#fff;border-radius:999px;box-shadow:0 2px 10px rgba(0,0,0,.22);padding:4px 4px 4px 18px}
+.bd-search input{flex:1;min-width:0;border:0;outline:0;font-size:16px;padding:10px 0;background:transparent}
+.bd-search-btn{flex:0 0 44px;height:44px;border:0;border-radius:50%;background:#1a73e8;color:#fff;display:grid;place-items:center}
+.bd-search-btn .icon{width:20px;height:20px}
+.bd-status{margin:0;padding:0 6px;font-size:14px;color:#3c4043;text-shadow:0 0 6px #fff,0 0 6px #fff}.bd-status:empty{display:none}
+.bd-list{list-style:none;margin:0;padding:6px;background:#fff;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.18);overflow:auto;min-height:0;flex:0 1 auto}
+.bd-list[hidden],.bd-card[hidden]{display:none}
+.bd-row{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:none;padding:10px;border-radius:12px;min-height:52px}
+.bd-row:hover,.bd-row.is-on{background:#eef3fd}
+.bd-row-n{flex:0 0 26px;height:26px;border-radius:50%;background:#d93025;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.bd-row-t{flex:1;min-width:0;display:grid;gap:2px}
+.bd-row-t strong{font-size:15px;color:#202124}
+.bd-row-t small{font-size:13px;color:#5f6368;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bd-dist{flex:0 0 auto;font-size:13px;color:#1a73e8;font-weight:600}
+.bd-card{position:relative;background:#fff;border-radius:16px;box-shadow:0 2px 12px rgba(0,0,0,.22);padding:16px 16px 14px}
+.bd-card .bd-card-name{margin:0 34px 4px 0;font-size:19px;line-height:1.3}
+.bd-card p{margin:0 0 4px;font-size:14px;color:#5f6368}.bd-card p:empty{display:none}
+.bd-card-x{position:absolute;right:8px;top:8px;width:36px;height:36px;border:0;border-radius:50%;background:#f1f3f4;font-size:20px;line-height:1}
+.bd-card-acts{display:flex;gap:8px;margin-top:12px}
+.bd-card-acts .btn{flex:1;justify-content:center}
+.bd-me{position:absolute;z-index:500;right:12px;bottom:104px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;color:#1a73e8;box-shadow:0 2px 8px rgba(0,0,0,.3);display:grid;place-items:center}
+.bd-me .icon{width:20px;height:20px}
+.bd-pin span{display:grid;place-items:center;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#d93025;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);color:#fff;font-size:12px;font-weight:700}
+.bd-pin span>*{transform:rotate(45deg)}
+.nav-steps{list-style:none;margin:0;padding:0;max-height:34vh;overflow:auto;display:grid;gap:2px}
+.nav-steps:empty{display:none}
+.nav-steps li{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid #f1f3f4;font-size:14px;color:#3c4043}
+.nav-steps-ic{font-size:18px;text-align:center;color:#1a73e8}
+.nav-steps small{color:#5f6368}
+@media (max-width:700px){
+ .bd-panel{left:10px;right:10px;width:auto;top:10px;bottom:10px;max-height:none;justify-content:space-between}
+ .bd-panel .bd-list{max-height:40%;margin-top:auto}
+ .bd-card{margin-top:auto}
+ .bd-list:not([hidden])~.bd-card{margin-top:0}
+ .bd-me{bottom:auto;top:76px;right:12px}
+}
+
+.bd .leaflet-bottom.leaflet-right{bottom:72px}
+@media (min-width:701px){.bd-me{bottom:168px}}
+.bd-anchor span{display:block;width:18px;height:18px;border-radius:50%;background:#0b6b3a;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.4)}
+@media (max-width:700px){.bd .leaflet-control-zoom{display:none}}
+
+/* Chon cach tinh / phuong tien khong duoc tran ngang tren dien thoai */
+.dr-mode{max-width:100%;min-width:0}
+.dr-mode select{min-width:0;max-width:100%;text-overflow:ellipsis}
+.experience-refresh .dr-go,.dr-go{white-space:normal;max-width:100%;height:auto;min-height:44px;line-height:1.3;text-align:center;overflow-wrap:anywhere}

@@ -353,10 +353,11 @@ button.chat-attach{border:0;background:none;font-size:18px}
 .split-transfers{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
 .split-transfers li{padding:10px 12px;border:1px solid var(--line,#e5e7eb);border-radius:10px}
 .split-amount{font-weight:700;white-space:nowrap}
+.split-amount.is-refund{color:#067647}
 .split-plus{color:#2f9e44;font-weight:600}.split-minus{color:#c92a2a;font-weight:600}
 .split-expense{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line,#e5e7eb)}
 .split-expense>div{flex:1;display:grid}
-@media(max-width:860px){.split-grid{grid-template-columns:1fr}}
+@media(max-width:860px){.split-grid{grid-template-columns:minmax(0,1fr)}}
 
 /* Hoi dap + bao sai */
 .qa-row{display:flex;gap:12px;align-items:center;justify-content:space-between;text-decoration:none;color:inherit;padding:10px 0;border-top:1px solid var(--line,#e5e7eb)}

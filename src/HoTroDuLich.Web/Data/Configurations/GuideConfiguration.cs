@@ -27,6 +27,7 @@ public sealed class GroupExpenseConfiguration:IEntityTypeConfiguration<GroupExpe
   e.Property(x=>x.Title).HasColumnType("nvarchar(200)").HasMaxLength(200).IsRequired();
   e.Property(x=>x.Amount).HasColumnType("decimal(18,0)");e.Property(x=>x.SpentOn).HasColumnType("date");
   e.Property(x=>x.CreatedAt).HasColumnType("datetime2(0)").HasDefaultValueSql("SYSUTCDATETIME()");
+  e.Property(x=>x.IsRefund).HasColumnName("LaHoanTien");e.Property(x=>x.IncidentId).HasColumnName("MaTinhHuong");e.Ignore(x=>x.Signed);
  }
 }
 public sealed class GroupSettlementConfiguration:IEntityTypeConfiguration<GroupSettlement>

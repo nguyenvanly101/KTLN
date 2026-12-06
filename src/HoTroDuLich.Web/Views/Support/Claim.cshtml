@@ -1,0 +1,72 @@
+@model ClaimPage
+@{
+ ViewData["Title"] = "Hồ sơ bảo hiểm · " + Model.Title;
+ var i = Model.Incident; var inv = System.Globalization.CultureInfo.InvariantCulture;
+ var place = i.ViDo != null && i.KinhDo != null ? i.ViDo.Value.ToString("0.00000", inv) + ", " + i.KinhDo.Value.ToString("0.00000", inv) : null;
+ var missing = Model.Items.Where(x => x.Files.Count == 0).ToList();
+}
+@* Ho so bao hiem: mot trang in duoc (Ctrl+P, luu PDF) gom thong tin su co va chung tu theo tung loai giay to. *@
+<div class="container-narrow icx icx-claim">
+ <a class="back icx-noprint" href="/Support/Detail/@i.MaTinhHuong#ho-so">← Về sự cố</a>
+ @if(TempData["IncidentError"] is string err){<div class="ic-error icx-noprint" role="alert">@err</div>}
+ <header class="icx-head">
+  <p class="icx-pills"><span class="icx-pill">Hồ sơ bảo hiểm</span><span class="icx-pill icx-pill--muted">@Model.Have/@Model.Items.Count loại giấy tờ</span></p>
+  <h1>@Model.Title</h1>
+  <p class="icx-lead">In trang này hoặc lưu thành PDF rồi gửi hãng bảo hiểm cùng bản gốc giấy tờ. Hãng thẩm định và quyết định bồi thường theo hợp đồng của bạn.</p>
+  <p class="icx-row icx-noprint" style="margin-top:14px"><button type="button" class="btn btn-dark" data-ic-print>@Ui.Icon("l-list-checks") In hoặc lưu PDF</button>@if(Model.Hotline != null){<a class="btn btn-outline" href="tel:@Model.Hotline">@Ui.Icon("l-phone") Gọi @(Model.Insurer ?? "bảo hiểm")</a>}</p>
+ </header>
+
+ <section class="icx-card" aria-labelledby="icx-c-info">
+  <h2 id="icx-c-info">Thông tin sự cố</h2>
+  <dl class="icx-dl">
+   <dt>Người gặp sự cố</dt><dd>@Model.Person</dd>
+   <dt>Bảo hiểm</dt><dd>@(Model.Insurer ?? "Chưa khai")@if(Model.PolicyNumber != null){<text> · số hợp đồng @Model.PolicyNumber</text>}@if(Model.Insurer == null && Model.Viewer == "NguoiGap"){<text> · <a class="text-link icx-noprint" href="/Support?planId=@i.MaKeHoach#y-te">khai tên hãng, số hợp đồng</a></text>}</dd>
+   <dt>Chuyến đi</dt><dd>@Model.Plan.TenKeHoach · @Model.Plan.NoiDen</dd>
+   <dt>Thời điểm</dt><dd>@IncidentCaseService.When(i.ThoiDiemXayRa ?? i.ThoiDiemGhiNhan)</dd>
+   @if(place != null){<dt>Vị trí</dt><dd>@place</dd>}
+   <dt>Mô tả</dt><dd>@i.MoTa</dd>
+   @if(i.KetQuaXuLy != null){<dt>Kết quả</dt><dd>@i.KetQuaXuLy</dd>}
+  </dl>
+ </section>
+
+ @if(missing.Count > 0){
+ <section class="icx-card icx-card--red icx-noprint" aria-labelledby="icx-c-miss">
+  <h2 id="icx-c-miss">Còn thiếu @missing.Count loại</h2>
+  <ul class="icx-plain">@foreach(var m in missing){<li><a class="text-link" href="#@m.Doc.Key">@m.Doc.Label</a>@if(m.Doc.Urgent != null){<text>: @m.Doc.Urgent</text>}</li>}</ul>
+ </section>
+ }
+
+ @foreach(var it in Model.Items){
+ <section class="icx-card icx-claim__doc" id="@it.Doc.Key" aria-labelledby="icx-c-@it.Doc.Key">
+  <h2 id="icx-c-@it.Doc.Key">@if(it.Files.Count > 0){<span class="icx-state">Đã có @it.Files.Count</span>}else{<span class="icx-state icx-state--bad">Chưa có</span>} @it.Doc.Label</h2>
+  <p class="icx-help">@it.Doc.Where</p>
+  @if(it.Files.Count > 0){
+  <ul class="icx-claim__files">
+   @foreach(var f in it.Files){
+    var url = $"/Support/{i.MaTinhHuong}/chung-tu/{f.File.Id}";
+    <li>
+     @if(f.File.KieuTep == "pdf"){<a class="icx-claim__pdf" href="@url" target="_blank" rel="noopener">@Ui.Icon("l-list-checks")<span>@f.File.TenTep</span></a>}
+     else{<a href="@url" target="_blank" rel="noopener"><img src="@url" alt="@it.Doc.Label, tệp @f.File.TenTep" loading="lazy"/></a>}
+     <small>@f.By · @IncidentCaseService.When(f.File.ThoiDiemTai)</small>
+     @if(f.By == "Bạn"){<form method="post" action="@url/xoa" class="icx-noprint" data-confirm="Xóa tệp này khỏi hồ sơ?">@Html.AntiForgeryToken()<button class="icx-linkbtn" type="submit">Xóa</button></form>}
+    </li>
+   }
+  </ul>
+  }
+  @if(Model.CanUpload){
+  <form method="post" action="/Support/@i.MaTinhHuong/chung-tu" enctype="multipart/form-data" class="icx-noprint" style="margin-top:12px">@Html.AntiForgeryToken()
+   <input type="hidden" name="doc" value="@it.Doc.Key"/><input type="hidden" name="back" value="ho-so"/>
+   <label class="btn btn-outline icx-file"><input type="file" name="files" accept="image/jpeg,image/png,application/pdf" multiple required data-ic-autosubmit/>@Ui.Icon("l-camera")<span>@(it.Files.Count > 0 ? "Thêm tệp" : "Chụp, thêm tệp")</span><span class="sr-only">: @it.Doc.Label</span></label>
+   <noscript><button class="btn btn-small btn-dark" type="submit">Tải lên</button></noscript>
+  </form>
+  }
+ </section>
+ }
+
+ <section class="icx-card icx-claim__log" aria-labelledby="icx-c-log">
+  <h2 id="icx-c-log">Diễn biến do hệ thống ghi</h2>
+  <ol class="ic-log">@foreach(var l in Model.Log){<li><time>@IncidentCaseService.When(l.ThoiDiem)</time><span>@l.NoiDung</span></li>}</ol>
+ </section>
+ <p class="icx-help">Hồ sơ lập từ website Hành Trình lúc @IncidentCaseService.When(DateTime.UtcNow). Nền tảng không thay hãng bảo hiểm thẩm định và không bảo đảm được bồi thường.</p>
+</div>
+<script src="~/js/incident.js" asp-append-version="true"></script>

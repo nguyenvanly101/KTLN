@@ -152,6 +152,13 @@ public partial class LapKeHoachService(AppDbContext context, IHttpContextAccesso
             a.MaDichVu = i.ServiceId;
             a.MaDiaDiem = i.PlaceId;
             if(i.UpdateTiming||i.DurationMinutes!=null||i.TravelMinutes!=null){a.ThoiLuongPhut=i.DurationMinutes;a.DiChuyenTruocPhut=i.TravelMinutes;}
+            if(i.SetPoint)
+            {
+                var free=i.ServiceId==null&&i.PlaceId==null;
+                var ok=free&&i.Lat is >=5 and <=24&&i.Lng is >=101.5 and <=118.5;
+                a.ViDo=ok?Math.Round((decimal)i.Lat!.Value,6):null;a.KinhDo=ok?Math.Round((decimal)i.Lng!.Value,6):null;
+                a.NhomHoatDong=free&&i.Group!=null&&ServiceKinds.Groups.Any(g=>g.Key==i.Group&&g.Key!="Stay")?i.Group:null;
+            }
             if(rescheduled){a.HoanThanhLuc=null;a.BoQuaLuc=null;}
             await VeBanNhapAsync(p);
             p.ThoiDiemCapNhat = Clock.BayGioUtc;

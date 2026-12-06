@@ -88,23 +88,24 @@
     var load = function (tab) {
       tabs.forEach(function (t) { t.setAttribute('aria-pressed', t === tab ? 'true' : 'false'); });
       var kind = tab.getAttribute('data-kind'), q = tab.getAttribute('data-q'), name = tab.textContent.trim().toLowerCase();
-      maps.href = 'https://www.google.com/maps/search/' + encodeURIComponent(q + (geo ? '' : ' ' + dest)) + (geo ? '/@' + geo.lat + ',' + geo.lng + ',15z' : '');
+      maps.href = '/ban-do?tim=' + encodeURIComponent(q) + '&gan=' + encodeURIComponent(geo ? geo.lat + ',' + geo.lng : dest);
       status.textContent = geo ? 'Gần bạn nhất trước.' : 'Chưa có vị trí của bạn: đang tìm ở ' + dest + '.';
       skel();
       var url = '/api/lapkehoach/' + (geo ? 'gan-day?kind=' + kind + '&lat=' + geo.lat + '&lng=' + geo.lng : 'goong-goi-y?kind=' + kind + '&destination=' + encodeURIComponent(dest));
       fetch(url, { headers: { Accept: 'application/json' } }).then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; }).then(function (rows) {
         if (tab.getAttribute('aria-pressed') !== 'true') return;
         rows = (rows || []).filter(function (r) { return r && r.name; });
-        if (!rows.length) { list.innerHTML = ''; status.textContent = 'Bản đồ chưa trả về ' + name + ' nào. Mở Google Maps bên dưới để tìm tiếp.'; return; }
+        if (!rows.length) { list.innerHTML = ''; status.textContent = 'Bản đồ chưa trả về ' + name + ' nào. Mở bản đồ bên dưới để tìm tiếp.'; return; }
         rows.forEach(function (r) { r.d = geo && r.lat ? km(geo.lat, geo.lng, r.lat, r.lng) : null; });
         if (geo) rows.sort(function (a, b) { return a.d - b.d; });
         list.innerHTML = rows.slice(0, 5).map(function (r) {
-          var dir = 'https://www.google.com/maps/dir/?api=1&destination=' + (r.lat ? r.lat + ',' + r.lng : encodeURIComponent(r.name + ' ' + r.address));
-          var see = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.name + ' ' + (r.address || ''));
+          var ten = '&ten=' + encodeURIComponent(r.name);
+          var dir = r.lat ? '/ban-do?lat=' + r.lat + '&lng=' + r.lng + ten + '&danDuong=true' : '/ban-do?den=' + encodeURIComponent(r.name + ' ' + (r.address || '')) + '&danDuong=true';
+          var see = r.lat ? '/ban-do?lat=' + r.lat + '&lng=' + r.lng + ten : '/ban-do?tim=' + encodeURIComponent(r.name + ' ' + (r.address || ''));
           var addr = String(r.address || '').indexOf(r.name + ', ') === 0 ? r.address.slice(r.name.length + 2) : r.address;
           var dist = r.d != null ? '<span class="icx-dist">' + (r.d < 1 ? Math.round(r.d * 1000) + ' m' : r.d.toFixed(1).replace('.', ',') + ' km') + '</span>' : '';
           return '<li class="icx-place"><span class="icx-place__main"><span class="icx-place__name">' + esc(r.name) + '</span><span class="icx-place__addr">' + dist + esc(addr) + '</span></span>'
-            + '<span class="icx-place__do"><a class="btn btn-dark" href="' + dir + '" target="_blank" rel="noopener noreferrer">Chỉ đường</a><a class="btn btn-outline" href="' + see + '" target="_blank" rel="noopener noreferrer">Số điện thoại</a></span></li>';
+            + '<span class="icx-place__do"><a class="btn btn-dark" href="' + dir + '">Chỉ đường</a><a class="btn btn-outline" href="' + see + '">Xem trên bản đồ</a></span></li>';
         }).join('');
       });
     };
@@ -118,4 +119,19 @@
       setTimeout(go, 5000);
     } else start();
   });
+})();
+
+// Ho so bao hiem: chon anh hoac PDF la tu gui (khong can nut Tai len); nut In mo hop thoai in de luu PDF.
+(function () {
+  'use strict';
+  document.querySelectorAll('input[data-ic-autosubmit]').forEach(function (input) {
+    input.addEventListener('change', function () {
+      if (!input.files || !input.files.length) return;
+      var form = input.form, label = input.closest('label');
+      if (label) { label.classList.add('is-busy'); var t = label.querySelector('span'); if (t) t.textContent = 'Đang tải ' + input.files.length + ' tệp…'; }
+      form.setAttribute('aria-busy', 'true');
+      if (form.requestSubmit) form.requestSubmit(); else form.submit();
+    });
+  });
+  document.querySelectorAll('[data-ic-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
 })();

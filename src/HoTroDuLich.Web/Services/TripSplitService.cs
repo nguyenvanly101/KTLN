@@ -16,6 +16,10 @@ public sealed class GroupExpense
  public DateTime CreatedAt { get; set; }
  /// <summary>Mã lượt gửi (M5, chống gửi trùng khi bấm lại hoặc mạng chậm).</summary>
  public Guid? MaLuotGui { get; set; }
+ /// <summary>Khoan hoan: tien co so hoan cho mot nguoi (PaidBy giu tien), tru vao phan moi nguoi da chiu (tinh am).</summary>
+ public bool IsRefund { get; set; }
+ public long? IncidentId { get; set; }
+ public decimal Signed => IsRefund ? -Amount : Amount;
 }
 public sealed class GroupExpenseShare
 {
@@ -48,7 +52,7 @@ public sealed class GroupExpenseInput
  public string Mode { get; set; }="Deu";
  public Dictionary<long,decimal> Custom { get; set; }=[];
 }
-public sealed record ExpenseRow(long Id,string Title,decimal Amount,DateOnly SpentOn,string PaidByName,long PaidBy,List<(string Name,decimal Share)> Shares,bool CanDelete);
+public sealed record ExpenseRow(long Id,string Title,decimal Amount,DateOnly SpentOn,string PaidByName,long PaidBy,List<(string Name,decimal Share)> Shares,bool CanDelete,bool IsRefund=false);
 public sealed record Balance(long AccountId,string Name,decimal Paid,decimal Owed,decimal Net);
 public sealed record Transfer(string From,string To,decimal Amount,long FromId=0,long ToId=0);
 public sealed record SettlementRow(long Id,string From,string To,decimal Amount,DateOnly PaidOn,bool CanDelete);
@@ -115,8 +119,8 @@ public sealed class TripSplitService(AppDbContext context,IHttpContextAccessor a
  public static async Task<Dictionary<long,decimal>> Nets(AppDbContext db,long planId)
  {
   var net=new Dictionary<long,decimal>();void Add(long id,decimal v)=>net[id]=net.GetValueOrDefault(id)+v;
-  foreach(var e in await db.Set<GroupExpense>().AsNoTracking().Where(e=>e.PlanId==planId).Select(e=>new{e.PaidBy,e.Amount}).ToListAsync())Add(e.PaidBy,e.Amount);
-  foreach(var x in await db.Set<GroupExpenseShare>().AsNoTracking().Where(x=>db.Set<GroupExpense>().Any(e=>e.Id==x.ExpenseId&&e.PlanId==planId)).Select(x=>new{x.AccountId,x.Share}).ToListAsync())Add(x.AccountId,-x.Share);
+  foreach(var e in await db.Set<GroupExpense>().AsNoTracking().Where(e=>e.PlanId==planId).Select(e=>new{e.PaidBy,e.Amount,e.IsRefund}).ToListAsync())Add(e.PaidBy,e.IsRefund?-e.Amount:e.Amount);
+  foreach(var x in await(from x in db.Set<GroupExpenseShare>().AsNoTracking() join e in db.Set<GroupExpense>().AsNoTracking() on x.ExpenseId equals e.Id where e.PlanId==planId select new{x.AccountId,x.Share,e.IsRefund}).ToListAsync())Add(x.AccountId,x.IsRefund?x.Share:-x.Share);
   foreach(var t in await db.Set<GroupSettlement>().AsNoTracking().Where(t=>t.PlanId==planId).Select(t=>new{t.FromId,t.ToId,t.Amount}).ToListAsync()){Add(t.FromId,t.Amount);Add(t.ToId,-t.Amount);}
   return net;
  }
@@ -132,9 +136,10 @@ public sealed class TripSplitService(AppDbContext context,IHttpContextAccessor a
   var shares=await db.Set<GroupExpenseShare>().AsNoTracking().Where(s=>ids.Contains(s.ExpenseId)).ToListAsync();
   var names=accepted.ToDictionary(m=>m.AccountId,m=>m.Name);
   string Name(long id)=>names.GetValueOrDefault(id,"Thành viên đã rời");
-  var rows=expenses.Select(e=>new ExpenseRow(e.Id,e.Title,e.Amount,e.SpentOn,Name(e.PaidBy),e.PaidBy,shares.Where(s=>s.ExpenseId==e.Id).Select(s=>(Name(s.AccountId),s.Share)).ToList(),e.CreatedBy==UserId||plan.MaTaiKhoan==UserId)).ToList();
-  var paid=expenses.GroupBy(e=>e.PaidBy).ToDictionary(g=>g.Key,g=>g.Sum(e=>e.Amount));
-  var owed=shares.GroupBy(s=>s.AccountId).ToDictionary(g=>g.Key,g=>g.Sum(s=>s.Share));
+  var rows=expenses.Select(e=>new ExpenseRow(e.Id,e.Title,e.Amount,e.SpentOn,Name(e.PaidBy),e.PaidBy,shares.Where(s=>s.ExpenseId==e.Id).Select(s=>(Name(s.AccountId),s.Share)).ToList(),e.CreatedBy==UserId||plan.MaTaiKhoan==UserId,e.IsRefund)).ToList();
+  var refunds=expenses.Where(e=>e.IsRefund).Select(e=>e.Id).ToHashSet();
+  var paid=expenses.GroupBy(e=>e.PaidBy).ToDictionary(g=>g.Key,g=>g.Sum(e=>e.Signed));
+  var owed=shares.GroupBy(s=>s.AccountId).ToDictionary(g=>g.Key,g=>g.Sum(s=>refunds.Contains(s.ExpenseId)?-s.Share:s.Share));
   var settled=await db.Set<GroupSettlement>().AsNoTracking().Where(t=>t.PlanId==planId).OrderByDescending(t=>t.PaidOn).ThenByDescending(t=>t.Id).ToListAsync();
   // Da tra cho nhau: nguoi tra coi nhu da gop them, nguoi nhan coi nhu da duoc hoan.
   foreach(var t in settled){paid[t.FromId]=paid.GetValueOrDefault(t.FromId)+t.Amount;paid[t.ToId]=paid.GetValueOrDefault(t.ToId)-t.Amount;}
@@ -142,7 +147,7 @@ public sealed class TripSplitService(AppDbContext context,IHttpContextAccessor a
   var balances=allIds.Select(id=>new Balance(id,Name(id),paid.GetValueOrDefault(id),owed.GetValueOrDefault(id),paid.GetValueOrDefault(id)-owed.GetValueOrDefault(id))).OrderByDescending(b=>b.Net).ToList();
   var transfers=Settle(balances.ToDictionary(b=>b.AccountId,b=>b.Net)).Select(t=>new Transfer(Name(t.From),Name(t.To),t.Amount,t.From,t.To)).ToList();
   var settlementRows=settled.Select(t=>new SettlementRow(t.Id,Name(t.FromId),Name(t.ToId),t.Amount,t.PaidOn,t.CreatedBy==UserId||plan.MaTaiKhoan==UserId)).ToList();
-  return new(plan,accepted,rows,balances,transfers,expenses.Sum(e=>e.Amount),settlementRows);
+  return new(plan,accepted,rows,balances,transfers,expenses.Sum(e=>e.Signed),settlementRows);
  }
 
  /// <summary>Đặc tả 4.244 timTheoLuotGui: khoản chi do chính người đang đăng nhập ghi với mã lượt gửi này.</summary>

@@ -2,7 +2,6 @@
 @{ViewData["Title"] = "Sự cố trong chuyến"; var tab = (string)ViewBag.Tab;}
 <div class="container-wide ic-page">
  <div class="page-head"><div><h1>Sự cố trong chuyến</h1><p>Tranh chấp với cơ sở đã đặt qua website (cơ sở quá hạn trả lời, khách không đồng ý, khách nhờ xem xét) và cơ sở không thực hiện kết luận. Nền tảng không trực cứu hộ và không giữ tiền: quản trị viên kết luận lỗi, ghi hồ sơ cơ sở và xem xét tạm đình chỉ.</p></div></div>
- <p class="help"><a class="text-link" href="/quan-tri/dieu-phoi">Trung tâm điều phối</a>: bản đồ mọi sự cố, hạn chót, cảnh báo diện rộng, kịch bản và rà soát.</p>
  <nav class="bk-chips" aria-label="Lọc sự cố">
   <a class="@(tab == "can-xu-ly" ? "on" : "")" href="/quan-tri/su-co">Cần xem xét</a>
   <a class="@(tab == "tat-ca" ? "on" : "")" href="/quan-tri/su-co?tab=tat-ca">Mọi sự cố đang mở</a>

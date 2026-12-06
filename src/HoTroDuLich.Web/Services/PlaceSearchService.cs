@@ -16,11 +16,8 @@ public static class PlaceText
  public static string Mode(string mode)=>mode switch{"drive"=>"Ô tô","bike"=>"Xe đạp",_=>"Đi bộ"};
  public static string CategoryFromLegacy(string? type)=>type=="DiaDiem"?"HoatDong":Categories.ContainsKey(type??"")?type??"":"";
  public static string Normalize(string? value)=>new((value??"").Normalize(NormalizationForm.FormD).Where(c=>CharUnicodeInfo.GetUnicodeCategory(c)!=UnicodeCategory.NonSpacingMark).Select(c=>c is 'đ' or 'Đ'?'d':char.ToLowerInvariant(c)).ToArray());
- public static string GoogleUrl(string name,string? id,MapPosition? pos=null)
- {
-  if(id!=null)return "https://www.google.com/maps/search/?api=1&query="+Uri.EscapeDataString(name)+"&query_place_id="+Uri.EscapeDataString(id);
-  return "https://www.google.com/maps/search/?api=1&query="+Uri.EscapeDataString(pos!=null?pos.Lat.ToString(CultureInfo.InvariantCulture)+","+pos.Lng.ToString(CultureInfo.InvariantCulture):name);
- }
+ /// <summary>Lien ket ban do cua website cho mot dia diem (ten cu giu lai cho cac trang dang goi); khong mo ban do ben ngoai.</summary>
+ public static string GoogleUrl(string name,string? id,MapPosition? pos=null)=>pos!=null?Ui.MapPoint((double)pos.Lat,(double)pos.Lng,name):Ui.MapSearch(name);
  public static string Around(string kind,long? id=null,string? googleId=null,string? category=null,MapPosition? position=null,string? name=null,long? planId=null)=>
   QueryHelpers.AddQueryString("/kham-pha",new Dictionary<string,string?>{{"AnchorKind",kind},{"AnchorId",id?.ToString(CultureInfo.InvariantCulture)},
    {"GooglePlaceId",googleId},{"Category",category},{"Lat",position?.Lat.ToString(CultureInfo.InvariantCulture)},

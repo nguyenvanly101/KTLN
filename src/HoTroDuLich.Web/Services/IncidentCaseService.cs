@@ -258,7 +258,7 @@ public sealed partial class IncidentCaseService(AppDbContext context, IHttpConte
   var type = DanhMuc.ChuanHoa(i.Type);
   Require(DanhMuc.LoaiTinhHuong.Contains(type), "Chọn loại sự cố.", 422);
   Require(await IsTripPeople(i.PlanId, UserId), "Chỉ người trong chuyến đi mới ghi được sự cố.", 403);
-  var (play, book) = await ResolvePlay(db, type, i.Situation, i.BookingId);
+  var play = PlayFor(type, i.Situation);
   // Muc do khong do khach chon: tinh tu tac dong ngay sau khi ghi (Reassess). Kich ban nguy hiem (chan thuong, lac nhom...) coi nhu co nguy hiem.
   var danger = i.Danger || play.Level == "KhanCap";
   var level = danger ? "KhanCap" : "Gap";
@@ -313,7 +313,7 @@ public sealed partial class IncidentCaseService(AppDbContext context, IHttpConte
     // Khong cho ai "nhan" tren web: nguoi di cung thuong o ngay ben hoac duoc goi dien; he thong chi bao ho va hien nut goi nhanh.
     GiaiDoan = "KhacPhuc", MaNguoiPhuTrach = UserId,
     BangChungJson = stored.Count == 0 ? null : JsonSerializer.Serialize(stored.Select(x => x.Path)),
-    TrangThaiXuLy = TrangThaiXuLyTinhHuong.ChuaGiaiQuyet, MaKichBan = book?.Id, TinhHuongCuThe = sit?.Key
+    TrangThaiXuLy = TrangThaiXuLyTinhHuong.ChuaGiaiQuyet, TinhHuongCuThe = sit?.Key
    };
    db.Add(t); await db.SaveChangesAsync();
    foreach (var id in ids) db.Add(new TinhHuongHoatDong { MaTinhHuong = t.MaTinhHuong, MaHoatDong = id });
@@ -339,8 +339,7 @@ public sealed partial class IncidentCaseService(AppDbContext context, IHttpConte
    foreach (var st in db.ChangeTracker.Entries<BuocXuLySuCo>().Select(e => e.Entity).Where(x => x.MaTinhHuong == t.MaTinhHuong && x.HanhDong == "TraLoiCoSo")) st.HanChot = now.AddMinutes(AnswerMinutes(level));
    if (t.MaNguoiGap is long ag) Tell([ag], "Bạn được báo là người gặp sự cố trong chuyến " + plan.TenKeHoach + ".", t.MaTinhHuong);
    if (stored.Count > 0) Log(t.MaTinhHuong, "NguoiGap", "BangChung", $"Thêm {stored.Count} ảnh.");
-   if (book != null) Log(t.MaTinhHuong, "NguoiGap", "KichBan", $"Áp dụng kịch bản “{book.TenHienThi}” phiên bản {book.PhienBan}.");
-   var head = $"{(level == "KhanCap" ? "KHẨN CẤP · " : "")}" + (book?.MauThongBao is string tpl ? Template(tpl, plan.TenKeHoach, type, desc) : $"{DanhMuc.Ten(type)} trong chuyến {plan.TenKeHoach}: {Cut(desc, 120)}");
+   var head = $"{(level == "KhanCap" ? "KHẨN CẤP · " : "")}" + $"{DanhMuc.Ten(type)} trong chuyến {plan.TenKeHoach}: {Cut(desc, 120)}";
    Tell(others, head + (level == "KhanCap" ? " Gọi ngay cho người gặp sự cố." : ""), t.MaTinhHuong);
    if (providerAccount is long pa) notifications.Tao(pa, "SuCo", $"Khách báo sự cố với dịch vụ đã đặt (yêu cầu #{bookingId}): {Cut(desc, 140)} Hãy trả lời trong {AnswerText(level)}.", Url(t.MaTinhHuong));
   });
@@ -1182,8 +1181,6 @@ public sealed partial class IncidentCaseService(AppDbContext context, IHttpConte
   await db.SaveChangesAsync(token);
   await SweepAdvanced(db, notifications, now, today, admins, token);
   await SweepSafety(db, notifications, now, today, token);
-  await db.SaveChangesAsync(token);
-  await SweepCommand(db, notifications, now, today, admins, token);
   await db.SaveChangesAsync(token);
  }
 }

@@ -38,16 +38,20 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
  }
 
  [Authorize(Roles = T), HttpGet]
- public async Task<IActionResult> Create(long planId, string? type)
+ public async Task<IActionResult> Create(long planId, string? type, long? activityId, long? bookingId)
  {
   var trips = await cases.MyTrips();
   var plan = trips.FirstOrDefault(p => p.MaKeHoach == planId);
   if (plan == null) return NotFound();
   ViewBag.Plan = plan;
-  ViewBag.Activities = await cases.TripActivities(planId);
-  ViewBag.Bookings = await cases.TripBookings(planId);
+  var acts = await cases.TripActivities(planId); var books = await cases.TripBookings(planId);
+  ViewBag.Activities = acts;
+  ViewBag.Bookings = books;
   ViewBag.Members = await cases.TripMembers(planId);
-  return View(new IncidentCreateInput { PlanId = planId, Type = type ?? "DichVuCoVanDe" });
+  // Bao cho mot diem trong lich trinh (nut "Bao su co o ..." tren trang chuyen): chi nhan diem, don thuoc chuyen nay.
+  var act = activityId is long a ? acts.FirstOrDefault(x => x.MaHoatDong == a) : null;
+  var booking = bookingId is long bk && books.Any(x => x.Booking.MaYeuCau == bk) ? bk : (long?)null;
+  return View(new IncidentCreateInput { PlanId = planId, Type = type ?? "DichVuCoVanDe", ActivityId = act?.MaHoatDong, BookingId = booking });
  }
 
  [Authorize(Roles = T), HttpPost, EnableRateLimiting("chat"), RequestSizeLimit(40 * 1024 * 1024)]
@@ -72,8 +76,10 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
  [HttpGet] public async Task<IActionResult> Detail(long id)
  {
   var page = await cases.Page(id); ViewBag.Safety = await cases.SafetyFor(id);
-  if (page.Viewer is "NguoiGap" or "DiCung") return View("DetailTraveler", page);
-  ViewBag.Extras = await cases.Extras(id); return View(page);
+  if (page.Viewer is "NguoiGap" or "DiCung") { ViewBag.Claim = await cases.ClaimSummary(page.Incident); ViewBag.SwapNames = await cases.SwapNames(id); return View("DetailTraveler", page); }
+  ViewBag.Extras = await cases.Extras(id);
+  if (page.Viewer == "NhaCungCap") ViewBag.SwapServices = await cases.SwapServices(page.Incident);
+  return View(page);
  }
 
  // ---------- Dot 3: phien ban lich trinh, tach nhom ----------
@@ -161,7 +167,50 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
   var path = await cases.EvidenceFile(id, index);
   Response.Headers.CacheControl = "private, max-age=3600";
   var ext = Path.GetExtension(path).ToLowerInvariant();
-  return await this.TepTrongKho(path, ext == ".png" ? "image/png" : ext == ".webp" ? "image/webp" : "image/jpeg");
+  return await this.TepTrongKho(s.UploadPath(path), ext == ".png" ? "image/png" : ext == ".webp" ? "image/webp" : "image/jpeg");
+ }
+
+ // ---------- Canh bao thoi tiet theo du bao (trang chuyen tai sau) ----------
+ [Authorize(Roles = T), HttpGet("/Plans/{id:long}/thoi-tiet")]
+ public async Task<IActionResult> Weather(long id, CancellationToken ct)
+ {
+  Response.Headers.CacheControl = "private, no-store";
+  return PartialView("_Weather", await cases.Weather(id, ct));
+ }
+
+ [Authorize(Roles = T), HttpPost("/Plans/{id:long}/thoi-tiet/doi")]
+ public async Task<IActionResult> WeatherMove(long id, DateOnly date, DateOnly toDate)
+ {
+  var back = $"/Plans/Detail/{id}#thoi-tiet";
+  try { var n = await cases.WeatherMove(id, date, toDate); return Done(back, $"Đã dời {n} hoạt động ngoài trời sang {toDate:dd/MM}. Mọi người trong chuyến đã được báo."); }
+  catch (BusinessException b) when (b.Status is 403 or 404 or 409 or 422) { TempData["PlanError"] = b.Message; return LocalRedirect(back); }
+ }
+
+ // ---------- Ho so bao hiem ----------
+ [HttpGet("/Support/{id:long}/ho-so-bao-hiem")]
+ public async Task<IActionResult> Claim(long id) => View("Claim", await cases.Claim(id));
+
+ [HttpPost("/Support/{id:long}/chung-tu"), RequestSizeLimit(30 * 1024 * 1024)]
+ public async Task<IActionResult> ClaimAdd(long id, string? doc, List<IFormFile> files, string? back)
+ {
+  var to = back == "ho-so" ? $"/Support/{id}/ho-so-bao-hiem#{doc}" : Url(id) + "#ho-so";
+  try { await cases.AddClaimFiles(id, doc, files); return Done(to, "Đã thêm vào hồ sơ bảo hiểm."); }
+  catch (BusinessException b) when (b.Status is 400 or 403 or 404 or 422) { TempData["IncidentError"] = b.Message; return LocalRedirect(to); }
+ }
+
+ [HttpPost("/Support/{id:long}/chung-tu/{fileId:long}/xoa")]
+ public async Task<IActionResult> ClaimRemove(long id, long fileId)
+ {
+  try { await cases.RemoveClaimFile(id, fileId); return Done($"/Support/{id}/ho-so-bao-hiem", "Đã xóa tệp khỏi hồ sơ."); }
+  catch (BusinessException b) when (b.Status is 403 or 404) { TempData["IncidentError"] = b.Message; return LocalRedirect($"/Support/{id}/ho-so-bao-hiem"); }
+ }
+
+ [HttpGet("/Support/{id:long}/chung-tu/{fileId:long}")]
+ public async Task<IActionResult> ClaimFile(long id, long fileId)
+ {
+  var (path, type, name) = await cases.ClaimFile(id, fileId);
+  Response.Headers.CacheControl = "private, no-store";
+  return await this.TepTrongKho(s.UploadPath(path), type, type == "application/pdf" ? name : null);
  }
 
  [HttpPost("/Support/{id:long}/nhan")] public Task<IActionResult> Acknowledge(long id) => Act(id, () => cases.Acknowledge(id), "Đã nhận xem xét tranh chấp.");
@@ -172,7 +221,8 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
  [HttpPost("/Support/{id:long}/anh"), RequestSizeLimit(40 * 1024 * 1024)] public Task<IActionResult> Evidence(long id, List<IFormFile> photos) => Act(id, () => cases.AddEvidence(id, photos), "Đã thêm ảnh bằng chứng.");
  [HttpPost("/Support/{id:long}/gan-dich-vu")] public Task<IActionResult> Link(long id, long? bookingId) => Act(id, () => cases.LinkBooking(id, bookingId), "Đã gắn dịch vụ và báo cơ sở.");
  [HttpPost("/Support/{id:long}/thay-the"), EnableRateLimiting("chat")] public Task<IActionResult> Replace(long id, List<string> picks) => Act(id, () => cases.RequestReplacements(id, picks), "Đã gửi yêu cầu thay thế khẩn. Cơ sở xác nhận trước nhận khách; các yêu cầu còn lại tự rút.");
- [HttpPost("/Support/{id:long}/de-xuat")] public Task<IActionResult> Offer(long id, string? kind, string? text, decimal? amount, string? method, DateTime? due) => Act(id, () => cases.SendOffer(id, kind, text, amount, method, due), "Đã gửi đề xuất cho khách.");
+ [HttpPost("/Support/{id:long}/de-xuat")] public Task<IActionResult> Offer(long id, string? kind, string? text, decimal? amount, string? method, DateTime? due, long? serviceId, decimal? newPrice) => Act(id, () => cases.SendOffer(id, kind, text, amount, method, due, serviceId, newPrice), "Đã gửi đề xuất cho khách.");
+ [HttpPost("/Support/{id:long}/hoan-tien/{offerId:long}")] public Task<IActionResult> Refund(long id, long offerId, bool received, bool split) => Act(id, () => cases.ConfirmRefund(id, offerId, received, split), received ? "Đã ghi nhận tiền hoàn vào đơn." : "Đã báo chưa nhận tiền; quản trị viên sẽ xem xét.", "de-xuat");
  [HttpPost("/Support/{id:long}/de-xuat/{offerId:long}")] public Task<IActionResult> DecideOffer(long id, long offerId, bool accept, string? reason) => Act(id, () => cases.DecideOffer(id, offerId, accept, reason), accept ? "Đã chấp nhận đề xuất và báo cơ sở." : "Đã từ chối đề xuất và báo cơ sở.");
  [HttpPost("/Support/{id:long}/cam-ket/{commitId:long}/da-lam")] public Task<IActionResult> CommitmentDone(long id, long commitId, string? note) => Act(id, () => cases.CommitmentDone(id, commitId, note), "Đã báo khách xác nhận.");
  [HttpPost("/Support/{id:long}/cam-ket/{commitId:long}")] public Task<IActionResult> CommitmentAnswer(long id, long commitId, bool received, string? note) => Act(id, () => cases.CommitmentAnswer(id, commitId, received, note), received ? "Đã xác nhận đã nhận." : "Đã báo cơ sở và quản trị viên.");

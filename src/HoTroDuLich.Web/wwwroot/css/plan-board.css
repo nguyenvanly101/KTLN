@@ -1,0 +1,178 @@
+/* Lap ke hoach (/lapkehoach): lich trinh theo ngay la phan chinh, cot phai co dinh gom tam tinh, cac ngay, canh bao, nut Luu.
+   Nap sau social.css nen ghi de cac quy tac .pe-* cu. Duoi 1080px cot phai thanh thanh duoi man hinh nhu truoc. */
+.pe-page{--pe-r:14px;--pe-tint:#eef4fd;--pe-warn:#8a5a00;--pe-warn-bg:#fff7e6;--pe-warn-line:#f3d39b;--pe-ease:cubic-bezier(.2,.8,.2,1);padding-top:20px}
+.pe-page .icon{width:18px;height:18px;flex:none}
+.pe-head{margin:6px 0 18px}
+.pe-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.pe-eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent,#0b5fd1)}
+.pe-head h1{font-size:clamp(26px,2vw + 16px,34px);line-height:1.15;letter-spacing:-.5px;margin:6px 0 0;overflow-wrap:anywhere}
+
+/* Bo cuc hai cot */
+.pe-shell{display:block}
+.pe-main{min-width:0}
+@media(min-width:1080px){
+ .pe-page{padding-bottom:64px}
+ .pe-shell{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+}
+
+/* The thong tin chuyen: gon khi sua, mo khi tao moi */
+.pe-card{border-color:var(--line,#dce2ee);border-radius:var(--pe-r);padding:20px 22px}
+.pe-info-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pe-info-head h2{margin:0;font-size:17px;letter-spacing:-.1px}
+.pe-toggle{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 14px;border:1px solid var(--line,#dce2ee);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,transform .15s var(--pe-ease)}
+.pe-toggle:hover{background:var(--pe-tint);border-color:#c5d3ee}
+.pe-toggle:active{transform:scale(.97)}
+.pe-info-sum{display:none;margin:14px 0 0;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.pe-info-sum>div{padding:12px 14px;border-radius:10px;background:#f6f8fc;min-width:0}
+.pe-info-sum dt{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted);margin:0 0 4px}
+.pe-info-sum dt .icon{width:15px;height:15px}
+.pe-info-sum dd{margin:0;font-size:15px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+.pe-info-sum em{font-style:normal;color:#b42318}
+.pe-info-sum .is-missing{background:#fef3f2}
+.pe-info-body{margin-top:16px}
+.pe-info.is-collapsed .pe-info-sum{display:grid}
+.pe-info.is-collapsed .pe-info-body{display:none}
+.pe-info:not(.is-collapsed) .pe-info-head{padding-bottom:14px;border-bottom:1px solid var(--line,#dce2ee)}
+
+/* Lich trinh */
+.pe-plan{margin:28px 0 20px}
+.pe-plan-head{margin:0 0 14px}
+.pe-plan-head h2{font-size:21px;letter-spacing:-.3px;margin:0 0 4px}
+.pe-plan-head p{margin:0;color:var(--muted);font-size:14.5px}
+.pe-days-list{display:grid;gap:16px}
+.pe-daycard{border:1px solid var(--line,#dce2ee);border-radius:var(--pe-r);padding:0;background:#fff;scroll-margin-top:96px}
+.pe-dayhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0!important;padding:14px 18px;border-bottom:1px solid #edf0f6;background:#fbfcfe;border-radius:var(--pe-r) var(--pe-r) 0 0}
+.pe-dayhead h3{display:flex;align-items:center;gap:12px;margin:0;font-size:16px}
+.pe-dayhead h3>span:last-child{display:flex;flex-direction:column;line-height:1.25}
+.pe-dayhead h3 small{margin:0!important;font-size:13px!important;font-weight:500;color:var(--muted)}
+.pe-dayno{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--ink,#16213e);color:#fff;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+.pe-daytotal{font-size:14px;color:var(--muted);white-space:nowrap}
+.pe-daytotal b{color:var(--ink)}
+.pe-dayempty{margin:0;padding:18px;color:var(--muted);font-size:14.5px}
+
+/* Muc trong ngay: cot gio, duong noi, noi dung, chi phi, thao tac */
+.pe-page .pe-items{list-style:none;margin:0;padding:8px 10px;display:block}
+.pe-page .pe-items li.pe-it{position:relative;display:grid;grid-template-columns:64px 34px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:10px 8px;background:none;border-radius:10px;transition:background .15s}
+.pe-page .pe-items li.pe-it:hover{background:#f6f8fc}
+.pe-page .pe-items li.pe-it+li.pe-it::before{content:"";position:absolute;left:calc(8px + 64px + 12px + 16px);top:-10px;height:20px;width:2px;background:#e3e8f2}
+.pe-page .pe-items time{color:var(--ink);font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;line-height:1.2}
+.pe-page .pe-items time small{display:block;margin-top:2px;font-size:12px;font-weight:500;color:var(--muted)}
+.pe-notime{font-size:12.5px;font-weight:600;color:var(--muted)}
+.pe-dot{position:relative;z-index:1;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--pe-tint);color:#1d4fb8}
+.pe-dot .icon{width:17px;height:17px}
+.pe-dot--Stay{background:#f1ecfd;color:#5b3cc4}
+.pe-dot--Eat{background:#fff1e6;color:#b4520a}
+.pe-dot--Place,.pe-dot--Experience{background:#e9f7ef;color:#11733f}
+.pe-dot--Move{background:#eaf2ff;color:#1d4fb8}
+.pe-dot--Manual{background:#f1f3f7;color:#4a5468}
+.pe-booked .pe-dot{background:#e8f5ee;color:#067647}
+.pe-page .pe-c{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pe-page .pe-c b{font-size:15.5px;font-weight:650;color:var(--ink);line-height:1.35}
+.pe-meta{font-size:13px;color:var(--muted)}
+.pe-flag{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;margin-top:4px;padding:2px 9px;border-radius:999px;background:var(--pe-warn-bg);color:var(--pe-warn);font-size:12.5px;font-weight:600}
+.pe-flag .icon{width:14px;height:14px}
+.pe-page .pe-cost{font-size:14.5px;font-weight:650;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.pe-acts{display:flex;align-items:center;gap:4px}
+.pe-page .pe-ib{display:grid;place-items:center;width:36px;height:36px;min-height:36px;padding:0;border:1px solid transparent;border-radius:9px;background:none;color:#5a6478;cursor:pointer;transition:background .15s,color .15s,transform .15s var(--pe-ease)}
+.pe-page .pe-ib:hover{background:#eef1f7;color:var(--ink)}
+.pe-page .pe-ib:active{transform:scale(.92)}
+.pe-page .pe-ib.pe-del:hover{background:#fef3f2;color:#b42318}
+.pe-page .pe-items li.pe-booked{background:none}
+.pe-page .pe-items li.pe-booked .pe-tag{padding:3px 10px;border-radius:999px;background:#ecfdf3;color:#067647;font-size:12.5px;font-weight:600}
+.pe-page .pe-items li.pe-booked .pe-view{font-size:13.5px;font-weight:600;color:var(--accent,#0b5fd1);padding:6px 4px}
+
+/* Ghi chu va nut them trong ngay */
+.pe-page .pe-note-wrap{margin:0 18px 10px}
+.pe-page .pe-dayacts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0;padding:12px 18px 16px;border-top:1px dashed #e3e8f2}
+.pe-add{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border:1px solid var(--line,#dce2ee);border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,border-color .15s,transform .15s var(--pe-ease)}
+.pe-add:hover{background:#f6f8fc;border-color:#c9d2e3}
+.pe-add:active{transform:scale(.97)}
+.pe-add .icon{width:16px;height:16px;color:#5a6478}
+.pe-add--main{background:var(--accent,#0b5fd1);border-color:var(--accent,#0b5fd1);color:#fff}
+.pe-add--main .icon{color:#fff}
+.pe-add--main:hover{background:#0a54bb;border-color:#0a54bb}
+.pe-page .pe-dayacts .pe-more{position:relative;margin:0 0 0 auto}
+.pe-page .pe-dayacts .pe-more summary{display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;border-radius:10px;color:#5a6478;list-style:none}
+.pe-page .pe-dayacts .pe-more summary::-webkit-details-marker{display:none}
+.pe-page .pe-dayacts .pe-more summary:hover,.pe-page .pe-dayacts .pe-more[open] summary{background:#eef1f7}
+.pe-page .pe-dayacts .pe-more-body{position:absolute;right:0;bottom:calc(100% + 6px);z-index:5;display:grid;gap:8px;min-width:220px;padding:12px;background:#fff;border:1px solid var(--line,#dce2ee);border-radius:12px;box-shadow:0 12px 32px rgba(20,30,60,.14)}
+.pe-page .pe-more-body label{display:flex;align-items:center;gap:8px;font-size:14px}
+.pe-page .pe-more-body select{flex:1;min-height:38px;border:1px solid var(--line,#dce2ee);border-radius:8px;padding:0 8px}
+.pe-danger{color:#b42318!important}
+
+/* Cot phai: tam tinh, cac ngay, canh bao, luu. Mac dinh (man hinh hep) van la thanh duoi. */
+.pe-side .pe-daynav{display:none}
+.pe-side-h{margin:0 0 6px;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.pe-warnbtn{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.pe-warnbtn .icon{width:16px;height:16px}
+@media(min-width:1080px){
+ .pe-page .pe-side{position:sticky;top:84px;left:auto;right:auto;bottom:auto;z-index:2;display:flex;flex-direction:column;align-items:stretch;gap:16px;padding:18px;border:1px solid var(--line,#dce2ee);border-radius:var(--pe-r);box-shadow:0 8px 28px rgba(20,30,60,.06);max-height:calc(100vh - 104px);overflow:auto}
+ .pe-side .pe-sum{display:block;min-width:0}
+ .pe-side .pe-sum strong{display:block;font-size:26px;letter-spacing:-.4px;line-height:1.2;margin:2px 0}
+ .pe-side .pe-sum small{font-size:13px}
+ .pe-side .pe-meter{height:8px;margin-top:10px}
+ .pe-side .pe-daynav{display:grid;gap:4px;padding-top:14px;border-top:1px solid #edf0f6}
+ .pe-side .pe-daynav a{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;min-height:40px;padding:6px 10px;border-radius:9px;color:var(--ink);text-decoration:none;font-size:14px;transition:background .15s}
+ .pe-side .pe-daynav a:hover{background:#f1f4fa}
+ .pe-side .pe-daynav a span{color:var(--muted);font-size:13px}
+ .pe-side .pe-daynav a small{display:inline-flex;align-items:center;gap:4px;color:var(--muted);font-size:12.5px}
+ .pe-side .pe-daynav a small .icon{width:14px;height:14px;color:var(--pe-warn)}
+ .pe-side .pe-daynav a.is-empty small{color:#b42318}
+ .pe-side .pe-warnbtn,.pe-side .pe-warnlist{display:none!important}
+ .pe-side .pe-warnwrap{display:block;padding-top:14px;border-top:1px solid #edf0f6}
+ .pe-side .pe-warnwrap[hidden]{display:none}
+ .pe-side .pe-warnhead{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:14px;font-weight:700;color:var(--pe-warn)}
+ .pe-warnside{list-style:none;display:grid;gap:6px;margin:0;padding:0}
+ .pe-warnside li{border-radius:9px;background:var(--pe-warn-bg);color:#5c3d00;font-size:13.5px;line-height:1.45}
+ .pe-warnside li>a,.pe-warnside li:not(:has(a)){display:block;padding:8px 10px;color:inherit;text-decoration:none;border-radius:9px}
+ .pe-warnside li>a:hover{background:#fdeccb}
+ .pe-side .pe-actions{display:grid;grid-template-columns:auto 1fr;gap:8px;margin:0;padding-top:14px;border-top:1px solid #edf0f6}
+ .pe-side .pe-actions .btn{min-height:46px}
+}
+@media(max-width:1079.98px){
+ .pe-side .pe-warnwrap{display:none}
+ .pe-page .pe-side{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+ .pe-side .pe-sum{display:flex;align-items:center;gap:14px;min-width:0;flex:none}
+ .pe-side .pe-sum>div:first-child{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:8px}
+ .pe-side .pe-sum>div:first-child>small:first-child{width:100%}
+ .pe-side .pe-sum strong{font-size:19px}
+ .pe-side .pe-warnbtn{justify-self:end;min-height:38px;padding:0 12px}
+ .pe-side .pe-actions{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr;gap:8px}
+ .pe-page{padding-bottom:150px}
+}
+@media(max-width:700px){
+ .pe-side #pe-booked,.pe-side .pe-meter{display:none}
+ .pe-info-sum{grid-template-columns:1fr 1fr}
+ .pe-info-sum>div{padding:10px 12px}
+ .pe-info-sum dd{font-size:14px}
+}
+
+/* Man hinh nho */
+@media(max-width:700px){
+ .pe-card{padding:16px}
+ .pe-dayhead{padding:12px 14px}
+ .pe-page .pe-items{padding:6px}
+ .pe-page .pe-items li.pe-it{grid-template-columns:50px 30px minmax(0,1fr) auto;gap:10px;padding:10px 6px}
+ .pe-page .pe-items time small{white-space:nowrap;font-size:11.5px}
+ .pe-page .pe-items li.pe-it+li.pe-it::before{left:calc(6px + 50px + 10px + 14px)}
+ .pe-dot{width:30px;height:30px}
+ .pe-page .pe-cost{grid-column:3;grid-row:2;font-size:13.5px}
+ .pe-acts{grid-column:4;grid-row:1/span 2}
+ .pe-page .pe-items li.pe-booked .pe-acts{flex-direction:column;align-items:flex-end}
+ .pe-page .pe-dayacts{padding:12px 14px 14px}
+ .pe-add{flex:1 1 auto;justify-content:center}
+ .pe-add--main{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){.pe-page *{transition:none!important}}
+/* keo tha, goi y ngay trong, thu tu trong hop thoai sua */
+.pe-page .pe-items li.pe-it[draggable="true"]{cursor:grab}
+.pe-page .pe-items li.is-dragging{opacity:.45}
+.pe-page .pe-items li.is-drop-before{box-shadow:inset 0 3px 0 var(--brand,#0b5fd1)}
+.pe-daycard.is-drop-day{outline:2px dashed var(--brand,#0b5fd1);outline-offset:2px}
+.pe-dayempty{display:grid;gap:8px;justify-items:start}
+.pe-dayempty p{margin:0}
+.pe-dayempty small{color:var(--muted);font-size:13px}
+.pe-e-order{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 12px}
+.pe-e-order[hidden]{display:none}
+.pe-e-order span{grid-column:1/-1;font-size:13.5px;color:var(--muted)}
+.pe-e-order .btn{width:100%;justify-content:center;white-space:nowrap}

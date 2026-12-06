@@ -122,7 +122,6 @@
    <a class="sidebar-direct @(route=="TravelerAdmin"?"active":"")" href="/quan-tri/khach-du-lich">@Ui.Icon("users") Khách du lịch</a>
    <a class="sidebar-direct @(new[]{"Providers","Provider","Consequences"}.Contains(action)?"active":"")" href="/Admin/Providers">@Ui.Icon("shield") Nhà cung cấp</a>
    <a class="sidebar-direct @((route=="Chat"||(route=="Together"&&action=="Moderation")||route=="Reviews")?"active":"")" href="/quan-tri/bao-cao-bai-viet">@Ui.Icon("bell") Báo cáo bài viết</a>
-   <a class="sidebar-direct @(route=="IncidentAdmin"?"active":"")" href="/quan-tri/dieu-phoi">@Ui.Icon("compass") Điều phối sự cố</a>
    <a class="sidebar-direct @(route=="Support"?"active":"")" href="/quan-tri/su-co">@Ui.Icon("help") <span>Sự cố trong chuyến</span>@if(incidentCount>0){<span class="pv-nav-count">@incidentCount</span>}</a>
    <a class="sidebar-direct @(route=="ServiceReports"?"active":"")" href="/quan-tri/bao-cao-dich-vu">@Ui.Icon("bell") <span>Báo cáo dịch vụ</span>@if(svcReportCount>0){<span class="pv-nav-count">@svcReportCount</span>}</a>
    <a class="sidebar-direct @(route=="ResultDisputes"?"active":"")" href="/quan-tri/khieu-nai-ket-qua">@Ui.Icon("help") <span>Khiếu nại kết quả</span>@if(disputeCount>0){<span class="pv-nav-count">@disputeCount</span>}</a>
@@ -154,7 +153,7 @@
   </div>
  }
  <main id="main-content">@if(TempData["Success"] is string success){<div class="toast-message" role="status">@Ui.Icon("check")<span>@success</span><button type="button" class="dismiss" aria-label="Đóng thông báo">×</button></div>}@RenderBody()<partial name="_SimplePager"/></main>
- @if(!workspace){
+ @if(!workspace&&route!="Map"){
   <footer class="site-footer">@if(!signed){<div class="footer-invitation"><span class="eyebrow">Có một Việt Nam đang chờ bạn</span><h2>Chuyến đi hay bắt đầu<br/>từ một ý tưởng.</h2><a class="btn btn-lime" href="@(canPlan?"/Plans/Edit":"/")">@(canPlan?"Lên kế hoạch của bạn":"Khám phá Việt Nam") @Ui.Icon("arrow")</a></div>}<div class="footer-main"><div><a class="brand" href="/">@Ui.Icon("compass") Hành Trình</a><p>Đi theo cách của bạn.<br/>Kết nối những trải nghiệm mới.</p></div><div><h3>Khám phá</h3><a href="/?type=DiaDiem">Điểm đến</a><a href="/">Dịch vụ du lịch</a><a href="/bang-tin?tab=dong-hanh">Tìm bạn đồng hành</a></div><div><h3>Hành trình của bạn</h3>@if(canPlan){<a href="/Plans">Chuyến đi của tôi</a><a href="/Bookings">Đặt dịch vụ</a><a href="/Support">Hỗ trợ chuyến đi</a>}@if(!signed){<a href="/Account/Register?accountType=provider">Trở thành đối tác</a>}</div></div><div class="footer-bottom"><span>© @DateTime.Now.Year Hành Trình</span><span><a href="/dieu-khoan-su-dung">Điều khoản sử dụng</a> · <a href="/chinh-sach-bao-mat">Quyền riêng tư</a></span><span>Ảnh điểm đến và dịch vụ mang tính minh họa.</span><span>KHÁM PHÁ · KẾ HOẠCH · ĐỒNG HÀNH</span></div></footer>
  }
 </div></div><div class="nav-scrim" hidden></div>

@@ -1,0 +1,31 @@
+@model WeatherView
+@{
+ string Temp(double t) => Math.Round(t).ToString("0") + "°";
+ string Rain(DayForecast d) => d.RainMm >= 1 ? $"{Math.Round(d.RainMm):0} mm" : "";
+}
+@* Canh bao thoi tiet theo du bao, tai sau tren trang chuyen: ngay dang ngai co hoat dong ngoai troi, ngay kho rao de doi, mot cham doi. *@
+<div class="icx icx-wx">
+ @if(Model.Note != null){<p class="icx-help">@Model.Note</p>}
+ @foreach(var r in Model.Risks){
+  var f = r.Forecast; var movable = r.Movable; var booked = r.Outdoor.Where(a => a.Booked).ToList();
+  <article class="icx-card icx-card--red icx-wx__risk">
+   <h2>@Ui.Icon("l-cloud-rain-wind") @IncidentCaseService.Weekday(r.Date) @r.Date.ToString("dd/MM"): @r.Reason.ToLowerInvariant()</h2>
+   <p class="icx-help">Dự báo @(f.RainMm >= 1 ? $"mưa khoảng {Math.Round(f.RainMm):0} mm, " : "")@f.RainChance% khả năng mưa@(f.GustKmh >= 40 ? $", gió giật {Math.Round(f.GustKmh):0} km/h" : ""). @r.Outdoor.Count hoạt động ngoài trời bị ảnh hưởng:</p>
+   <ul class="icx-wx__acts">@foreach(var a in r.Outdoor){<li>@if(a.Time is TimeOnly t){<time>@t.ToString("HH:mm")</time>}<span>@a.Name</span>@if(a.Booked){<a class="icx-state" href="/Bookings/Detail/@a.BookingId">có đơn</a>}</li>}</ul>
+   @if(movable.Count > 0 && r.DryDate is DateOnly dry){
+    <form method="post" action="/Plans/@Model.PlanId/thoi-tiet/doi" class="icx-wx__do">@Html.AntiForgeryToken()
+     <input type="hidden" name="date" value="@r.Date.ToString("yyyy-MM-dd")"/><input type="hidden" name="toDate" value="@dry.ToString("yyyy-MM-dd")"/>
+     <p><b>Ngày khô ráo gần nhất:</b> @r.DryText.</p>
+     <button class="btn btn-dark" type="submit">Dời @movable.Count hoạt động sang @dry.ToString("dd/MM")</button>
+    </form>
+   } else if(movable.Count > 0){<p class="icx-help"><b>Chưa có ngày khô ráo</b> trong những ngày còn lại của chuyến. Cân nhắc đổi sang chỗ trong nhà gần đó.</p>}
+   @if(booked.Count > 0){<p class="icx-help">Hoạt động có đơn không tự dời: mở đơn để gửi đề nghị đổi ngày. Hủy vì thời tiết có được miễn phí hay không tùy điều kiện hủy của từng cơ sở.</p>}
+  </article>
+ }
+ @if(Model.Days.Count > 0){
+  <div class="icx-wx__strip" aria-label="Dự báo các ngày của chuyến">
+   @foreach(var d in Model.Days){<div class="icx-wx__day@(d.Risk != null ? " is-bad" : "")"><b>@(d.Date.DayOfWeek == DayOfWeek.Sunday ? "CN" : "T" + ((int)d.Date.DayOfWeek + 1)) @d.Date.ToString("dd/MM")</b><span>@d.Short</span><small>@Temp(d.TempMax)@(Rain(d) != "" ? " · " + Rain(d) : "")</small></div>}
+  </div>
+  <p class="icx-wx__credit">@(Model.Risks.Count == 0 ? "Không có ngày nào đáng ngại cho hoạt động ngoài trời. " : "")<a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">@WeatherClient.Credit</a></p>
+ }
+</div>

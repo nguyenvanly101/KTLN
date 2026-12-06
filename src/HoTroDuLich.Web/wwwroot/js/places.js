@@ -12,6 +12,8 @@
   canvas.addEventListener('ht-tiles-unavailable',()=>message(status,tileWarning));
   canvas.addEventListener('ht-tiles-ready',()=>{if(status?.textContent===tileWarning)message(status,'');});
  }
+ // Lien ket ban do cua website (/ban-do), khong mo ban do ben ngoai.
+ function siteMapLink(position,name){const a=document.createElement('a');a.href='/ban-do?lat='+position.lat.toFixed(6)+'&lng='+position.lng.toFixed(6)+'&ten='+encodeURIComponent(name||'');a.textContent='Xem nơi này trên bản đồ';return a;}
  function externalLink(url,text) {
   const a=document.createElement('a');a.href=url;a.textContent=text;a.target='_blank';a.rel='noopener noreferrer';return a;
  }
@@ -80,7 +82,7 @@
    lat.value=position.lat.toFixed(6);lng.value=position.lng.toFixed(6);mark(position);confirmation.checked=false;
    const strong=document.createElement('strong'),p=document.createElement('p');
    strong.textContent=data.name;p.textContent=data.address;
-   box.replaceChildren(strong,p,externalLink(data.mapsUrl||data.mapUrl,isGoogle?'Đối chiếu trên Google Maps':'Xem quanh nơi này trên bản đồ Goong'));
+   box.replaceChildren(strong,p,siteMapLink(position,data.name));
    message(status,'Đã đặt ghim. Kiểm tra đúng cơ sở, điền tên và địa chỉ của bạn rồi xác nhận vị trí.');
   });
   [lat,lng].forEach(input=>input.addEventListener('change',()=>{

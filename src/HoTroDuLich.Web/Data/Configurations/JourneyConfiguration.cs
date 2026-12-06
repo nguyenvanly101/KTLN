@@ -6,11 +6,16 @@ namespace HoTroDuLich.Web.Data.Configurations;
 
 public sealed class ActivityJourneyConfiguration : IEntityTypeConfiguration<HoatDongLichTrinh>
 {
-    public void Configure(EntityTypeBuilder<HoatDongLichTrinh> e) => e.ToTable("HoatDongLichTrinh", t =>
+    public void Configure(EntityTypeBuilder<HoatDongLichTrinh> e)
+    {
+        e.Property(a => a.ViDo).HasPrecision(9, 6); e.Property(a => a.KinhDo).HasPrecision(9, 6); e.Property(a => a.NhomHoatDong).HasMaxLength(12).IsUnicode(false);
+        e.ToTable("HoatDongLichTrinh", t =>
     {
         t.HasCheckConstraint("CK_HoatDong_ThoiLuong", "ThoiLuongPhut IS NULL OR ThoiLuongPhut BETWEEN 1 AND 1440");
         t.HasCheckConstraint("CK_HoatDong_DiChuyen", "DiChuyenTruocPhut IS NULL OR DiChuyenTruocPhut BETWEEN 0 AND 720");
+        t.HasCheckConstraint("CK_HoatDong_ToaDo", "(ViDo IS NULL AND KinhDo IS NULL) OR (ViDo BETWEEN 5 AND 24 AND KinhDo BETWEEN 101.5 AND 118.5)");
     });
+    }
 }
 public sealed class TripShareConfiguration : IEntityTypeConfiguration<ChiaSeChuyenDi>
 {

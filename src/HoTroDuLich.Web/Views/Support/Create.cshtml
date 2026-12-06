@@ -2,6 +2,10 @@
 @{
  ViewData["Title"] = "Cần giúp";
  var plan = (KeHoachChuyenDi)ViewBag.Plan;
+ var acts = (List<HoatDongLichTrinh>)ViewBag.Activities;
+ var books = (List<IncidentBookingView>)ViewBag.Bookings;
+ var target = Model.ActivityId is long aid ? acts.FirstOrDefault(a => a.MaHoatDong == aid) : null;
+ var targetBooking = Model.BookingId is long bid ? books.FirstOrDefault(b => b.Booking.MaYeuCau == bid) : null;
 }
 @* Bao su co mot cham: chon tinh huong la xong; vi tri lay tu dong, don hom nay tu gan, man hinh giup mo ngay. Khong co bieu mau. *@
 <div class="container-narrow icx">
@@ -11,6 +15,16 @@
   <p class="icx-lead">Chọn một mục. Hệ thống tìm nơi giúp gần bạn và báo người đi cùng ngay.</p>
   <p class="icx-meta">@Ui.Icon("pin") <span>@plan.TenKeHoach · @plan.NoiDen</span> <span class="icx-geo" data-ic-geo>Đang lấy vị trí</span></p>
  </header>
+ @if (target != null || targetBooking != null)
+ {
+  <div class="icx-target" role="note">
+   <span class="icx-target__ic">@Ui.Icon("pin")</span>
+   <div><span class="icx-target__k">Đang báo cho</span>
+    <strong>@(target?.NoiDung ?? targetBooking!.Service)</strong>
+    <small>@(target != null ? (target.Gio is TimeOnly tg ? tg.ToString("HH:mm") + " · " : "") + target.Ngay.ToString("dd/MM") : targetBooking!.Booking.NgayBatDau.ToString("dd/MM"))@(targetBooking != null ? " · " + targetBooking.Provider : "")</small></div>
+   <a class="text-link" href="/Support/Create?planId=@plan.MaKeHoach">Báo chung cho chuyến</a>
+  </div>
+ }
 
  <section class="icx-sos" aria-labelledby="icx-sos-h">
   <h2 id="icx-sos-h">Nguy hiểm tính mạng? Gọi trước, báo sau</h2>
@@ -20,11 +34,19 @@
    <a class="icx-call" href="tel:114"><b>114</b><span>Cứu hộ, cứu hỏa</span></a>
    <a class="icx-call" href="tel:112"><b>112</b><span>Cứu nạn</span></a>
   </div>
+  <div class="icx-sos__more" data-share-location>
+   <button class="btn btn-outline" type="button" data-share-btn>@Ui.Icon("pin") Gửi vị trí của tôi cho người thân</button>
+   <a class="text-link" href="/khan-cap">Danh bạ khẩn cấp đầy đủ</a>
+   <p class="help" data-share-status role="status"></p>
+   <div class="icx-share" data-share-result hidden><input class="form-control" readonly data-share-link aria-label="Liên kết vị trí"/><div class="actions"><button class="btn btn-outline" type="button" data-share-copy>Sao chép</button><a class="btn btn-outline" data-share-sms href="#">Gửi tin nhắn</a></div></div>
+  </div>
  </section>
 
  <div asp-validation-summary="All" class="ic-error-list"></div>
  <form action="/Support/Create" method="post" class="icx-pick" data-ic-pick>@Html.AntiForgeryToken()
   <input type="hidden" name="PlanId" value="@plan.MaKeHoach"/>
+  @if (target != null){<input type="hidden" name="ActivityId" value="@target.MaHoatDong"/>}
+  @if (targetBooking != null){<input type="hidden" name="BookingId" value="@targetBooking.Booking.MaYeuCau"/>}
   <input type="hidden" name="Lat" value="@Model.Lat" data-ic-lat/><input type="hidden" name="Lng" value="@Model.Lng" data-ic-lng/>
   <input type="hidden" name="Situation" value="" data-ic-sit disabled/>
   <input type="hidden" name="DelayMinutes" value="" data-ic-delay/>
@@ -62,4 +84,4 @@
   </details>
  </form>
 </div>
-<script src="~/js/incident.js" asp-append-version="true"></script>
+<script src="~/js/incident.js" asp-append-version="true"></script><script src="~/js/guide.js" asp-append-version="true"></script>

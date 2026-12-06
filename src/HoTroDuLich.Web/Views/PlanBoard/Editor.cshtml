@@ -8,14 +8,19 @@
  var dis=Model.IsOwner?"":"disabled";
 }
 <link rel="stylesheet" href="~/lib/leaflet/leaflet.css" asp-append-version="true"/>
+<link rel="stylesheet" href="~/css/plan-board.css" asp-append-version="true"/>
+@* Lap ke hoach: lich trinh theo ngay la phan chinh; cot phai co dinh gom tam tinh, ngan sach, cac ngay, canh bao va nut Luu. Thong tin chuyen thu gon khi sua chuyen da co. *@
 <div class="container-wide pe-page" id="pe" data-draft="@json" data-owner="@(Model.IsOwner?"1":"0")" data-today="@today" data-new="@(isNew?"1":"0")">
  <a class="back" href="@(isNew?"/Plans":"/Plans/Detail/"+d.Id)">← @(isNew?"Chuyến đi của tôi":d.Name)</a>
- <header class="pe-head"><div><span class="eyebrow">@(isNew?"Lập kế hoạch mới":"Sửa kế hoạch")</span><h1>@(isNew?"Lập kế hoạch chuyến đi":"Sửa kế hoạch")</h1></div></header>
+ <header class="pe-head"><span class="pe-eyebrow">@(isNew?"Lập kế hoạch mới":"Sửa kế hoạch")</span><h1 id="pe-title">@(isNew?"Lập kế hoạch chuyến đi":d.Name)</h1></header>
  @if(!Model.IsOwner){<div class="notice">Bạn là thành viên của chuyến đi này. Bạn sửa được lịch trình; tên, điểm đến, ngày và ngân sách do trưởng nhóm đổi.</div>}
  <div class="pe-error" id="pe-error" role="alert" hidden></div>
 
- <section class="pe-card" aria-labelledby="pe-h-info">
-  <h2 id="pe-h-info">Thông tin chuyến đi</h2>
+ <div class="pe-shell"><div class="pe-main">
+ <section class="pe-card pe-info@(isNew?"":" is-collapsed")" id="pe-info" aria-labelledby="pe-h-info">
+  <div class="pe-info-head"><h2 id="pe-h-info">Thông tin chuyến đi</h2><button type="button" class="pe-toggle" id="pe-info-toggle" aria-controls="pe-info-body" aria-expanded="@(isNew?"true":"false")">@Ui.Icon("l-pencil")<span>@(isNew?"Thu gọn":Model.IsOwner?"Sửa thông tin":"Xem chi tiết")</span></button></div>
+  <dl class="pe-info-sum" id="pe-info-sum"></dl>
+  <div class="pe-info-body" id="pe-info-body">
   <div class="field"><label for="pe-name">Tên chuyến đi <b class="req">*</b></label><input class="form-control" id="pe-name" maxlength="150" autocomplete="off" placeholder="Ví dụ: Cuối tuần ở Hội An" @dis/>
    <div class="pe-chips" id="pe-name-suggest" hidden><button type="button" class="pe-chip" id="pe-name-chip"></button></div></div>
   <div class="field"><label for="pe-dest">Điểm đến <b class="req">*</b></label>
@@ -30,20 +35,11 @@
   </div>
   <div class="field"><label>Ngân sách</label><div class="pe-chips" id="pe-budget-chips" role="group" aria-label="Ngân sách"></div>
    <input class="form-control pe-budget-other" id="pe-budget" type="number" min="0" max="1000000000" step="1000" placeholder="Nhập số tiền (₫)" hidden/></div>
-  <div class="field pe-route-field"><label for="pe-origin">Điểm xuất phát</label>
-   <div class="pe-pt"><input class="form-control" id="pe-origin" type="text" maxlength="300" placeholder="Gõ địa chỉ, khách sạn, bến xe, sân bay..." autocomplete="off" @dis/><button type="button" class="btn btn-outline btn-small" id="pe-origin-here" @dis>Vị trí của tôi</button><button type="button" class="btn btn-outline btn-small" id="pe-origin-map" @dis>Chọn trên bản đồ</button></div>
-   <ul class="pe-suggest" id="pe-origin-list" hidden></ul>
-   <p class="pe-pt-state" id="pe-origin-state" role="status" hidden></p>
-   <label class="pe-check"><input type="checkbox" id="pe-end-same" checked @dis/> Kết thúc tại điểm xuất phát</label>
-   <div id="pe-end-wrap" hidden><label for="pe-end">Điểm kết thúc</label>
-    <div class="pe-pt"><input class="form-control" id="pe-end" type="text" maxlength="300" placeholder="Nơi bạn về cuối chuyến" autocomplete="off" @dis/><button type="button" class="btn btn-outline btn-small" id="pe-end-map" @dis>Chọn trên bản đồ</button></div>
-    <ul class="pe-suggest" id="pe-end-list" hidden></ul>
-    <p class="pe-pt-state" id="pe-end-state" role="status" hidden></p></div>
-   <small class="pe-hint" id="pe-route-hint">Dùng để tính khoảng cách và đường đi giữa các điểm mỗi ngày. Có thể bỏ trống và đặt sau.</small></div>
+  </div>
  </section>
 
- <section class="pe-card" aria-labelledby="pe-h-days">
-  <div class="pe-card-head"><h2 id="pe-h-days">Lịch trình theo ngày</h2><span class="help">Mỗi ngày: thêm dịch vụ, thêm hoạt động tự nhập, hoặc viết ghi chú.</span></div>
+ <section class="pe-plan" aria-labelledby="pe-h-days">
+  <div class="pe-plan-head"><h2 id="pe-h-days">Lịch trình theo ngày</h2><p>Thêm dịch vụ có sẵn trên website, hoạt động tự nhập hoặc ghi chú cho từng ngày.</p></div>
   <div id="pe-days-list" class="pe-days-list"></div>
  </section>
 
@@ -55,11 +51,15 @@
    @if(Model.GroupId!=null){<a class="btn btn-outline" href="/tin-nhan/@Model.GroupId">Mở nhóm chat</a>}
   </section>
  }
- <div class="pe-bar" id="pe-bar">
+ </div>
+ <aside class="pe-bar pe-side" id="pe-bar" aria-label="Tạm tính và lưu">
   <div class="pe-sum"><div><small>Tạm tính</small><strong id="pe-total">0 ₫</strong><small id="pe-of"></small><small id="pe-booked" hidden></small></div><div class="pe-meter"><span id="pe-meter-fill"></span></div></div>
+  <nav class="pe-daynav" id="pe-daynav" aria-label="Các ngày"></nav>
   <button type="button" class="pe-warnbtn" id="pe-warnbtn" aria-expanded="false" hidden></button>
-  <div class="pe-actions"><a class="btn btn-outline" id="pe-cancel" href="@(isNew?"/Plans":"/Plans/Detail/"+d.Id)">Hủy</a><button type="button" class="btn btn-dark" id="pe-save">Lưu</button></div>
+  <div class="pe-warnwrap" id="pe-warnwrap" hidden><p class="pe-warnhead" id="pe-warnhead"></p><ul class="pe-warnside" id="pe-warnside"></ul></div>
   <ul class="pe-warnlist" id="pe-warnlist" hidden></ul>
+  <div class="pe-actions"><a class="btn btn-outline" id="pe-cancel" href="@(isNew?"/Plans":"/Plans/Detail/"+d.Id)">Hủy</a><button type="button" class="btn btn-dark" id="pe-save">Lưu kế hoạch</button></div>
+ </aside>
  </div>
  @Html.AntiForgeryToken()
 </div>
@@ -101,6 +101,7 @@
  <form id="pe-edit-form">
   <div class="field"><label for="pe-e-name">Tên hạng mục</label><input class="form-control" id="pe-e-name" maxlength="300"/><small class="help" id="pe-e-note"></small></div>
   <div class="pe-row"><div class="field"><label for="pe-e-day">Ngày</label><select class="form-select" id="pe-e-day"></select></div><div class="field"><label for="pe-e-time">Giờ</label><select class="form-select pe-time" id="pe-e-time"></select></div><div class="field"><label for="pe-e-dur">Thời lượng</label><select class="form-select" id="pe-e-dur"></select></div><div class="field"><label for="pe-e-cost">Chi phí (₫)</label><input class="form-control" id="pe-e-cost" type="number" min="0" max="1000000000" step="1000"/></div></div>
+  <div class="pe-e-order" id="pe-e-order"><span>Thứ tự trong ngày</span><button type="button" class="btn btn-outline" data-move="-1">↑ Đưa lên trước</button><button type="button" class="btn btn-outline" data-move="1">↓ Đưa xuống sau</button></div>
   <div class="pe-dlg-foot"><button type="button" class="btn btn-outline" id="pe-e-swap">Đổi dịch vụ khác</button><button type="submit" class="btn btn-dark">Cập nhật</button></div>
  </form>
 </dialog>
@@ -123,13 +124,6 @@
  <div class="pe-dlg-head"><h3 id="pe-map-title">Chọn điểm đến trên bản đồ</h3><button type="button" class="pe-x" data-close aria-label="Đóng">✕</button></div>
  <p class="help">Bấm vào một ghim để thêm khu vực đó làm điểm đến.</p>
  <div id="pe-map-canvas" class="pe-map-canvas"></div>
-</dialog>
-
-<dialog class="pe-dialog pe-wide" id="pe-point" aria-labelledby="pe-point-title">
- <div class="pe-dlg-head"><h3 id="pe-point-title">Chọn điểm xuất phát trên bản đồ</h3><button type="button" class="pe-x" data-close aria-label="Đóng">✕</button></div>
- <p class="help">Phóng to rồi bấm vào đúng nơi bạn bắt đầu đi. Bấm lại chỗ khác để đổi.</p>
- <div id="pe-point-canvas" class="pe-map-canvas"></div>
- <div class="pe-point-foot"><span id="pe-point-status" role="status"></span><button type="button" class="btn btn-dark" id="pe-point-use" disabled>Dùng điểm này</button></div>
 </dialog>
 
 @section Scripts{<script src="~/lib/leaflet/leaflet.js"></script><script src="~/js/plan-editor.js" asp-append-version="true"></script>}

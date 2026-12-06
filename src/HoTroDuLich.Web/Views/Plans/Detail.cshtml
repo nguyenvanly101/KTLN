@@ -1,4 +1,5 @@
 @model TripWorkspace
+@using Microsoft.EntityFrameworkCore
 @{
  var plan = Model.Plan;
  ViewData["Title"] = plan.TenKeHoach;
@@ -20,84 +21,158 @@
  var share = await Context.RequestServices.GetRequiredService<TripShareService>().Members(plan.MaKeHoach);
  var isOwner = share.IsOwner;
  var dayNotes = await Context.RequestServices.GetRequiredService<PlanBoardService>().Notes(plan.MaKeHoach);
- var actGroups = await Context.RequestServices.GetRequiredService<PlanBoardService>().ActivityGroups(plan.MaKeHoach);
  var groupId = await Context.RequestServices.GetRequiredService<ChatService>().TripGroupFor(plan.MaKeHoach);
  // Tien do chuyen di: da bam Khoi hanh / Ket thuc chua (de nut chinh va khoi "dang di" noi dung trang thai)
  var progress = await Context.RequestServices.GetRequiredService<HoTroDuLich.Web.Data.AppDbContext>().Set<TripProgress>().FindAsync(plan.MaKeHoach);
  var departed = progress?.DepartedAt != null && progress.FinishedAt == null;
  var finished = progress?.FinishedAt != null;
+ // Loai dich vu de gan bieu tuong cho tung hoat dong (luu tru, an uong, hoat dong, phuong tien).
+ var svcIds = activities.Where(x => x.MaDichVu != null).Select(x => x.MaDichVu!.Value).Concat(Model.Bookings.Select(b => b.MaDichVu)).Distinct().ToList();
+ var svcKinds = await Context.RequestServices.GetRequiredService<HoTroDuLich.Web.Data.AppDbContext>().DichVuDuLich.AsNoTracking().Where(x => svcIds.Contains(x.MaDichVu)).ToDictionaryAsync(x => x.MaDichVu, x => x.LoaiDichVu);
+ (string Icon, string Tone) KindOf(long? svc, long? place) => svc is long sv && svcKinds.TryGetValue(sv, out var k) ? k switch { "LuuTru" => ("bed", "stay"), "AnUong" => ("food", "eat"), "PhuongTien" => ("car", "move"), "HoatDong" => ("leaf", "place"), _ => ("ticket", "svc") } : place != null ? ("l-mountain", "place") : ("l-pen-line", "manual");
+ // Hoat dong tu nhap co nhom (vd. quan an lay tu ban do) hien dung bieu tuong cua nhom.
+ (string Icon, string Tone) KindOfActivity(HoatDongLichTrinh a) => a.MaDichVu == null && a.MaDiaDiem == null && a.NhomHoatDong != null ? a.NhomHoatDong switch { "Eat" => ("food", "eat"), "Move" => ("car", "move"), "Place" => ("l-mountain", "place"), "Experience" => ("leaf", "place"), _ => ("l-pen-line", "manual") } : KindOf(a.MaDichVu, a.MaDiaDiem);
+ // Don cua dung hoat dong: cung dich vu va ngay hoat dong nam trong ngay cua don; uu tien don con hieu luc, roi don moi nhat.
+ IEnumerable<YeuCauDatDichVu> BookingFor(HoatDongLichTrinh a) => Model.Bookings.Where(b => b.MaDichVu == a.MaDichVu && a.Ngay >= b.NgayBatDau && a.Ngay <= PlanRules.LastDay(b)).OrderByDescending(b => PlanRules.Live(b)).ThenByDescending(b => b.MaYeuCau);
+ string Until(TimeOnly? t, int? mins) => t is TimeOnly tt && mins is int m && m > 0 ? "đến " + tt.AddMinutes(m).ToString("HH:mm") : "";
+ var budget = plan.NganSachDuKien; var pct = budget is decimal bg && bg > 0 ? (int)Math.Min(100, total / bg * 100) : 0;
+ var statusText = plan.NgayKetThuc < TravelService.Today ? "Đã qua" : Labels.PlanStatus(plan.TrangThai.ToString());
 }
-<div class="container-wide trip-workspace" data-trip-plan="@plan.MaKeHoach">
+<link rel="stylesheet" href="~/css/trip-detail.css" asp-append-version="true"/>
+@* Trang chuyen di: dau trang sang (ten, noi den, ngay, trang thai, nut chinh), cot trai la viec can xu ly, thoi tiet va lich trinh theo ngay;
+   cot phai co dinh gom chi phi, dich vu da dat, su co va nguoi cung di. Giu cac lop .timeline-day/.day-marker b/.day-activities/.timeline-item
+   (trip-route.js chen nut duong di) va .trip-issue-btn (lien ket sang trang bao su co). *@
+<div class="container-wide trip-workspace td" data-trip-plan="@plan.MaKeHoach">
  @Html.AntiForgeryToken()
  <a class="back" href="/Plans">← Chuyến đi của tôi</a>
  @if(TempData["PlanError"] is string planError){<div class="notice danger" role="alert">@planError</div>}
  @if(!isOwner){<div class="notice">Chuyến đi chung của <strong>@share.Members.First(m=>m.IsOwner).Name</strong>. Bạn sửa được lịch trình.</div>}
- <header class="trip-hero trip-hero-compact">
-  <div class="trip-hero-copy"><h1>@plan.TenKeHoach</h1><p class="trip-hero-meta">@Ui.Icon("pin") @plan.NoiDen <span>·</span> @days ngày</p><p>@plan.NgayBatDau.ToString("dd/MM/yyyy") – @plan.NgayKetThuc.ToString("dd/MM/yyyy") <span class="badge @Labels.Badge(plan.TrangThai.ToString())">@(plan.NgayKetThuc<TravelService.Today?"Đã qua":Labels.PlanStatus(plan.TrangThai.ToString()))</span>@if(isOwner&&plan.TrangThai==TrangThaiKeHoach.Nhap&&plan.NgayKetThuc>=TravelService.Today){<form class="trip-confirm" action="/Plans/Decision" method="post" data-confirm="@(issues.Count>0&&hardIssues.Count==0?"Vẫn xác nhận lịch trình này? Còn "+issues.Count+" điều cần xem: • "+string.Join(" • ",issues.Take(8).Select(x=>x.Text))+(issues.Count>8?" …":""):"")" data-confirm-ok="Vẫn xác nhận">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@plan.MaKeHoach"/><input type="hidden" name="Version" value="@TravelService.Token(plan.RowVersion)"/>@if(issues.Count>0){<input type="hidden" name="Agree" value="true"/>}<button name="Decision" value="DaChapNhan" type="submit" title="@(hardIssues.Count>0?"Cần sửa trước: "+hardIssues[0].Text:"Chốt lịch trình: bạn bè trong chuyến thấy đây là lịch đã thống nhất")">✓ Xác nhận lịch trình</button></form>}</p><p class="trip-hero-money">Tạm tính <b>@Labels.Money(total)</b>@(plan.NganSachDuKien != null ? " · Ngân sách " + Labels.Money(plan.NganSachDuKien) : "")</p>
-   @{var inWindow=TravelService.Today>=plan.NgayBatDau.AddDays(-1)&&TravelService.Today<=plan.NgayKetThuc;}
-   <div class="actions trip-actionbar">
-    @if(departed&&TravelService.Today>plan.NgayKetThuc){<a class="btn btn-lime" href="/Journey/Today?planId=@plan.MaKeHoach#depart">@Ui.Icon("check") Đã qua ngày về · Kết thúc chuyến</a>}
-    else if(departed){<a class="btn btn-lime" href="/Journey/Today?planId=@plan.MaKeHoach">@Ui.Icon("pin") Đang đi · Xem hôm nay</a>}
-    else if(finished){<a class="btn btn-lime" href="/Journey/Today?planId=@plan.MaKeHoach#depart">@Ui.Icon("check") Đã kết thúc · Xem tổng kết</a>}
-    else if(inWindow){<a class="btn btn-lime" href="/Journey/Today?planId=@plan.MaKeHoach#depart">@Ui.Icon("pin") @(isOwner?"Kiểm tra và khởi hành":"Xem lịch hôm nay")</a>}
-    <a class="btn @(inWindow||finished?"trip-hero-secondary":"btn-lime")" href="/lapkehoach/@plan.MaKeHoach">@Ui.Icon("plus") Sửa lịch trình</a>
-    @if(isOwner){<a class="btn trip-hero-secondary" href="#trip-members">Mời bạn</a>}
-    @if(groupId != null){<a class="btn trip-hero-secondary" href="/tin-nhan/@groupId">Nhóm chat</a>}
-    <details class="trip-more"><summary class="btn trip-hero-secondary">Thêm ▾</summary><div class="trip-more-menu">
-     @if(!inWindow){<a href="/Journey/Today?planId=@plan.MaKeHoach">Xem theo từng ngày</a>}
-     @if(isOwner){@if(plan.TrangThai != TrangThaiKeHoach.Nhap){<form action="/Plans/Decision" method="post">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@plan.MaKeHoach"/><input type="hidden" name="Version" value="@TravelService.Token(plan.RowVersion)"/><button name="Decision" value="Nhap" type="submit">Chuyển về bản nháp</button></form>}<a href="/Journey/Share?planId=@plan.MaKeHoach">Chia sẻ</a>}
-     <a href="/Plans/Split/@plan.MaKeHoach">Chia tiền</a>
-     <a href="/Support/Create?planId=@plan.MaKeHoach">Ghi nhận sự cố</a>
-    </div></details>
-   </div>
+ @{var inWindow=TravelService.Today>=plan.NgayBatDau.AddDays(-1)&&TravelService.Today<=plan.NgayKetThuc;}
+ <header class="td-head">
+  <div class="td-head-copy">
+   <p class="td-pills"><span class="td-pill td-pill--@Labels.Badge(plan.TrangThai.ToString())">@statusText</span>@if(departed){<span class="td-pill td-pill--live">Đang đi</span>}</p>
+   <h1>@plan.TenKeHoach</h1>
+   <ul class="td-facts">
+    <li>@Ui.Icon("pin")@plan.NoiDen</li>
+    <li>@Ui.Icon("calendar")@IncidentCaseService.Weekday(plan.NgayBatDau) @plan.NgayBatDau.ToString("dd/MM") – @IncidentCaseService.Weekday(plan.NgayKetThuc) @plan.NgayKetThuc.ToString("dd/MM/yyyy") · @days ngày</li>
+    <li>@Ui.Icon("users")@share.Members.Count(m=>m.IsOwner||m.Accepted) người</li>
+   </ul>
+  </div>
+  <div class="td-head-actions">
+   @if(departed&&TravelService.Today>plan.NgayKetThuc){<a class="td-btn td-btn--main" href="/Journey/Today?planId=@plan.MaKeHoach#depart">@Ui.Icon("check") Kết thúc chuyến</a>}
+   else if(departed){@* Dang di: dai "Chuyen di hom nay" ben duoi da co nut vao trang Hom nay, khong lap lai o day. *@}
+   else if(finished){<a class="td-btn td-btn--main" href="/Journey/Today?planId=@plan.MaKeHoach#depart">@Ui.Icon("check") Xem tổng kết</a>}
+   else if(inWindow){<a class="td-btn td-btn--main" href="/Journey/Today?planId=@plan.MaKeHoach#depart">@Ui.Icon("pin") @(isOwner?"Kiểm tra và khởi hành":"Xem lịch hôm nay")</a>}
+   <a class="td-btn@(inWindow||finished||departed?"":" td-btn--main")" href="/lapkehoach/@plan.MaKeHoach">@Ui.Icon("l-pencil") Sửa lịch trình</a>
+   @if(isOwner&&plan.TrangThai==TrangThaiKeHoach.Nhap&&plan.NgayKetThuc>=TravelService.Today){<form class="td-confirm" action="/Plans/Decision" method="post" data-confirm="@(issues.Count>0&&hardIssues.Count==0?"Vẫn xác nhận lịch trình này? Còn "+issues.Count+" điều cần xem: • "+string.Join(" • ",issues.Take(8).Select(x=>x.Text))+(issues.Count>8?" …":""):"")" data-confirm-ok="Vẫn xác nhận">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@plan.MaKeHoach"/><input type="hidden" name="Version" value="@TravelService.Token(plan.RowVersion)"/>@if(issues.Count>0){<input type="hidden" name="Agree" value="true"/>}<button class="td-btn" name="Decision" value="DaChapNhan" type="submit" title="@(hardIssues.Count>0?"Cần sửa trước: "+hardIssues[0].Text:"Chốt lịch trình: bạn bè trong chuyến thấy đây là lịch đã thống nhất")">@Ui.Icon("check") Xác nhận lịch trình</button></form>}
+   @if(groupId != null){<a class="td-btn" href="/tin-nhan/@groupId">@Ui.Icon("chat") Nhóm chat</a>}
+   <details class="trip-more td-more"><summary class="td-btn" aria-label="Thêm thao tác">@Ui.Icon("l-ellipsis")</summary><div class="trip-more-menu">
+    @if(!inWindow){<a href="/Journey/Today?planId=@plan.MaKeHoach">Xem theo từng ngày</a>}
+    @if(isOwner){<a href="#trip-members">Mời bạn</a>@if(plan.TrangThai != TrangThaiKeHoach.Nhap){<form action="/Plans/Decision" method="post">@Html.AntiForgeryToken()<input type="hidden" name="Id" value="@plan.MaKeHoach"/><input type="hidden" name="Version" value="@TravelService.Token(plan.RowVersion)"/><button name="Decision" value="Nhap" type="submit">Chuyển về bản nháp</button></form>}<a href="/Journey/Share?planId=@plan.MaKeHoach">Chia sẻ</a>}
+    <a href="/Plans/Split/@plan.MaKeHoach">Chia tiền</a>
+   </div></details>
   </div>
  </header>
  @{
-  // Viec can xu ly da duoc tinh san (de xuat cho tra loi, trung gio, vuot ngan sach, viec chuan bi qua han, dich vu ngoai ngay di, su co dang mo).
-  // Chi hien viec can chu y; lien ket toi phan chua co tren trang nay thi mo trinh sua lich trinh.
-  var todo=Model.Tasks.Where(t=>t.Attention).Take(5).ToList();
+  // Viec can xu ly da duoc tinh san; viec cung loai (nhieu su co dang mo) gop mot dong.
+  var todo=Model.Tasks.Where(t=>t.Attention).ToList();
   string TaskUrl(string u)=>u is "#trip-budget" or "#plan-decision"?"/lapkehoach/"+plan.MaKeHoach:u;
+  var todoGroups=todo.GroupBy(t=>t.Title).Take(5).ToList();
  }
- @if(todo.Count>0){<section class="trip-todo" aria-labelledby="trip-todo-title"><h2 id="trip-todo-title" class="trip-sec-title">Cần bạn xử lý (@todo.Count)</h2><ul>@foreach(var t in todo){<li><span><strong>@t.Title</strong><small>@t.Description</small></span><a class="btn btn-outline" href="@TaskUrl(t.Url)">@t.Action</a></li>}</ul></section>}
- <div class="trip-scroll" tabindex="0" aria-label="Lịch trình và thành viên">
- <section id="itinerary" aria-labelledby="trip-itinerary-title">
-  <h2 id="trip-itinerary-title" class="trip-sec-title">Lịch trình</h2>
-  @{ViewData["PlanId"]=plan.MaKeHoach;ViewData["Dest"]=plan.NoiDen;ViewData["GroupId"]=groupId;ViewData["OnTrip"]=TravelService.Today>=plan.NgayBatDau&&TravelService.Today<=plan.NgayKetThuc;ViewData["DayNo"]=TravelService.Today>=plan.NgayBatDau&&TravelService.Today<=plan.NgayKetThuc?(int?)(TravelService.Today.DayNumber-plan.NgayBatDau.DayNumber+1):null;}
-  @{
-   var todayItems = activities.Where(x => x.Ngay == TravelService.Today).OrderBy(x => x.Gio == null).ThenBy(x => x.Gio).ThenBy(x => x.ThuTu).ToList();
-   var nextToday = todayItems.FirstOrDefault(x => x.HoanThanhLuc == null && x.BoQuaLuc == null);
-   ViewData["Departed"] = departed; ViewData["TodayDone"] = todayItems.Count(x => x.HoanThanhLuc != null || x.BoQuaLuc != null); ViewData["TodayTotal"] = todayItems.Count;
-   ViewData["NextName"] = nextToday?.NoiDung; ViewData["NextTime"] = nextToday?.Gio?.ToString("HH:mm");
-   ViewData["NextUrl"] = nextToday != null && Model.Locations.TryGetValue(nextToday.MaHoatDong, out var nextLoc) ? (nextLoc.HasAddress ? Ui.Directions(nextLoc.Query) : Ui.MapSearch(nextLoc.Query)) : null;
-  }
-  @if((bool)ViewData["OnTrip"]!&&!finished){<partial name="/Views/Plans/_TripHelp.cshtml"/>}
-  <div class="itinerary-layout"><div class="itinerary-main">
-   @if(activities.Count == 0 && liveBookings.Count == 0){<div class="empty">@Ui.Icon("calendar")<h3>Điểm dừng đầu tiên đang chờ bạn</h3><p>Bấm Sửa để thêm chỗ ở, nơi tham quan, quán ăn và phương tiện vào từng ngày.</p></div>}
-   else {
-    @if(days > 31){<p class="help">Chuyến đi dài hiển thị những ngày đã có hoạt động và ngày bắt đầu.</p>}
-    @foreach(var day in visibleDays){var items = activities.Where(x => x.Ngay == day).ToList();var booked = liveBookings.Where(b => b.NgayBatDau == day && !activities.Any(a => a.MaDichVu == b.MaDichVu && a.Ngay >= b.NgayBatDau && a.Ngay <= PlanRules.LastDay(b))).ToList();<section class="timeline-day"><div class="day-marker">NGÀY<b>@(day.DayNumber - plan.NgayBatDau.DayNumber + 1)</b>@day.ToString("dd/MM")</div><div class="day-activities">@if(dayNotes.TryGetValue(day.DayNumber - plan.NgayBatDau.DayNumber + 1, out var dayNote)){<p class="trip-day-note">@dayNote</p>}
-     @{ var bookedQueue = booked.OrderBy(b => bookingTimes[b.MaYeuCau].Stay ? TimeOnly.MaxValue : bookingTimes[b.MaYeuCau].Time ?? TimeOnly.MaxValue).ToList(); }
-     @if(items.Count == 0 && booked.Count == 0){<p class="help">Một ngày còn để ngỏ. Nghỉ ngơi hoặc thêm điểm dừng khi bạn muốn.</p>}
-     @for(var index = 0; index < items.Count; index++){var activity = items[index];while(bookedQueue.Count>0&&activity.Gio!=null&&!bookingTimes[bookedQueue[0].MaYeuCau].Stay&&bookingTimes[bookedQueue[0].MaYeuCau].Time is TimeOnly qt&&qt<=activity.Gio){var b=bookedQueue[0];bookedQueue.RemoveAt(0);<article class="timeline-item trip-booked-item"><div class="trip-activity-copy"><time>@Ui.Icon("ticket") Đã đặt · @bookingTimes[b.MaYeuCau].Start</time><h3>@Model.ServiceNames[b.MaDichVu]</h3><p class="help">@b.NgayBatDau.ToString("dd/MM")@(b.NgayKetThuc is DateOnly be && be != b.NgayBatDau ? " – " + be.ToString("dd/MM") : "")@(bookingTimes[b.MaYeuCau].End is string bend ? " · " + bend + " ngày " + PlanRules.LastDay(b).ToString("dd/MM") : "") · @b.SoNguoi người · @Labels.Money(b.ChiPhiDuKien)</p><a class="badge @Labels.Badge(b.TrangThai.ToString())" href="@Model.BookingLink(b.MaYeuCau)">@Labels.Status(b.TrangThai.ToString())</a>@if(Model.BookedBy(b.MaYeuCau) is string bby){<span class="help"> · do @bby đặt</span>}</div></article>}<article class="timeline-item" id="activity-@activity.MaHoatDong"><div class="trip-activity-copy"><time>@Ui.Icon("clock") @(activity.Gio?.ToString("HH:mm") ?? "Chưa đặt giờ")</time><h3>@activity.NoiDung</h3>@if(activity.HoanThanhLuc!=null){<span class="badge journey-status">Đã đi</span>}else if(activity.BoQuaLuc!=null){<span class="badge journey-status is-skipped">Đã bỏ qua</span>}@if(inWindow){<button type="button" class="trip-issue-btn" data-act="@activity.MaHoatDong" data-group="@(actGroups.TryGetValue(activity.MaHoatDong,out var ag)?ag:"")" data-name="@activity.NoiDung" data-service="@activity.MaDichVu" data-booking="@(activity.MaDichVu!=null?Model.Bookings.Where(b=>b.MaDichVu==activity.MaDichVu).OrderByDescending(b=>b.MaYeuCau).Select(b=>(long?)b.MaYeuCau).FirstOrDefault():null)">@Ui.Icon("help") Báo sự cố<span class="sr-only"> ở @activity.NoiDung</span></button>}@{var meta=new[]{activity.ThoiLuongPhut is int duration?duration+" phút":null,activity.DiChuyenTruocPhut is int transfer?transfer+" phút di chuyển trước":null,activity.ChiPhiDuKien!=null?Labels.Money(activity.ChiPhiDuKien):null,}.Where(x=>x!=null).ToList();}@if(meta.Count>0){<p class="help">@string.Join(" · ",meta)</p>}<div class="trip-activity-links">
-      @if(activity.MaDichVu != null){var bk=Model.Bookings.Where(b=>b.MaDichVu==activity.MaDichVu).OrderByDescending(b=>b.MaYeuCau).FirstOrDefault();if(bk!=null){<a class="badge @Labels.Badge(bk.TrangThai.ToString())" href="@Model.BookingLink(bk.MaYeuCau)">@Labels.Status(bk.TrangThai.ToString())</a>@if(Model.BookedBy(bk.MaYeuCau) is string kby){<span class="help">Do @kby đặt</span>}if(bookingTimes.TryGetValue(bk.MaYeuCau,out var bkt)){<span class="help">Giờ đã đặt: @bkt.Start@(bkt.End!=null?" · "+bkt.End:"")</span>}if(bk.TrangThai is TrangThaiYeuCau.HoanThanh or TrangThaiYeuCau.ThucHienMotPhan&&Model.BookedBy(bk.MaYeuCau)==null){<a class="text-link" href="/Reviews/Write?bookingId=@bk.MaYeuCau">Đánh giá dịch vụ @Ui.Icon("arrow")</a>}}}
-      @if(activity.MaDichVu != null){<a class="text-link" asp-controller="Explore" asp-action="Detail" asp-route-id="@activity.MaDichVu" asp-route-planId="@plan.MaKeHoach">Xem dịch vụ @Ui.Icon("arrow")</a>@if(Model.RequestableServices.Contains(activity.MaDichVu.Value)){<a class="text-link" asp-controller="Bookings" asp-action="Create" asp-route-id="@activity.MaDichVu" asp-route-planId="@plan.MaKeHoach" asp-route-activityId="@activity.MaHoatDong">Yêu cầu đặt @Ui.Icon("ticket")</a>}}else{<a class="text-link" href="/Plans/Activity/@plan.MaKeHoach?activityId=@activity.MaHoatDong">@Ui.Icon("plus") Thêm dịch vụ</a>}
-      @if(Model.Locations.TryGetValue(activity.MaHoatDong, out var location)){<a class="text-link" href="@(location.HasAddress ? Ui.Directions(location.Query) : Ui.MapSearch(location.Query))" target="_blank" rel="noopener noreferrer">@Ui.Icon("pin") @(location.HasAddress ? "Chỉ đường" : "Tìm trên bản đồ")<span class="sr-only"> (mở Google Maps ở tab mới)</span></a>}
-     </div></div></article>}
-     @foreach(var b in bookedQueue){<article class="timeline-item trip-booked-item"><div class="trip-activity-copy"><time>@Ui.Icon("ticket") Đã đặt · @bookingTimes[b.MaYeuCau].Start</time><h3>@Model.ServiceNames[b.MaDichVu]</h3><p class="help">@b.NgayBatDau.ToString("dd/MM")@(b.NgayKetThuc is DateOnly be && be != b.NgayBatDau ? " – " + be.ToString("dd/MM") : "")@(bookingTimes[b.MaYeuCau].End is string bend ? " · " + bend + " ngày " + PlanRules.LastDay(b).ToString("dd/MM") : "") · @b.SoNguoi người · @Labels.Money(b.ChiPhiDuKien)</p><a class="badge @Labels.Badge(b.TrangThai.ToString())" href="@Model.BookingLink(b.MaYeuCau)">@Labels.Status(b.TrangThai.ToString())</a>@if(Model.BookedBy(b.MaYeuCau) is string bby){<span class="help"> · do @bby đặt</span>}</div></article>}
-    </div></section>}
-       }
-  </div></div>
- </section>
- @{ViewData["PlanId"] = plan.MaKeHoach; ViewData["Me"] = Context.RequestServices.GetRequiredService<TravelService>().UserId;}
- <partial name="/Views/Plans/_TripMembers.cshtml" model="share"/>
+ <div class="td-shell">
+  <div class="td-main">
+   @{ViewData["PlanId"]=plan.MaKeHoach;ViewData["Dest"]=plan.NoiDen;ViewData["GroupId"]=groupId;ViewData["OnTrip"]=TravelService.Today>=plan.NgayBatDau&&TravelService.Today<=plan.NgayKetThuc;ViewData["DayNo"]=TravelService.Today>=plan.NgayBatDau&&TravelService.Today<=plan.NgayKetThuc?(int?)(TravelService.Today.DayNumber-plan.NgayBatDau.DayNumber+1):null;}
+   @{
+    var todayItems = activities.Where(x => x.Ngay == TravelService.Today).OrderBy(x => x.Gio == null).ThenBy(x => x.Gio).ThenBy(x => x.ThuTu).ToList();
+    var nextToday = todayItems.FirstOrDefault(x => x.HoanThanhLuc == null && x.BoQuaLuc == null);
+    ViewData["Departed"] = departed; ViewData["TodayDone"] = todayItems.Count(x => x.HoanThanhLuc != null || x.BoQuaLuc != null); ViewData["TodayTotal"] = todayItems.Count;
+    ViewData["NextName"] = nextToday?.NoiDung; ViewData["NextTime"] = nextToday?.Gio?.ToString("HH:mm");
+   }
+   @if((bool)ViewData["OnTrip"]!&&!finished){<partial name="/Views/Plans/_TripHelp.cshtml"/>}
+   @if(todoGroups.Count>0){<section class="td-todo" aria-labelledby="td-todo-title"><h2 id="td-todo-title">@Ui.Icon("l-list-checks") Cần bạn xử lý <span>@todo.Count</span></h2><ul>
+    @foreach(var g in todoGroups){var first=g.First();var many=g.Count()>1;var incident=first.Url.StartsWith("/Support");
+     <li class="@(incident?"is-incident":"")"><span class="td-todo-ic">@Ui.Icon(incident?"l-shield-alert":"l-list-checks")</span><span class="td-todo-copy"><strong>@first.Title@(many?" ("+g.Count()+")":"")</strong><small>@string.Join(" · ",g.Select(t=>t.Description).Distinct().Take(4))</small></span><a class="td-link" href="@(many&&incident?"/Support?planId="+plan.MaKeHoach:TaskUrl(first.Url))">@(many&&incident?"Xem "+g.Count()+" tình huống":first.Action) @Ui.Icon("arrow")</a></li>}
+   </ul></section>}
+   @if(plan.NgayKetThuc >= TravelService.Today && plan.NgayBatDau <= TravelService.Today.AddDays(6)){<section id="thoi-tiet" class="trip-weather td-weather" data-weather="/Plans/@plan.MaKeHoach/thoi-tiet" aria-label="Thời tiết các ngày của chuyến" aria-live="polite"></section>}
+   <section id="itinerary" class="td-plan" aria-labelledby="trip-itinerary-title">
+    <div class="td-plan-head"><h2 id="trip-itinerary-title">Lịch trình</h2>@if(activities.Count>0){<span>@activities.Count điểm dừng@(unknownCosts>0?" · "+unknownCosts+" chưa có giá":"")</span>}</div>
+    @if(activities.Count == 0 && liveBookings.Count == 0){<div class="td-empty">@Ui.Icon("calendar")<h3>Điểm dừng đầu tiên đang chờ bạn</h3><p>Thêm chỗ ở, nơi tham quan, quán ăn và phương tiện vào từng ngày.</p><a class="td-btn td-btn--main" href="/lapkehoach/@plan.MaKeHoach">@Ui.Icon("plus") Lập lịch trình</a></div>}
+    else {
+     @if(days > 31){<p class="help">Chuyến đi dài hiển thị những ngày đã có hoạt động và ngày bắt đầu.</p>}
+     <div class="td-days">
+     @foreach(var day in visibleDays){
+      var dayNo=day.DayNumber - plan.NgayBatDau.DayNumber + 1;
+      var items = activities.Where(x => x.Ngay == day).ToList();
+      var booked = liveBookings.Where(b => b.NgayBatDau == day && !activities.Any(a => a.MaDichVu == b.MaDichVu && a.Ngay >= b.NgayBatDau && a.Ngay <= PlanRules.LastDay(b))).ToList();
+      var dayCost = items.Where(x => !PlanRules.CoveredByBooking(x, liveBookings)).Sum(x => x.ChiPhiDuKien ?? 0) + liveBookings.Where(b => b.NgayBatDau == day).Sum(b => b.ChiPhiDuKien ?? 0);
+      <section class="timeline-day td-day@(day==TravelService.Today?" is-today":"")" id="ngay-@dayNo">
+       <header class="td-dayhead"><div class="day-marker td-dayno" aria-hidden="true"><b>@dayNo</b></div><div class="td-daytitle"><h3>Ngày @dayNo@if(day==TravelService.Today){<span class="td-pill td-pill--live">Hôm nay</span>}</h3><small>@IncidentCaseService.Weekday(day), @day.ToString("dd/MM")</small></div><span class="td-daysum">@(items.Count+booked.Count > 0 ? (items.Count+booked.Count)+" mục" : "Ngày trống")@(dayCost>0?" · "+Labels.Money(dayCost):"")</span></header>
+       <div class="day-activities td-acts">
+        @if(dayNotes.TryGetValue(dayNo, out var dayNote)){<p class="trip-day-note td-note">@Ui.Icon("l-sticky-note")<span>@dayNote</span></p>}
+        @{ var bookedQueue = booked.OrderBy(b => bookingTimes[b.MaYeuCau].Stay ? TimeOnly.MaxValue : bookingTimes[b.MaYeuCau].Time ?? TimeOnly.MaxValue).ToList(); }
+        @if(items.Count == 0 && booked.Count == 0){<p class="td-free">Một ngày còn để ngỏ. Nghỉ ngơi hoặc <a href="/lapkehoach/@plan.MaKeHoach">thêm điểm dừng</a>.</p>}
+        @for(var index = 0; index < items.Count; index++){
+         var activity = items[index];
+         while(bookedQueue.Count>0&&activity.Gio!=null&&!bookingTimes[bookedQueue[0].MaYeuCau].Stay&&bookingTimes[bookedQueue[0].MaYeuCau].Time is TimeOnly qt&&qt<=activity.Gio){var b=bookedQueue[0];bookedQueue.RemoveAt(0);<text>@BookedRow(b)</text>}
+         var kind = KindOfActivity(activity);
+         var done = activity.HoanThanhLuc!=null; var skipped = activity.BoQuaLuc!=null;
+         <article class="timeline-item td-it@(done?" is-done":skipped?" is-skipped":"")" id="activity-@activity.MaHoatDong">
+          <time class="td-t">@(activity.Gio?.ToString("HH:mm") ?? "")@if(activity.Gio==null){<span class="td-notime">Chưa giờ</span>}@if(kind.Tone=="stay"){if(activity.Gio!=null){<small>nhận phòng</small>}}else if(Until(activity.Gio,activity.ThoiLuongPhut) is string u && u!=""){<small>@u</small>}</time>
+          <span class="td-dot td-dot--@kind.Tone">@Ui.Icon(done?"check":kind.Icon)</span>
+          <div class="trip-activity-copy td-c">
+           <h3>@activity.NoiDung@if(done){<span class="td-pill td-pill--ok">Đã đi</span>}else if(skipped){<span class="td-pill td-pill--muted">Đã bỏ qua</span>}</h3>
+           @{var meta=new[]{kind.Tone!="stay"&&activity.ThoiLuongPhut is int duration?(duration>=60?(duration/60)+" giờ"+(duration%60>0?" "+duration%60+" phút":""):duration+" phút"):null,activity.DiChuyenTruocPhut is int transfer?transfer+" phút di chuyển trước":null,activity.ChiPhiDuKien!=null?Labels.Money(activity.ChiPhiDuKien):null}.Where(x=>x!=null).ToList();}
+           @if(meta.Count>0){<p class="td-meta">@string.Join(" · ",meta)</p>}
+           <div class="trip-activity-links td-links">
+            @if(activity.MaDichVu != null){var bk=BookingFor(activity).FirstOrDefault();if(bk!=null){<a class="td-pill td-pill--@Labels.Badge(bk.TrangThai.ToString())" href="@Model.BookingLink(bk.MaYeuCau)">@Labels.Status(bk.TrangThai.ToString())</a>@if(Model.BookedBy(bk.MaYeuCau) is string kby){<span class="td-sub">do @kby đặt</span>}if(bookingTimes.TryGetValue(bk.MaYeuCau,out var bkt)){<span class="td-sub">giờ đã đặt @bkt.Start@(bkt.End!=null?" · "+bkt.End:"")</span>}if(bk.TrangThai is TrangThaiYeuCau.HoanThanh or TrangThaiYeuCau.ThucHienMotPhan&&Model.BookedBy(bk.MaYeuCau)==null){<a class="td-link" href="/Reviews/Write?bookingId=@bk.MaYeuCau">Đánh giá</a>}}}
+            @if(activity.MaDichVu != null){<a class="td-link" asp-controller="Explore" asp-action="Detail" asp-route-id="@activity.MaDichVu" asp-route-planId="@plan.MaKeHoach">Xem dịch vụ</a>@if(Model.RequestableServices.Contains(activity.MaDichVu.Value)){<a class="td-link td-link--strong" asp-controller="Bookings" asp-action="Create" asp-route-id="@activity.MaDichVu" asp-route-planId="@plan.MaKeHoach" asp-route-activityId="@activity.MaHoatDong">@Ui.Icon("ticket") Yêu cầu đặt</a>}}else{<a class="td-link" href="/Plans/Activity/@plan.MaKeHoach?activityId=@activity.MaHoatDong">@Ui.Icon("plus") Gắn dịch vụ</a>}
+            @if(!departed&&Model.Locations.TryGetValue(activity.MaHoatDong, out var location)){<a class="td-link" href="@(location.HasAddress ? Ui.Directions(location.Query) : Ui.MapSearch(location.Query))">@Ui.Icon("pin") @(location.HasAddress ? "Chỉ đường" : "Bản đồ")</a>}
+           </div>
+          </div>
+          @if(inWindow){var issueBooking=activity.MaDichVu!=null?BookingFor(activity).Select(b=>(long?)b.MaYeuCau).FirstOrDefault():null;<a class="trip-issue-btn td-issue" href="/Support/Create?planId=@plan.MaKeHoach&amp;activityId=@activity.MaHoatDong@(issueBooking!=null?"&bookingId="+issueBooking:"")" title="Báo sự cố">@Ui.Icon("help")<span class="sr-only">Báo sự cố ở @activity.NoiDung</span></a>}
+         </article>
+        }
+        @foreach(var b in bookedQueue){<text>@BookedRow(b)</text>}
+       </div>
+      </section>
+     }
+     </div>
+    }
+   </section>
+  </div>
+  <aside class="td-side" aria-label="Tóm tắt chuyến đi">
+   <section class="td-card td-money" id="trip-budget" aria-labelledby="td-money-title">
+    <h2 id="td-money-title">Chi phí</h2>
+    <p class="td-big">@Labels.Money(total)</p>
+    <p class="td-sub">@(budget!=null?"tạm tính trên ngân sách "+Labels.Money(budget):"tạm tính · chưa đặt ngân sách")</p>
+    @if(budget!=null){<div class="td-meter@(total>budget?" is-over":"")" role="img" aria-label="Đã dùng @pct% ngân sách"><span style="width:@pct%"></span></div>@if(total>budget){<p class="td-warn">Vượt ngân sách @Labels.Money(total-budget)</p>}}
+    @if(unknownCosts>0){<p class="td-sub">@unknownCosts điểm dừng chưa có giá</p>}
+    <a class="td-link" href="/Plans/Split/@plan.MaKeHoach">@Ui.Icon("l-hand-coins") Chia tiền trong nhóm</a>
+   </section>
+   <section class="td-card" id="trip-bookings" aria-labelledby="td-bk-title">
+    <h2 id="td-bk-title">Dịch vụ đã đặt <span class="td-count">@Model.Bookings.Count</span></h2>
+    @if(Model.Bookings.Count==0){<p class="td-sub">Chưa có yêu cầu nào gắn vào chuyến.</p><a class="td-link" asp-controller="Explore" asp-action="Index" asp-route-region="@plan.NoiDen" asp-route-planId="@plan.MaKeHoach">@Ui.Icon("search") Tìm dịch vụ</a>}
+    else{<ul class="td-bklist">@foreach(var booking in Model.Bookings.OrderBy(b=>b.NgayBatDau).Take(6)){var mine=Model.BookedBy(booking.MaYeuCau)==null;<li><a href="@(mine?"/Bookings/Detail/"+booking.MaYeuCau:Model.BookingLink(booking.MaYeuCau))"><strong>@Model.ServiceNames[booking.MaDichVu]</strong><small>@booking.NgayBatDau.ToString("dd/MM") · @booking.SoNguoi người@(Model.BookedBy(booking.MaYeuCau) is string cby?" · do "+cby+" đặt":"")</small></a><span class="td-pill td-pill--@Labels.Badge(booking.TrangThai.ToString())">@Labels.Status(booking.TrangThai.ToString())</span></li>}</ul>
+     @if(Model.Bookings.Count>6){<p class="td-sub">và @(Model.Bookings.Count-6) yêu cầu khác</p>}
+     <a class="td-link" href="/Bookings">Quản lý mọi yêu cầu @Ui.Icon("arrow")</a>}
+   </section>
+   <section class="td-card" id="trip-help" aria-labelledby="td-help-title">
+    <h2 id="td-help-title">Sự cố</h2>
+    <p class="td-sub">@(openIssues>0?openIssues+" tình huống đang xử lý":"Không có tình huống nào đang mở")@(Model.Incidents.Count>openIssues?" · "+(Model.Incidents.Count-openIssues)+" đã xong":"")</p>
+    <div class="td-row"><a class="td-btn td-btn--sm" href="/Support/Create?planId=@plan.MaKeHoach">@Ui.Icon("plus") Báo sự cố</a>@if(Model.Incidents.Count>0){<a class="td-link" href="/Support?planId=@plan.MaKeHoach">Xem tất cả @Ui.Icon("arrow")</a>}</div>
+   </section>
+   @{ViewData["PlanId"] = plan.MaKeHoach; ViewData["Me"] = Context.RequestServices.GetRequiredService<TravelService>().UserId;}
+   <partial name="/Views/Plans/_TripMembers.cshtml" model="share"/>
+  </aside>
  </div>
- <details class="trip-extra"><summary>Dịch vụ đã đặt (@Model.Bookings.Count) và hỗ trợ</summary>
- <section id="trip-bookings" class="trip-bookings-section" aria-labelledby="trip-bookings-title"><div class="section-head"><div><span class="eyebrow">Theo dõi cùng một nơi</span><h2 id="trip-bookings-title">Dịch vụ cho chuyến đi</h2><p>Gồm các yêu cầu đã gắn vào chuyến đi này, của bạn và các thành viên.</p></div><a class="quiet-link" href="/Bookings">Quản lý mọi yêu cầu @Ui.Icon("arrow")</a></div>
-  @if(Model.Bookings.Count == 0){<div class="trip-empty-inline">@Ui.Icon("ticket")<div><h3>Chưa có yêu cầu dịch vụ được gắn</h3><p>Tìm dịch vụ từ chuyến đi này hoặc mở một yêu cầu đã có để chọn chuyến đi.</p></div><a class="btn btn-outline" asp-controller="Explore" asp-action="Index" asp-route-region="@plan.NoiDen" asp-route-planId="@plan.MaKeHoach">Tìm dịch vụ</a></div>}
-  else {<div class="trip-booking-grid">@foreach(var booking in Model.Bookings){<article class="panel trip-booking-card"><span class="badge @Labels.Badge(booking.TrangThai.ToString())">@Labels.Status(booking.TrangThai.ToString())</span><h3>@Model.ServiceNames[booking.MaDichVu]</h3><p>@booking.NgayBatDau.ToString("dd/MM/yyyy")@(booking.NgayKetThuc is DateOnly end ? " – " + end.ToString("dd/MM/yyyy") : "") · @booking.SoNguoi người</p><p class="help">Chi phí yêu cầu: @Labels.Money(booking.ChiPhiDuKien)</p>@if(Model.BookedBy(booking.MaYeuCau) is string cby){<p class="help">Do @cby đặt · liên hệ người đặt khi cần đổi hoặc hủy.</p>}else{<a class="text-link" href="/Bookings/Detail/@booking.MaYeuCau">@(booking.TrangThai == TrangThaiYeuCau.DeXuatKhac ? "Xem điều kiện cần xác nhận" : "Xem yêu cầu #" + booking.MaYeuCau) @Ui.Icon("arrow")</a>}@if(booking.TrangThai is TrangThaiYeuCau.TuChoi or TrangThaiYeuCau.DaHuy or TrangThaiYeuCau.KhongTiepTuc){<a class="text-link" asp-controller="Explore" asp-action="Index" asp-route-region="@plan.NoiDen" asp-route-planId="@plan.MaKeHoach">Tìm lựa chọn khác @Ui.Icon("search")</a>}</article>}</div>}
- </section>
- <section id="trip-help" class="trip-help-section" aria-labelledby="trip-help-title"><div><span class="eyebrow">Linh hoạt trên đường đi</span><h2 id="trip-help-title">Khi kế hoạch thay đổi</h2><p>Ghi lại sự cố, chọn hoạt động bị ảnh hưởng và theo dõi cách xử lý.</p><div class="actions"><a class="btn btn-outline" href="/Support/Create?planId=@plan.MaKeHoach">Ghi nhận tình huống</a><a class="text-link" href="/Support?planId=@plan.MaKeHoach">Xem @Model.Incidents.Count tình huống @Ui.Icon("arrow")</a></div></div><span class="trip-help-count"><strong>@openIssues</strong> tình huống đang xử lý</span></section>
- </details>
 </div>
+@{
+ Microsoft.AspNetCore.Html.IHtmlContent BookedRow(YeuCauDatDichVu b){
+  var bt=bookingTimes[b.MaYeuCau]; var k=KindOf(b.MaDichVu,null);
+  var range=b.NgayBatDau.ToString("dd/MM")+(b.NgayKetThuc is DateOnly be && be!=b.NgayBatDau?" – "+be.ToString("dd/MM"):"")+(bt.End is string bend?" · "+bend+" ngày "+PlanRules.LastDay(b).ToString("dd/MM"):"");
+  var by=Model.BookedBy(b.MaYeuCau);
+  return new Microsoft.AspNetCore.Html.HtmlString($"<article class=\"timeline-item td-it td-it--booked\"><time class=\"td-t\">{System.Net.WebUtility.HtmlEncode(bt.Start)}</time><span class=\"td-dot td-dot--{k.Tone}\">{Ui.Icon(k.Icon)}</span><div class=\"trip-activity-copy td-c\"><h3>{System.Net.WebUtility.HtmlEncode(Model.ServiceNames[b.MaDichVu])}</h3><p class=\"td-meta\">{System.Net.WebUtility.HtmlEncode(range)} · {b.SoNguoi} người · {System.Net.WebUtility.HtmlEncode(Labels.Money(b.ChiPhiDuKien))}</p><div class=\"td-links\"><a class=\"td-pill td-pill--{Labels.Badge(b.TrangThai.ToString())}\" href=\"{Model.BookingLink(b.MaYeuCau)}\">{System.Net.WebUtility.HtmlEncode(Labels.Status(b.TrangThai.ToString()))}</a>{(by!=null?"<span class=\"td-sub\">do "+System.Net.WebUtility.HtmlEncode(by)+" đặt</span>":"")}</div></div></article>");
+ }
+}
 
-@section Scripts{<script src="~/js/trip-help.js" asp-append-version="true"></script><script src="~/js/route-core.js" asp-append-version="true"></script><script src="~/js/trip-route.js" asp-append-version="true"></script>}
+@section Scripts{<script src="~/js/trip-weather.js" asp-append-version="true"></script><script src="~/js/route-core.js" asp-append-version="true"></script><script src="~/js/trip-route.js" asp-append-version="true"></script>}

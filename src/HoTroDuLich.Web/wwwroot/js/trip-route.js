@@ -1,4 +1,4 @@
-// "Duong di" trong tung ngay tren trang Chi tiet chuyen di: xuat phat -> cac diem dung -> ket thuc.
+// "Duong di" trong tung ngay tren trang Chi tiet chuyen di: cac diem dung theo thu tu gio.
 // Chi goi API khi khach bam "Xem duong di". Phan ve dung chung o route-core.js.
 (function () {
   'use strict';
@@ -24,7 +24,7 @@
       out.hidden = false; out.innerHTML = '<p class="dr-note" role="status">Đang tính đường đi…</p>'; btn.disabled = true;
       R.fetch(planId, day, modeSel.value).then(function (d) {
         var pts = d.points || [];
-        if (pts.length < 2) { out.innerHTML = '<p class="dr-note">' + (pts.length === 0 ? 'Ngày này chưa có điểm dừng nào có vị trí trên bản đồ. Bấm Sửa lịch trình để thêm điểm xuất phát và chọn điểm dừng từ danh sách gợi ý.' : 'Cần thêm ít nhất một điểm nữa để tính đường đi.') + '</p>'; return; }
+        if (pts.length < 2) { out.innerHTML = '<p class="dr-note">' + (pts.length === 0 ? 'Ngày này chưa có điểm dừng nào có vị trí trên bản đồ. Bấm Sửa lịch trình và chọn điểm dừng từ danh sách gợi ý để có vị trí.' : 'Cần thêm ít nhất một điểm nữa để tính đường đi.') + '</p>'; return; }
         out.innerHTML = R.summary(d);
         var sg = R.suggestBox(d, planId); if (sg) out.appendChild(sg);
         var mapEl = document.createElement('div'); mapEl.className = 'dr-map'; out.appendChild(mapEl);

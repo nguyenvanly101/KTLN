@@ -56,6 +56,7 @@ public sealed class TripWorkspaceService(AppDbContext db, TravelService travel, 
         }
         Group("Overlap", "Có hoạt động chồng giờ", "#itinerary", "Xem lịch trình");
         Group("Closed", "Hoạt động rơi vào giờ đóng cửa", "#itinerary", "Xem lịch trình");
+        Group("TravelTight", "Không kịp di chuyển giữa hai điểm", "#itinerary", "Xem lịch trình");
         Group("NoStay", "Có đêm chưa có chỗ ở", "#trip-budget", "Thêm chỗ ở");
         var overBudget = issues.FirstOrDefault(x => x.Code == "OverBudget");
         if (overBudget != null)

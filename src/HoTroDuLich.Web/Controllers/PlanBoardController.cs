@@ -33,18 +33,9 @@ public sealed class PlanBoardController(TravelService travel,PlanBoardService bo
  public sealed class QuickIncident{public long PlanId{get;set;}public string? Type{get;set;}public string? Situation{get;set;}public string? Level{get;set;}public string? Description{get;set;}public string? Location{get;set;}public decimal? Lat{get;set;}public decimal? Lng{get;set;}public long? BookingId{get;set;}public long? ActivityId{get;set;}}
  /// <summary>Nơi giúp theo loại quanh vị trí hiện tại của khách (bệnh viện, nhà thuốc, ATM...).</summary>
  [HttpGet("/api/lapkehoach/gan-day"),EnableRateLimiting("discovery")] public async Task<IActionResult> Around(string? kind,double lat,double lng,CancellationToken ct)=>await Api(()=>goong.Around(kind,lat,lng,ct));
+ /// <summary>Chi duong tung buoc tu vi tri hien tai den mot diem dung (vi tri chi dung de tinh, khong luu).</summary>
+ [HttpGet("/api/lapkehoach/{id:long}/dan-duong"),EnableRateLimiting("maps")] public async Task<IActionResult> Navigate(long id,long activityId,double lat,double lng,string? mode,CancellationToken ct)=>await Api(()=>board.Navigate(id,activityId,lat,lng,mode,ct));
  [HttpGet("/api/lapkehoach/goong-goi-y"),EnableRateLimiting("discovery")] public async Task<IActionResult> GoongSuggest(string? group,string? kind,string? destination,string? q,CancellationToken ct)=>await Api(()=>goong.Nearby(group,destination,q,ct,kind));
- /// <summary>Goi y dia chi/dia diem de chon diem xuat phat va ket thuc (khong gioi han theo nhom dich vu).</summary>
- [HttpGet("/api/lapkehoach/diem-goi-y"),EnableRateLimiting("discovery")] public async Task<IActionResult> PointSuggest(string? q,CancellationToken ct)=>await Api(()=>board.PointSuggest(q,ct));
- /// <summary>Dat diem xuat phat cho chuyen di tu trang Hom nay (vi tri hien tai cua chu chuyen).</summary>
- [HttpPost("/api/lapkehoach/{id:long}/xuat-phat")] public async Task<IActionResult> SetOrigin(long id,[FromBody]PlanPoint? point)=>await Api(async()=>{await board.SetOrigin(id,point);return new{ok=true};});
- /// <summary>Toa do cua mot dia diem da chon trong danh sach goi y (chi trong khung Viet Nam).</summary>
- [HttpGet("/api/lapkehoach/diem-chi-tiet"),EnableRateLimiting("discovery")] public async Task<IActionResult> PointDetail(string? placeId,CancellationToken ct)
- {
-  var poi=await goong.Detail(placeId??"",ct);
-  if(poi==null||poi.Lat<5.0||poi.Lat>24.0||poi.Lng<101.5||poi.Lng>118.5)return StatusCode(422,new{message="Không lấy được vị trí này. Hãy chọn điểm khác."});
-  return Json(poi);
- }
  /// <summary>Khoang cach va duong di trong mot ngay cua chuyen di (xuat phat, cac hang muc co toa do, ket thuc).</summary>
  [HttpGet("/api/lapkehoach/{id:long}/tuyen"),EnableRateLimiting("discovery")] public async Task<IActionResult> DayRoute(long id,int day,string? mode,bool remaining,double? lat,double? lng,CancellationToken ct)=>await Api(()=>board.Route(id,day,mode,ct,remaining,lat,lng));
  /// <summary>Ap dung thu tu di ngan hon cho cac diem dung trong mot ngay (giu cac khung gio, doi hoat dong vao khung gio moi).</summary>

@@ -80,6 +80,8 @@ public class ActivityInput {
  [Required,MaxLength(300)] [Display(Name="Nội dung")] public string Content {get;set;}="";
  [Range(0,1000000000)] [Display(Name="Chi phí")] public decimal? Cost {get;set;}
  public long? ServiceId {get;set;} public long? PlaceId {get;set;}
+ /// <summary>SetPoint=true: ghi toa do va nhom cua hoat dong tu nhap (bo trong neu gan dich vu/dia diem).</summary>
+ public bool SetPoint {get;set;} public double? Lat {get;set;} public double? Lng {get;set;} [MaxLength(12)] public string? Group {get;set;}
 }
 public class NeedInput {
  public long Id {get;set;} public string Version {get;set;}="";

@@ -6,8 +6,8 @@
   var esc = function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; };
   var fmtKm = function (v) { return (Math.round(v * 10) / 10).toLocaleString('vi-VN') + ' km'; };
   var fmtMin = function (m) { m = Math.round(m); if (m < 60) return m + ' phút'; var h = Math.floor(m / 60), r = m % 60; return h + ' giờ' + (r ? ' ' + r + ' phút' : ''); };
-  var TRAVEL = { car: 'driving', bike: 'two-wheeler', foot: 'walking' };
-  var dirUrl = function (to, from, mode) { return 'https://www.google.com/maps/dir/?api=1' + (from ? '&origin=' + from.lat + ',' + from.lng : '') + '&destination=' + to.lat + ',' + to.lng + '&travelmode=' + (TRAVEL[mode] || 'driving'); };
+  // Chi duong tren ban do cua website (/ban-do, dan duong tu vi tri hien tai), khong mo ban do ben ngoai.
+  var dirUrl = function (to) { return '/ban-do?lat=' + to.lat + '&lng=' + to.lng + '&ten=' + encodeURIComponent(to.name || '') + '&danDuong=true'; };
   var near = function (a, b) { return a && b && Math.abs(a.lat - b.lat) < 0.0003 && Math.abs(a.lng - b.lng) < 0.0003; };
   var token = function () { var i = document.querySelector('input[name="__RequestVerificationToken"]'); return i ? i.value : ''; };
 
@@ -38,13 +38,70 @@
     return fetch(q, { credentials: 'same-origin' }).then(json);
   }
 
-  function locate() {
+  // Xin quyen dung vi tri: hop giai thich cua ung dung truoc, roi moi de trinh duyet hoi.
+  // Da cho phep thi khong hoi lai. Bi chan thi chi cach mo lai. Tra ve Promise<{ok, track, pos}>.
+  // opt.track: hien o "Theo doi vi tri cua toi tren ban do" (mac dinh bat); opt.why: cau giai thich rieng.
+  var state = function () {
+    if (!navigator.permissions || !navigator.permissions.query) return Promise.resolve('prompt');
+    return navigator.permissions.query({ name: 'geolocation' }).then(function (r) { return r.state; }, function () { return 'prompt'; });
+  };
+  var getPos = function () {
     return new Promise(function (ok, fail) {
-      if (!navigator.geolocation) return fail(new Error('Trình duyệt không hỗ trợ định vị.'));
-      navigator.geolocation.getCurrentPosition(function (p) { ok({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6) }); },
-        function (e) { fail(new Error(e && e.code === 1 ? 'Trình duyệt đang chặn định vị.' : 'Không lấy được vị trí lúc này.')); },
-        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+      navigator.geolocation.getCurrentPosition(function (p) { ok({ lat: +p.coords.latitude.toFixed(6), lng: +p.coords.longitude.toFixed(6), acc: p.coords.accuracy || 0 }); },
+        fail, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
     });
+  };
+  var BLOCKED = '<p>Trình duyệt đang chặn vị trí cho trang này nên chưa vẽ được đường đi từ chỗ bạn.</p>' +
+    '<ol class="loc-steps"><li>Bấm biểu tượng ổ khóa (hoặc ⓘ) cạnh địa chỉ trang.</li><li>Ở mục <b>Vị trí</b>, chọn <b>Cho phép</b>.</li><li>Quay lại đây và bấm <b>Thử lại</b>.</li></ol>';
+  function askLocation(opt) {
+    opt = opt || {};
+    if (!navigator.geolocation) return dialog('<p>Thiết bị hoặc trình duyệt này không hỗ trợ định vị.</p>', null).then(function () { return { ok: false }; });
+    return state().then(function (st) {
+      if (st === 'granted') return { ok: true, track: !!opt.track, quiet: true };
+      return new Promise(function (done) {
+        var d = document.createElement('dialog'); d.className = 'loc-ask'; d.setAttribute('aria-labelledby', 'loc-ask-title');
+        var paint = function (blocked, msg) {
+          d.innerHTML = '<div class="loc-ask-icon" aria-hidden="true">' + (blocked ? '⊘' : '➤') + '</div>' +
+            '<h2 id="loc-ask-title">' + (blocked ? 'Vị trí đang bị chặn' : 'Cho phép Hành Trình dùng vị trí của bạn?') + '</h2>' +
+            (blocked ? BLOCKED : '<p>' + esc(opt.why || 'Ứng dụng cần vị trí hiện tại để vẽ đường đi từ chỗ bạn đứng và dẫn đường từng bước.') + '</p>' +
+              (opt.track ? '<label class="loc-track"><input type="checkbox" checked> Hiện vị trí của tôi trên bản đồ trong suốt chuyến đi</label>' : '') +
+              '<p class="loc-small">Vị trí chỉ dùng trên máy của bạn để tính đường, không lưu lại. Bạn có thể tắt bất cứ lúc nào.</p>') +
+            (msg ? '<p class="loc-msg" role="alert">' + esc(msg) + '</p>' : '') +
+            '<div class="loc-acts"><button type="button" class="btn btn-outline" data-no>' + (blocked ? 'Đóng' : 'Để sau') + '</button>' +
+            '<button type="button" class="btn btn-dark" data-yes>' + (blocked ? 'Thử lại' : 'Cho phép') + '</button></div>';
+        };
+        var finish = function (r) { if (d.open) d.close(); d.remove(); done(r); };
+        paint(st === 'denied');
+        d.addEventListener('cancel', function (e) { e.preventDefault(); finish({ ok: false }); });
+        d.addEventListener('click', function (e) {
+          var b = e.target.closest('button'); if (!b) return;
+          if (b.hasAttribute('data-no')) return finish({ ok: false });
+          var track = !!(d.querySelector('.loc-track input') || {}).checked;
+          b.disabled = true; b.textContent = 'Đang lấy vị trí…';
+          getPos().then(function (p) { finish({ ok: true, track: opt.track ? track : false, pos: p }); }, function (e) {
+            if (e && e.code === 1) paint(true); else paint(false, 'Chưa lấy được vị trí. Ra chỗ thoáng hoặc bật GPS rồi thử lại.');
+          });
+        });
+        document.body.appendChild(d); d.showModal(); d.querySelector('[data-yes]').focus();
+      });
+    });
+  }
+  function dialog(html) {
+    return new Promise(function (done) {
+      var d = document.createElement('dialog'); d.className = 'loc-ask';
+      d.innerHTML = html + '<div class="loc-acts"><button type="button" class="btn btn-dark">Đóng</button></div>';
+      d.addEventListener('close', function () { d.remove(); done(); });
+      d.querySelector('button').addEventListener('click', function () { d.close(); });
+      document.body.appendChild(d); d.showModal();
+    });
+  }
+  window.htAskLocation = askLocation;
+
+  function locate() {
+    return askLocation().then(function (r) {
+      if (!r.ok) throw new Error('Chưa có vị trí của bạn.');
+      return r.pos || getPos().catch(function () { throw new Error('Không lấy được vị trí lúc này.'); });
+    }).then(function (p) { return { lat: p.lat, lng: p.lng }; });
   }
 
   // Tong quan: tong km/thoi gian + ghi chu
@@ -52,7 +109,6 @@
     var h = '<p class="dr-total"><strong>' + fmtKm(d.totalKm) + '</strong><span>khoảng ' + esc(fmtMin(d.totalMinutes)) + ' di chuyển · ' + ({ bike: 'xe máy', car: 'ô tô', foot: 'đi bộ' }[d.mode] || '') + '</span></p>';
     var notes = [];
     var pts = d.points || [];
-    if (pts.length && pts[0].kind === 'item') notes.push('Chưa đặt điểm xuất phát nên chặng đầu chưa được tính.');
     if (d.skipped) notes.push(d.skipped + ' điểm dừng chưa có vị trí trên bản đồ nên chưa được tính.');
     if (d.anyEstimated) notes.push('Có chặng là ước tính theo đường chim bay.');
     if (d.mode === 'bike') notes.push('Xe máy: đi theo đường không vào cao tốc; thời gian là ước tính.');
@@ -71,7 +127,7 @@
       var leg = d.legs[i];
       if (leg) {
         var to = pts[i + 1], c = COLORS[i % COLORS.length];
-        h += '<li class="dr-leg' + (to.done ? ' is-done' : '') + '"><span class="dr-leg-bar" data-c="' + (i % COLORS.length) + '"></span><span>' + fmtKm(leg.km) + ' · ' + fmtMin(leg.minutes) + (leg.estimated ? ' (ước tính)' : '') + '</span><a href="' + dirUrl(to, p, d.mode) + '" target="_blank" rel="noopener noreferrer">Chỉ đường<span class="sr-only"> từ ' + esc(p.name) + ' đến ' + esc(to.name) + ' (mở tab mới)</span></a></li>';
+        h += '<li class="dr-leg' + (to.done ? ' is-done' : '') + '"><span class="dr-leg-bar" data-c="' + (i % COLORS.length) + '"></span><span>' + fmtKm(leg.km) + ' · ' + fmtMin(leg.minutes) + (leg.estimated ? ' (ước tính)' : '') + '</span><a href="' + dirUrl(to) + '">Chỉ đường<span class="sr-only"> đến ' + esc(to.name) + '</span></a></li>';
       }
     });
     return h + '</ol>';
@@ -111,7 +167,9 @@
   }
 
   // Ban do: moi chang mot mau (vien trang), mui ten chieu di o giua chang, chang da di to xam
-  function drawMap(el, d) {
+  // opt.hideHere: khong ve ghim "Bạn" (trang dang theo doi vi tri truc tiep tu ve cham vi tri rieng).
+  function drawMap(el, d, opt) {
+    opt = opt || {};
     return loadLeaflet().then(function () {
       var map = L.map(el, { scrollWheelZoom: false, zoomControl: true }); if (window.htBaseMap) window.htBaseMap(map);
       var pts = d.points, lab = labels(pts), all = [];
@@ -133,7 +191,7 @@
       });
       pts.forEach(function (p, i) {
         all.push([p.lat, p.lng]);
-        if (lab[i] === null) return;
+        if (lab[i] === null || (opt.hideHere && p.kind === 'here')) return;
         L.marker([p.lat, p.lng], { title: p.name, zIndexOffset: p.kind === 'item' ? 100 : 200, icon: L.divIcon({ className: 'dr-pin dr-pin-' + p.kind + (p.done ? ' is-done' : ''), html: '<span>' + (p.done ? '✓' : esc(lab[i])) + '</span>', iconSize: [30, 30], iconAnchor: [15, 15] }) })
           .addTo(map).bindPopup('<b>' + esc(p.name) + '</b><br><small>' + kindText(p) + (p.time ? ' · ' + p.time : '') + '</small>');
       });

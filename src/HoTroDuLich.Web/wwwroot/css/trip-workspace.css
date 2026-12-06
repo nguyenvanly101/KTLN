@@ -406,3 +406,69 @@
  .icx-done .btn{width:100%}
  .icx-timeline li{grid-template-columns:48px 1fr;}.icx-timeline .icx-state{grid-column:2;justify-self:start}
 }
+
+/* Ho so bao hiem: giay to theo tinh huong, chup theo tung loai, trang in */
+.icx-count{margin-left:auto;font-size:14px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.icx-docs{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:0}
+.icx-doc{display:grid;grid-template-columns:28px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.icx-doc:first-child{border-top:0}
+.icx-doc__state{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;border:2px dashed #c9ced6;color:#fff}
+.icx-doc.is-done .icx-doc__state{border:0;background:var(--icx-ok)}
+.icx-doc__state .icon{width:16px;height:16px}
+.icx-doc__text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.icx-doc__text b{font-size:16px;font-weight:600;line-height:1.4}
+.icx-doc__text small{font-size:14px;line-height:1.45;color:var(--muted)}
+.icx-doc .icx-urgent{color:var(--icx-red);font-weight:600}
+.icx-doc .icx-doc__have{color:var(--icx-ok);font-weight:600}
+.icx-doc__add{margin:0}
+.icx-file{position:relative;gap:8px;white-space:nowrap;cursor:pointer}
+.icx-file input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+.icx-file:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.icx-file.is-busy{opacity:.7;pointer-events:none}
+.icx-dl{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:8px 20px;margin:12px 0 0;font-size:15px;line-height:1.5}
+.icx-dl dt{color:var(--muted)}.icx-dl dd{margin:0}
+.icx-plain{margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.6}
+.icx-claim__doc > h2{flex-wrap:wrap}
+.icx-claim__files{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.icx-claim__files li{display:flex;flex-direction:column;gap:4px;margin:0}
+.icx-claim__files img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;border:1px solid var(--line);background:var(--canvas)}
+.icx-claim__files small{font-size:13px;color:var(--muted)}
+.icx-claim__files form{margin:0}.icx-claim__files .icx-linkbtn{min-height:32px}
+.icx-claim__pdf{display:flex;align-items:center;gap:8px;aspect-ratio:4/3;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--canvas);color:var(--ink);font-size:14px;font-weight:600;word-break:break-word;text-decoration:none}
+@media (max-width:640px){
+ .icx-doc{grid-template-columns:28px 1fr}
+ .icx-doc__add{grid-column:2}
+ .icx-dl{grid-template-columns:1fr;gap:2px}.icx-dl dd{margin-bottom:8px}
+}
+@media print{
+ @page{size:A4;margin:14mm}
+ body.experience-refresh{background:#fff}
+ .topbar,.mainnav,.workspace-sidebar,.site-footer,.toast-message,.icx-noprint,.chat-dock,.chat-dock-bubble,[class^="chat-dock"]{display:none!important}
+ .icx-claim{max-width:none;margin:0;padding:0}
+ .icx-claim .icx-card{break-inside:avoid;border-color:#bbb;padding:12px 0;border-width:1px 0 0;border-radius:0}
+ .icx-claim__files{grid-template-columns:repeat(3,1fr)}
+ .icx-claim a{color:inherit;text-decoration:none}
+}
+.icx-refund{margin-top:10px;display:grid;gap:10px}
+.icx-check-line{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.5;cursor:pointer}
+.icx-check-line input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--accent)}
+
+/* Canh bao thoi tiet tren trang chuyen */
+.trip-weather{margin:0 0 20px}
+.icx-wx__risk h2{font-size:18px}
+.icx-wx__acts{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.icx-wx__acts li{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:15px}
+.icx-wx__acts time{min-width:44px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted)}
+.icx-wx__acts .icx-state{text-decoration:none}
+.icx-wx__do{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.icx-wx__do p{margin:0;font-size:15px;flex:1 1 260px}
+.icx-wx__strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.icx-wx__day{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:14px}
+.icx-wx__day b{font-size:13px;font-weight:600;color:var(--muted)}
+.icx-wx__day span{font-weight:600}
+.icx-wx__day small{color:var(--muted);font-variant-numeric:tabular-nums}
+.icx-wx__day.is-bad{border-color:var(--icx-red-line);background:var(--icx-red-bg)}
+.icx-wx__day.is-bad span{color:var(--icx-red)}
+.icx-wx__credit{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.icx-wx__credit a{color:inherit}
+.icx-claim .text-link{display:inline;min-height:0;padding:0}.icx-plain li{margin:2px 0}

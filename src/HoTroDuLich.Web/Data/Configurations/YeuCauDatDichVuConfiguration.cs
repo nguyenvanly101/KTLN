@@ -39,7 +39,7 @@ public sealed class YeuCauDatDichVuConfiguration : IEntityTypeConfiguration<YeuC
  e.Property(x=>x.SoLuong).HasColumnType("int");
  e.Property(x=>x.NoiDungLuaChon).HasColumnType("nvarchar(1000)");
  e.Property(x=>x.GhiChu).HasColumnType("nvarchar(1000)");
- e.Property(x=>x.ChiPhiDuKien).HasColumnType("decimal(18,2)");
+ e.Property(x=>x.ChiPhiDuKien).HasColumnType("decimal(18,2)");e.Property(x=>x.SoTienDaHoan).HasColumnType("decimal(14,0)");
  e.Property(x=>x.DieuKienDeXuat).HasColumnType("nvarchar(2000)");
  e.Property(x=>x.PhienBan).HasColumnType("int");
  e.Property(x=>x.PhienBan).HasSentinel(true).HasDefaultValueSql("1", "DF_YeuCauDatDichVu_PhienBan");

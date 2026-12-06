@@ -11,7 +11,7 @@
    @if(trip != null){<a class="btn btn-dark" href="/Plans/Activity/@trip.MaKeHoach?placeId=@Model.MaDiaDiem">@Ui.Icon("plus") Thêm vào chuyến này</a>}
    else {<a class="btn btn-dark" href="/Plans/Select?placeId=@Model.MaDiaDiem">Thêm vào lịch trình @Ui.Icon("arrow")</a>}
   }
-  <a class="btn btn-outline" href="@(string.IsNullOrWhiteSpace(Model.DiaChi) ? Ui.MapSearch(Ui.PlaceQuery(Model)) : Ui.Directions(Ui.PlaceQuery(Model)))" target="_blank" rel="noopener noreferrer">@Ui.Icon("pin") @(string.IsNullOrWhiteSpace(Model.DiaChi) ? "Tìm trên Google Maps" : "Chỉ đường trên Google Maps")<span class="sr-only"> (mở tab mới)</span></a>
+  <a class="btn btn-outline" href="@(string.IsNullOrWhiteSpace(Model.DiaChi) ? Ui.MapSearch(Ui.PlaceQuery(Model)) : Ui.Directions(Ui.PlaceQuery(Model)))">@Ui.Icon("pin") @(string.IsNullOrWhiteSpace(Model.DiaChi) ? "Xem trên bản đồ" : "Chỉ đường")</a>
  </div><p class="help">Bản đồ tra theo tên và địa chỉ được công bố. Kiểm tra đúng vị trí trước khi di chuyển.</p>
 </div>
 @if(ViewBag.Services is List<DichVuDuLich> services && services.Count > 0){<section class="container-wide mt-4"><div class="section-head"><h2>Dịch vụ tại điểm đến</h2></div><div class="service-grid">@foreach(var service in services){<partial name="_ServiceCard" model="service"/>}</div></section>}

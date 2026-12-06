@@ -56,7 +56,7 @@
     var base = a.getAttribute('href');
     if (!navigator.geolocation) return;
     navigator.geolocation.getCurrentPosition(function (p) {
-      var body = 'Mình đang gặp sự cố. Vị trí: https://www.google.com/maps?q=' + p.coords.latitude.toFixed(6) + ',' + p.coords.longitude.toFixed(6);
+      var body = 'Mình đang gặp sự cố. Vị trí: ' + location.origin + '/ban-do?lat=' + p.coords.latitude.toFixed(6) + '&lng=' + p.coords.longitude.toFixed(6);
       a.setAttribute('href', base + '?&body=' + encodeURIComponent(body));
     }, function () { }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 120000 });
   });

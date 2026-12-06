@@ -17,7 +17,7 @@ public sealed record CascadeResult(DateOnly Day, DateTime FreeAt, int Delay, Lis
 }
 
 /// <summary>Phuong an phuc hoi hoan chinh: chon mot lan, he thong tu lam cac thao tac (gui de nghi doi, bo hoat dong, sap lai, gui yeu cau thay the).</summary>
-public sealed record RecoveryOption(string Key, string Title, string Detail, int Lost, int Problems, int RemainingLate, string Cost, List<string> Consent, bool Estimated = false, bool Recommended = false)
+public sealed record RecoveryOption(string Key, string Title, string Detail, int Lost, int Problems, int RemainingLate, string Cost, List<string> Consent, bool Estimated = false)
 {
  /// <summary>Diem xep hang: cang thap cang tot (mat hoat dong nang nhat, roi so hoat dong con tre, phut tre, so ben phai dong y).</summary>
  public int Rank => Lost * 30 + Problems * 10 + RemainingLate / 10 + Consent.Count * 5;
@@ -278,12 +278,6 @@ public sealed partial class IncidentCaseService
    }
   }
   var ordered = list.OrderBy(o => o.Rank).ThenBy(o => o.Key).ToList();
-  // Kich ban cua quan tri vien co phuong an mac dinh: dua phuong an do len dau va danh dau "kich ban khuyen".
-  if (await BookOf(i) is { PhuongAnMacDinh: string pick } && ordered.FindIndex(o => o.Key == pick || o.Key.StartsWith(pick + ":")) is int at and >= 0)
-  {
-   var o = ordered[at] with { Recommended = true };
-   ordered.RemoveAt(at); ordered.Insert(0, o);
-  }
   return ordered;
  }
 
@@ -444,7 +438,7 @@ public sealed partial class IncidentCaseService
  }
 
  // ---------- De xuat co cau truc cua co so ----------
- public async Task SendOffer(long id, string? kind, string? text, decimal? amount, string? method, DateTime? due)
+ public async Task SendOffer(long id, string? kind, string? text, decimal? amount, string? method, DateTime? due, long? serviceId = null, decimal? newPrice = null)
  {
   var a = await Open(id); RequireOpen(a.I);
   Require(a.Viewer == "NhaCungCap", "Chỉ cơ sở cung cấp dịch vụ gửi đề xuất.", 403);
@@ -458,6 +452,20 @@ public sealed partial class IncidentCaseService
   if (kind == "HoanTien") Require(amount is > 0 and <= 10_000_000_000, "Nhập số tiền hoàn.", 422);
   var m = string.IsNullOrWhiteSpace(method) ? null : Cut(method.Trim(), 100);
   if (kind == "HoanTien") Require(m != null, "Ghi cách hoàn tiền (chuyển khoản, tiền mặt tại quầy…).", 422);
+  // Doi phong/dich vu: chon dich vu khac cua chinh co so (hoac giu dich vu, chi doi gia); khach dong y thi don tu doi.
+  string? newName = null;
+  if (kind == "DoiDichVu")
+  {
+   var current = await db.YeuCauDatDichVu.AsNoTracking().Where(y => y.MaYeuCau == a.I.MaYeuCau).Select(y => new { y.MaDichVu, y.DichVuDuLich.MaNhaCungCap }).SingleAsync();
+   if (serviceId is long sid && sid != current.MaDichVu)
+   {
+    newName = await db.DichVuDuLich.AsNoTracking().Where(x => x.MaDichVu == sid && x.MaNhaCungCap == current.MaNhaCungCap && x.TrangThaiCongBo == TrangThaiCongBo.DaDuyet).Select(x => x.TenDichVu).SingleOrDefaultAsync();
+    Require(newName != null, "Chọn một dịch vụ đang mở của cơ sở.", 422);
+   }
+   else serviceId = null;
+   Require(newPrice is null or (>= 0 and <= 10_000_000_000), "Giá mới không hợp lệ.", 422);
+  }
+  else { serviceId = null; newPrice = null; }
   await Execute(async () =>
   {
    var offers = await db.Set<DeXuatCoSo>().Where(o => o.MaTinhHuong == id).ToListAsync();
@@ -465,9 +473,9 @@ public sealed partial class IncidentCaseService
    Require(!offers.Any(o => o.TrangThai == "ChapNhan"), "Khách đã chấp nhận một đề xuất; hãy thực hiện như đã hẹn.", 409);
    Require(offers.Count < MaxOffers, $"Đã gửi đủ {MaxOffers} đề xuất.", 409);
    var o = new DeXuatCoSo { MaTinhHuong = id, MaNguoiGui = UserId, Loai = kind!, NoiDung = t, SoTien = kind == "HoanTien" ? Math.Round(amount!.Value) : null, CachHoan = kind == "HoanTien" ? m : null,
-    HanThucHien = kind == "KhongDongY" ? null : dueUtc, TrangThai = "Cho", ThoiDiemGui = now };
+    HanThucHien = kind == "KhongDongY" ? null : dueUtc, TrangThai = "Cho", ThoiDiemGui = now, MaDichVuMoi = serviceId, ChiPhiMoi = newPrice is decimal np ? Math.Round(np) : null };
    db.Add(o);
-   var summary = OfferSummary(o);
+   var summary = OfferSummary(o) + (newName != null ? $" · đổi sang “{newName}”" : "");
    foreach (var s in await db.Set<BuocXuLySuCo>().Where(s => s.MaTinhHuong == id && s.HanhDong == "TraLoiCoSo" && s.TrangThai == "Cho").ToListAsync())
    { s.TrangThai = "Xong"; s.KetQua = Cut(summary, 500); s.MaNguoiLam = UserId; s.ThoiDiemXong = now; }
    if (kind != "KhongDongY") HasPlan(a.I, now);
@@ -479,7 +487,7 @@ public sealed partial class IncidentCaseService
  }
 
  public static string OfferSummary(DeXuatCoSo o) => OfferLabel(o.Loai) + ": " + o.NoiDung
-  + (o.SoTien != null ? $" · {Labels.Money(o.SoTien)}" : "") + (o.CachHoan != null ? $" ({o.CachHoan})" : "") + (o.HanThucHien != null ? $" · hạn {When(o.HanThucHien)}" : "");
+  + (o.SoTien != null ? $" · {Labels.Money(o.SoTien)}" : "") + (o.ChiPhiMoi != null ? $" · giá mới của đơn {Labels.Money(o.ChiPhiMoi)}" : "") + (o.CachHoan != null ? $" ({o.CachHoan})" : "") + (o.HanThucHien != null ? $" · hạn {When(o.HanThucHien)}" : "");
 
  /// <summary>Khach chap nhan (thanh cam ket) hoac tu choi (co so gui de xuat khac; het luot hoac co so khong dong y thi chuyen quan tri vien).</summary>
  public async Task DecideOffer(long id, long offerId, bool accept, string? reason)
@@ -501,6 +509,7 @@ public sealed partial class IncidentCaseService
     o.TrangThai = "ChapNhan";
     if (accStep != null) { accStep.TrangThai = "Xong"; accStep.KetQua = Cut("Chấp nhận: " + OfferSummary(o), 500); accStep.MaNguoiLam = UserId; accStep.ThoiDiemXong = now; }
     Log(id, a.Viewer, "ChapNhan", "Chấp nhận đề xuất: " + OfferSummary(o));
+    if (o.Loai == "DoiDichVu") await ApplyServiceChange(a.I, o, id, a.Viewer);
     if (pa is long p1) notifications.Tao(p1, "SuCo", "Khách chấp nhận đề xuất" + (o.Loai != "KhongDongY" ? $"; hãy thực hiện trước {When(o.HanThucHien)}." : "."), Url(id));
    }
    else
@@ -523,6 +532,97 @@ public sealed partial class IncidentCaseService
     }
    }
    await Advance(a.I, a.Viewer);
+  });
+ }
+
+ /// <summary>Ten dich vu moi trong cac de xuat doi dich vu cua su co (trang cua khach).</summary>
+ public async Task<Dictionary<long, string>> SwapNames(long id)
+ {
+  var ids = await db.Set<DeXuatCoSo>().AsNoTracking().Where(o => o.MaTinhHuong == id && o.MaDichVuMoi != null).Select(o => o.MaDichVuMoi!.Value).Distinct().ToListAsync();
+  return ids.Count == 0 ? [] : await db.DichVuDuLich.AsNoTracking().Where(x => ids.Contains(x.MaDichVu)).ToDictionaryAsync(x => x.MaDichVu, x => x.TenDichVu);
+ }
+
+ /// <summary>Dich vu dang mo cua co so (de co so chon khi de xuat doi phong/dich vu), dich vu cua don dung dau.</summary>
+ public async Task<List<(long Id, string Name, decimal? Price)>> SwapServices(TinhHuongPhatSinh i)
+ {
+  if (i.MaYeuCau == null) return [];
+  var provider = await db.YeuCauDatDichVu.AsNoTracking().Where(y => y.MaYeuCau == i.MaYeuCau).Select(y => new { y.MaDichVu, y.DichVuDuLich.MaNhaCungCap }).SingleAsync();
+  var rows = await db.DichVuDuLich.AsNoTracking().Where(x => x.MaNhaCungCap == provider.MaNhaCungCap && x.TrangThaiCongBo == TrangThaiCongBo.DaDuyet)
+   .OrderBy(x => x.MaDichVu == provider.MaDichVu ? 0 : 1).ThenBy(x => x.TenDichVu).Take(50).Select(x => new { x.MaDichVu, x.TenDichVu, x.GiaThamKhao }).ToListAsync();
+  return rows.Select(x => (x.MaDichVu, x.TenDichVu, x.GiaThamKhao)).ToList();
+ }
+
+ /// <summary>
+ /// Khach dong y doi phong/dich vu: don chuyen sang dich vu moi (va gia moi neu co), cac hoat dong trong lich dung dich vu cu trong ngay cua don
+ /// chuyen theo. Khong doi trang thai don: don van da xac nhan.
+ /// </summary>
+ async Task ApplyServiceChange(TinhHuongPhatSinh i, DeXuatCoSo o, long id, string viewer)
+ {
+  if (i.MaYeuCau == null || (o.MaDichVuMoi == null && o.ChiPhiMoi == null)) return;
+  var bk = await db.YeuCauDatDichVu.SingleAsync(y => y.MaYeuCau == i.MaYeuCau);
+  var parts = new List<string>();
+  if (o.MaDichVuMoi is long sid && sid != bk.MaDichVu)
+  {
+   var old = bk.MaDichVu; var to = bk.NgayKetThuc ?? bk.NgayBatDau;
+   var name = await db.DichVuDuLich.AsNoTracking().Where(x => x.MaDichVu == sid).Select(x => x.TenDichVu).SingleAsync();
+   bk.MaDichVu = sid;
+   var acts = await db.HoatDongLichTrinh.Where(h => h.MaKeHoach == i.MaKeHoach && h.MaDichVu == old && h.Ngay >= bk.NgayBatDau && h.Ngay <= to).ToListAsync();
+   foreach (var h in acts) h.MaDichVu = sid;
+   parts.Add($"đổi sang “{name}”" + (acts.Count > 0 ? $", {acts.Count} hoạt động trong lịch đổi theo" : ""));
+  }
+  if (o.ChiPhiMoi is decimal price && price != bk.ChiPhiDuKien) { parts.Add($"giá {Labels.Money(bk.ChiPhiDuKien)} → {Labels.Money(price)}"); bk.ChiPhiDuKien = price; }
+  if (parts.Count == 0) return;
+  bk.ThoiDiemPhanHoi = Clock.BayGioUtc;
+  Log(id, viewer, "DoiDon", $"Đơn #{bk.MaYeuCau} đã cập nhật: {string.Join("; ", parts)}.");
+ }
+
+ /// <summary>
+ /// Khach xac nhan tien hoan cua de xuat da chap nhan. Da nhan: don ghi so tien da hoan; chon tru vao chia tien thi them khoan hoan
+ /// (nguoi bam giu tien, chia deu cho moi nguoi trong chuyen). Chua nhan: chuyen quan tri vien xem xet.
+ /// </summary>
+ public async Task ConfirmRefund(long id, long offerId, bool received, bool split)
+ {
+  var a = await Open(id);
+  Require(a.Viewer is "NguoiGap" or "DiCung", "Chỉ người trong chuyến xác nhận tiền hoàn.", 403);
+  var now = Clock.BayGioUtc;
+  await Execute(async () =>
+  {
+   var o = await db.Set<DeXuatCoSo>().SingleOrDefaultAsync(x => x.MaDeXuat == offerId && x.MaTinhHuong == id) ?? throw new BusinessException("Không tìm thấy đề xuất.", 404);
+   Require(o.Loai == "HoanTien" && o.TrangThai == "ChapNhan" && o.SoTien is > 0, "Đề xuất này không phải hoàn tiền đã đồng ý.", 409);
+   Require(o.XacNhanNhan != "DaNhan", "Đã xác nhận nhận tiền rồi.", 409);
+   var pa = await ProviderAccountOfBooking(a.I.MaYeuCau);
+   o.ThoiDiemXacNhan = now;
+   if (received)
+   {
+    o.XacNhanNhan = "DaNhan";
+    var bk = await db.YeuCauDatDichVu.Include(y => y.DichVuDuLich).SingleAsync(y => y.MaYeuCau == a.I.MaYeuCau);
+    bk.SoTienDaHoan = (bk.SoTienDaHoan ?? 0) + o.SoTien!.Value;
+    var note = $"Đã nhận {Labels.Money(o.SoTien)} tiền hoàn của đơn #{bk.MaYeuCau}";
+    if (split)
+    {
+     var people = (await TripPeople(a.I.MaKeHoach)).Distinct().ToList();
+     if (people.Count >= 2)
+     {
+      var e = new GroupExpense { PlanId = a.I.MaKeHoach, PaidBy = UserId, Title = Cut("Hoàn tiền: " + bk.DichVuDuLich.TenDichVu, 200), Amount = o.SoTien.Value, SpentOn = Clock.HomNay,
+       CreatedBy = UserId, CreatedAt = now, IsRefund = true, IncidentId = id, MaLuotGui = Guid.NewGuid() };
+      db.Add(e); await db.SaveChangesAsync();
+      var shares = TripSplitService.EqualShares(o.SoTien.Value, people.Count);
+      for (var k = 0; k < people.Count; k++) db.Add(new GroupExpenseShare { ExpenseId = e.Id, AccountId = people[k], Share = shares[k] });
+      note += $", trừ vào chia tiền cho {people.Count} người";
+     }
+    }
+    Log(id, a.Viewer, "HoanTien", note + ".");
+    if (pa is long p1) notifications.Tao(p1, "SuCo", $"Khách xác nhận đã nhận {Labels.Money(o.SoTien)} tiền hoàn.", Url(id));
+   }
+   else
+   {
+    RequireOpen(a.I);
+    Require(a.I.PhanXu == null && !a.I.DaChuyenCap, "Quản trị viên đang xem xét sự cố này.", 409);
+    o.XacNhanNhan = "ChuaNhan";
+    Log(id, a.Viewer, "HoanTien", $"Khách báo chưa nhận {Labels.Money(o.SoTien)} tiền hoàn cơ sở đã hứa.");
+    await EscalateCore(a.I, $"Cơ sở hứa hoàn {Labels.Money(o.SoTien)} trước {When(o.HanThucHien)} nhưng khách báo chưa nhận.", now);
+    if (pa is long p2) notifications.Tao(p2, "SuCo", $"Khách báo chưa nhận {Labels.Money(o.SoTien)} tiền hoàn; quản trị viên sẽ xem xét.", Url(id));
+   }
   });
  }
 

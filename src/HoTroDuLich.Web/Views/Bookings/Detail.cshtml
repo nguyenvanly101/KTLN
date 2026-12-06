@@ -40,6 +40,7 @@
    <dt>Giờ</dt><dd>@bt.Start@if(bt.End!=null){<small>@bt.End (@PlanRules.LastDay(Model).ToString("dd/MM/yyyy"))</small>}@if(!bt.Stay&&bt.Time==null){<small>Đơn gửi trước khi có ô giờ. @(customer?"Hỏi cơ sở trong tin nhắn, hoặc sửa yêu cầu để ghi giờ.":"Hãy báo khách giờ cơ sở giữ chỗ.")</small>}</dd>
    <dt>Số người</dt><dd>@Model.SoNguoi người@(Model.SoLuong>1?" · "+Model.SoLuong+" đơn vị":"")</dd>
    <dt>Giá</dt><dd>@(Model.ChiPhiDuKien!=null?Labels.Money(Model.ChiPhiDuKien):"Cơ sở báo giá khi xác nhận")</dd>
+   @if(Model.SoTienDaHoan is decimal refunded && refunded > 0){<dt>Cơ sở đã hoàn</dt><dd>@Labels.Money(refunded) (khách xác nhận qua sự cố)</dd>}
    @if(!string.IsNullOrWhiteSpace(Model.GhiChu)){<dt>Ghi chú của khách</dt><dd>@Model.GhiChu</dd>}
    @if(extras.Length>0){<dt>Chọn thêm</dt><dd>@string.Join(", ",extras)</dd>}
    @if(group=="off"&&Model.LyDo!=null){<dt>Lý do</dt><dd>@Model.LyDo</dd>}

@@ -13,7 +13,7 @@ public sealed record ItineraryPage(TinhHuongPhatSinh Incident, KeHoachChuyenDi P
 public sealed record BranchMember(long Id, string Name);
 public sealed record BranchView(NhanhChuyenDi Branch, List<BranchMember> Members, List<HoatDongLichTrinh> Activities);
 public sealed record SplitPageView(TinhHuongPhatSinh Incident, KeHoachChuyenDi Plan, List<BranchMember> People, List<BranchView> Branches, List<HoatDongLichTrinh> Shared, List<HoatDongLichTrinh> Before, bool CanEdit, string Viewer);
-public sealed record IncidentExtras(int Versions, List<NhanhChuyenDi> Branches, KichBanSuCo? Book, CanhBaoKhuVuc? Alert);
+public sealed record IncidentExtras(int Versions, List<NhanhChuyenDi> Branches);
 /// <summary>Nhanh de chia tien nhanh cho tung nhom (trang chia tien).</summary>
 public sealed record SplitBranchPick(long Id, string Name, bool Merged, List<long> Members);
 
@@ -122,8 +122,7 @@ public sealed partial class IncidentCaseService
   var a = await Open(id, false);
   var versions = a.Viewer == "NhaCungCap" ? 0 : await db.Set<PhienBanLichTrinh>().CountAsync(v => v.MaKeHoach == a.I.MaKeHoach);
   var branches = a.Viewer == "NhaCungCap" ? [] : await db.Set<NhanhChuyenDi>().AsNoTracking().Where(b => b.MaKeHoach == a.I.MaKeHoach).OrderBy(b => b.Id).ToListAsync();
-  var alert = a.I.MaCanhBao == null ? null : await db.Set<CanhBaoKhuVuc>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == a.I.MaCanhBao);
-  return new(versions, branches, await BookOf(a.I), alert);
+  return new(versions, branches);
  }
 
  // ================= Tach nhom =================

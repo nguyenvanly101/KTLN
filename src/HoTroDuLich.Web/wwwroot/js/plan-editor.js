@@ -3,6 +3,8 @@
   var root = document.getElementById('pe'); if (!root) return;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; };
+  var ic = function (n) { return '<svg class="icon" aria-hidden="true"><use href="/images/icons.svg?v=3#' + n + '"></use></svg>'; };
+  var GROUP_IC = { Stay: 'bed', Eat: 'food', Place: 'l-mountain', Move: 'car', Experience: 'leaf', Info: 'help', Local: 'users', Health: 'l-heart-pulse', Utility: 'wallet', Other: 'grid' };
   var money = function (n) { return (Math.round(n || 0)).toLocaleString('vi-VN') + ' ₫'; };
   var token = function () { var i = root.querySelector('input[name="__RequestVerificationToken"]'); return i ? i.value : ''; };
   var isOwner = root.dataset.owner === '1', today = root.dataset.today;
@@ -46,6 +48,9 @@
     st.bookings.forEach(function (b) { var d = rel(b.from); if (b.group === 'Stay' && d > day && d < next) next = d; });
     return Math.max(next - day, 1);
   };
+  // Khoang cach duong chim bay (km) giua hai hang muc co toa do; uoc tinh phut di duong: duong thuc ~1,3 lan, 30 km/h trung binh.
+  var km = function (a, b) { if (!a || !b || a.lat == null || b.lat == null) return null; var r = Math.PI / 180, dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r, x = Math.pow(Math.sin(dLat / 2), 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.pow(Math.sin(dLng / 2), 2); return 12742 * Math.asin(Math.sqrt(x)); };
+  var estTravel = function (k) { return k == null ? null : Math.round(k * 1.3 / 30 * 60); };
   var restay = function () { st.items.forEach(function (i) { if (isStay(i) && i.nightly != null) i.cost = Math.round(i.nightly * nightsAt(i.day, i.k)); }); };
   var local = function (d) { var m = d.getMonth() + 1, dd = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd; };
   var shift = function (iso, n) { var d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return local(d); };
@@ -175,8 +180,28 @@
     var n = days(), s = $('pe-start').value;
     $('pe-range').textContent = s ? 'Đi ' + fmt(s) + ' → về ' + fmt(shift(s, n - 1)) + ' · ' + (n - 1) + ' đêm' : '';
     var dest = st.dests.length ? st.dests[0].name + (st.dests.length > 1 ? ' và ' + (st.dests.length - 1) + ' nơi khác' : '') : '', sug = $('pe-name-suggest');
+    infoSum();
     if (!$('pe-name').value.trim() && st.dests.length) { var label = (st.dests.length > 1 ? st.dests.map(function (d) { return d.name; }).slice(0, 3).join(' – ') : st.dests[0].name) + ' ' + n + ' ngày'; $('pe-name-chip').textContent = 'Dùng tên: ' + label; $('pe-name-chip').dataset.v = label; sug.hidden = false; } else sug.hidden = true;
   };
+  // Thong tin chuyen thu gon: tom tat mot dong moi muc, bam Sua thong tin de mo form.
+  var infoSum = function () {
+    var box = $('pe-info-sum'); if (!box) return;
+    var n = days(), s = $('pe-start').value, b = st.budget;
+    var rows = [
+      ['pin', 'Điểm đến', st.dests.length ? st.dests.map(function (d) { return d.name; }).join(', ') : '<em>Chưa chọn</em>', !st.dests.length],
+      ['calendar', 'Ngày đi', s ? fmt(s) + ' → ' + fmt(shift(s, n - 1)) + ' · ' + n + ' ngày ' + (n - 1) + ' đêm' : '<em>Chưa chọn</em>', !s],
+      ['wallet', 'Ngân sách', b ? money(b) : 'Chưa đặt', false]
+    ];
+    box.innerHTML = rows.map(function (r) { return '<div' + (r[3] ? ' class="is-missing"' : '') + '><dt>' + ic(r[0]) + r[1] + '</dt><dd>' + (r[0] === 'pin' && st.dests.length ? esc(r[2]) : r[2]) + '</dd></div>'; }).join('');
+    var t = $('pe-title'); if (t && root.dataset.new !== '1') t.textContent = $('pe-name').value.trim() || 'Sửa kế hoạch';
+  };
+  var openInfo = function (open) {
+    var c = $('pe-info'), btn = $('pe-info-toggle'); if (!c) return;
+    c.classList.toggle('is-collapsed', !open); btn.setAttribute('aria-expanded', String(open));
+    btn.querySelector('span').textContent = open ? 'Thu gọn' : (isOwner ? 'Sửa thông tin' : 'Xem chi tiết');
+    if (!open) infoSum();
+  };
+  $('pe-info-toggle').addEventListener('click', function () { var open = $('pe-info').classList.contains('is-collapsed'); openInfo(open); if (open) { var f = $('pe-name'); if (!f.disabled) f.focus(); } });
   var budgetChips = function () {
     var opts = [['Chưa đặt', ''], ['2 triệu', 2000000], ['5 triệu', 5000000], ['10 triệu', 10000000], ['Khác', 'x']], other = $('pe-budget');
     var b = st.budget, preset = opts.some(function (o) { return o[1] === b; });
@@ -212,28 +237,37 @@
   // ---------- cac ngay
   var sorted = function (d) { return st.items.filter(function (i) { return i.day === d; }).sort(function (a, b) { var x = a.time || '99:99', y = b.time || '99:99'; return x < y ? -1 : x > y ? 1 : 0; }); };
   var find = function (k) { return st.items.filter(function (i) { return i.k === k; })[0]; };
+  var itemIcon = function (i) { return i.kind && GROUP_IC[i.kind] ? GROUP_IC[i.kind] : i.placeId ? 'pin' : 'l-pen-line'; };
   var renderDay = function () {
-    var n = days(), s0 = $('pe-start').value, h = '', marks = warnings().marks;
+    var n = days(), s0 = $('pe-start').value, h = '', nav = '', marks = warnings().marks;
     for (var d = 1; d <= n; d++) {
       var items = sorted(d), booked = st.bookings.filter(function (b) { return rel(b.from) === d && bookedRow(b); }), note = st.notes[d] || '';
-      var total = items.reduce(function (s, i) { return s + (covered(i) ? 0 : (i.cost || 0)); }, 0) + booked.reduce(function (s, b) { return s + (b.cost || 0); }, 0), count = items.length + booked.length;
+      var total = items.reduce(function (s, i) { return s + (covered(i) ? 0 : (i.cost || 0)); }, 0) + st.bookings.reduce(function (s, b) { return s + (rel(b.from) === d ? (b.cost || 0) : 0); }, 0), count = items.length + booked.length, dist = dayKm(d);
       var others = []; for (var o = 1; o <= n; o++) if (o !== d) others.push(o);
-      h += '<article class="pe-daycard" data-day="' + d + '" id="pe-day-' + d + '"><header><h3>Ngày ' + d + (s0 ? ' <small>' + fmt(shift(s0, d - 1)) + '</small>' : '') + '</h3><span class="pe-daytotal">' + (count ? count + ' mục · ' + money(total) : 'Chưa có gì') + '</span></header>';
-      if (count) h += '<ul class="pe-items">' + booked.map(function (b) { return { t: b.time || (b.group === 'Stay' ? '99:98' : '99:99'), h: (function () {
-        return '<li class="pe-booked"><time>' + (b.time || 'Đã đặt') + (b.time && b.duration ? '<small>đến ' + clock(hm(b.time) + b.duration) + '</small>' : '') + (rel(b.to) > d ? '<small>đến ' + fmt(b.to) + '</small>' : '') + '</time><span class="pe-c"><b>' + esc(b.name) + '</b><em>' + (GROUPS[b.group] || 'Dịch vụ') + ' · ' + b.people + ' người</em><em>' + esc(b.startText || '') + (b.endText ? ' · ' + esc(b.endText) : '') + '</em></span><span class="pe-cost">' + (b.cost != null ? money(b.cost) : '') + '</span><span class="pe-tag">' + esc(b.status) + '</span><a href="/Bookings/Detail/' + b.id + '">Xem</a></li>';
+      var date = s0 ? fmt(shift(s0, d - 1)) : '';
+      var warnN = items.filter(function (i) { return marks[i.k]; }).length;
+      nav += '<a href="#pe-day-' + d + '"' + (count ? '' : ' class="is-empty"') + '><b>Ngày ' + d + '</b><span>' + date + '</span><small>' + (count ? count + ' mục' : 'Trống') + (warnN ? ' · ' + ic('l-triangle-alert') : '') + '</small></a>';
+      h += '<article class="pe-daycard" data-day="' + d + '" id="pe-day-' + d + '"><header class="pe-dayhead"><h3><span class="pe-dayno">' + d + '</span><span>Ngày ' + d + (date ? '<small>' + date + '</small>' : '') + '</span></h3><span class="pe-daytotal">' + (count ? count + ' mục' + (dist >= 1 ? ' · ≈ ' + Math.round(dist) + ' km' : '') + ' · <b>' + money(total) + '</b>' : 'Chưa có gì') + '</span></header>';
+      if (count) h += '<ol class="pe-items">' + booked.map(function (b) { return { t: b.time || (b.group === 'Stay' ? '99:98' : '99:99'), h: (function () {
+        var until = b.time && b.duration ? '<small>đến ' + clock(hm(b.time) + b.duration) + '</small>' : (rel(b.to) > d ? '<small>đến ' + fmt(b.to) + '</small>' : '');
+        return '<li class="pe-it pe-booked"><time>' + (b.time || '<span class="pe-notime">Đã đặt</span>') + until + '</time><span class="pe-dot">' + ic('ticket') + '</span><div class="pe-c"><b>' + esc(b.name) + '</b><span class="pe-meta">' + (GROUPS[b.group] || 'Dịch vụ') + ' · ' + b.people + ' người' + (b.startText ? ' · ' + esc(b.startText) : '') + (b.endText ? ' · ' + esc(b.endText) : '') + '</span></div><span class="pe-cost">' + (b.cost != null ? money(b.cost) : '') + '</span><span class="pe-acts"><span class="pe-tag">' + esc(b.status) + '</span><a class="pe-view" href="/Bookings/Detail/' + b.id + '">Xem đơn</a></span></li>';
       })() }; }).concat(items.map(function (i) { return { t: i.time || '99:99', h: (function () {
-        var end = i.time && i.duration ? '<small>đến ' + clock(hm(i.time) + i.duration) + '</small>' : (!i.time && i.duration ? '<small>' + i.duration + ' phút</small>' : '');
-        var mark = marks[i.k] ? '<em class="pe-warnmark">' + esc(marks[i.k]) + '</em>' : '';
-        return '<li data-k="' + i.k + '"><time>' + (i.time || '—') + end + '</time><span class="pe-c"><b>' + esc(i.content) + '</b>' + (i.kind && GROUPS[i.kind] ? '<em>' + GROUPS[i.kind] + (isStay(i) ? ' · ' + nightsAt(i.day, i.k) + ' đêm' : '') + '</em>' : (i.placeId ? '<em>Địa điểm</em>' : '')) + (covered(i) ? '<em>Đã đặt — tính theo giá đơn</em>' : '') + mark + '</span><span class="pe-cost">' + (i.cost ? money(i.cost) : '') + '</span><button type="button" class="pe-ib" data-edit aria-label="Sửa ' + esc(i.content) + '">Sửa</button><button type="button" class="pe-ib pe-del" data-del aria-label="Xóa ' + esc(i.content) + '">Xóa</button></li>';
-      })() }; })).sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; }).map(function (x) { return x.h; }).join('') + '</ul>';
+        var end = isStay(i) ? (i.time ? '<small>nhận phòng</small>' : '') : i.time && i.duration ? '<small>đến ' + clock(hm(i.time) + i.duration) + '</small>' : (!i.time && i.duration ? '<small>' + i.duration + ' phút</small>' : '');
+        var meta = [i.kind && GROUPS[i.kind] ? GROUPS[i.kind] + (isStay(i) ? ' · ' + nightsAt(i.day, i.k) + ' đêm' : '') : (i.placeId ? 'Địa điểm' : 'Tự nhập')];
+        if (covered(i)) meta.push('đã đặt, tính theo giá đơn');
+        var mark = marks[i.k] ? '<span class="pe-flag">' + ic('l-triangle-alert') + esc(marks[i.k]) + '</span>' : '';
+        return '<li class="pe-it' + (marks[i.k] ? ' is-warn' : '') + '" data-k="' + i.k + '" draggable="true"><time>' + (i.time || '<span class="pe-notime">Chưa giờ</span>') + end + '</time><span class="pe-dot pe-dot--' + (i.kind || (i.placeId ? 'Place' : 'Manual')) + '">' + ic(itemIcon(i)) + '</span><div class="pe-c"><b>' + esc(i.content) + '</b><span class="pe-meta">' + meta.join(' · ') + '</span>' + mark + '</div><span class="pe-cost">' + (i.cost ? money(i.cost) : '') + '</span><span class="pe-acts"><button type="button" class="pe-ib" data-edit title="Sửa" aria-label="Sửa ' + esc(i.content) + '">' + ic('l-pencil') + '</button><button type="button" class="pe-ib pe-del" data-del title="Xóa" aria-label="Xóa ' + esc(i.content) + '">' + ic('l-trash-2') + '</button></span></li>';
+      })() }; })).sort(function (a, b) { return a.t < b.t ? -1 : a.t > b.t ? 1 : 0; }).map(function (x) { return x.h; }).join('') + '</ol>';
+      else h += '<div class="pe-dayempty"><p>Ngày này còn trống. Thêm chỗ ở, nơi tham quan, quán ăn hoặc để ngày nghỉ.</p>' + (st.dests.length ? '<button type="button" class="pe-add" data-act="suggest">' + ic('l-list-checks') + 'Gợi ý lịch cho ngày này</button><small>2 điểm tham quan gần nhau và 2 bữa ăn gần đó ở ' + esc(destFor(d).name) + ', bạn sửa lại được.</small>' : '') + '</div>';
       h += '<div class="pe-note-wrap"' + (note ? '' : ' hidden') + '><label class="visually-hidden" for="pe-note-' + d + '">Ghi chú ngày ' + d + '</label><textarea class="form-control pe-note" id="pe-note-' + d + '" data-note maxlength="1000" rows="2" placeholder="Ghi chú cho ngày này: lưu ý, việc cần nhớ…">' + esc(note) + '</textarea></div>';
       var more = '';
-      if (items.length) more = '<details class="pe-more"><summary>Khác</summary><div class="pe-more-body">' +
+      if (items.length) more = '<details class="pe-more"><summary aria-label="Thêm thao tác cho Ngày ' + d + '">' + ic('l-ellipsis') + '</summary><div class="pe-more-body">' +
         (others.length ? '<label>Chép sang <select data-copyto>' + others.map(function (x) { return '<option value="' + x + '">Ngày ' + x + '</option>'; }).join('') + '</select></label><button type="button" class="btn btn-outline" data-act="copy">Chép</button>' : '') +
-        '<button type="button" class="btn btn-outline" data-act="clear">Xóa hết ngày này</button></div></details>';
-      h += '<div class="pe-dayacts"><button type="button" class="btn btn-outline" data-act="service">+ Thêm dịch vụ</button><button type="button" class="btn btn-outline" data-act="manual">+ Thêm hoạt động</button><button type="button" class="btn btn-outline" data-act="note">' + (note ? 'Ghi chú' : '+ Ghi chú') + '</button>' + more + '</div></article>';
+        (items.filter(function (i) { return !isStay(i); }).length ? '<button type="button" class="btn btn-outline" data-act="autotime">Tự xếp giờ theo thứ tự</button>' : '') + '<button type="button" class="btn btn-outline pe-danger" data-act="clear">Xóa hết ngày này</button></div></details>';
+      h += '<div class="pe-dayacts"><button type="button" class="pe-add pe-add--main" data-act="service">' + ic('plus') + 'Thêm dịch vụ</button><button type="button" class="pe-add" data-act="manual">' + ic('l-pen-line') + 'Hoạt động tự nhập</button><button type="button" class="pe-add" data-act="note">' + ic('l-sticky-note') + (note ? 'Ghi chú' : 'Thêm ghi chú') + '</button>' + more + '</div></article>';
     }
     $('pe-days-list').innerHTML = h;
+    var dn = $('pe-daynav'); if (dn) dn.innerHTML = '<p class="pe-side-h">Các ngày</p>' + nav;
   };
   $('pe-days-list').addEventListener('input', function (e) { var t = e.target.closest('[data-note]'); if (!t) return; st.notes[+t.closest('.pe-daycard').dataset.day] = t.value; touch(); });
   $('pe-days-list').addEventListener('click', function (e) {
@@ -242,7 +276,9 @@
     if (act === 'service') return openPicker('add');
     if (act === 'manual') return openPicker('manual');
     if (act === 'note') { var w = card.querySelector('.pe-note-wrap'); w.hidden = !w.hidden; if (!w.hidden) w.querySelector('textarea').focus(); return; }
-    if (act === 'copy') { var to = +card.querySelector('[data-copyto]').value; sorted(d).forEach(function (i) { st.items.push({ k: 'k' + (++seq), id: 0, day: to, time: i.time, content: i.content, cost: i.cost, serviceId: i.serviceId, placeId: i.placeId, kind: i.kind, duration: i.duration, hours: i.hours, nightly: i.nightly }); }); touch(); toast('Đã chép sang Ngày ' + to + '.'); return refresh(); }
+    if (act === 'autotime') { var snap = snapshot(), moved = autoTime(d); card.querySelector('details.pe-more').open = false; touch(); refresh(); if (moved) undoBar('Đã xếp lại giờ ' + moved + ' hạng mục của Ngày ' + d + '.', function () { restore(snap); }); else toast('Giờ trong ngày đã hợp lý, không cần đổi.'); return; }
+    if (act === 'suggest') return suggestDay(d, t);
+    if (act === 'copy') { var to = +card.querySelector('[data-copyto]').value; sorted(d).forEach(function (i) { st.items.push({ k: 'k' + (++seq), id: 0, day: to, time: i.time, content: i.content, cost: i.cost, serviceId: i.serviceId, placeId: i.placeId, kind: i.kind, duration: i.duration, hours: i.hours, nightly: i.nightly, lat: i.lat, lng: i.lng }); }); touch(); toast('Đã chép sang Ngày ' + to + '.'); return refresh(); }
     if (act === 'clear') { window.htConfirm('Xóa hết các điểm trong Ngày ' + d + '? Lịch của ngày này sẽ trống. Nếu chưa bấm Lưu, bạn vẫn có thể bấm Hủy để giữ lịch cũ.', { ok: 'Xóa hết' }).then(function (ok) { if (!ok) return; st.items = st.items.filter(function (i) { return i.day !== d; }); touch(); refresh(); }); return; }
     var li = t.closest('li'); if (!li) return; var it = find(li.dataset.k); if (!it) return;
     if (t.hasAttribute('data-del')) { var idx = st.items.indexOf(it); st.items.splice(idx, 1); touch(); refresh(); undoBar('Đã xóa “' + it.content + '”.', function () { st.items.splice(idx, 0, it); refresh(); }); }
@@ -265,7 +301,7 @@
     $('pe-pick-grid').hidden = manual; $('pe-manual').hidden = !manual; dlg.classList.toggle('pe-narrow', manual);
     $('pe-confirm').hidden = true; $('pe-pick-list-wrap').hidden = false;
     if (!dlg.open) dlg.showModal();
-    if (manual) { timeOptions($('pe-m-time'), ''); durOptions($('pe-m-dur'), null); $('pe-m-name').value = ''; $('pe-m-cost').value = ''; slotChips($('pe-m-costchips'), $('pe-m-time')); $('pe-m-name').focus(); return; }
+    if (manual) { timeOptions($('pe-m-time'), nextFree(cur)); durOptions($('pe-m-dur'), null); $('pe-m-name').value = ''; $('pe-m-cost').value = ''; slotChips($('pe-m-costchips'), $('pe-m-time')); $('pe-m-name').focus(); return; }
     fillPickDest(); $('pe-pick-q').value = ''; initPickMap(); loadPick(true); $('pe-pick-q').focus();
   };
   var initPickMap = function () {
@@ -359,11 +395,12 @@
     var day = mode === 'swap' ? find(swapKey).day : cur, stay = picked.group === 'Stay';
     $('pe-c-name').textContent = picked.name; $('pe-c-meta').textContent = (picked.saved ? 'Đã lưu · ' : '') + picked.kindLabel + (picked.priceFrom != null ? ' · ' + money(picked.priceFrom) + (picked.unit ? '/' + picked.unit : '') : '') + (stay ? ' · tính ' + nightsFrom(day) + ' đêm' : '');
     var dsel = $('pe-c-day'); dsel.innerHTML = ''; for (var d = 1; d <= days(); d++) dsel.innerHTML += '<option value="' + d + '">Ngày ' + d + '</option>'; dsel.value = day; dsel.disabled = mode === 'swap';
-    timeOptions($('pe-c-time'), mode === 'swap' ? (find(swapKey).time || '') : (stay ? '14:00' : '')); slotChips($('pe-c-slots'), $('pe-c-time'));
+    timeOptions($('pe-c-time'), mode === 'swap' ? (find(swapKey).time || '') : (stay ? '14:00' : nextFree(day))); slotChips($('pe-c-slots'), $('pe-c-time'));
+    $('pe-c-dur').closest('.field').hidden = !!stay;
     durOptions($('pe-c-dur'), stay ? null : (picked.duration || DEF_DUR[picked.group] || (mode === 'swap' ? find(swapKey).duration : null) || null));
     var ph = normHours(picked); if (ph) $('pe-c-meta').textContent += ' · ' + (ph.open ? 'Mở ' + ph.open + '–' + ph.close : '') + (ph.days && ph.days.length < 7 ? ' (' + ph.days.split('').map(function (x) { return x === '7' ? 'CN' : 'T' + (+x + 1); }).join(', ') + ')' : '');
     $('pe-c-cost').value = picked.priceFrom != null ? (stay ? picked.priceFrom * nightsFrom(day) : picked.priceFrom) : '';
-    $('pe-c-day').onchange = function () { if (stay && picked.priceFrom != null) $('pe-c-cost').value = picked.priceFrom * nightsFrom(+this.value); };
+    $('pe-c-day').onchange = function () { if (stay && picked.priceFrom != null) $('pe-c-cost').value = picked.priceFrom * nightsFrom(+this.value); if (!stay && mode !== 'swap') timeOptions($('pe-c-time'), nextFree(+this.value)); };
     $('pe-confirm').hidden = false; setTimeout(function () { $('pe-confirm').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 30); [].forEach.call($('pe-pick-list').querySelectorAll('.pe-card-sm'), function (c) { c.classList.toggle('picked', +c.dataset.n === n); });
   };
   $('pe-pick-list').addEventListener('click', function (e) {
@@ -388,8 +425,8 @@
   $('pe-c-add').addEventListener('click', function () {
     var cost = $('pe-c-cost').value === '' ? null : Math.max(0, +$('pe-c-cost').value), time = $('pe-c-time').value || null, day = +$('pe-c-day').value, dur = readDur($('pe-c-dur')), hrs = normHours(picked);
     var kind = picked.group === 'Other' ? null : picked.group, nightly = kind === 'Stay' && cost != null ? cost / nightsFrom(day) : null;
-    if (mode === 'swap') { var it = find(swapKey); it.content = picked.name; it.serviceId = picked.serviceId || null; it.placeId = picked.placeId || null; it.kind = kind; it.cost = cost; it.time = time; it.duration = dur; it.hours = hrs; it.nightly = nightly; $('pe-picker').close(); toast('Đã đổi dịch vụ.'); }
-    else { st.items.push({ k: 'k' + (++seq), id: 0, day: day, time: time, content: picked.name, cost: cost, serviceId: picked.serviceId || null, placeId: picked.placeId || null, kind: kind, duration: dur, hours: hrs, nightly: nightly }); toast('Đã thêm “' + picked.name + '” vào Ngày ' + day + '.'); cur = day; picked = null; $('pe-confirm').hidden = true; [].forEach.call($('pe-pick-list').querySelectorAll('.picked'), function (c) { c.classList.remove('picked'); }); pMarkers.forEach(function (mk) { if (mk) styleMarker(mk, false); }); }
+    if (mode === 'swap') { var it = find(swapKey); it.content = picked.name; it.serviceId = picked.serviceId || null; it.placeId = picked.placeId || null; it.kind = kind; it.cost = cost; it.time = time; it.duration = dur; it.hours = hrs; it.nightly = nightly; it.lat = picked.lat; it.lng = picked.lng; $('pe-picker').close(); toast('Đã đổi dịch vụ.'); }
+    else { st.items.push({ k: 'k' + (++seq), id: 0, day: day, time: time, content: picked.name, cost: cost, serviceId: picked.serviceId || null, placeId: picked.placeId || null, kind: kind, duration: dur, hours: hrs, nightly: nightly, lat: picked.lat, lng: picked.lng }); toast('Đã thêm “' + picked.name + '” vào Ngày ' + day + '.'); cur = day; picked = null; $('pe-confirm').hidden = true; [].forEach.call($('pe-pick-list').querySelectorAll('.picked'), function (c) { c.classList.remove('picked'); }); pMarkers.forEach(function (mk) { if (mk) styleMarker(mk, false); }); }
     touch(); refresh();
   });
   $('pe-manual').addEventListener('submit', function (e) {
@@ -402,17 +439,128 @@
   var editing = null;
   var openEdit = function (it) {
     editing = it; var dsel = $('pe-e-day'); dsel.innerHTML = ''; for (var d = 1; d <= days(); d++) dsel.innerHTML += '<option value="' + d + '">Ngày ' + d + '</option>';
-    dsel.value = it.day; timeOptions($('pe-e-time'), it.time || ''); durOptions($('pe-e-dur'), it.duration == null ? null : it.duration); $('pe-e-name').value = it.content; $('pe-e-cost').value = it.cost == null ? '' : it.cost;
+    dsel.value = it.day; timeOptions($('pe-e-time'), it.time || ''); durOptions($('pe-e-dur'), it.duration == null || isStay(it) ? null : it.duration); $('pe-e-dur').closest('.field').hidden = isStay(it); $('pe-e-order').hidden = isStay(it) || dayOrder(it.day).length < 2; $('pe-e-name').value = it.content; $('pe-e-cost').value = it.cost == null ? '' : it.cost;
     var linked = !!(it.serviceId || it.placeId); $('pe-e-name').disabled = linked; $('pe-e-note').textContent = linked ? 'Hạng mục lấy từ dịch vụ/địa điểm. Muốn đổi, bấm “Đổi dịch vụ khác”.' : '';
     $('pe-edit').showModal();
   };
   $('pe-edit-form').addEventListener('submit', function (e) {
     e.preventDefault(); var name = $('pe-e-name').value.trim(); if (!name) return toast('Tên hạng mục không được trống.');
-    editing.content = name; editing.day = +$('pe-e-day').value; editing.time = $('pe-e-time').value || null; editing.cost = $('pe-e-cost').value === '' ? null : Math.max(0, +$('pe-e-cost').value); editing.duration = readDur($('pe-e-dur'));
+    editing.content = name; editing.day = +$('pe-e-day').value; editing.time = $('pe-e-time').value || null; editing.cost = $('pe-e-cost').value === '' ? null : Math.max(0, +$('pe-e-cost').value); editing.duration = isStay(editing) ? null : readDur($('pe-e-dur'));
     if (isStay(editing)) editing.nightly = editing.cost == null ? null : editing.cost / nightsAt(editing.day, editing.k);
     cur = editing.day; $('pe-edit').close(); touch(); refresh();
   });
+  $('pe-e-order').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-move]'); if (!b || !editing) return;
+    var list = dayOrder(editing.day), at = list.indexOf(editing), to = at + (+b.dataset.move);
+    if (to < 0 || to >= list.length) return toast(+b.dataset.move < 0 ? 'Hạng mục đã ở đầu ngày.' : 'Hạng mục đã ở cuối ngày.');
+    var snap = snapshot(); list.splice(at, 1); list.splice(to, 0, editing); applyOrder(editing.day, list);
+    $('pe-edit').close(); touch(); refresh(); undoBar('Đã đổi thứ tự trong Ngày ' + editing.day + '.', function () { restore(snap); });
+  });
   $('pe-e-swap').addEventListener('click', function () { $('pe-edit').close(); openPicker('swap', editing.k); });
+
+  // ---------- sap xep trong ngay
+  // Thu tu hien thi cua cac hang muc (khong gom cho o: gio cua cho o la gio nhan phong, giu nguyen).
+  var dayOrder = function (d) { return sorted(d).filter(function (i) { return !isStay(i); }); };
+  var snapshot = function () { return st.items.map(function (i) { return { i: i, day: i.day, time: i.time }; }); };
+  var restore = function (snap) { st.items = snap.map(function (x) { x.i.day = x.day; x.i.time = x.time; return x.i; }); touch(); refresh(); };
+  // Ap thu tu moi: giu cac khung gio san co cua ngay, xep hang muc vao tung khung theo thu tu moi; thua khung thi de "chua gio".
+  var applyOrder = function (d, list) {
+    var slots = list.filter(function (i) { return i.time; }).map(function (i) { return i.time; }).sort();
+    list.forEach(function (i, n) { i.day = d; i.time = slots[n] || null; });
+    // Hang muc cung gio hien theo thu tu trong mang: dua cac hang muc cua ngay ve dung thu tu moi.
+    var rest = st.items.filter(function (i) { return list.indexOf(i) < 0; }); st.items = rest.concat(list);
+  };
+  var lockedTime = function (i) { if (!i.serviceId) return null; var b = st.bookings.filter(function (x) { return x.time && x.serviceId === i.serviceId && i.day >= rel(x.from) && i.day <= rel(x.to); })[0]; return b ? b.time : null; };
+  var DEF_MIN = 60, GAP = 15;
+  // Gio trong tiep theo trong ngay: sau hang muc cuoi cung (theo thoi luong) 15 phut, lam tron 30 phut; ngay trong thi 08:00.
+  var nextFree = function (d) {
+    var end = null, put = function (t, dur) { var e = hm(t) + (dur || DEF_MIN); if (end == null || e > end) end = e; };
+    st.items.forEach(function (i) { if (i.day === d && i.time && !isStay(i)) put(i.time, i.duration); });
+    st.bookings.forEach(function (b) { if (b.time && rel(b.from) === d) put(b.time, b.duration); });
+    if (end == null) return '08:00';
+    end = Math.ceil((end + GAP) / 30) * 30; return end > 22 * 60 ? '' : clock(end);
+  };
+  // Tu xep gio theo thu tu dang co: moi hang muc bat dau sau hang muc truoc (thoi luong + di chuyen + 15 phut), khong som hon gio mo cua,
+  // tranh khung gio cua don da dat; hang muc co don co gio thi giu nguyen gio don.
+  var autoTime = function (d) {
+    var list = dayOrder(d); if (!list.length) return 0;
+    var fixed = st.bookings.filter(function (b) { return b.time && rel(b.from) === d && bookedRow(b); }).map(function (b) { return [hm(b.time), hm(b.time) + (b.duration || DEF_MIN)]; });
+    var t = list[0].time ? hm(list[0].time) : 480, prev = null, geo = null, changed = 0;
+    list.forEach(function (i) {
+      var lock = lockedTime(i), dur = i.duration || DEF_MIN, start;
+      if (lock) start = hm(lock);
+      else {
+        start = prev ? t + GAP + (i.travel != null ? i.travel : (estTravel(km(geo, i)) || 0)) : t;
+        var h = hoursOf(i); if (h && h.open && h.close && hm(h.open) < hm(h.close) && start < hm(h.open)) start = hm(h.open);
+        start = Math.ceil(start / 15) * 15;
+        for (var guard = 0; guard < 10; guard++) { var hit = fixed.filter(function (f) { return start < f[1] && start + dur > f[0]; })[0]; if (!hit) break; start = Math.ceil((hit[1] + GAP) / 15) * 15; }
+      }
+      var nt = start + dur > 1439 ? null : clock(start);
+      if (nt !== i.time) { i.time = nt; changed++; }
+      t = start + dur; prev = i; if (i.lat != null) geo = i;
+    });
+    return changed;
+  };
+  // Cac chang trong ngay theo thu tu gio (gom cho o), chi tinh hang muc co toa do.
+  var dayLegs = function (d) {
+    var pts = sorted(d).filter(function (i) { return i.lat != null; }), legs = [], total = 0;
+    for (var x = 1; x < pts.length; x++) { var k = km(pts[x - 1], pts[x]); legs.push({ a: pts[x - 1], b: pts[x], km: k }); total += k; }
+    return { legs: legs, total: total };
+  };
+  var dayKm = function (d) { return dayLegs(d).total; };
+
+  // Keo tha: tha len hang muc khac de dat truoc no, tha vao vung trong cua ngay de dua xuong cuoi ngay do (doi ngay neu khac ngay).
+  var dragKey = null;
+  var clearDrop = function () { [].forEach.call(document.querySelectorAll('.is-drop-before,.is-drop-day,.is-dragging'), function (x) { x.classList.remove('is-drop-before', 'is-drop-day', 'is-dragging'); }); };
+  $('pe-days-list').addEventListener('dragstart', function (e) { var li = e.target.closest && e.target.closest('li.pe-it[data-k]'); if (!li) return; dragKey = li.dataset.k; li.classList.add('is-dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragKey); } catch (x) { } });
+  $('pe-days-list').addEventListener('dragover', function (e) {
+    if (!dragKey) return; var card = e.target.closest('.pe-daycard'); if (!card) return; e.preventDefault();
+    [].forEach.call(document.querySelectorAll('.is-drop-before,.is-drop-day'), function (x) { x.classList.remove('is-drop-before', 'is-drop-day'); });
+    var li = e.target.closest('li.pe-it[data-k]'); if (li && li.dataset.k !== dragKey && !isStay(find(li.dataset.k))) li.classList.add('is-drop-before'); else card.classList.add('is-drop-day');
+  });
+  $('pe-days-list').addEventListener('dragend', function () { dragKey = null; clearDrop(); });
+  $('pe-days-list').addEventListener('drop', function (e) {
+    if (!dragKey) return; e.preventDefault(); var it = find(dragKey), card = e.target.closest('.pe-daycard'); dragKey = null; clearDrop(); if (!it || !card) return;
+    var d = +card.dataset.day, li = e.target.closest('li.pe-it[data-k]'), target = li ? find(li.dataset.k) : null, snap = snapshot(), from = it.day;
+    if (isStay(it) || !target || target === it || isStay(target)) {
+      if (d === from && !target) return;
+      if (isStay(it) || d !== from) { it.day = d; if (!isStay(it) && it.time && st.items.some(function (x) { return x !== it && x.day === d && x.time === it.time && !isStay(x); })) it.time = nextFree(d) || null; }
+      else return;
+    } else {
+      var list = dayOrder(d).filter(function (x) { return x !== it; }); list.splice(list.indexOf(target), 0, it);
+      applyOrder(d, list);
+    }
+    touch(); refresh(); undoBar(from !== d ? 'Đã chuyển “' + it.content + '” sang Ngày ' + d + '.' : 'Đã đổi thứ tự trong Ngày ' + d + '.', function () { restore(snap); });
+  });
+
+  // ---------- goi y lich cho ngay trong
+  // Diem den cua ngay: chia deu cac ngay cho cac diem den theo thu tu (chuyen nhieu diem den).
+  var destFor = function (d) { return st.dests[Math.min(st.dests.length - 1, Math.floor((d - 1) * st.dests.length / days()))] || { name: '' }; };
+  var suggestDay = function (d, btn) {
+    var dest = destFor(d); if (!dest.name) return toast('Chọn điểm đến trước.');
+    // Lay cac muc cua diem den (3 trang dau) roi chia theo nhom; thieu quan an thi bo sung tu ban do Goong (them nhu hoat dong tu nhap).
+    var page = function (n) { var p = new URLSearchParams(); if (dest.areaId) p.set('Area', dest.areaId); else p.set('Region', dest.name); p.set('Page', n); return plain('/api/lapkehoach/goi-y?' + p.toString()).then(function (r) { return r.items || []; }).catch(function () { return []; }); };
+    var goongEat = plain('/api/lapkehoach/goong-goi-y?group=Eat&kind=&q=&destination=' + encodeURIComponent(dest.name)).then(function (rows) { return (rows || []).map(function (g) { return { name: g.name, group: 'Eat', serviceId: null, placeId: null, priceFrom: null, lat: g.lat, lng: g.lng, rating: null, reviews: 0, saved: false, goong: true }; }); }).catch(function () { return []; });
+    btn.disabled = true; btn.lastChild.textContent = 'Đang tìm gợi ý…';
+    Promise.all([page(1), page(2), page(3), goongEat]).then(function (r) {
+      var all = r[0].concat(r[1], r[2]), seen = {};
+      all = all.filter(function (s) { var key = (s.serviceId || '') + '|' + (s.placeId || '') + '|' + s.name; if (seen[key]) return false; seen[key] = 1; return true; });
+      var res = [all.filter(function (s) { return s.group === 'Place' || s.group === 'Experience'; }), all.filter(function (s) { return s.group === 'Eat'; })];
+      if (res[1].length < 2) res[1] = res[1].concat(r[3]);
+      var used = function (s) { return st.items.some(function (i) { return (s.serviceId && i.serviceId === s.serviceId) || (s.placeId && !s.serviceId && i.placeId === s.placeId) || (s.goong && i.content === s.name); }); };
+      var rank = function (a, b) { return (b.saved - a.saved) || ((b.rating || 0) - (a.rating || 0)) || (b.reviews - a.reviews); };
+      var places = res[0].filter(function (s) { return !used(s); }).sort(rank), eats = res[1].filter(function (s) { return !used(s); }).sort(rank);
+      if (!places.length && !eats.length) { btn.disabled = false; btn.lastChild.textContent = 'Gợi ý lịch cho ngày này'; return toast('Chưa có gợi ý cho ' + dest.name + '. Hãy thêm dịch vụ thủ công.'); }
+      // Moc: cho o cua dem truoc/ngay nay (neu co toa do), de chon diem gan noi o.
+      var home = st.items.filter(function (i) { return isStay(i) && i.day <= d && i.lat != null; }).sort(function (a, b) { return b.day - a.day; })[0] || null;
+      var near = function (list, from, skip) { var c = list.filter(function (s) { return skip.indexOf(s) < 0; }); if (!from || from.lat == null) return c[0]; var top = c.slice(0, 8); top.sort(function (a, b) { var x = km(from, a), y = km(from, b); return (x == null ? 1e9 : x) - (y == null ? 1e9 : y); }); return top[0]; };
+      var p1 = near(places, home, []), p2 = near(places, p1 || home, [p1]), e1 = near(eats, p1 || home, []), e2 = near(eats, p2 || p1 || home, [e1]);
+      var plan = [[p1, '08:30'], [e1, '11:30'], [p2, '14:00'], [e2, '18:30']].filter(function (x) { return x[0]; });
+      plan.forEach(function (x) { var s = x[0]; st.items.push({ k: 'k' + (++seq), id: 0, day: d, time: x[1], content: s.name, cost: s.priceFrom != null ? s.priceFrom : null, serviceId: s.serviceId || null, placeId: s.placeId || null, kind: s.group === 'Other' ? null : s.group, duration: s.duration || DEF_DUR[s.group] || null, hours: normHours(s), lat: s.lat, lng: s.lng }); });
+      var keys = st.items.slice(-plan.length).map(function (i) { return i.k; }); touch(); refresh();
+      undoBar('Đã gợi ý ' + plan.length + ' hạng mục cho Ngày ' + d + ' ở ' + dest.name + '.', function () { st.items = st.items.filter(function (i) { return keys.indexOf(i.k) < 0; }); refresh(); });
+    });
+  };
 
   // ---------- tam tinh + canh bao
   var warnings = function () {
@@ -424,18 +572,24 @@
     for (var d = 1; d <= n; d++) if (!st.items.some(function (i) { return i.day === d; }) && !st.bookings.some(function (b) { return rel(b.from) <= d && rel(b.to) >= d; })) w.push({ t: 'Ngày ' + d + ' chưa có hạng mục nào.', d: d });
     // Chong gio: bat dau truoc khi hang muc truoc xong (theo thoi luong) cong thoi gian di chuyen, hoac trung dung mot gio.
     for (var d2 = 1; d2 <= n; d2++) {
-      var prev = null, prevEnd = null, blocker = null;
+      var prev = null, prevEnd = null, blocker = null, lastGeo = null;
       // Don da dat co gio (chua co hang muc tuong ung) cung chiem cho trong ngay.
-      st.items.filter(function (i) { return i.day === d2 && i.time; }).concat(st.bookings.filter(function (b) { return b.time && rel(b.from) === d2 && bookedRow(b); }).map(function (b) { return { k: 'b' + b.id, time: b.time, duration: b.duration, content: b.name + ' (đã đặt)' }; })).sort(function (a, b) { return hm(a.time) - hm(b.time); }).forEach(function (i) {
-        var t = hm(i.time);
+      st.items.filter(function (i) { return i.day === d2 && i.time && !isStay(i); }).concat(st.bookings.filter(function (b) { return b.time && rel(b.from) === d2 && bookedRow(b); }).map(function (b) { return { k: 'b' + b.id, time: b.time, duration: b.duration, content: b.name + ' (đã đặt)' }; })).sort(function (a, b) { return hm(a.time) - hm(b.time); }).forEach(function (i) {
+        var t = hm(i.time), est = i.travel == null ? estTravel(km(lastGeo, i)) : null, travel = i.travel != null ? i.travel : (est >= 15 ? est : 0);
+        if (i.lat != null) lastGeo = i;
         if (prev && prev.time === i.time) { w.push({ t: 'Ngày ' + d2 + ': “' + prev.content + '” và “' + i.content + '” cùng lúc ' + i.time + '.', d: d2 }); marks[i.k] = 'Trùng giờ'; }
-        else if (prevEnd != null && t < prevEnd + (i.travel || 0)) { w.push({ t: 'Ngày ' + d2 + ': “' + i.content + '” lúc ' + i.time + ' bắt đầu khi “' + blocker.content + '” chưa xong (' + clock(prevEnd) + (i.travel ? ' + ' + i.travel + ' phút di chuyển' : '') + ').', d: d2 }); marks[i.k] = 'Chồng giờ'; }
+        else if (prevEnd != null && t < prevEnd) { w.push({ t: 'Ngày ' + d2 + ': “' + i.content + '” lúc ' + i.time + ' bắt đầu khi “' + blocker.content + '” chưa xong (' + clock(prevEnd) + ').', d: d2 }); marks[i.k] = 'Chồng giờ'; }
+        else if (prevEnd != null && travel && t < prevEnd + travel) { w.push({ t: 'Ngày ' + d2 + ': từ “' + blocker.content + '” (xong ' + clock(prevEnd) + ') đến “' + i.content + '” cần ' + (i.travel != null ? i.travel + ' phút' : 'khoảng ' + travel + ' phút (ước tính)') + ' đi đường, không kịp ' + i.time + '.', d: d2 }); marks[i.k] = 'Không kịp đi'; }
         if (i.duration && (prevEnd == null || t + i.duration > prevEnd)) { prevEnd = t + i.duration; blocker = i; }
         prev = i;
       });
     }
     // Gio trong lich lech gio cua don da dat cung dich vu.
     st.items.forEach(function (i) { if (!i.serviceId || !i.time) return; st.bookings.forEach(function (b) { if (b.time && b.serviceId === i.serviceId && i.day >= rel(b.from) && i.day <= rel(b.to) && b.time !== i.time) { w.push({ t: 'Ngày ' + i.day + ': lịch ghi “' + i.content + '” lúc ' + i.time + ' nhưng đơn đã đặt lúc ' + b.time + '.', d: i.day }); marks[i.k] = 'Lệch giờ đơn'; } }); });
+    // Hang muc gan dich vu da co don, nhung don dat cho ngay khac: lich va don lech ngay.
+    st.items.forEach(function (i) { if (!i.serviceId || covered(i)) return; var b = st.bookings.filter(function (x) { return x.serviceId === i.serviceId; })[0]; if (b) { w.push({ t: 'Ngày ' + i.day + ': “' + i.content + '” nhưng đơn đã đặt cho ' + fmt(b.from) + (b.to !== b.from ? '–' + fmt(b.to) : '') + '. Chuyển hạng mục về đúng ngày hoặc gửi đề nghị đổi ngày đơn.', d: i.day }); marks[i.k] = 'Lệch ngày đơn'; } });
+    // Di xa trong ngay: mot chang tren 60 km hoac ca ngay tren 150 km (duong chim bay).
+    for (var d3 = 1; d3 <= n; d3++) { var g = dayLegs(d3), far = g.legs.filter(function (l) { return l.km > 60; })[0]; if (far) w.push({ t: 'Ngày ' + d3 + ': từ “' + far.a.content + '” đến “' + far.b.content + '” khoảng ' + Math.round(far.km) + ' km đường chim bay, mất nhiều giờ đi đường. Cân nhắc chuyển sang ngày khác.', d: d3 }); else if (g.total > 150) w.push({ t: 'Ngày ' + d3 + ': tổng quãng đường khoảng ' + Math.round(g.total) + ' km, khá dày cho một ngày.', d: d3 }); }
     st.bookings.forEach(function (b) { if (!b.time && b.group !== 'Stay') w.push({ t: '“' + b.name + '” đã đặt nhưng chưa có giờ — hỏi cơ sở.', d: Math.max(1, rel(b.from)) }); });
     st.items.forEach(function (i) { var p = hoursProblem(i); if (p) { w.push({ t: 'Ngày ' + i.day + ': “' + i.content + '” — nơi này ' + p + '.', d: i.day }); marks[i.k] = marks[i.k] || 'Giờ đóng cửa'; } });
     if (n >= 2) for (var night = 1; night < n; night++) if (!st.items.some(function (i) { return isStay(i) && i.day <= night; }) && !st.bookings.some(function (b) { var f = rel(b.from), e = rel(b.to); return b.group === 'Stay' && f <= night && (e > night || (f === e && f === night)); })) w.push({ t: 'Đêm ' + night + ' (Ngày ' + night + ' sang Ngày ' + (night + 1) + ') chưa có chỗ ở.', d: night });
@@ -446,12 +600,16 @@
     $('pe-total').textContent = money(r.total);
     var bk = st.bookings.reduce(function (s, b) { return s + (b.cost || 0); }, 0); $('pe-booked').hidden = !st.bookings.length; $('pe-booked').textContent = 'gồm ' + money(bk) + ' của ' + st.bookings.length + ' dịch vụ đã đặt'; $('pe-of').textContent = b ? 'trên ' + money(b) : 'chưa đặt ngân sách';
     var f = $('pe-meter-fill'); f.style.width = b ? Math.min(100, r.total / b * 100) + '%' : '0%'; f.className = b && r.total > b ? 'over' : '';
-    var wb = $('pe-warnbtn'); wb.hidden = r.list.length === 0; wb.textContent = '⚠ ' + r.list.length + ' cảnh báo';
-    $('pe-warnlist').innerHTML = r.list.map(function (x) { return '<li' + (x.d ? ' data-d="' + x.d + '"' : '') + '>' + esc(x.t) + '</li>'; }).join('');
+    var wb = $('pe-warnbtn'); wb.hidden = r.list.length === 0; wb.innerHTML = ic('l-triangle-alert') + r.list.length + ' cảnh báo';
+    $('pe-warnwrap').hidden = r.list.length === 0; $('pe-warnhead').innerHTML = ic('l-triangle-alert') + 'Cần xem lại (' + r.list.length + ')';
+    $('pe-warnside').innerHTML = r.list.map(function (x) { return '<li>' + (x.d ? '<a href="#pe-day-' + x.d + '">' + esc(x.t) + '</a>' : esc(x.t)) + '</li>'; }).join('');
+    infoSum();
+    $('pe-warnlist').innerHTML = r.list.map(function (x) { return '<li' + (x.d ? ' data-d="' + x.d + '" tabindex="0" role="button"' : '') + '>' + esc(x.t) + '</li>'; }).join('');
     if (!r.list.length) $('pe-warnlist').hidden = true;
   };
   $('pe-warnbtn').addEventListener('click', function () { var l = $('pe-warnlist'); l.hidden = !l.hidden; this.setAttribute('aria-expanded', String(!l.hidden)); });
   $('pe-warnlist').addEventListener('click', function (e) { var li = e.target.closest('li[data-d]'); if (!li) return; var c = $('pe-day-' + li.dataset.d); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'center' }); $('pe-warnlist').hidden = true; });
+  $('pe-warnlist').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('li[data-d]')) { e.preventDefault(); e.target.click(); } });
   var refresh = function () { restay(); renderDay(); summary(); };
 
   // ---------- luu
@@ -459,14 +617,12 @@
     var btn = this; showError('');
     var pending = $('pe-dest').value.trim(); if (pending) { addDest({ name: pending }); $('pe-dest').value = ''; }
     var name = $('pe-name').value.trim(), dest = destText(), start = $('pe-start').value;
-    if (!name) { $('pe-name').focus(); return showError('Nhập tên chuyến đi.'); }
-    if (!dest) { $('pe-dest').focus(); return showError('Chọn ít nhất một điểm đến.'); }
-    if (!start) { $('pe-start').focus(); return showError('Chọn ngày đi.'); }
-    if (originPick.pending()) { $('pe-origin').focus(); return showError('Điểm xuất phát chưa có vị trí. Chọn một dòng gợi ý, bấm Chọn trên bản đồ, hoặc xóa trống ô này.'); }
-    if (!$('pe-end-same').checked && endPick.pending()) { $('pe-end').focus(); return showError('Điểm kết thúc chưa có vị trí. Chọn một dòng gợi ý, bấm Chọn trên bản đồ, hoặc tích “Kết thúc tại điểm xuất phát”.'); }
-    var body = { id: st.id, name: name, destination: dest, start: start, days: days(), budget: st.budget, origin: st.origin || null, end: $('pe-end-same').checked ? null : (st.end || null), notes: Object.keys(st.notes).filter(function (k) { return +k <= days() && (st.notes[k] || '').trim(); }).map(function (k) { return { day: +k, text: st.notes[k] }; }), items: st.items.map(function (i) { return { id: i.id || 0, day: i.day, time: i.time || null, content: i.content, cost: i.cost == null ? null : i.cost, serviceId: i.serviceId || null, placeId: i.placeId || null, duration: i.duration || null }; }) };
+    if (!name) { openInfo(true); $('pe-name').focus(); return showError('Nhập tên chuyến đi.'); }
+    if (!dest) { openInfo(true); $('pe-dest').focus(); return showError('Chọn ít nhất một điểm đến.'); }
+    if (!start) { openInfo(true); $('pe-start').focus(); return showError('Chọn ngày đi.'); }
+    var body = { id: st.id, name: name, destination: dest, start: start, days: days(), budget: st.budget > 0 ? st.budget : null, notes: Object.keys(st.notes).filter(function (k) { return +k <= days() && (st.notes[k] || '').trim(); }).map(function (k) { return { day: +k, text: st.notes[k] }; }), items: st.items.map(function (i) { return { id: i.id || 0, day: i.day, time: i.time || null, content: i.content, cost: i.cost == null ? null : i.cost, serviceId: i.serviceId || null, placeId: i.placeId || null, duration: i.duration || null, kind: !i.serviceId && !i.placeId ? (i.kind || null) : null, lat: !i.serviceId && !i.placeId && i.lat != null ? i.lat : null, lng: !i.serviceId && !i.placeId && i.lng != null ? i.lng : null }; }) };
     btn.disabled = true; btn.textContent = 'Đang lưu…';
-    api('/api/lapkehoach', 'POST', body).then(function (r) { dirty = false; location.href = '/Plans/Detail/' + r.id; }).catch(function (e) { btn.disabled = false; btn.textContent = 'Lưu'; showError(e.message); });
+    api('/api/lapkehoach', 'POST', body).then(function (r) { dirty = false; location.href = '/Plans/Detail/' + r.id; }).catch(function (e) { btn.disabled = false; btn.textContent = 'Lưu kế hoạch'; showError(e.message); });
   });
   window.addEventListener('beforeunload', function (e) { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
   $('pe-cancel').addEventListener('click', function (e) {
@@ -474,100 +630,6 @@
     e.preventDefault(); var href = this.href;
     window.htConfirm('Bỏ những gì bạn vừa sửa? Các thay đổi chưa lưu sẽ mất.', { ok: 'Bỏ thay đổi', cancel: 'Sửa tiếp' }).then(function (ok) { if (!ok) return; dirty = false; location.href = href; });
   });
-
-  // ---------- diem xuat phat / ket thuc
-  var pointPicker = function (key, inputId, listId, stateId) {
-    var input = $(inputId), list = $(listId), state = $(stateId), timer = 0, token = 0, hits = [];
-    var close = function () { list.hidden = true; list.innerHTML = ''; hits = []; };
-    var paint = function () {
-      var typed = input.value.trim();
-      if (st[key]) state.innerHTML = '<span class="pe-ok">✓ Đã có vị trí, dùng được để tính đường đi.</span>' + (isOwner ? ' <button type="button" class="pe-link" data-clear>Xóa</button>' : '');
-      else if (typed) state.innerHTML = '<span class="pe-warn">Chưa có vị trí. Chọn một dòng gợi ý, hoặc bấm Chọn trên bản đồ.</span>';
-      state.hidden = !st[key] && !typed;
-    };
-    var setPoint = function (p) { st[key] = p; input.value = p ? p.name : ''; close(); touch(); paint(); };
-    var choose = function (h) {
-      var name = (h.name + (h.secondary ? ', ' + h.secondary : '')).slice(0, 300);
-      if (h.lat != null && h.lng != null) return setPoint({ name: name, lat: h.lat, lng: h.lng });
-      input.disabled = true;
-      plain('/api/lapkehoach/diem-chi-tiet?placeId=' + encodeURIComponent(h.placeId)).then(function (d) { setPoint({ name: name, lat: d.lat, lng: d.lng }); }).catch(function (er) { showError(er.message); }).then(function () { input.disabled = !isOwner; });
-    };
-    var note = function (m) { hits = []; list.innerHTML = '<li class="pe-suggest-empty">' + m + '</li>'; list.hidden = false; };
-    input.addEventListener('input', function () {
-      if (st[key]) { st[key] = null; touch(); }
-      paint(); clearTimeout(timer); var q = input.value.trim(); var mine = ++token; if (q.length < 2) return close();
-      timer = setTimeout(function () {
-        plain('/api/lapkehoach/diem-goi-y?q=' + encodeURIComponent(q)).then(function (r) {
-          if (mine !== token) return;
-          var found = (r && r.hits) || [];
-          if (!found.length) return note(r && r.limited ? 'Dịch vụ tìm địa chỉ đang quá tải nên chưa gợi ý được. Bấm Chọn trên bản đồ hoặc Vị trí của tôi.' : 'Chưa tìm thấy. Thử gõ rõ hơn hoặc bấm Chọn trên bản đồ.');
-          hits = found;
-          list.innerHTML = found.map(function (h, n) { return '<li><button type="button" data-n="' + n + '"><strong>' + esc(h.name) + '</strong><small>' + esc(h.secondary || '') + '</small></button></li>'; }).join('') + (r.limited ? '<li class="pe-suggest-empty">Tìm địa chỉ đang quá tải, chỉ có địa điểm sẵn trên website. Nơi khác: bấm Chọn trên bản đồ.</li>' : '');
-          list.hidden = false;
-        }).catch(function () { if (mine === token) note('Không tải được gợi ý. Bấm Chọn trên bản đồ hoặc Vị trí của tôi.'); });
-      }, 350);
-    });
-    input.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') return close();
-      if (e.key === 'Enter' && hits.length) { e.preventDefault(); choose(hits[0]); }
-    });
-    list.addEventListener('click', function (e) { var b = e.target.closest('[data-n]'); if (b && hits[+b.dataset.n]) choose(hits[+b.dataset.n]); });
-    state.addEventListener('click', function (e) { if (e.target.closest('[data-clear]')) { setPoint(null); input.focus(); } });
-    document.addEventListener('click', function (e) { if (!list.contains(e.target) && e.target !== input) close(); });
-    return { set: setPoint, paint: paint, pending: function () { return !st[key] && !!input.value.trim(); }, input: input };
-  };
-  var originPick = pointPicker('origin', 'pe-origin', 'pe-origin-list', 'pe-origin-state'), endPick = pointPicker('end', 'pe-end', 'pe-end-list', 'pe-end-state');
-  // ten cho mot toa do (neu tra duoc), khong chan thao tac khi dich vu khong tra loi
-  var nameAt = function (lat, lng) { return plain('/api/lapkehoach/dia-chi?lat=' + lat + '&lng=' + lng).then(function (r) { return (r && (r.address || [r.commune, r.province].filter(Boolean).join(', '))) || ''; }).catch(function () { return ''; }); };
-  $('pe-origin-here').addEventListener('click', function () {
-    var btn = this;
-    if (!navigator.geolocation) return showError('Trình duyệt này không hỗ trợ định vị. Hãy bấm Chọn trên bản đồ.');
-    btn.disabled = true; btn.textContent = 'Đang lấy vị trí…';
-    var done = function () { btn.disabled = false; btn.textContent = 'Vị trí của tôi'; };
-    navigator.geolocation.getCurrentPosition(function (p) {
-      done();
-      var lat = +p.coords.latitude.toFixed(6), lng = +p.coords.longitude.toFixed(6);
-      if (lat < 5 || lat > 24 || lng < 101.5 || lng > 118.5) return showError('Vị trí của bạn nằm ngoài khu vực hỗ trợ. Hãy gõ tên nơi xuất phát hoặc chọn trên bản đồ.');
-      var point = { name: 'Vị trí của tôi', lat: lat, lng: lng };
-      showError(''); originPick.set(point);
-      nameAt(lat, lng).then(function (n) { if (n && st.origin === point) { point.name = n.slice(0, 300); originPick.input.value = point.name; } });
-    }, function (er) { done(); showError(er && er.code === 1 ? 'Trình duyệt đang chặn định vị cho trang này. Hãy cho phép định vị, hoặc bấm Chọn trên bản đồ.' : 'Không lấy được vị trí lúc này. Hãy bấm Chọn trên bản đồ.'); }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
-  });
-  // chon diem tren ban do: khong phu thuoc dich vu tim dia chi
-  var ptMap = null, pmark = null, ppick = null, ptarget = null;
-  var openPointMap = function (picker, key, title) {
-    ptarget = picker; ppick = null; $('pe-point-title').textContent = title; $('pe-point-use').disabled = true;
-    $('pe-point-status').textContent = 'Bấm vào bản đồ để đặt điểm.'; $('pe-point').showModal();
-    if (!window.L) { $('pe-point-canvas').textContent = 'Không tải được bản đồ.'; return; }
-    if (ptMap) { ptMap.remove(); ptMap = null; } pmark = null;
-    ptMap = L.map('pe-point-canvas', { maxBounds: VN_BOUNDS, maxBoundsViscosity: 1 }); addTiles(ptMap);
-    var cur = st[key], from = cur || st.origin || st.end;
-    if (from) ptMap.setView([from.lat, from.lng], cur ? 15 : 12); else ptMap.setView([16.1, 106.3], 5);
-    limitToVn(ptMap);
-    // chua co diem nao: dua ban do ve diem den dau tien de do phai phong to tu ca nuoc
-    if (!from && st.dests && st.dests.length) { var here = ptMap, want = (st.dests[0].name || '').toLowerCase(); plain('/api/lapkehoach/ban-do').then(function (pts) { var hit = pts.filter(function (p) { return (p.name || '').toLowerCase() === want; })[0]; if (hit && ptMap === here && !ppick) here.setView([hit.lat, hit.lng], 11); }).catch(function () { }); }
-    var put = function (lat, lng, name) {
-      if (pmark) pmark.setLatLng([lat, lng]); else pmark = L.marker([lat, lng]).addTo(ptMap);
-      var mine = ppick = { name: name || '', lat: +lat.toFixed(6), lng: +lng.toFixed(6) };
-      $('pe-point-use').disabled = false;
-      if (name) { $('pe-point-status').textContent = 'Đang chọn: ' + name; return; }
-      $('pe-point-status').textContent = 'Đã đặt điểm. Đang tìm tên vị trí…';
-      nameAt(mine.lat, mine.lng).then(function (n) { if (ppick !== mine) return; mine.name = n.slice(0, 300); $('pe-point-status').textContent = n ? 'Đã chọn: ' + n : 'Đã đặt điểm trên bản đồ.'; });
-    };
-    if (cur) put(cur.lat, cur.lng, cur.name || 'điểm đã lưu');
-    ptMap.on('click', function (ev) { put(ev.latlng.lat, ev.latlng.lng); });
-    setTimeout(function () { ptMap.invalidateSize(); limitToVn(ptMap); }, 80);
-  };
-  $('pe-point-use').addEventListener('click', function () {
-    if (!ppick || !ptarget) return;
-    ptarget.set({ name: ppick.name || 'Điểm đã chọn trên bản đồ', lat: ppick.lat, lng: ppick.lng }); showError(''); $('pe-point').close();
-  });
-  $('pe-origin-map').addEventListener('click', function () { openPointMap(originPick, 'origin', 'Chọn điểm xuất phát trên bản đồ'); });
-  $('pe-end-map').addEventListener('click', function () { openPointMap(endPick, 'end', 'Chọn điểm kết thúc trên bản đồ'); });
-  $('pe-end-same').addEventListener('change', function () { $('pe-end-wrap').hidden = this.checked; if (this.checked) { st.end = null; $('pe-end').value = ''; endPick.paint(); } touch(); });
-  if (st.origin) $('pe-origin').value = st.origin.name || 'Điểm đã lưu';
-  if (st.end) { $('pe-end-same').checked = false; $('pe-end-wrap').hidden = false; $('pe-end').value = st.end.name || 'Điểm đã lưu'; }
-  originPick.paint(); endPick.paint();
 
   // ---------- khoi tao
   $('pe-name').value = st.name || ''; $('pe-start').value = st.start || ''; $('pe-days').value = st.days || 3; st.days = days();

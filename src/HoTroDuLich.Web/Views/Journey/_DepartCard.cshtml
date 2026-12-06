@@ -11,7 +11,6 @@
  var noLoc=acts.Count(a=>!Model.Trip.Locations.ContainsKey(a.MaHoatDong));
  var first=acts.Where(a=>a.Ngay==p.NgayBatDau).OrderBy(a=>a.Gio==null).ThenBy(a=>a.Gio).ThenBy(a=>a.ThuTu).FirstOrDefault();
  var since=prog?.DepartedAt;var canUndo=departed&&!finished&&!acts.Any(a=>a.HoanThanhLuc>=since||a.BoQuaLuc>=since);
- var hasOrigin=!string.IsNullOrWhiteSpace(Model.OriginName);
  var curDay=today.DayNumber-p.NgayBatDau.DayNumber+1;
 }
 @if(finished){
@@ -37,7 +36,7 @@ else if(today>=p.NgayBatDau.AddDays(-1)){
  @if(Model.IsOwner){
  <section class="depart-card depart-ready" id="depart" aria-labelledby="depart-title"><div class="depart-ready-main"><strong id="depart-title">@(today<p.NgayBatDau?"Mai lên đường rồi, kiểm tra lần cuối nhé":"Sẵn sàng khởi hành?")</strong>
   <ul class="depart-check">
-   <li class="@(hasOrigin?"is-ok":"is-todo")"><span>@(hasOrigin?"Xuất phát từ "+Model.OriginName:"Chưa có điểm xuất phát, đường đi sẽ bắt đầu từ điểm dừng đầu tiên")</span><div class="depart-origin" data-plan="@p.MaKeHoach"><button type="button" class="text-link" data-origin-here>@(hasOrigin?"Đổi thành chỗ tôi đang đứng":"Dùng chỗ tôi đang đứng")</button><a class="text-link" href="/lapkehoach/@p.MaKeHoach#pe-origin">Chọn nơi khác</a><small class="help" data-origin-status role="status"></small></div></li>
+   <li class="is-ok"><span>Khi đã khởi hành, bản đồ đường đi hôm nay hiện vị trí của bạn trực tiếp (bật “Theo dõi vị trí”). Vị trí chỉ hiện trên máy bạn, không lưu lại.</span></li>
    <li class="@(first!=null?"is-ok":"is-todo")"><span>@(first!=null?"Điểm đầu tiên: "+first.NoiDung+(first.Gio is TimeOnly g?" lúc "+g.ToString("HH:mm"):""):"Ngày 1 chưa có điểm dừng nào")</span>@if(first==null){<a class="text-link" href="/lapkehoach/@p.MaKeHoach">Thêm điểm dừng</a>}</li>
    @if(Model.PrepTotal>0){<li class="@(Model.PrepLeft==0?"is-ok":"is-todo")"><span>@(Model.PrepLeft==0?"Đã xong "+Model.PrepTotal+" việc chuẩn bị":"Còn "+Model.PrepLeft+"/"+Model.PrepTotal+" việc chuẩn bị chưa xong")</span>@if(Model.PrepLeft>0){<a class="text-link" href="/Preparation?planId=@p.MaKeHoach">Xem danh sách</a>}</li>}
    else{<li class="is-todo"><span>Chưa có danh sách đồ cần mang</span><a class="text-link" href="/Preparation?planId=@p.MaKeHoach">Tạo danh sách</a></li>}

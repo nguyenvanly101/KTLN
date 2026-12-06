@@ -12,21 +12,22 @@ namespace HoTroDuLich.Web.Services;
 public sealed class JourneyService(AppDbContext db,TravelService travel,TripWorkspaceService trips,IDongHo clock)
 {
     /// <summary>Chong gio trong ngay theo thoi luong, thoi gian di chuyen va gio trung (cung quy tac voi PlanRules.Overlaps).</summary>
-    public static List<ScheduleWarning> Warnings(IEnumerable<HoatDongLichTrinh> activities)
+    public static List<ScheduleWarning> Warnings(IEnumerable<HoatDongLichTrinh> activities,ISet<long>? stays=null,IReadOnlyDictionary<long,(double Lat,double Lng)>? coords=null)
     {
         var list=activities.ToList();if(list.Count==0)return [];
-        return PlanRules.Overlaps(list,list.Min(x=>x.Ngay)).Select(x=>new ScheduleWarning(x.ActivityId!.Value,System.Text.RegularExpressions.Regex.Replace(x.Text,@"^Ngày \d+: ",""))).ToList();
+        return PlanRules.Overlaps(list,list.Min(x=>x.Ngay),stays,coords).Select(x=>new ScheduleWarning(x.ActivityId!.Value,System.Text.RegularExpressions.Regex.Replace(x.Text,@"^Ngày \d+: ",""))).ToList();
     }
     public async Task<TripDayPage> Day(long planId,DateOnly? date=null)
     {
         var trip=await trips.Open(planId).HoacLoi(MaLoi.TatCa["0201-02"].Message,"0201-02");var today=clock.HomNay;var day=date??(today<trip.Plan.NgayBatDau?trip.Plan.NgayBatDau:today>trip.Plan.NgayKetThuc?trip.Plan.NgayKetThuc:today);
         travel.Require(day==clock.HomNay||day>=trip.Plan.NgayBatDau&&day<=trip.Plan.NgayKetThuc,"Chọn ngày trong chuyến đi.",400);
         var progress=await db.Set<TripProgress>().AsNoTracking().FirstOrDefaultAsync(p=>p.PlanId==planId);
-        var origin=await db.Set<TripRoutePoints>().AsNoTracking().Where(p=>p.PlanId==planId).Select(p=>p.StartName).FirstOrDefaultAsync();
         var prepTotal=await db.MucChuanBi.CountAsync(m=>m.MaKeHoach==planId);
         var prepLeft=prepTotal==0?0:await db.MucChuanBi.CountAsync(m=>m.MaKeHoach==planId&&!m.DaHoanThanh);
         var spent=await db.KhoanChiChuyenDi.Where(k=>k.MaKeHoach==planId).SumAsync(k=>(decimal?)k.SoTien)??0;
-        return new(trip,day,trip.Activities.Where(x=>x.Ngay==day).OrderBy(x=>x.Gio==null).ThenBy(x=>x.Gio).ThenBy(x=>x.ThuTu).ToList() /* đặc tả 4.313: sắp theo Gio, ThuTu */,Warnings(trip.Activities).Where(x=>trip.Activities.Any(a=>a.MaHoatDong==x.ActivityId&&a.Ngay==day)).ToList(),progress,trip.Plan.MaTaiKhoan==travel.UserId,origin,prepTotal,prepLeft,spent);
+        var svcIds=trip.Activities.Where(a=>a.MaDichVu!=null).Select(a=>a.MaDichVu!.Value).Distinct().ToList();
+        var stays=(await db.DichVuDuLich.AsNoTracking().Where(d=>svcIds.Contains(d.MaDichVu)).Select(d=>new{d.MaDichVu,d.LoaiDichVu}).ToListAsync()).Where(d=>PlanRules.IsStayKind(d.LoaiDichVu)).Select(d=>d.MaDichVu).ToHashSet();
+        return new(trip,day,trip.Activities.Where(x=>x.Ngay==day).OrderBy(x=>x.Gio==null).ThenBy(x=>x.Gio).ThenBy(x=>x.ThuTu).ToList() /* đặc tả 4.313: sắp theo Gio, ThuTu */,Warnings(trip.Activities,stays,await new PlanCheckService(db).Coords(trip.Activities)).Where(x=>trip.Activities.Any(a=>a.MaHoatDong==x.ActivityId&&a.Ngay==day)).ToList(),progress,trip.Plan.MaTaiKhoan==travel.UserId,null,prepTotal,prepLeft,spent);
     }
     public async Task Complete(long planId,CommandInput input)
     {

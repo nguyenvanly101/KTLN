@@ -7,7 +7,7 @@
  <div class="field full"><label asp-for="Address">Địa chỉ do bạn cung cấp</label><input class="form-control" asp-for="Address" maxlength="400" placeholder="Số nhà, đường, phường/xã, tỉnh/thành phố"/><span asp-validation-for="Address"></span></div>
 </div>
 <section class="pl-location-picker" data-location-picker>
- <div class="pl-section-title"><div><span class="eyebrow">Vị trí phục vụ thực tế</span><h2>Đúng cơ sở. Đúng điểm đến.</h2></div><a href="@(Maps.MapsReady?"https://www.google.com/maps":"https://goong.io/")" target="_blank" rel="noopener noreferrer">Mở @mapName @Ui.Icon("arrow")</a></div>
+ <div class="pl-section-title"><div><span class="eyebrow">Vị trí phục vụ thực tế</span><h2>Đúng cơ sở. Đúng điểm đến.</h2></div></div>
  <p class="help">Tìm đúng cơ sở trên @mapName hoặc đặt ghim tại điểm phục vụ. Tên và địa chỉ hồ sơ phía trên là thông tin bạn cung cấp.</p>
  <div class="pl-autocomplete" data-autocomplete="location"><label for="map-location-query">Tìm cơ sở hoặc địa chỉ</label><input id="map-location-query" class="form-control" type="search" autocomplete="off" maxlength="200" placeholder="Tên cơ sở, địa chỉ cụ thể…" role="combobox" aria-expanded="false" aria-autocomplete="list"/><div class="pl-suggestions" role="listbox" hidden></div><p class="help" data-autocomplete-status role="status"></p></div>
  <input type="hidden" asp-for="GooglePlaceId"/><input type="hidden" asp-for="LocationSource"/>

@@ -71,6 +71,12 @@ namespace HoTroDuLich.Web.Domain
         public DateTime ThoiDiemGui { get; set; }
         public DateTime? ThoiDiemTraLoi { get; set; }
         public string? LyDoTuChoi { get; set; }
+        /// <summary>Doi dich vu: dich vu moi cua chinh co so va gia moi cua don; khach dong y thi don, lich tu doi.</summary>
+        public long? MaDichVuMoi { get; set; }
+        public decimal? ChiPhiMoi { get; set; }
+        /// <summary>Hoan tien da chap nhan: khach xac nhan DaNhan / ChuaNhan.</summary>
+        public string? XacNhanNhan { get; set; }
+        public DateTime? ThoiDiemXacNhan { get; set; }
     }
 
     /// <summary>So cam ket: moi loi hua cua co so (de xuat da chap nhan) hoac viec theo ket luan cua quan tri vien, co han va xac nhan cua khach.</summary>
@@ -202,6 +208,9 @@ namespace HoTroDuLich.Web.Data.Configurations
             e.Property(x => x.ThoiDiemGui).HasColumnType("datetime2(0)");
             e.Property(x => x.ThoiDiemTraLoi).HasColumnType("datetime2(0)");
             e.Property(x => x.LyDoTuChoi).HasColumnType("nvarchar(500)").HasMaxLength(500);
+            e.Property(x => x.ChiPhiMoi).HasColumnType("decimal(14,0)");
+            e.Property(x => x.XacNhanNhan).HasColumnType("varchar(8)").HasMaxLength(8).IsUnicode(false);
+            e.Property(x => x.ThoiDiemXacNhan).HasColumnType("datetime2(0)");
             e.HasOne<TinhHuongPhatSinh>().WithMany().HasForeignKey(x => x.MaTinhHuong).OnDelete(DeleteBehavior.NoAction);
             e.HasIndex(x => new { x.MaTinhHuong, x.MaDeXuat }, "IX_DeXuatCoSo_TinhHuong");
         }

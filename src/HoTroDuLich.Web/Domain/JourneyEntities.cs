@@ -6,6 +6,10 @@ public partial class HoatDongLichTrinh
     public int? DiChuyenTruocPhut { get; set; }
     public DateTime? HoanThanhLuc { get; set; }
     public DateTime? BoQuaLuc { get; set; }
+    /// <summary>Toa do va nhom cua hoat dong tu nhap (khong gan dich vu/dia diem), vd. quan an lay tu ban do.</summary>
+    public decimal? ViDo { get; set; }
+    public decimal? KinhDo { get; set; }
+    public string? NhomHoatDong { get; set; }
 }
 
 public sealed class ChiaSeChuyenDi

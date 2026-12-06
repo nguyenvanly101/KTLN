@@ -61,13 +61,13 @@ public sealed partial class IncidentCaseService
  {
   if (x.BookingId is long b && await db.TinhHuongPhatSinh.AnyAsync(t => t.MaYeuCau == b && (t.GiaiDoan == "UngPho" || t.GiaiDoan == "KhacPhuc" || t.GiaiDoan == "ChoXacNhan"))) return null;
   var people = await PeopleOf(db, x.PlanId);
-  var (play, book) = x.Steps != null ? ((Play?)null, (KichBanSuCo?)null) : await ResolvePlay(db, x.Type, x.Situation, x.BookingId);
+  Play? play = x.Steps != null ? null : PlayFor(x.Type, x.Situation);
   var i = new TinhHuongPhatSinh
   {
    MaKeHoach = x.PlanId, LoaiTinhHuong = x.Type, MoTa = Cut(x.Description, 2000), ThoiDiemGhiNhan = now, ThoiDiemCapNhat = now, ThoiDiemXayRa = now,
    MaNguoiBao = x.Reporter, MaYeuCau = x.BookingId, MucDo = x.Danger ? "KhanCap" : "Gap", GiaiDoan = "KhacPhuc", MaNguoiPhuTrach = x.Reporter,
    NguyHiem = x.Danger, MatChoO = x.LostStay, MatDichVu = x.LostService, TreLichPhut = x.Delay, SoNguoiAnhHuong = people.Count, ViDo = x.Lat, KinhDo = x.Lng,
-   NguonTao = x.Source, TrangThaiXuLy = TrangThaiXuLyTinhHuong.ChuaGiaiQuyet, MaKichBan = book?.Id
+   NguonTao = x.Source, TrangThaiXuLy = TrangThaiXuLyTinhHuong.ChuaGiaiQuyet
   };
   db.Add(i); await db.SaveChangesAsync();
   var order = 0;
@@ -100,8 +100,7 @@ public sealed partial class IncidentCaseService
   foreach (var st in db.ChangeTracker.Entries<BuocXuLySuCo>().Select(e => e.Entity).Where(s => s.MaTinhHuong == i.MaTinhHuong && s.HanhDong == "TraLoiCoSo")) st.HanChot = now.AddMinutes(AnswerMinutes(i.MucDo));
   await Reassess(db, notifications, i, now, today, 0, "HeThong");
   var planName = await db.KeHoachChuyenDi.AsNoTracking().Where(p => p.MaKeHoach == x.PlanId).Select(p => p.TenKeHoach).SingleAsync();
-  if (book != null) LogSystem(db, i.MaTinhHuong, "KichBan", $"Áp dụng kịch bản “{book.TenHienThi}” phiên bản {book.PhienBan}.", now);
-  var head = (i.MucDo == "KhanCap" ? "KHẨN CẤP · " : "") + (book?.MauThongBao is string tpl ? Template(tpl, planName, x.Type, x.Description) : Cut(x.Description, 160));
+  var head = (i.MucDo == "KhanCap" ? "KHẨN CẤP · " : "") + Cut(x.Description, 160);
   foreach (var p in people.Where(p => x.NotifyReporter || p != x.Reporter)) notifications.Tao(p, "SuCo", head, Url(i.MaTinhHuong));
   if (x.ProviderSteps && await ProviderOf(db, x.BookingId) is long pa) notifications.Tao(pa, "SuCo", $"Khách báo sự cố với dịch vụ đã đặt (yêu cầu #{x.BookingId}): {Cut(x.Description, 120)} Gửi đề xuất trong {AnswerText(i.MucDo)}.", Url(i.MaTinhHuong));
   await db.SaveChangesAsync();
@@ -366,7 +365,7 @@ public sealed partial class IncidentCaseService
    if (t.HenVe <= now.AddMinutes(-TimerAlarmMinutes))
    {
     var name = await db.HoSoNguoiDung.AsNoTracking().Where(p => p.MaTaiKhoan == t.MaTaiKhoan).Select(p => p.TenHienThi).FirstOrDefaultAsync() ?? "Một thành viên";
-    var where = t.ViDo != null ? $" Vị trí lúc đi: https://www.google.com/maps?q={t.ViDo.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)},{t.KinhDo!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture)}." : "";
+    var where = t.ViDo != null ? " Vị trí lúc đi có trên bản đồ trong trang sự cố." : "";
     var i = await CreateSystem(db, notifications, new SystemIncident(t.MaKeHoach, t.MaTaiKhoan, "AnToanCaNhan", "lacnhom", "HenGio",
      $"{name} chưa báo về sau hẹn giờ an toàn: “{t.NoiDung}”, hẹn về {When(t.HenVe)}, đi từ {When(t.BatDau)}.{where} Gọi ngay cho {name}.", null, false, Danger: true, Lat: t.ViDo, Lng: t.KinhDo, NotifyReporter: false), now, today);
     t.TrangThai = "SuCo"; t.MaTinhHuong = i?.MaTinhHuong;
