@@ -71,18 +71,4 @@ public class IncidentAdminController(TravelService s, IncidentCaseService cases)
 
  [HttpPost("/quan-tri/co-so-canh-bao/{id:long}")]
  public Task<IActionResult> Surge(long id, string? op) => Try("/quan-tri/dieu-phoi#co-so", () => cases.HandleSurge(id, op), op == "TamNgung" ? $"Đã tạm ngừng nhận khách mới {IncidentCaseService.PauseDays} ngày và báo cơ sở." : "Đã bỏ qua cảnh báo.");
-
- // ---------- Xac minh bien ban (cong khai) ----------
- [AllowAnonymous, HttpGet("/xac-minh")]
- public IActionResult VerifyForm(string? ma) => !string.IsNullOrWhiteSpace(ma) ? LocalRedirect("/xac-minh/" + IncidentCaseService.NormalizeCode(ma)) : View("/Views/IncidentAdmin/Verify.cshtml", null);
-
- [AllowAnonymous, HttpGet("/xac-minh/{code}"), EnableRateLimiting("chat")]
- public async Task<IActionResult> Verify(string code)
- {
-  Response.Headers.CacheControl = "no-store";
-  var r = await cases.Verify(code);
-  ViewBag.Code = code;
-  if (r == null) Response.StatusCode = 404;
-  return View("/Views/IncidentAdmin/Verify.cshtml", r);
- }
 }

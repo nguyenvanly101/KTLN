@@ -16,10 +16,10 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
  static string Url(long id) => "/Support/Detail/" + id;
 
  /// <summary>Loi nghiep vu cua mot thao tac tren trang su co: quay lai trang va hien loi tai cho, khong mat trang.</summary>
- async Task<IActionResult> Act(long id, Func<Task> work, string ok)
+ async Task<IActionResult> Act(long id, Func<Task> work, string ok, string anchor = "xu-ly")
  {
-  try { await work(); return Done(Url(id) + "#xu-ly", ok); }
-  catch (BusinessException b) when (b.Status is 400 or 403 or 409 or 422 or 429) { TempData["IncidentError"] = b.Message; return LocalRedirect(Url(id) + "#xu-ly"); }
+  try { await work(); return Done(Url(id) + "#" + anchor, ok); }
+  catch (BusinessException b) when (b.Status is 400 or 403 or 409 or 422 or 429) { TempData["IncidentError"] = b.Message; return LocalRedirect(Url(id) + "#" + anchor); }
  }
 
  [Authorize(Roles = T), HttpGet]
@@ -68,7 +68,13 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
   }
  }
 
- [HttpGet] public async Task<IActionResult> Detail(long id) { var page = await cases.Page(id); ViewBag.Safety = await cases.SafetyFor(id); ViewBag.Extras = await cases.Extras(id); return View(page); }
+ /// <summary>Nguoi trong chuyen thay man hinh hanh dong theo tinh huong; co so va quan tri vien giu trang xu ly day du.</summary>
+ [HttpGet] public async Task<IActionResult> Detail(long id)
+ {
+  var page = await cases.Page(id); ViewBag.Safety = await cases.SafetyFor(id);
+  if (page.Viewer is "NguoiGap" or "DiCung") return View("DetailTraveler", page);
+  ViewBag.Extras = await cases.Extras(id); return View(page);
+ }
 
  // ---------- Dot 3: phien ban lich trinh, tach nhom ----------
  [HttpGet("/Support/{id:long}/lich-trinh")] public async Task<IActionResult> Versions(long id, int? v) => View("Versions", await cases.Versions(id, v));
@@ -101,20 +107,6 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
   var (med, name, contact, self) = await cases.MedicalFor(id);
   ViewBag.Id = id; ViewBag.Name = name; ViewBag.Contact = contact; ViewBag.Self = self;
   return View("Medical", med);
- }
-
- [HttpGet("/Support/{id:long}/bien-ban")]
- public async Task<IActionResult> Report(long id)
- {
-  var page = await cases.Page(id);
-  if (page.Viewer == "NhaCungCap") return NotFound();
-  TripShareController.PrivateHeaders(Response);
-  ViewBag.Safety = await cases.SafetyFor(id, true);
-  var code = await cases.SealForReport(id);
-  var verifyUrl = $"{Request.Scheme}://{Request.Host}/xac-minh/{code}";
-  ViewBag.Code = code; ViewBag.VerifyUrl = verifyUrl; ViewBag.Qr = QrSvg.Render(verifyUrl);
-  // Doc lai sau khi niem phong de bien ban in ma bam dong cuoi.
-  return View("Report", await cases.Page(id));
  }
 
  [Authorize(Roles = T), HttpPost("/Support/y-te")]
@@ -181,10 +173,11 @@ public class SupportController(TravelService s, IncidentCaseService cases) : App
  [HttpPost("/Support/{id:long}/gan-dich-vu")] public Task<IActionResult> Link(long id, long? bookingId) => Act(id, () => cases.LinkBooking(id, bookingId), "Đã gắn dịch vụ và báo cơ sở.");
  [HttpPost("/Support/{id:long}/thay-the"), EnableRateLimiting("chat")] public Task<IActionResult> Replace(long id, List<string> picks) => Act(id, () => cases.RequestReplacements(id, picks), "Đã gửi yêu cầu thay thế khẩn. Cơ sở xác nhận trước nhận khách; các yêu cầu còn lại tự rút.");
  [HttpPost("/Support/{id:long}/de-xuat")] public Task<IActionResult> Offer(long id, string? kind, string? text, decimal? amount, string? method, DateTime? due) => Act(id, () => cases.SendOffer(id, kind, text, amount, method, due), "Đã gửi đề xuất cho khách.");
- [HttpPost("/Support/{id:long}/de-xuat/{offerId:long}")] public Task<IActionResult> DecideOffer(long id, long offerId, bool accept, string? reason) => Act(id, () => cases.DecideOffer(id, offerId, accept, reason), accept ? "Đã chấp nhận; đề xuất được ghi vào sổ cam kết." : "Đã từ chối đề xuất.");
+ [HttpPost("/Support/{id:long}/de-xuat/{offerId:long}")] public Task<IActionResult> DecideOffer(long id, long offerId, bool accept, string? reason) => Act(id, () => cases.DecideOffer(id, offerId, accept, reason), accept ? "Đã chấp nhận đề xuất và báo cơ sở." : "Đã từ chối đề xuất và báo cơ sở.");
  [HttpPost("/Support/{id:long}/cam-ket/{commitId:long}/da-lam")] public Task<IActionResult> CommitmentDone(long id, long commitId, string? note) => Act(id, () => cases.CommitmentDone(id, commitId, note), "Đã báo khách xác nhận.");
  [HttpPost("/Support/{id:long}/cam-ket/{commitId:long}")] public Task<IActionResult> CommitmentAnswer(long id, long commitId, bool received, string? note) => Act(id, () => cases.CommitmentAnswer(id, commitId, received, note), received ? "Đã xác nhận đã nhận." : "Đã báo cơ sở và quản trị viên.");
- [HttpPost("/Support/{id:long}/phuong-an")] public Task<IActionResult> Option(long id, string? key) => Act(id, () => cases.ApplyOption(id, key), "Đã thực hiện phương án.");
+ [HttpPost("/Support/{id:long}/phuong-an")] public Task<IActionResult> Option(long id, string? key) => Act(id, () => cases.ApplyOption(id, key), "Đã thực hiện phương án.", "lich-hom-nay");
+ [HttpPost("/Support/{id:long}/tre")] public Task<IActionResult> Delay(long id, int minutes) => Act(id, () => cases.SetDelay(id, minutes), minutes > 0 ? $"Đã tính lại lịch hôm nay với {minutes} phút trễ." : "Đã bỏ số phút trễ.", "lich-hom-nay");
  [HttpPost("/Support/{id:long}/tac-dong")] public Task<IActionResult> Impact(long id, IncidentImpactInput input) => Act(id, () => cases.UpdateImpact(id, input), "Đã cập nhật tác động và tính lại mức độ.");
  [HttpPost("/Support/{id:long}/chuyen-cap")] public Task<IActionResult> Escalate(long id, string? reason) => Act(id, () => cases.Escalate(id, reason), "Đã chuyển quản trị viên hỗ trợ.");
  [HttpPost("/Support/{id:long}/phan-xu")] public Task<IActionResult> Rule(long id, string ruling, string? text, decimal? amount) => Act(id, () => cases.Rule(id, ruling, text, amount), "Đã kết luận và báo các bên.");

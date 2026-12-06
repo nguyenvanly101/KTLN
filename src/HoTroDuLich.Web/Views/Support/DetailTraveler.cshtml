@@ -1,0 +1,251 @@
+@model IncidentPage
+@*
+ Man hinh hanh dong cho nguoi trong chuyen: theo tinh huong da chon, lam ngay viec giup duoc (goi, nhan vi tri, tim noi giup gan tren ban do,
+ tinh lai lich hom nay, gui yeu cau khan toi co so tren website). Khong diem, khong han chot cho khach, khong buoc phai tick.
+ Su co tu ghi lai nhung gi khach da lam (dien bien).
+*@
+@{
+ var i = Model.Incident; var open = i.GiaiDoan is "UngPho" or "KhacPhuc" or "ChoXacNhan";
+ var sit = IncidentSituations.Get(i.TinhHuongCuThe);
+ // Su co cu (truoc bao mot cham) hoac bao "chuyen khac": lay cach giup theo loai.
+ var help = sit ?? IncidentSituations.All.FirstOrDefault(x => x.Type == i.LoaiTinhHuong && x.Key != "dangtre");
+ var title = sit?.Label ?? DanhMuc.Ten(i.LoaiTinhHuong);
+ ViewData["Title"] = title + " · Cần giúp";
+ var inv = System.Globalization.CultureInfo.InvariantCulture;
+ var geo = i.ViDo != null && i.KinhDo != null ? i.ViDo.Value.ToString(inv) + "," + i.KinhDo.Value.ToString(inv) : null;
+ var mapLink = geo != null ? "https://www.google.com/maps?q=" + geo : null;
+ var smsBody = "Mình gặp chuyện khi đi " + Model.Plan.NoiDen + ": " + title + ". " + (mapLink != null ? "Vị trí: " + mapLink + ". " : "") + "Mình sẽ báo tiếp.";
+ var safe = ViewBag.Safety as IncidentSafetyView; var ins = Model.Insight;
+ var confirmedRep = Model.Replacements.FirstOrDefault(r => r.Booking.TrangThai is TrangThaiYeuCau.DaXacNhan or TrangThaiYeuCau.ChoKiemTra or TrangThaiYeuCau.HoanThanh or TrangThaiYeuCau.ThucHienMotPhan);
+ var waitingReps = Model.Replacements.Where(r => r.Booking.TrangThai is TrangThaiYeuCau.ChoPhanHoi or TrangThaiYeuCau.DeXuatKhac).ToList();
+ var askDelay = help?.Has("Delay") == true || i.TreLichPhut != null;
+ var kinds = help?.Nearby ?? Array.Empty<string>();
+ var myCheck = safe?.CheckIns.FirstOrDefault(m => m.Name == "Bạn")?.CheckIn;
+ var calls = (help?.Calls ?? Array.Empty<(string Number, string Label)>()).ToList();
+ var insurance = safe != null && safe.InsuranceHotline != null && (help?.Has("Insurance") == true || safe.InsuranceRelevant);
+ var family = help?.Has("Family") == true || i.NguyHiem;
+ var medical = safe?.CanSeeMedical == true && help?.Group == "SucKhoe";
+ var hasNow = calls.Count > 0 || Model.Booking != null || insurance || family || medical;
+ var icon = sit != null ? IncidentSituations.Icon(sit.Key) : help != null ? IncidentSituations.Icon(help.Key) : "help";
+ var danger = help?.Danger == true || i.NguyHiem;
+ string Mins(int m) => m < 60 ? m + " phút" : m % 60 == 0 ? m / 60 + " giờ" : $"{m / 60} giờ {m % 60} phút";
+}
+<div class="container-narrow icx">
+ <a class="back" href="/Support?planId=@i.MaKeHoach">← Sự cố của chuyến đi</a>
+ <header class="icx-head">
+  <p class="icx-pills">
+   @if(open){<span class="icx-pill">Đang xử lý</span>}else{<span class="icx-pill icx-pill--muted">@IncidentCaseService.StageLabel(i)</span>}
+   @if(open && i.NguyHiem){<span class="icx-pill icx-pill--red">Khẩn cấp</span>}
+   @if(i.DaChuyenCap){<span class="icx-pill icx-pill--muted">@(i.PhanXu != null ? "Quản trị viên đã kết luận" : "Quản trị viên đang xem xét")</span>}
+  </p>
+  <div class="icx-title"><span class="icx-tile__ic@(danger ? " is-danger" : "")">@Ui.Icon(icon)</span><h1>@title</h1></div>
+  <p class="icx-meta" style="margin-top:10px">@Model.Plan.NoiDen · @Model.Reporter báo lúc @IncidentCaseService.When(i.ThoiDiemGhiNhan)@if(ins.Affected != null){<text> hộ @ins.Affected</text>} · người đi cùng đã được báo</p>
+  @if(sit == null || i.MoTa.TrimEnd('.') != sit.Label){<p class="icx-lead" style="margin-top:12px">@i.MoTa</p>}
+ </header>
+ @if(TempData["IncidentError"] is string err){<div class="ic-error" role="alert">@err</div>}
+
+ @* ---------- Lam ngay ---------- *@
+ @if(open && hasNow){
+ <section class="icx-card@(i.NguyHiem ? " icx-card--red" : "")" id="xu-ly" aria-labelledby="icx-now">
+  <h2 id="icx-now">@Ui.Icon("l-phone") Gọi ngay</h2>
+  <div class="icx-actions">
+   @foreach(var c in calls){<a class="icx-act icx-act--red" href="tel:@c.Number">@Ui.Icon("l-phone")<span>@c.Label</span></a>}
+   @if(Model.Booking is IncidentBookingView bk){<a class="icx-act icx-act--blue" href="tel:@bk.ProviderPhone">@Ui.Icon("l-phone")<span>@bk.Provider<small>Nơi bạn đã đặt</small></span></a>}
+   @if(insurance){<a class="icx-act" href="tel:@safe!.InsuranceHotline">@Ui.Icon("shield")<span>Bảo hiểm @(safe.InsuranceName ?? "")<small>Tổng đài đã lưu</small></span></a>}
+   @if(family){
+    if(Model.Emergency != null){
+     <a class="icx-act" href="tel:@Model.Emergency.SoDienThoai">@Ui.Icon("l-phone")<span>@Model.Emergency.HoTen<small>Người thân</small></span></a>
+     <a class="icx-act" href="sms:@Model.Emergency.SoDienThoai?body=@Uri.EscapeDataString(smsBody)">@Ui.Icon("l-message-square")<span>Nhắn vị trí<small>cho @Model.Emergency.HoTen</small></span></a>
+    } else {<a class="icx-act" href="/Support?planId=@i.MaKeHoach#lien-he-khan-cap">@Ui.Icon("plus")<span>Thêm người thân<small>để nhắn vị trí một chạm</small></span></a>}
+    if(mapLink != null){<button type="button" class="icx-act" data-ic-share="@mapLink" data-ic-text="Vị trí của mình lúc này">@Ui.Icon("l-share-2")<span>Gửi vị trí<small>qua Zalo, tin nhắn</small></span></button>}
+   }
+   @if(medical){<a class="icx-act" href="/Support/@i.MaTinhHuong/y-te">@Ui.Icon("l-heart-pulse")<span>Thông tin y tế<small>@(safe!.AffectedName == "Bạn" ? "đưa bác sĩ xem" : "của " + (safe.AffectedName ?? "người gặp chuyện"))</small></span></a>}
+  </div>
+  @if(help?.Has("Police") == true){<p class="icx-help">Ở công an phường, nhớ xin <b>giấy xác nhận trình báo</b>: cần để làm lại giấy tờ, nhận phòng và đòi bảo hiểm.</p>}
+ </section>
+ }
+ else if(open && help?.Has("Police") == true){<p class="icx-help">Ở công an phường, nhớ xin <b>giấy xác nhận trình báo</b>: cần để làm lại giấy tờ, nhận phòng và đòi bảo hiểm.</p>}
+
+ @* ---------- Diem danh an toan ---------- *@
+ @if(open && safe != null && safe.CheckIns.Count > 0){
+ <section class="icx-card" id="diem-danh" aria-labelledby="icx-chk">
+  <h2 id="icx-chk">@Ui.Icon("users") Mọi người an toàn chưa?</h2>
+  <ul class="icx-check">
+  @foreach(var m in safe.CheckIns){var st = m.CheckIn?.TrangThai ?? "Cho";
+   <li><span><b>@m.Name</b> <span class="icx-state @(st == "AnToan" ? "" : "icx-state--bad")">@(st switch { "AnToan" => "An toàn", "CanGiup" => "Cần giúp", _ => "Chưa trả lời" })</span></span>@if(m.Name != "Bạn" && m.Phone != null && st != "AnToan"){<a class="btn btn-outline" href="tel:@m.Phone">Gọi</a>}</li>}
+  </ul>
+  @if(myCheck != null){
+   <form method="post" action="/Support/@i.MaTinhHuong/diem-danh" class="icx-row" style="margin-top:12px">@Html.AntiForgeryToken()
+    <button class="btn btn-dark" name="safe" value="true" type="submit">Tôi an toàn</button>
+    <button class="btn btn-danger" name="safe" value="false" type="submit">Tôi cần giúp</button>
+   </form>
+  }
+ </section>
+ }
+
+ @* ---------- Noi giup gan ban (ban do that, khong can don tren website) ---------- *@
+ @if(open && kinds.Length > 0){
+ <section class="icx-card" id="gan-ban" aria-labelledby="icx-near-h" data-ic-near data-lat="@(i.ViDo?.ToString(inv))" data-lng="@(i.KinhDo?.ToString(inv))" data-dest="@Model.Plan.NoiDen">
+  <h2 id="icx-near-h">@Ui.Icon("l-navigation") Nơi giúp gần bạn</h2>
+  <div class="icx-chips" role="group" aria-label="Loại nơi cần tìm">@foreach(var k in kinds){<button type="button" class="icx-chip" data-kind="@k" data-q="@IncidentSituations.NearbyQuery(k)" aria-pressed="false">@Ui.Icon(IncidentSituations.NearbyIcon(k)) @IncidentSituations.NearbyLabel(k)</button>}</div>
+  <p class="icx-status" data-ic-near-status role="status">Đang tìm…</p>
+  <ul class="icx-places" data-ic-near-list></ul>
+  <a class="icx-more" data-ic-near-maps href="#" target="_blank" rel="noopener noreferrer">@Ui.Icon("l-map") Xem thêm trên Google Maps</a>
+ </section>
+ }
+
+ @* ---------- Cho thay the qua website (khi co don da dat) ---------- *@
+ @if(Model.Booking != null && (Model.Replacements.Count > 0 || Model.Alternatives.Count > 0)){
+ <section class="icx-card" id="thay-the" aria-labelledby="icx-rep">
+  <h2 id="icx-rep">@Ui.Icon("l-hospital") Nơi trên website nhận bạn ngay</h2>
+  @if(Model.Replacements.Count > 0){
+   <ul class="icx-places">
+   @foreach(var r in Model.Replacements){
+    <li class="icx-place"><span class="icx-place__main"><span class="icx-place__name">@r.Provider@(r.Branch != null ? " – " + r.Branch : "")</span><span class="icx-place__addr">@r.Service · gửi @IncidentCaseService.When(r.SentAt) · @(confirmedRep != null && r != confirmedRep && r.Booking.TrangThai == TrangThaiYeuCau.KhongTiepTuc ? "tự rút" : BookingUi.Label(r.Booking.TrangThai))</span></span>
+     <span class="icx-place__do">@if(r.Phone != null){<a class="btn btn-outline" href="tel:@r.Phone">Gọi</a>}<a class="btn btn-outline" href="/Bookings/Detail/@r.Booking.MaYeuCau">Nhắn</a></span></li>}
+   </ul>
+   @if(confirmedRep != null){<p class="icx-ok">@Ui.Icon("check") Đã có chỗ: @confirmedRep.Provider xác nhận nhận bạn.</p>}
+  }
+  @if(confirmedRep == null && open && Model.Alternatives.Count > 0 && waitingReps.Count < IncidentCaseService.MaxReplacements){
+   <form method="post" action="/Support/@i.MaTinhHuong/thay-the" data-ic-max="@(IncidentCaseService.MaxReplacements - waitingReps.Count)">@Html.AntiForgeryToken()
+    <ul class="icx-places">
+    @foreach(var al in Model.Alternatives){
+     <li class="icx-place"><label class="icx-place__main" style="display:flex;gap:12px;align-items:flex-start;cursor:pointer"><input type="checkbox" name="picks" value="@al.ServiceId:@al.BranchId" style="width:20px;height:20px;margin-top:2px"/> <span><span class="icx-place__name">@al.Provider – @al.Branch</span><span class="icx-place__addr">@if(al.Km != null){<span class="icx-dist">@al.Km km</span>}@al.Address@if(al.Price != null){<text> · khoảng @Labels.Money(al.Price)</text>}</span></span></label>
+      @if(al.Phone != null){<span class="icx-place__do"><a class="btn btn-outline" href="tel:@al.Phone">Gọi</a></span>}</li>}
+    </ul>
+    <p class="icx-help">Chọn tối đa @(IncidentCaseService.MaxReplacements - waitingReps.Count) nơi. Gửi cùng lúc: nơi xác nhận trước nhận bạn, các yêu cầu còn lại tự rút.</p>
+    <button class="btn btn-dark" type="submit" style="margin-top:12px">Gửi yêu cầu khẩn</button></form>
+  }
+ </section>
+ }
+
+ @* ---------- Lich hom nay: tre bao lau, tinh lai, chon cach xep lai ---------- *@
+ @if(open && askDelay){
+ <section class="icx-card" id="lich-hom-nay" aria-labelledby="icx-cas">
+  <h2 id="icx-cas">@Ui.Icon("l-clock-alert") Lịch hôm nay</h2>
+  <form method="post" action="/Support/@i.MaTinhHuong/tre">@Html.AntiForgeryToken()
+   <p class="icx-status">@(i.TreLichPhut is int d ? $"Đang tính trễ {Mins(d)}. Còn trễ bao lâu nữa, tính từ bây giờ?" : "Bị trễ khoảng bao lâu?")</p>
+   <span class="icx-seg">
+    @foreach(var m in new[] { 30, 60, 120, 180 }){<button name="minutes" value="@m" type="submit" aria-pressed="@(i.TreLichPhut == m ? "true" : "false")">@Mins(m)</button>}
+    @if(i.TreLichPhut != null){<button name="minutes" value="0" type="submit" aria-pressed="false">Hết trễ</button>}
+   </span>
+  </form>
+  @if(ins.Cascade is CascadeResult cas){
+   if(cas.Items.Count == 0){<p class="icx-help">Hôm nay không còn hoạt động có giờ nào sau lúc này. Không cần xếp lại.</p>}
+   else{
+    <ol class="icx-timeline" aria-label="Các hoạt động còn lại, rảnh lại khoảng @cas.FreeAt.ToString("HH:mm")">
+    @foreach(var c in cas.Items){
+     <li><time>@c.Planned.ToString("HH:mm")</time><span>@c.Name@if(c.Booked){<small>Có đơn đã đặt</small>}</span>
+      <span class="icx-state @(c.Status == "Kip" ? "" : "icx-state--bad")">@(c.Status == "Kip" ? "Kịp" : c.Status == "Tre" ? "Trễ, tới " + c.Expected.ToString("HH:mm") : IncidentCaseService.CascadeLabel(c.Status))</span></li>}
+    </ol>
+   }
+  }
+  @if(ins.Chosen != null){<p class="icx-ok">@Ui.Icon("check") Đang theo: @ins.Chosen.NoiDung</p>}
+  @if(ins.Options.Count > 0){
+   <h3 class="icx-status" style="margin-top:16px">Chọn một cách, hệ thống tự dời, bỏ hoặc sắp lại giúp bạn:</h3>
+   @for(var k = 0; k < ins.Options.Count; k++){var o = ins.Options[k];
+    <div class="icx-option @(k == 0 ? "is-best" : "")"><div><strong>@o.Title</strong><small>@(o.Lost > 0 ? $"Bỏ {o.Lost} hoạt động · " : "")@(o.Problems > 0 ? $"còn {o.Problems} hoạt động trễ" : "các hoạt động còn lại đều kịp")@if(o.Consent.Count > 0){<text> · cần @string.Join(", ", o.Consent) đồng ý</text>}</small></div>
+     <form method="post" action="/Support/@i.MaTinhHuong/phuong-an">@Html.AntiForgeryToken()<input type="hidden" name="key" value="@o.Key"/><button class="btn @(k == 0 ? "btn-dark" : "btn-outline")" type="submit">Làm theo cách này</button></form></div>}
+  }
+ </section>
+ }
+
+ @* ---------- Nho nguoi di cung ung tien ---------- *@
+ @if(open && help?.Has("Lend") == true && Model.Members.Count > 1){
+ <section class="icx-card" aria-labelledby="icx-lend">
+  <h2 id="icx-lend">@Ui.Icon("l-hand-coins") Nhờ người đi cùng ứng tiền</h2>
+  <div class="icx-row">
+   <form method="post" action="/Support/@i.MaTinhHuong/ghi-chu">@Html.AntiForgeryToken()
+    <input type="hidden" name="text" value="Mình cần mượn tạm tiền mặt vì @title.ToLowerInvariant(). Ai ứng được thì nhắn mình, mình sẽ ghi vào chia tiền để trả lại."/>
+    <button class="btn btn-dark" type="submit">Nhắn cả nhóm</button>
+   </form>
+   <a class="btn btn-outline" href="/Plans/Split/@i.MaKeHoach">Ghi vào chia tiền</a>
+  </div>
+ </section>
+ }
+
+ @* ---------- Don da dat lien quan, de xuat cua co so ---------- *@
+ @if(Model.Booking is IncidentBookingView b){
+ <section class="icx-card" id="de-xuat" aria-labelledby="icx-offer">
+  <h2 id="icx-offer">@Ui.Icon("ticket") Đơn đã đặt: @b.Service</h2>
+  <p class="icx-help" style="margin:0 0 8px">@b.Provider · @b.Booking.NgayBatDau.ToString("dd/MM")@(b.Booking.NgayKetThuc is DateOnly e && e != b.Booking.NgayBatDau ? " – " + e.ToString("dd/MM") : "") · cơ sở đã được báo · <a href="/Bookings/Detail/@b.Booking.MaYeuCau">Xem đơn, nhắn cơ sở</a></p>
+  @foreach(var o in ins.Offers){
+   <div class="icx-offer"><strong>@IncidentCaseService.OfferLabel(o.Loai)</strong> <span class="icx-state @(o.TrangThai == "TuChoi" ? "icx-state--bad" : "")">@IncidentCaseService.OfferState(o.TrangThai)</span>
+    <p>@o.NoiDung@if(o.SoTien != null){<text> · @Labels.Money(o.SoTien)@(o.CachHoan != null ? " (" + o.CachHoan + ")" : "")</text>}@if(o.HanThucHien != null){<text> · trước @IncidentCaseService.When(o.HanThucHien)</text>}</p>
+    @if(o.TrangThai == "Cho" && open){
+     <div class="icx-row">
+      <form method="post" action="/Support/@i.MaTinhHuong/de-xuat/@o.MaDeXuat">@Html.AntiForgeryToken()<input type="hidden" name="accept" value="true"/><button class="btn btn-dark" type="submit">Đồng ý</button></form>
+      <form method="post" action="/Support/@i.MaTinhHuong/de-xuat/@o.MaDeXuat">@Html.AntiForgeryToken()<input type="hidden" name="accept" value="false"/><button class="btn btn-outline" type="submit">Không đồng ý</button></form>
+     </div>}
+   </div>}
+  @if(ins.Offers.Count == 0){<p class="icx-help">Cơ sở chưa trả lời. Gọi trực tiếp sẽ nhanh hơn.</p>}
+  @foreach(var c in ins.Commitments.Where(c => c.TrangThai is "Cho" or "CoSoBao")){
+   <div class="icx-offer"><strong>Cơ sở phải làm: @c.NoiDung</strong> <span class="icx-state">trước @IncidentCaseService.When(c.Han)</span>
+    <div class="icx-row" style="margin-top:10px">
+     <form method="post" action="/Support/@i.MaTinhHuong/cam-ket/@c.MaCamKet">@Html.AntiForgeryToken()<input type="hidden" name="received" value="true"/><button class="btn btn-dark" type="submit">Đã nhận</button></form>
+     <form method="post" action="/Support/@i.MaTinhHuong/cam-ket/@c.MaCamKet">@Html.AntiForgeryToken()<input type="hidden" name="received" value="false"/><input type="hidden" name="note" value="Khách báo chưa nhận được."/><button class="btn btn-outline" type="submit">Chưa nhận</button></form>
+    </div></div>}
+  @if(i.PhanXu != null){<p class="icx-ok">Kết luận của quản trị viên: @i.PhanXu</p>}
+  @if(open && !i.DaChuyenCap){
+   <details class="icx-other" style="margin-top:12px"><summary>Cơ sở không trả lời hoặc không làm như đã hứa?</summary>
+    <form method="post" action="/Support/@i.MaTinhHuong/chuyen-cap" class="icx-row">@Html.AntiForgeryToken()<label class="sr-only" for="icx-esc">Cơ sở đã làm hoặc không làm gì</label><input id="icx-esc" class="form-control" name="reason" required minlength="10" maxlength="300" placeholder="Cơ sở đã làm hoặc không làm gì?"/><button class="btn btn-outline" type="submit">Nhờ quản trị viên xem xét</button></form>
+   </details>
+  }
+ </section>
+ }
+ else if(open && help != null && help.BookingKinds.Length > 0){
+  var match = Model.PlanBookings.Where(pb => pb.Booking.TrangThai == TrangThaiYeuCau.DaXacNhan).ToList();
+  if(match.Count > 0){
+  <section class="icx-card" aria-labelledby="icx-link">
+   <h2 id="icx-link">@Ui.Icon("ticket") Chỗ này đặt qua website?</h2>
+   <form method="post" action="/Support/@i.MaTinhHuong/gan-dich-vu" class="icx-row">@Html.AntiForgeryToken()<label class="sr-only" for="icx-bk">Đơn đã đặt</label><select id="icx-bk" class="form-select" name="bookingId">@foreach(var pb in match){<option value="@pb.Booking.MaYeuCau">@pb.Service · @pb.Booking.NgayBatDau.ToString("dd/MM")</option>}</select><button class="btn btn-outline" type="submit">Báo cơ sở này</button></form>
+   <p class="icx-help">Đặt bên ngoài thì bỏ qua: danh sách nơi gần bạn ở trên vẫn dùng được.</p>
+  </section>
+  }
+ }
+
+ @* ---------- Nen lam ---------- *@
+ @if(help != null && help.Steps.Length > 0 && open){
+ <section class="icx-card" aria-labelledby="icx-guide">
+  <h2 id="icx-guide">@Ui.Icon("l-list-checks") Nên làm</h2>
+  <ol class="icx-steps">@foreach(var s in help.Steps){<li><span>@s</span></li>}</ol>
+ </section>
+ }
+
+ @* ---------- Xong / dong ---------- *@
+ <section class="icx-card" aria-labelledby="icx-end">
+  @if(open){
+   <h2 id="icx-end" class="sr-only">Kết thúc</h2>
+   @if(Model.IsReporter){
+    <div class="icx-done">
+     <p>Ổn rồi thì đóng lại để mọi người không phải lo.</p>
+     <form method="post" action="/Support/@i.MaTinhHuong/xac-nhan">@Html.AntiForgeryToken()<input type="hidden" name="ok" value="true"/><button class="btn btn-dark" type="submit">@Ui.Icon("l-circle-check") Đã ổn, đóng lại</button></form>
+    </div>
+    @if(i.GiaiDoan == "ChoXacNhan"){<form method="post" action="/Support/@i.MaTinhHuong/xac-nhan" class="icx-row" style="margin-top:12px">@Html.AntiForgeryToken()<input type="hidden" name="ok" value="false"/><label class="sr-only" for="icx-notok">Còn chưa ổn chỗ nào</label><input id="icx-notok" class="form-control" name="text" required minlength="5" maxlength="1000" placeholder="Còn chưa ổn chỗ nào"/><button class="btn btn-outline" type="submit">Chưa ổn</button></form>}
+    <form method="post" action="/Support/@i.MaTinhHuong/dung" style="margin-top:4px">@Html.AntiForgeryToken()<input type="hidden" name="reason" value="Báo nhầm, không có sự cố."/><button class="icx-linkbtn" type="submit">Báo nhầm, hủy sự cố này</button></form>
+   } else {<p class="icx-help" style="margin:0">@Model.Reporter sẽ đóng sự cố khi mọi chuyện ổn.</p>}
+  } else {
+   <h2 id="icx-end">@Ui.Icon("l-circle-check") @(i.GiaiDoan == "Dung" ? "Đã hủy" : i.KieuDong == "KhongPhanHoi" ? "Đã đóng" : "Đã ổn")</h2>
+   @if(i.KetQuaXuLy != null){<p class="icx-lead">@i.KetQuaXuLy</p>}
+   @if(Model.CanReopen){<form method="post" action="/Support/@i.MaTinhHuong/mo-lai" class="icx-row" style="margin-top:12px">@Html.AntiForgeryToken()<label class="sr-only" for="icx-re">Chuyện gì lại xảy ra</label><input id="icx-re" class="form-control" name="reason" required minlength="10" maxlength="300" placeholder="Chuyện gì lại xảy ra?"/><button class="btn btn-outline" type="submit">Mở lại</button></form>}
+  }
+ </section>
+
+ @* ---------- Ghi lai: anh, dien bien ---------- *@
+ <details class="icx-fold" id="bang-chung">
+  <summary>@Ui.Icon("l-camera") Ảnh hóa đơn, giấy tờ <small>@(Model.EvidenceCount > 0 ? Model.EvidenceCount + " ảnh" : "để đòi tiền, làm bảo hiểm")</small></summary>
+  <div class="icx-fold__body">
+   @if(Model.EvidenceCount > 0){<div class="ic-photos" style="margin-bottom:12px">@for(var n = 0; n < Model.EvidenceCount; n++){<a href="/Support/@i.MaTinhHuong/anh/@n" target="_blank"><img src="/Support/@i.MaTinhHuong/anh/@n" alt="Ảnh @(n + 1) của sự cố" loading="lazy" width="120" height="90"/></a>}</div>}
+   @if(Model.EvidenceCount < 6){<form method="post" action="/Support/@i.MaTinhHuong/anh" enctype="multipart/form-data" class="icx-row">@Html.AntiForgeryToken()<label class="sr-only" for="icx-photos">Chọn ảnh</label><input id="icx-photos" class="form-control" type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple required/><button class="btn btn-outline" type="submit">Tải ảnh lên</button></form>}
+  </div>
+ </details>
+ <details class="icx-fold">
+  <summary>@Ui.Icon("l-history") Diễn biến <small>hệ thống tự ghi</small></summary>
+  <div class="icx-fold__body">
+   <ol class="ic-log">@foreach(var l in Model.Log){<li><time>@IncidentCaseService.When(l.Log.ThoiDiem)</time><span><b>@l.Who</b> @l.Log.NoiDung</span></li>}</ol>
+   @if(open){<form method="post" action="/Support/@i.MaTinhHuong/ghi-chu" class="icx-row" style="margin-top:12px">@Html.AntiForgeryToken()<label class="sr-only" for="icx-note">Nhắn cập nhật</label><input id="icx-note" class="form-control" name="text" required minlength="2" maxlength="1000" placeholder="Nhắn cập nhật cho người đi cùng@(Model.Booking != null ? " và cơ sở" : "")"/><button class="btn btn-outline" type="submit">Gửi</button></form>}
+   @if(open && Model.Members.Count >= 2){<p class="icx-help"><a href="/Support/@i.MaTinhHuong/tach-nhom">Tách nhóm</a>: một phần ở lại, một phần đi tiếp.</p>}
+  </div>
+ </details>
+</div>
+<script src="~/js/incident.js" asp-append-version="true"></script>

@@ -14,7 +14,9 @@ public static class Ui
     public static DateTime LocalTime(DateTime utc)=>TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc,DateTimeKind.Utc),TimeZoneInfo.FindSystemTimeZoneById(OperatingSystem.IsWindows()?"SE Asia Standard Time":"Asia/Ho_Chi_Minh"));
     public static string Initial(string name)=>string.IsNullOrWhiteSpace(name)?"?":System.Globalization.StringInfo.GetNextTextElement(name.Trim());
 
-    public static IHtmlContent Icon(string name) => new HtmlString($"<svg class=\"icon\" aria-hidden=\"true\"><use href=\"/images/icons.svg#{name}\"></use></svg>");
+    /// <summary>Phien ban sprite: tang moi khi them, sua bieu tuong trong wwwroot/images/icons.svg, de trinh duyet khong dung ban cu da luu.</summary>
+    public const string SpriteVersion = "2";
+    public static IHtmlContent Icon(string name) => new HtmlString($"<svg class=\"icon\" aria-hidden=\"true\"><use href=\"/images/icons.svg?v={SpriteVersion}#{name}\"></use></svg>");
     /// <summary>Anh that cua diem den neu he thong co; null khi chua co (giao dien dung khoi mau thay vi anh sai).</summary>
     public static string? DestinationPhoto(string name) => name.Contains("Hội An") ? "/images/hoian.jpg" : name.Contains("Hải Phòng") || name.Contains("Lan Hạ") || name.Contains("Hạ Long") || name.Contains("Quảng Ninh") ? "/images/vietnam-bay.jpg" : name.Contains("Đà Lạt") || name.Contains("Lâm Đồng") ? "/images/dalat.jpg" : null;
     public static string DestinationImage(string region) => region.Contains("Hội An") ? "/images/hoian.jpg" : region.Contains("Hải Phòng") || region.Contains("Lan Hạ") || region.Contains("Hạ Long") || region.Contains("Quảng Ninh") ? "/images/vietnam-bay.jpg" : "/images/dalat.jpg";

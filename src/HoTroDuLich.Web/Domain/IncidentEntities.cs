@@ -50,6 +50,8 @@ namespace HoTroDuLich.Web.Domain
         public DateTime? HanKetLuan { get; set; }
         /// <summary>Co da nhac han: 1 sap het han phuong an, 2 qua han phuong an, 4 sap het han ket luan, 8 qua han ket luan.</summary>
         public byte MucNhacHan { get; set; }
+        /// <summary>Tinh huong cu the khach chon khi bao mot cham (057_TinhHuongMotCham.sql), xem IncidentSituations.</summary>
+        public string? TinhHuongCuThe { get; set; }
     }
 
     /// <summary>De xuat co cau truc cua co so: khach chap nhan bang mot cham; chap nhan thi thanh cam ket co han.</summary>
@@ -182,6 +184,7 @@ namespace HoTroDuLich.Web.Data.Configurations
             e.Property(x => x.ThoiDiemCoPhuongAn).HasColumnType("datetime2(0)");
             e.Property(x => x.HanKetLuan).HasColumnType("datetime2(0)");
             e.Property(x => x.MucNhacHan).HasColumnType("tinyint");
+            e.Property(x => x.TinhHuongCuThe).HasColumnType("varchar(20)").HasMaxLength(20).IsUnicode(false);
         }
     }
 

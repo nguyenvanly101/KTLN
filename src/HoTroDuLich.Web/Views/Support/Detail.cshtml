@@ -26,7 +26,7 @@
  <a class="back" href="@back">← @(provider ? "Sự cố liên quan dịch vụ" : admin ? "Hàng đợi sự cố" : "Sự cố của chuyến đi")</a>
  <header class="ic-head">
   <div>
-   <p class="ic-tags"><span class="ic-level @levelCls" title="Điểm nghiêm trọng">@IncidentCaseService.LevelLabel(i.MucDo) · @sev.Score/100</span><span class="ic-stage ic-stage-@i.GiaiDoan">@IncidentCaseService.StageLabel(i)</span>@if(i.DaChuyenCap){<span class="ic-stage ic-stage-esc">@(i.GiaiDoan is "DaXong" or "Dung" ? "Có quản trị viên tham gia" : i.PhanXu != null ? "Quản trị viên đã kết luận" : "Chờ quản trị viên xem xét")</span>}@if(i.CoSoKhongThucHien){<span class="ic-stage ic-stage-esc">Cơ sở không thực hiện kết luận</span>}</p>
+   <p class="ic-tags"><span class="ic-level @levelCls">@IncidentCaseService.LevelLabel(i.MucDo)</span><span class="ic-stage ic-stage-@i.GiaiDoan">@IncidentCaseService.StageLabel(i)</span>@if(i.DaChuyenCap){<span class="ic-stage ic-stage-esc">@(i.GiaiDoan is "DaXong" or "Dung" ? "Có quản trị viên tham gia" : i.PhanXu != null ? "Quản trị viên đã kết luận" : "Chờ quản trị viên xem xét")</span>}@if(i.CoSoKhongThucHien){<span class="ic-stage ic-stage-esc">Cơ sở không thực hiện kết luận</span>}</p>
    <h1>@DanhMuc.Ten(i.LoaiTinhHuong)</h1>
    <p class="ic-meta">@Model.Plan.TenKeHoach · @Model.Plan.NoiDen · báo bởi <b>@Model.Reporter</b>@if(ins.Affected != null){<text> hộ <b>@ins.Affected</b></text>} lúc @IncidentCaseService.When(i.ThoiDiemGhiNhan)@if(i.ThoiDiemXayRa != null && Math.Abs((i.ThoiDiemXayRa.Value - i.ThoiDiemGhiNhan).TotalMinutes) > 5){<text> · xảy ra @IncidentCaseService.When(i.ThoiDiemXayRa)</text>}</p>
    @if(i.ViTri != null || mapLink != null){<p class="ic-meta">@Ui.Icon("pin") @(i.ViTri ?? "Vị trí khi báo") @if(mapLink != null){<a class="text-link" href="@mapLink" target="_blank" rel="noopener noreferrer">Xem trên bản đồ</a>}</p>}
@@ -74,10 +74,8 @@
   <div class="ic-medbar">
    @if(showMed){<a class="btn btn-small btn-outline" href="/Support/@i.MaTinhHuong/y-te">@Ui.Icon("shield") Thông tin y tế @(safe.AffectedName == "Bạn" ? "của tôi" : "của " + (safe.AffectedName ?? "người gặp sự cố"))</a>}
    @if(safe.InsuranceRelevant && safe.InsuranceHotline != null){<a class="btn btn-small btn-outline" href="tel:@safe.InsuranceHotline">Gọi bảo hiểm @(safe.InsuranceName ?? "")</a>}
-   <a class="btn btn-small btn-outline" href="/Support/@i.MaTinhHuong/bien-ban" target="_blank" rel="noopener">In biên bản sự cố</a>
   </div>
   }
-  else{<p class="ic-medbar"><a class="text-link" href="/Support/@i.MaTinhHuong/bien-ban" target="_blank" rel="noopener">In biên bản sự cố</a> (gửi bảo hiểm, cơ quan chức năng)</p>}
  }
 
  @* ---------- Viec can lam ngay: nhan ho tro, xac nhan, con thieu gi ---------- *@
@@ -110,12 +108,10 @@
 
  @* ---------- Danh gia: diem, yeu to, han theo muc ---------- *@
  <section class="ic-box ic-assess" aria-labelledby="ic-sev">
-  <h2 id="ic-sev">Mức độ và hạn xử lý</h2>
-  <p class="help">Tác động: @IncidentCaseService.ImpactText(i). Điểm tính lại sau mỗi diễn biến; mức tăng thì các hạn đang chạy rút ngắn theo.</p>
-  <ul class="ic-factors">@foreach(var f in sev.Factors){<li><span>@f.Label</span><b>@(f.Points > 0 ? "+" + f.Points : "0")</b></li>}</ul>
+  <h2 id="ic-sev">Mức độ và hạn trả lời</h2>
+  <p class="help">Tác động: @IncidentCaseService.ImpactText(i). Mức tăng thì hạn trả lời của cơ sở rút ngắn theo.</p>
   <ul class="ic-deadlines">
    @if(answerStep?.HanChot != null){<li class="@(answerStep.HanChot < now ? "is-late" : "")">Cơ sở gửi đề xuất: <b>@Due(answerStep.HanChot)</b> (@IncidentCaseService.AnswerText(i.MucDo))</li>}
-   @if(i.HanPhuongAn != null){<li class="@(i.ThoiDiemCoPhuongAn == null && i.HanPhuongAn < now ? "is-late" : "")">Có phương án: @if(i.ThoiDiemCoPhuongAn != null){<b>đã có lúc @IncidentCaseService.When(i.ThoiDiemCoPhuongAn)</b>}else{<b>@Due(i.HanPhuongAn)</b>} (@IncidentCaseService.Span(IncidentCaseService.PlanMinutes(i.MucDo)))</li>}
    @if(i.DaChuyenCap && i.HanKetLuan != null){<li class="@(i.PhanXu == null && i.HanKetLuan < now ? "is-late" : "")">Quản trị viên kết luận: @if(i.PhanXu != null){<b>đã kết luận</b>}else{<b>@Due(i.HanKetLuan)</b>} (@IncidentCaseService.Span(IncidentCaseService.RulingMinutes(i.MucDo)))</li>}
   </ul>
   @if(open && traveler){
@@ -176,7 +172,7 @@
     @if(o.LyDoTuChoi != null){<p class="help">Lý do từ chối: @o.LyDoTuChoi</p>}
     @if(o.TrangThai == "Cho" && traveler && open){
      <form method="post" action="/Support/@i.MaTinhHuong/de-xuat/@o.MaDeXuat" class="ic-inline">@Html.AntiForgeryToken()<input type="hidden" name="accept" value="true"/><button class="btn btn-small btn-lime" type="submit">Chấp nhận</button></form>
-     <form method="post" action="/Support/@i.MaTinhHuong/de-xuat/@o.MaDeXuat" class="ic-inline">@Html.AntiForgeryToken()<input type="hidden" name="accept" value="false"/><input class="form-control" name="reason" required minlength="10" maxlength="500" placeholder="Vì sao từ chối"/><button class="btn btn-small btn-outline" type="submit">@(o.Loai == "KhongDongY" ? "Từ chối, nhờ quản trị viên" : "Từ chối")</button></form>
+     <form method="post" action="/Support/@i.MaTinhHuong/de-xuat/@o.MaDeXuat" class="ic-inline">@Html.AntiForgeryToken()<input type="hidden" name="accept" value="false"/><input class="form-control" name="reason" maxlength="500" placeholder="Vì sao từ chối (không bắt buộc)"/><button class="btn btn-small btn-outline" type="submit">@(o.Loai == "KhongDongY" ? "Từ chối, nhờ quản trị viên" : "Từ chối")</button></form>
     }
    </li>}
   </ol>
@@ -189,7 +185,7 @@
      <label>Số tiền hoàn (đồng)<input class="form-control" type="number" name="amount" min="1000" step="1000"/></label>
      <label>Cách hoàn<input class="form-control" name="method" maxlength="100" placeholder="Chuyển khoản, tiền mặt tại quầy…"/></label>
     </div>
-    <small class="help">Khách chấp nhận thì đề xuất thành cam kết trong sổ cam kết; đến hạn khách xác nhận đã nhận hay chưa. Số tiền và cách hoàn chỉ cần khi hoàn tiền.</small>
+    <small class="help">Khách đồng ý thì thực hiện trước hạn đã ghi. Số tiền và cách hoàn chỉ cần khi hoàn tiền.</small>
     <button class="btn btn-small btn-lime" type="submit">Gửi đề xuất</button></form>
   }
   else if(provider && pendingOffer != null){<p class="help">Đang chờ khách trả lời đề xuất.</p>}
@@ -198,7 +194,7 @@
 
  @if(ins.Commitments.Count > 0){
  <section class="ic-box" id="cam-ket" aria-labelledby="ic-promise">
-  <h2 id="ic-promise">Sổ cam kết</h2>
+  <h2 id="ic-promise">Việc cơ sở phải làm theo kết luận</h2>
   <ul class="ic-promises">
   @foreach(var c in ins.Commitments){var lateC = c.TrangThai is "Cho" or "CoSoBao" && c.Han < now;
    <li class="ic-promise-@c.TrangThai @(lateC ? "is-late" : "")"><div><strong>@c.NoiDung</strong></div>
@@ -392,7 +388,7 @@
    <fieldset class="ic-choices"><legend>Kết luận (ràng buộc các bên)</legend>@foreach(var r in IncidentCaseService.Rulings){<label><input type="radio" name="ruling" value="@r.Key" required/> @r.Label</label>}</fieldset>
    <textarea class="form-control" name="text" rows="3" required minlength="10" maxlength="900" placeholder="Căn cứ, việc mỗi bên phải làm, thời hạn"></textarea>
    <label>Số tiền cơ sở phải hoàn (khi kết luận hoàn tiền)<input class="form-control" type="number" name="amount" min="1000" step="1000"/></label>
-   <small class="help">Cơ sở có lỗi thì việc phải làm vào sổ cam kết, hạn 24 giờ; đến hạn cơ sở chưa báo làm thì ghi không thực hiện.</small>
+   <small class="help">Cơ sở có lỗi thì phải làm trong 24 giờ; đến hạn cơ sở chưa báo làm thì ghi không thực hiện.</small>
    <button class="btn btn-dark" type="submit">Kết luận và báo các bên</button></form>
   }
   <form method="post" action="/Support/@i.MaTinhHuong/xac-nhan" class="ic-inline">@Html.AntiForgeryToken()<input type="hidden" name="ok" value="true"/><input class="form-control" name="text" required minlength="10" maxlength="1000" placeholder="Ghi chú đóng sự cố (vd: hai bên đã thỏa thuận)"/><button class="btn btn-outline" type="submit">Đóng sự cố</button></form>

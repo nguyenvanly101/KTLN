@@ -107,7 +107,7 @@ public sealed partial class IncidentCaseService
    i.MucDo = sev.Level;
    var why = string.Join("; ", sev.Factors.Where(f => f.Points > 0).OrderByDescending(f => f.Points).Take(3).Select(f => f.Label.ToLowerInvariant()));
    db.Add(new NhatKySuCo { MaTinhHuong = i.MaTinhHuong, MaNguoi = actor > 0 ? actor : null, VaiTro = actor > 0 ? viewer : "HeThong", Loai = "MucDo", ThoiDiem = now,
-    NoiDung = Cut($"Mức độ {LevelLabel(old).ToLowerInvariant()} → {LevelLabel(sev.Level).ToLowerInvariant()} (điểm {sev.Score}/100" + (why.Length > 0 ? ": " + why : "") + ").", 1000) });
+    NoiDung = Cut($"Mức độ {LevelLabel(old).ToLowerInvariant()} → {LevelLabel(sev.Level).ToLowerInvariant()}" + (why.Length > 0 ? ": " + why : "") + ".", 1000) });
    if (LevelRank(sev.Level) > LevelRank(old))
    {
     var answerBy = now.AddMinutes(AnswerMinutes(sev.Level));
@@ -116,7 +116,7 @@ public sealed partial class IncidentCaseService
      if (s.HanChot == null || s.HanChot > answerBy) { s.HanChot = answerBy; s.DaCanhBao = false; tightened = true; }
     if (i.ThoiDiemCoPhuongAn == null && i.HanPhuongAn is DateTime hp && hp > now.AddMinutes(PlanMinutes(sev.Level))) { i.HanPhuongAn = now.AddMinutes(PlanMinutes(sev.Level)); i.MucNhacHan = (byte)(i.MucNhacHan & ~3); }
     if (i.DaChuyenCap && i.PhanXu == null && i.HanKetLuan is DateTime hk && hk > now.AddMinutes(RulingMinutes(sev.Level))) { i.HanKetLuan = now.AddMinutes(RulingMinutes(sev.Level)); i.MucNhacHan = (byte)(i.MucNhacHan & ~12); }
-    var head = $"Sự cố chuyển mức {LevelLabel(sev.Level).ToLowerInvariant()} (điểm {sev.Score}/100).";
+    var head = $"Sự cố chuyển mức {LevelLabel(sev.Level).ToLowerInvariant()}.";
     foreach (var p in await PeopleOf(db, i.MaKeHoach)) if (p != actor) notifications.Tao(p, "SuCo", head, Url(i.MaTinhHuong));
     if (tightened && await ProviderOf(db, i.MaYeuCau) is long pa) notifications.Tao(pa, "SuCo", head + $" Hạn trả lời rút còn {AnswerText(sev.Level)}.", Url(i.MaTinhHuong));
    }
@@ -133,8 +133,7 @@ public sealed partial class IncidentCaseService
     if (i.DaChuyenCap && i.PhanXu == null && i.ThoiDiemChuyenCap is DateTime ec && i.HanKetLuan < ec.AddMinutes(RulingMinutes(sev.Level))) { i.HanKetLuan = ec.AddMinutes(RulingMinutes(sev.Level)); i.MucNhacHan = (byte)(i.MucNhacHan & ~12); }
    }
   }
-  if (IsOpen(i) && i.HanPhuongAn == null && i.ThoiDiemCoPhuongAn == null && NeedsPlan(i, await db.TinhHuongHoatDong.AnyAsync(l => l.MaTinhHuong == i.MaTinhHuong)))
-   i.HanPhuongAn = now.AddMinutes(PlanMinutes(i.MucDo));
+  // Khong dat han chot cho nguoi trong chuyen: nguoi dang gap su co lo viec cua minh, nen tang chi giup va nhac co so.
   await EnsureCheckIn(db, notifications, i, now, actor);
   i.ThoiDiemCapNhat = now;
   return sev;
@@ -409,6 +408,22 @@ public sealed partial class IncidentCaseService
   });
  }
 
+ /// <summary>Bam "tre 30/60/120 phut": tinh tu bay gio, tinh lai cac hoat dong con lai hom nay va cac phuong an xep lai.</summary>
+ public async Task SetDelay(long id, int minutes)
+ {
+  var a = await Open(id); RequireOpen(a.I);
+  Require(a.Viewer is "NguoiGap" or "DiCung", "Chỉ người trong chuyến báo trễ.", 403);
+  Require(minutes is >= 0 and <= 1440, "Số phút trễ từ 0 đến 1440.", 422);
+  await Execute(async () =>
+  {
+   var i = a.I; var now = Clock.BayGioUtc;
+   i.TreLichPhut = minutes > 0 ? minutes : null; i.ThoiDiemXayRa = now;
+   Log(id, a.Viewer, "TacDong", minutes > 0 ? $"Báo trễ khoảng {minutes} phút tính từ {When(now)}." : "Báo đã hết trễ.");
+   await db.SaveChangesAsync();
+   await Reassess(db, notifications, i, now, Clock.HomNay, UserId, a.Viewer);
+  });
+ }
+
  void CheckImpact(int? delay, decimal? loss, int? people)
  {
   Require(delay is null or (>= 0 and <= 1440), "Số phút trễ từ 0 đến 1440.", 422);
@@ -433,7 +448,7 @@ public sealed partial class IncidentCaseService
  {
   var a = await Open(id); RequireOpen(a.I);
   Require(a.Viewer == "NhaCungCap", "Chỉ cơ sở cung cấp dịch vụ gửi đề xuất.", 403);
-  Require(a.I.PhanXu == null, "Quản trị viên đã kết luận; làm theo kết luận trong sổ cam kết.", 409);
+  Require(a.I.PhanXu == null, "Quản trị viên đã kết luận sự cố này.", 409);
   Require(ProviderAnswers.Any(x => x.Key == kind), "Chọn loại đề xuất.", 422);
   var t = (text ?? "").Trim();
   Require(t.Length is >= 10 and <= 500, kind == "KhongDongY" ? "Nêu lý do và căn cứ (10–500 ký tự)." : "Nói rõ sẽ làm gì (10–500 ký tự).", 422);
@@ -447,7 +462,7 @@ public sealed partial class IncidentCaseService
   {
    var offers = await db.Set<DeXuatCoSo>().Where(o => o.MaTinhHuong == id).ToListAsync();
    Require(offers.All(o => o.TrangThai != "Cho"), "Đề xuất trước đang chờ khách trả lời.", 409);
-   Require(!offers.Any(o => o.TrangThai == "ChapNhan"), "Khách đã chấp nhận một đề xuất; việc còn lại theo dõi trong sổ cam kết.", 409);
+   Require(!offers.Any(o => o.TrangThai == "ChapNhan"), "Khách đã chấp nhận một đề xuất; hãy thực hiện như đã hẹn.", 409);
    Require(offers.Count < MaxOffers, $"Đã gửi đủ {MaxOffers} đề xuất.", 409);
    var o = new DeXuatCoSo { MaTinhHuong = id, MaNguoiGui = UserId, Loai = kind!, NoiDung = t, SoTien = kind == "HoanTien" ? Math.Round(amount!.Value) : null, CachHoan = kind == "HoanTien" ? m : null,
     HanThucHien = kind == "KhongDongY" ? null : dueUtc, TrangThai = "Cho", ThoiDiemGui = now };
@@ -472,7 +487,8 @@ public sealed partial class IncidentCaseService
   var a = await Open(id); RequireOpen(a.I);
   Require(a.Viewer is "NguoiGap" or "DiCung", "Chỉ người trong chuyến trả lời đề xuất.", 403);
   var r = (reason ?? "").Trim();
-  if (!accept) Require(r.Length is >= 10 and <= 500, "Nêu lý do từ chối (10–500 ký tự) để cơ sở đề xuất lại hoặc quản trị viên xem xét.", 422);
+  Require(r.Length <= 500, "Lý do tối đa 500 ký tự.", 422);
+  if (!accept && r.Length == 0) r = "Khách chưa đồng ý với đề xuất này.";
   await Execute(async () =>
   {
    var o = await db.Set<DeXuatCoSo>().SingleOrDefaultAsync(x => x.MaDeXuat == offerId && x.MaTinhHuong == id) ?? throw new BusinessException("Không tìm thấy đề xuất.", 404);
@@ -484,10 +500,8 @@ public sealed partial class IncidentCaseService
    {
     o.TrangThai = "ChapNhan";
     if (accStep != null) { accStep.TrangThai = "Xong"; accStep.KetQua = Cut("Chấp nhận: " + OfferSummary(o), 500); accStep.MaNguoiLam = UserId; accStep.ThoiDiemXong = now; }
-    if (o.Loai != "KhongDongY" && pa is long owner)
-     db.Add(new CamKetSuCo { MaTinhHuong = id, MaDeXuat = o.MaDeXuat, Nguon = "DeXuat", NoiDung = Cut(OfferLabel(o.Loai) + ": " + o.NoiDung, 600), SoTien = o.SoTien, MaBenThucHien = owner, Han = o.HanThucHien ?? now.AddDays(1), TrangThai = "Cho", ThoiDiemTao = now });
-    Log(id, a.Viewer, "ChapNhan", "Chấp nhận đề xuất: " + OfferSummary(o) + (o.Loai != "KhongDongY" ? " Đã ghi vào sổ cam kết." : ""));
-    if (pa is long p1) notifications.Tao(p1, "SuCo", "Khách chấp nhận đề xuất" + (o.Loai != "KhongDongY" ? $"; thực hiện trước {When(o.HanThucHien)} và bấm “Đã thực hiện” trong sổ cam kết." : "."), Url(id));
+    Log(id, a.Viewer, "ChapNhan", "Chấp nhận đề xuất: " + OfferSummary(o));
+    if (pa is long p1) notifications.Tao(p1, "SuCo", "Khách chấp nhận đề xuất" + (o.Loai != "KhongDongY" ? $"; hãy thực hiện trước {When(o.HanThucHien)}." : "."), Url(id));
    }
    else
    {
