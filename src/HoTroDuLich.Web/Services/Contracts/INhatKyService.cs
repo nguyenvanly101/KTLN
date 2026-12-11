@@ -18,5 +18,6 @@ public partial interface INhatKyService
     void Ghi(string kind, string target, long id, string? before, string? after, string? reason = null);
     Task GhiRiengAsync(string kind, string target, long id, string? before, string? after, string? reason = null);
     Task<List<NhatKyThaoTac>> LayDanhSachAsync();
+    Task<AuditPage> LayTrangAsync(string? nhom, string? q, int page);
     Task<AdminOverview> TongQuanAsync();
 }

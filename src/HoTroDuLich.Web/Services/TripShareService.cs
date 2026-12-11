@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HoTroDuLich.Web.Services;
 
-public sealed record TripMemberDto(long AccountId,string Name,bool Accepted,bool IsOwner);
+public sealed record TripMemberDto(long AccountId,string Name,bool Accepted,bool IsOwner,string? Phone=null,bool PhoneVerified=false);
 public sealed record TripInviteDto(long PlanId,string PlanName,string Destination,DateOnly Start,DateOnly End,string Inviter);
 /// <summary>Chuyen di cua toi co the moi mot nguoi vao. State: can, pending, accepted, full.</summary>
 public sealed record TripInviteOption(long Id,string Name,string Destination,DateOnly Start,DateOnly End,string State);
@@ -32,8 +32,12 @@ public sealed class TripShareService(AppDbContext context,IHttpContextAccessor a
   if(!isOwner&&!isMember)throw new BusinessException("Không tìm thấy chuyến đi.",404);
   var ids=rows.Select(m=>m.AccountId).Append(plan.MaTaiKhoan).Distinct().ToList();
   var names=await friends.Names(ids);
-  var list=new List<TripMemberDto>{new(plan.MaTaiKhoan,names.GetValueOrDefault(plan.MaTaiKhoan,"Chủ chuyến đi"),true,true)};
-  list.AddRange(rows.OrderBy(m=>m.CreatedAt).Select(m=>new TripMemberDto(m.AccountId,names.GetValueOrDefault(m.AccountId,"Người dùng"),m.Status=="Accepted",false)));
+  // So dien thoai chi chia se trong nhom chuyen di (nguoi xem da la truong nhom hoac thanh vien da tham gia), chi cua nguoi da tham gia.
+  var joined=rows.Where(m=>m.Status=="Accepted").Select(m=>m.AccountId).Append(plan.MaTaiKhoan).ToList();
+  var phoneRows=await db.TaiKhoan.AsNoTracking().Where(a=>joined.Contains(a.MaTaiKhoan)&&a.SoDienThoai!=null).Select(a=>new{a.MaTaiKhoan,a.SoDienThoai,a.SoDienThoaiXacMinhLuc}).ToListAsync();
+  var phones=phoneRows.ToDictionary(a=>a.MaTaiKhoan,a=>a.SoDienThoai);var verified=phoneRows.Where(a=>a.SoDienThoaiXacMinhLuc!=null).Select(a=>a.MaTaiKhoan).ToHashSet();
+  var list=new List<TripMemberDto>{new(plan.MaTaiKhoan,names.GetValueOrDefault(plan.MaTaiKhoan,"Chủ chuyến đi"),true,true,phones.GetValueOrDefault(plan.MaTaiKhoan),verified.Contains(plan.MaTaiKhoan))};
+  list.AddRange(rows.OrderBy(m=>m.CreatedAt).Select(m=>new TripMemberDto(m.AccountId,names.GetValueOrDefault(m.AccountId,"Người dùng"),m.Status=="Accepted",false,m.Status=="Accepted"?phones.GetValueOrDefault(m.AccountId):null,verified.Contains(m.AccountId))));
   var invitable=new List<PersonDto>();
   if(isOwner)
   {

@@ -67,7 +67,9 @@ public partial class QuyenHoatDongService(AppDbContext context, IHttpContextAcce
         var booking = db.YeuCauDatDichVu.Where(x => services.Any(s => s.MaDichVu == x.MaDichVu));
         var latest = await db.QuyetDinhQuyenHoatDong.Where(x => x.MaNhaCungCap == id && x.TrangThaiSau == HoTroDuLich.Web.Domain.TrangThaiQuyenHoatDong.TamDinhChi).OrderByDescending(x => x.MaQuyetDinh).FirstOrDefaultAsync();
         return new(p, decision, await services.CountAsync(x => decision == "DangHoatDong" ? latest != null && x.MaQuyetDinhKhongTiepNhan == latest.MaQuyetDinh : decision == "DaThuHoi" || x.TrangThaiTiepNhan == HoTroDuLich.Web.Domain.TrangThaiTiepNhan.TiepNhan), decision == "DaThuHoi" ? await services.CountAsync(x => x.TrangThaiCongBo == HoTroDuLich.Web.Domain.TrangThaiCongBo.DaDuyet) : 0, decision == "DangHoatDong" ? 0 : await booking.CountAsync(x => x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.ChoPhanHoi || x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DeXuatKhac), await booking.CountAsync(x => x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan || x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.ChoKiemTra),
-            await db.Set<CoSoDichVu>().CountAsync(b => b.ProviderId == id && b.Status == "Approved" && b.PublishedVersion != null));
+            await db.Set<CoSoDichVu>().CountAsync(b => b.ProviderId == id && b.Status == "Approved" && b.PublishedVersion != null),
+            // Thu hồi hủy các đơn đã xác nhận chưa tới ngày dùng (xem TamDinhChiAsync); số này phải hiện cho quản trị viên trước khi xác nhận.
+            decision == "DaThuHoi" ? await booking.CountAsync(x => x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan && (x.NgayKetThuc ?? x.NgayBatDau) >= HomNay) : 0);
     }
 
     public async Task TamDinhChiAsync(CommandInput i)

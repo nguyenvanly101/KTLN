@@ -84,8 +84,15 @@ public sealed class TripWorkspaceService(AppDbContext db, TravelService travel, 
         placeIds.AddRange(services.Where(x => x.MaDiaDiem != null).Select(x => x.MaDiaDiem!.Value));
         var places = await db.DiaDiemDuLich.Where(x => placeIds.Contains(x.MaDiaDiem) && x.DangHienThi).ToDictionaryAsync(x => x.MaDiaDiem);
         var result = new Dictionary<long, TripLocation>();
+        // Toa do chung voi lo trinh: co so cua dich vu, dia diem, hoac diem lay tu ban do (quan an, khach san tu Goong).
+        var points = await new PlanCheckService(db).Coords(activities);
         foreach (var activity in activities)
         {
+            if (points.TryGetValue(activity.MaHoatDong, out var pt))
+            {
+                result[activity.MaHoatDong] = new(FormattableString.Invariant($"{pt.Lat},{pt.Lng}"), true, (decimal)pt.Lat, (decimal)pt.Lng);
+                continue;
+            }
             var service = services.FirstOrDefault(x => x.MaDichVu == activity.MaDichVu);
             var placeId = activity.MaDiaDiem ?? service?.MaDiaDiem;
             if (placeId is long key && places.TryGetValue(key, out var place))

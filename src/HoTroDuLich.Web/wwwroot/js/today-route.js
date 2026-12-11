@@ -122,4 +122,7 @@
   }
   modeSel.addEventListener('change', function () { if (shown) run(); });
   if (scopeSel) scopeSel.addEventListener('change', function () { if (shown) run(); });
+  // Mo trang la thay ngay lo trinh ca ngay (cac diem danh so, duong noi, khoang cach): biet hom nay se di dau, theo thu tu nao.
+  // Chua theo doi vi tri thi tinh theo lich (khong tu hoi quyen vi tri); dang theo doi thi phan theo doi tu tinh lai tu cho dang dung.
+  setTimeout(function () { if (shown || watchId != null) return; if (scopeSel) scopeSel.value = 'all'; run(true); }, 0);
 })();

@@ -97,8 +97,8 @@
   if (profile) {
     var box = profile.querySelector('[data-soc-actions]');
     var p = { id: Number(profile.dataset.id), name: profile.querySelector('h1').textContent, relation: profile.dataset.relation, requestId: profile.dataset.request ? Number(profile.dataset.request) : null };
-    if (profile.dataset.self) { var edit = h('a', 'btn btn-outline', 'Chỉnh sửa hồ sơ'); edit.href = '/Account/Profile'; box.appendChild(edit); }
-    else {
+    // Trang cua chinh minh: nut Chinh sua thong tin da co san trong HTML.
+    if (!profile.dataset.self) {
       box.appendChild(actionsFor(p, function () { location.reload(); }));
       if (p.relation !== 'friends') { var m = h('a', 'btn btn-outline', 'Nhắn tin'); m.href = '/tin-nhan/nguoi/' + p.id; box.appendChild(m); }
     }

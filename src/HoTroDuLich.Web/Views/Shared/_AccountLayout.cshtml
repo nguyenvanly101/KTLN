@@ -1,0 +1,35 @@
+@inject TravelService Travel
+@{
+ Layout="_Layout";
+ ViewData["UiController"]="Account"; ViewData["UiAction"]="Settings";
+ // Khung chung cho cac trang cai dat tai khoan: Thong tin ca nhan, Email va so dien thoai, Mat khau, Ngung su dung.
+ var tab=ViewData["AccountTab"] as string??"";
+ var gate=ViewData["AccountGate"] is true;
+ var role=Travel.Role;
+ var traveler=role==TravelService.Traveler;
+ var admin=role==TravelService.AdminRole;
+ var me=await Travel.Profile();
+ var acc=await Travel.Find<TaiKhoan>(Travel.UserId);
+ var contactTodo=(acc.Email!=null&&acc.EmailXacMinhLuc==null)||(acc.SoDienThoai!=null&&acc.SoDienThoaiXacMinhLuc==null);
+ string Cur(string t)=>t==tab?"page":"false";
+}
+<div class="acc-shell@(gate?" is-gate":"")">
+ @if(!gate)
+ {
+  <aside class="acc-side" aria-label="Cài đặt tài khoản">
+   <div class="acc-me">
+    <span class="acc-avatar">@if(me.AnhDaiDien!=null){<img src="/ho-so/anh-dai-dien/@acc.MaTaiKhoan" alt="" width="48" height="48"/>}else{@Ui.Initial(me.TenHienThi)}</span>
+    <div><strong>@me.TenHienThi</strong><small>@Labels.Status(role)</small></div>
+   </div>
+   @if(traveler){<a class="acc-view" href="/nguoi/@acc.MaTaiKhoan">@Ui.Icon("user") Xem trang cá nhân</a>}
+   <nav class="acc-nav">
+    <a href="/Account/Profile" aria-current="@Cur("profile")">@Ui.Icon("l-id-card")<span>@(traveler?"Thông tin cá nhân":"Hồ sơ")</span></a>
+    <a href="/tai-khoan/xac-minh" aria-current="@Cur("contact")">@Ui.Icon("l-smartphone")<span>Email và số điện thoại</span>@if(contactTodo){<i class="acc-dot" aria-label="Cần xác minh"></i>}</a>
+    <a href="/tai-khoan/doi-mat-khau" aria-current="@Cur("password")">@Ui.Icon("shield")<span>Mật khẩu</span></a>
+    @if(!admin){<a class="acc-nav-danger" href="/tai-khoan/ngung-su-dung/mo-ngung" aria-current="@Cur("deactivate")">@Ui.Icon("logout")<span>Ngừng sử dụng tài khoản</span></a>}
+   </nav>
+  </aside>
+ }
+ <div class="acc-main">@RenderBody()</div>
+</div>
+@section Scripts{@await RenderSectionAsync("Scripts",required:false)}

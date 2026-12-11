@@ -44,6 +44,8 @@ public static class PlanRules
  /// <summary>Thoi luong uoc tinh khi chua biet (phut) theo nhom dich vu; null = khong uoc tinh (di chuyen, luu tru).</summary>
  public static int? DefaultMinutes(string? group)=>group switch{"Eat"=>60,"Place"=>120,"Experience"=>120,"Local"=>60,"Health"=>60,"Utility"=>60,_=>null};
  public static bool IsStayKind(string? loai)=>ServiceKinds.Get(loai)?.Group=="Stay";
+ /// <summary>Cho o khong phai dich vu tren website (khach san lay tu dia diem/ban do, hoac tu nhap): nhan biet qua nhom da luu.</summary>
+ public static bool IsStayActivity(HoatDongLichTrinh a)=>a.MaDichVu==null&&a.NhomHoatDong=="Stay";
  /// <summary>Gio nhan phong / tra phong cua co so luu tru (thuoc tinh "nhanphong", "traphong" cua dich vu hoac co so).</summary>
  public static (TimeOnly? CheckIn,TimeOnly? CheckOut) StayTimes(params string?[] attributeJsons)
  {
@@ -55,6 +57,20 @@ public static class PlanRules
    if(outT==null&&d.TryGetValue("traphong",out var b)&&b.ValueKind==System.Text.Json.JsonValueKind.String)outT=ParseTime(b.GetString());
   }
   return (inT,outT);
+ }
+ /// <summary>Gio nhan/tra phong viet trong o "Thoi gian phuc vu" (vi du "Nhan phong 14:00 · Tra phong 12:00") khi co so chua ghi thuoc tinh rieng.</summary>
+ public static (TimeOnly? CheckIn,TimeOnly? CheckOut) StayTimesFromText(string? text)
+ {
+  if(string.IsNullOrWhiteSpace(text))return (null,null);
+  static TimeOnly? Find(string t,string word){var m=System.Text.RegularExpressions.Regex.Match(t,word+@"[^0-9]{0,12}(\d{1,2})\s*[:hg]\s*(\d{2})?",System.Text.RegularExpressions.RegexOptions.IgnoreCase);return m.Success&&int.TryParse(m.Groups[1].Value,out var hh)&&hh<24?new TimeOnly(hh,m.Groups[2].Success&&int.TryParse(m.Groups[2].Value,out var mm)&&mm<60?mm:0):null;}
+  return (Find(text,"nhận phòng"),Find(text,"trả phòng"));
+ }
+ /// <summary>Thuoc tinh rieng truoc, thieu thi doc tu o "Thoi gian phuc vu".</summary>
+ public static (TimeOnly? CheckIn,TimeOnly? CheckOut) StayTimesWithText(string? serviceHoursText,params string?[] attributeJsons)
+ {
+  var (ci,co)=StayTimes(attributeJsons);
+  if(ci==null||co==null){var (ti,to)=StayTimesFromText(serviceHoursText);ci??=ti;co??=to;}
+  return (ci,co);
  }
  public static int Weekday(DateOnly d)=>((int)d.DayOfWeek+6)%7+1;
  static readonly string[] DayNames=["","Thứ Hai","Thứ Ba","Thứ Tư","Thứ Năm","Thứ Sáu","Thứ Bảy","Chủ nhật"];
@@ -80,7 +96,7 @@ public static class PlanRules
  public static List<PlanIssue> Overlaps(IEnumerable<HoatDongLichTrinh> acts,DateOnly start,ISet<long>? stays=null,IReadOnlyDictionary<long,(double Lat,double Lng)>? coords=null)
  {
   var list=new List<PlanIssue>();
-  foreach(var day in acts.Where(a=>a.Gio!=null&&!(a.MaDichVu is long sv&&stays!=null&&stays.Contains(sv))).GroupBy(a=>a.Ngay))
+  foreach(var day in acts.Where(a=>a.Gio!=null&&!(a.MaDichVu is long sv&&stays!=null&&stays.Contains(sv))&&!IsStayActivity(a)).GroupBy(a=>a.Ngay))
   {
    HoatDongLichTrinh? prev=null;DateTime? prevEnd=null;HoatDongLichTrinh? blocker=null;(double Lat,double Lng)? lastGeo=null;
    foreach(var a in day.OrderBy(x=>x.Gio).ThenBy(x=>x.ThuTu).ThenBy(x=>x.MaHoatDong))
@@ -138,7 +154,7 @@ public sealed class PlanCheckService(AppDbContext db)
  {
   var list=bookings.ToList();if(list.Count==0)return [];
   var sIds=list.Select(b=>b.MaDichVu).Distinct().ToList();var rIds=list.Select(b=>b.MaYeuCau).ToList();
-  var svc=await db.DichVuDuLich.AsNoTracking().Where(d=>sIds.Contains(d.MaDichVu)).Select(d=>new{d.MaDichVu,d.LoaiDichVu,d.AttributesJson}).ToDictionaryAsync(d=>d.MaDichVu);
+  var svc=await db.DichVuDuLich.AsNoTracking().Where(d=>sIds.Contains(d.MaDichVu)).Select(d=>new{d.MaDichVu,d.LoaiDichVu,d.AttributesJson,d.ThoiGianPhucVu}).ToDictionaryAsync(d=>d.MaDichVu);
   var branchOf=await db.Set<YeuCauDatCoSo>().AsNoTracking().Where(x=>rIds.Contains(x.RequestId)).ToDictionaryAsync(x=>x.RequestId,x=>x.BranchId);
   var bIds=branchOf.Values.Distinct().ToList();
   var battrs=bIds.Count==0?new Dictionary<long,string?>():await db.Set<CoSoDichVu>().AsNoTracking().Where(b=>bIds.Contains(b.Id)).ToDictionaryAsync(b=>b.Id,b=>b.AttributesJson);
@@ -147,25 +163,68 @@ public sealed class PlanCheckService(AppDbContext db)
   foreach(var b in list)
   {
    var s=svc.GetValueOrDefault(b.MaDichVu);var stay=PlanRules.IsStayKind(s?.LoaiDichVu);
-   var (ci,co)=stay?PlanRules.StayTimes(s?.AttributesJson,branchOf.TryGetValue(b.MaYeuCau,out var bid)?battrs.GetValueOrDefault(bid):null):(null,null);
+   var (ci,co)=stay?PlanRules.StayTimesWithText(s?.ThoiGianPhucVu,s?.AttributesJson,branchOf.TryGetValue(b.MaYeuCau,out var bid)?battrs.GetValueOrDefault(bid):null):(null,null);
    result[b.MaYeuCau]=new(stay,PlanRules.ParseTime(b.ThoiGianDenDi),ci,co,ServiceKinds.Get(s?.LoaiDichVu)?.Group,hours.GetValueOrDefault("s"+b.MaDichVu)?.Duration);
   }
   return result;
  }
 
- /// <summary>Toa do cua tung hoat dong (theo MaHoatDong): tu Kham pha cho dich vu/dia diem, hoac toa do rieng cua hoat dong tu nhap.</summary>
+ /// <summary>Toa do cua tung hoat dong (theo MaHoatDong). Dich vu: co so cua nha cung cap (cung tinh voi khu vuc phuc vu),
+ /// roi muc Kham pha, roi dia diem gan dich vu. Dia diem: toa do dia diem, roi muc Kham pha. Con lai: toa do rieng cua hoat dong (lay tu ban do).</summary>
  public async Task<Dictionary<long,(double Lat,double Lng)>> Coords(IEnumerable<HoatDongLichTrinh> activities)
  {
   var acts=activities.ToList();var result=new Dictionary<long,(double Lat,double Lng)>();
-  var sIds=acts.Where(a=>a.MaDichVu!=null).Select(a=>a.MaDichVu!.Value).Distinct().ToList();var pIds=acts.Where(a=>a.MaDiaDiem!=null).Select(a=>a.MaDiaDiem!.Value).Distinct().ToList();
-  var entries=sIds.Count+pIds.Count==0?[]:await db.Set<DiscoveryEntry>().AsNoTracking().Where(e=>e.Status=="Published"&&e.Latitude!=null&&e.Longitude!=null&&((e.ServiceId!=null&&sIds.Contains(e.ServiceId.Value))||(e.PlaceId!=null&&pIds.Contains(e.PlaceId.Value)))).Select(e=>new{e.ServiceId,e.PlaceId,e.Latitude,e.Longitude}).ToListAsync();
+  var svc=await ServicePoints(acts.Where(a=>a.MaDichVu!=null).Select(a=>a.MaDichVu!.Value));
+  var places=await PlacePoints(acts.Where(a=>a.MaDichVu==null&&a.MaDiaDiem!=null).Select(a=>a.MaDiaDiem!.Value));
   foreach(var a in acts)
   {
-   var hit=entries.FirstOrDefault(e=>(a.MaDichVu!=null&&e.ServiceId==a.MaDichVu)||(a.MaDichVu==null&&a.MaDiaDiem!=null&&e.PlaceId==a.MaDiaDiem));
-   if(hit!=null)result[a.MaHoatDong]=((double)hit.Latitude!.Value,(double)hit.Longitude!.Value);
+   if(a.MaDichVu is long sid&&svc.TryGetValue(sid,out var sp))result[a.MaHoatDong]=sp;
+   else if(a.MaDichVu==null&&a.MaDiaDiem is long pid&&places.TryGetValue(pid,out var pp))result[a.MaHoatDong]=pp;
    else if(a.ViDo!=null&&a.KinhDo!=null)result[a.MaHoatDong]=((double)a.ViDo.Value,(double)a.KinhDo.Value);
   }
   return result;
+ }
+ /// <summary>Toa do cua dich vu de dat len ban do va chi duong: co so dang hoat dong cua nha cung cap nam cung tinh/thanh voi khu vuc phuc vu
+ /// (dich vu o Da Lat khong lay van phong o Da Nang), khong co thi muc Kham pha cua dich vu, khong co nua thi dia diem gan dich vu.</summary>
+ public async Task<Dictionary<long,(double Lat,double Lng)>> ServicePoints(IEnumerable<long> serviceIds)
+ {
+  var s=serviceIds.Distinct().ToList();var result=new Dictionary<long,(double Lat,double Lng)>();
+  if(s.Count==0)return result;
+  var svc=await db.DichVuDuLich.AsNoTracking().Where(d=>s.Contains(d.MaDichVu)).Select(d=>new{d.MaDichVu,d.KhuVucPhucVu,d.DiaChiPhucVu,d.MaDiaDiem}).ToListAsync();
+  var branches=await (from l in db.Set<DichVuCoSo>().AsNoTracking() join b in db.Set<CoSoDichVu>().AsNoTracking() on l.BranchId equals b.Id
+                      where s.Contains(l.ServiceId)&&b.Status=="Approved"&&b.Latitude!=null&&b.Longitude!=null
+                      select new{l.ServiceId,b.Region,b.Address,b.Latitude,b.Longitude}).ToListAsync();
+  var entries=await db.Set<DiscoveryEntry>().AsNoTracking().Where(e=>e.Status=="Published"&&e.ServiceId!=null&&s.Contains(e.ServiceId.Value)&&e.Latitude!=null&&e.Longitude!=null).Select(e=>new{e.ServiceId,e.Latitude,e.Longitude}).ToListAsync();
+  var places=await PlacePoints(svc.Where(d=>d.MaDiaDiem!=null).Select(d=>d.MaDiaDiem!.Value));
+  foreach(var d in svc)
+  {
+   var area=AreaKey(d.KhuVucPhucVu);
+   var b=branches.Where(x=>x.ServiceId==d.MaDichVu).FirstOrDefault(x=>area.Length==0||DiscoveryText.Fold(x.Region+" "+x.Address).Contains(area));
+   if(b!=null){result[d.MaDichVu]=((double)b.Latitude!.Value,(double)b.Longitude!.Value);continue;}
+   var e=entries.FirstOrDefault(x=>x.ServiceId==d.MaDichVu);
+   if(e!=null){result[d.MaDichVu]=((double)e.Latitude!.Value,(double)e.Longitude!.Value);continue;}
+   if(d.MaDiaDiem is long pid&&places.TryGetValue(pid,out var pp))result[d.MaDichVu]=pp;
+  }
+  return result;
+ }
+ /// <summary>Toa do dia diem: toa do cua dia diem, khong co thi muc Kham pha cua dia diem.</summary>
+ public async Task<Dictionary<long,(double Lat,double Lng)>> PlacePoints(IEnumerable<long> placeIds)
+ {
+  var p=placeIds.Distinct().ToList();var result=new Dictionary<long,(double Lat,double Lng)>();
+  if(p.Count==0)return result;
+  foreach(var x in await db.DiaDiemDuLich.AsNoTracking().Where(d=>p.Contains(d.MaDiaDiem)&&d.ViDo!=null&&d.KinhDo!=null).Select(d=>new{d.MaDiaDiem,d.ViDo,d.KinhDo}).ToListAsync())
+   result[x.MaDiaDiem]=((double)x.ViDo!.Value,(double)x.KinhDo!.Value);
+  var rest=p.Where(id=>!result.ContainsKey(id)).ToList();
+  if(rest.Count>0)
+   foreach(var e in await db.Set<DiscoveryEntry>().AsNoTracking().Where(e=>e.Status=="Published"&&e.PlaceId!=null&&rest.Contains(e.PlaceId.Value)&&e.Latitude!=null&&e.Longitude!=null).Select(e=>new{e.PlaceId,e.Latitude,e.Longitude}).ToListAsync())
+    result.TryAdd(e.PlaceId!.Value,((double)e.Latitude!.Value,(double)e.Longitude!.Value));
+  return result;
+ }
+ /// <summary>"Phuong X, Quan Y, Thanh pho Da Nang" -> "da nang"; "Da Lat" -> "da lat".</summary>
+ static string AreaKey(string? khuVuc)
+ {
+  var last=(khuVuc??"").Split(',').Select(x=>x.Trim()).LastOrDefault(x=>x.Length>0)??"";
+  return System.Text.RegularExpressions.Regex.Replace(DiscoveryText.Fold(last),@"^(thanh pho|tp\.?|tinh)\s+","").Trim();
  }
 
  public async Task<List<PlanIssue>> Issues(KeHoachChuyenDi plan,List<HoatDongLichTrinh> acts)
@@ -203,7 +262,7 @@ public sealed class PlanCheckService(AppDbContext db)
   foreach(var b in live.Where(b=>b.TrangThai is TrangThaiYeuCau.ChoPhanHoi or TrangThaiYeuCau.DeXuatKhac))
    list.Add(new("Pending",$"“{Name(b.MaDichVu)}” chưa được cơ sở xác nhận.",false,BookingId:b.MaYeuCau));
   // Dem n (tu ngay n sang ngay n+1): co hoat dong luu tru tu ngay n tro ve truoc, hoac don luu tru phu dem do.
-  var stayDays=acts.Where(a=>Stay(a.MaDichVu)).Select(a=>a.Ngay).ToList();
+  var stayDays=acts.Where(a=>Stay(a.MaDichVu)||PlanRules.IsStayActivity(a)).Select(a=>a.Ngay).ToList();
   for(var n=1;n<days;n++)
   {
    var night=plan.NgayBatDau.AddDays(n-1);

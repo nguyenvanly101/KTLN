@@ -66,12 +66,14 @@ public partial class HoSoNguoiDungService(AppDbContext context, IHttpContextAcce
             CheckVersion(p, i.Version, "1201-03");
             var a = await Find<TaiKhoan>(UserId);
             Ensure(i.Phone == null || !await db.TaiKhoan.AnyAsync(x => x.MaTaiKhoan != UserId && x.SoDienThoai == i.Phone), "1201-02", "Phone");
+            if (a.Email == null && i.Phone == null) throw new BusinessException("Tài khoản chưa có email nên cần giữ số điện thoại để đăng nhập. Hãy thêm email trước nếu muốn bỏ số.", 422, field: "Phone");
             p.TenHienThi = i.Name.Trim();
             p.GioiThieu = i.Bio;
             p.NoiSinhSong = i.City;
             p.SoThich = i.Interests;
             p.ThongTinChiaSe = System.Enum.Parse<HoTroDuLich.Web.Domain.ThongTinChiaSe>(i.Privacy);
             p.ThoiDiemCapNhat = Clock.BayGioUtc;
+            if (a.SoDienThoai != i.Phone) a.SoDienThoaiXacMinhLuc = null; // so moi phai xac minh lai
             a.SoDienThoai = i.Phone;
             if (files.Count > 0)
             {

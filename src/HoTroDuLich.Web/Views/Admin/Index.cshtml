@@ -1,38 +1,59 @@
 @model AdminOverview
-@inject HoTroDuLich.Web.Data.AppDbContext Db
-@using Microsoft.EntityFrameworkCore
+@inject AdminQueueService Queues
+@inject INhatKyService Log
 @{
  ViewData["Title"]="Tổng quan quản trị";
- // Moi hang viec cho quan tri: so viec dang cho + noi xu ly. Viec nao co so > 0 duoc dua len dau.
- var branchPending=await Db.Set<BanCapNhatCoSo>().CountAsync(x=>x.Status=="Pending");
- var postReports=await Db.Set<BaoCaoBaiViet>().CountAsync(x=>x.Status=="Open");
- var chatReports=await Db.Set<BaoCaoChat>().CountAsync(x=>x.Status=="Open");
- var infoReports=await Db.Set<DiscoveryReport>().CountAsync(x=>x.Status=="Pending")+await Db.Set<DiscoveryExperience>().CountAsync(x=>x.Status=="Pending");
- var serviceReports=await Db.Set<BaoCaoDichVu>().Where(x=>x.TrangThai=="ChoXuLy").Select(x=>x.MaDichVu).Distinct().CountAsync();
- var resultDisputes=await Db.Set<YeuCauDatDichVu>().CountAsync(x=>x.KhieuNaiKetQua!=null&&x.KetLuanQuanTri==null);
- var companionReports=await Db.Set<BaoCaoDongHanh>().CountAsync(x=>x.TrangThai=="ChoXuLy");
- var tasks=new List<(string Title,string Hint,int Count,string Href,string Icon)>{
-  ("Cơ sở chờ duyệt","Kiểm tra địa chỉ, vị trí và quyền quản lý trước khi công bố",branchPending,"/quan-tri/co-so","pin"),
-  ("Dịch vụ chờ duyệt","So sánh phiên bản, duyệt hoặc yêu cầu chỉnh sửa",Model.PendingServices,"/Admin/ServiceReviews","check"),
-  ("Hồ sơ nhà cung cấp chờ xác minh","Đối chiếu giấy tờ của đơn vị",Model.PendingVerifications,"/Admin/Verifications","shield"),
-  ("Giải trình của nhà cung cấp","Xem xét đình chỉ, khôi phục, thu hồi",Model.PendingExplanations,"/Admin/Providers","users"),
-  ("Báo cáo bài viết","Bài viết bị người dùng báo cáo",postReports,"/quan-tri/bao-cao-bai-viet","bell"),
-  ("Báo cáo tin nhắn","Tin nhắn hoặc cuộc trò chuyện bị báo cáo",chatReports,"/quan-tri/bao-cao-chat","chat"),
-  ("Báo cáo dịch vụ","Dịch vụ bị khách báo lừa đảo, sai sự thật, không an toàn",serviceReports,"/quan-tri/bao-cao-dich-vu","bell"),
-  ("Khiếu nại kết quả dịch vụ","Khách không đồng ý “Đã phục vụ” hoặc “Khách không đến” cơ sở ghi",resultDisputes,"/quan-tri/khieu-nai-ket-qua","help"),
-  ("Báo cáo nhóm đồng hành","Tin nhắn hoặc nhóm đồng hành bị báo cáo",companionReports,"/Together/Moderation","users"),
-  ("Góp ý thông tin tra cứu","Khách báo sai hoặc chia sẻ trải nghiệm chờ duyệt",infoReports,"/Discovery/Manage","compass"),
- };
- var open=tasks.Where(t=>t.Count>0).ToList();var done=tasks.Where(t=>t.Count==0).ToList();
+ var now=DateTime.UtcNow;
+ var queues=await Queues.All();
+ var open=queues.Where(q=>q.Count>0).OrderByDescending(q=>q.Oldest==null?TimeSpan.Zero:now-q.Oldest.Value).ThenByDescending(q=>q.Count).ToList();
+ var quiet=queues.Where(q=>q.Count==0).ToList();
+ var stats=await Queues.Stats(now);
+ var feed=await Log.LayTrangAsync(AuditLabels.Actions,null,1);
+ var recent=feed.Rows.Take(8).ToList();var actors=feed.Actors;
+ var pendingServices=queues.First(q=>q.Key=="dich-vu").Count;
+ var local=Ui.LocalTime(now);
+ var weekday=local.DayOfWeek switch{DayOfWeek.Monday=>"Thứ Hai",DayOfWeek.Tuesday=>"Thứ Ba",DayOfWeek.Wednesday=>"Thứ Tư",DayOfWeek.Thursday=>"Thứ Năm",DayOfWeek.Friday=>"Thứ Sáu",DayOfWeek.Saturday=>"Thứ Bảy",_=>"Chủ nhật"};
+ string Ago(DateTime utc){var s=now-utc;return s.TotalMinutes<1?"vừa xong":s.TotalMinutes<60?$"{(int)s.TotalMinutes} phút trước":s.TotalHours<24?$"{(int)s.TotalHours} giờ trước":s.TotalDays<7?$"{(int)s.TotalDays} ngày trước":Ui.LocalTime(utc).ToString("dd/MM/yyyy");}
+ var groupName=new Dictionary<string,string>{[AdminQueueService.Review]="Duyệt",[AdminQueueService.Reports]="Báo cáo",[AdminQueueService.Manage]="Quản lý"};
 }
-<div class="container-wide admin-home">
- <header class="admin-home-head"><div><span class="eyebrow">Quản trị</span><h1>Tổng quan</h1><p>@(open.Count==0?"Không có việc nào đang chờ.":"Có "+open.Sum(t=>t.Count)+" việc đang chờ ở "+open.Count+" mục.")</p></div><a class="btn btn-outline" href="/Admin/Audit">@Ui.Icon("clock") Nhật ký hoạt động</a></header>
- @if(open.Count>0)
- {
-  <h2 class="admin-home-title">Cần xử lý</h2>
-  <div class="admin-tasks">@foreach(var t in open){<a class="admin-task is-open" href="@t.Href"><span class="admin-task-icon">@Ui.Icon(t.Icon)</span><span class="admin-task-copy"><strong>@t.Title</strong><small>@t.Hint</small></span><b class="admin-task-count">@t.Count</b></a>}</div>
- }
- <h2 class="admin-home-title">@(open.Count>0?"Không có việc chờ":"Các hàng việc")</h2>
- <div class="admin-tasks admin-tasks-quiet">@foreach(var t in done){<a class="admin-task" href="@t.Href"><span class="admin-task-icon">@Ui.Icon(t.Icon)</span><span class="admin-task-copy"><strong>@t.Title</strong><small>@t.Hint</small></span><b class="admin-task-count">0</b></a>}</div>
- <p class="admin-home-foot">@Model.Providers nhà cung cấp trên hệ thống · <a href="/Admin/Providers">Quản lý nhà cung cấp</a> · <a href="/quan-tri/khach-du-lich">Khách du lịch</a> · <a href="/quan-tri/loai-dich-vu">Loại dịch vụ</a> · <a href="/Reviews/Moderation">Đánh giá dịch vụ</a></p>
+<div class="container-wide adm-page adm-home">
+ <header class="adm-head">
+  <div><p class="adm-kicker">@weekday, @local.ToString("dd/MM/yyyy")</p><h1>Tổng quan</h1><p>@(open.Count==0?"Mọi hàng chờ đều trống. Không có việc nào cần xử lý.":$"Có {open.Sum(q=>q.Count)} việc đang chờ ở {open.Count} hàng chờ.")</p></div>
+  <div class="adm-head-actions"><a class="btn btn-outline" href="/Admin/Audit">@Ui.Icon("l-history") Nhật ký hoạt động</a></div>
+ </header>
+
+ <section class="adm-stats" aria-label="Số liệu hệ thống">
+  <a class="adm-stat" href="/quan-tri/khach-du-lich"><span>Khách du lịch</span><strong>@stats.Travelers.ToString("N0")</strong><small>@(stats.NewTravelers7d>0?$"+{stats.NewTravelers7d} trong 7 ngày":"Chưa có tài khoản mới trong 7 ngày")</small></a>
+  <a class="adm-stat" href="/Admin/Providers"><span>Nhà cung cấp hoạt động</span><strong>@stats.ProvidersActive</strong><small>@(stats.ProvidersSuspended+stats.ProvidersRevoked==0?"Không có đơn vị bị đình chỉ":$"{stats.ProvidersSuspended} tạm đình chỉ · {stats.ProvidersRevoked} đã thu hồi")</small></a>
+  <a class="adm-stat" href="/Admin/ServiceReviews?status=DaDuyet"><span>Dịch vụ đang công bố</span><strong>@stats.ServicesPublished</strong><small>@(pendingServices>0?$"{pendingServices} phiên bản chờ duyệt":"Không có phiên bản chờ duyệt")</small></a>
+  <div class="adm-stat"><span>Yêu cầu đặt 7 ngày</span><strong>@stats.Requests7d</strong><small>@stats.RequestsWaiting đang chờ cơ sở phản hồi</small></div>
+  <a class="adm-stat@(stats.IncidentsOpen>0?" is-alert":"")" href="/quan-tri/su-co"><span>Sự cố cần xem xét</span><strong>@stats.IncidentsOpen</strong><small>@(stats.IncidentsOpen>0?"Tranh chấp hoặc quá hạn":"Không có sự cố cần can thiệp")</small></a>
+ </section>
+
+ <div class="adm-home-grid">
+  <section class="adm-card" aria-labelledby="adm-todo">
+   <div class="adm-card-head"><h2 id="adm-todo">Việc cần xử lý</h2>@if(open.Count>0){<span class="adm-pill is-warn">@open.Sum(q=>q.Count) việc</span>}</div>
+   @if(open.Count==0)
+   {
+    <div class="adm-empty">@Ui.Icon("l-circle-check")<div><strong>Đã xử lý hết</strong><p>Việc mới (hồ sơ, báo cáo, khiếu nại) sẽ hiện ở đây kèm thời gian chờ.</p></div></div>
+   }
+   else
+   {
+    <ul class="adm-queue">@foreach(var q in open){<li><a href="@q.Href"><span class="adm-queue-icon">@Ui.Icon(q.Icon)</span><span class="adm-queue-copy"><strong>@q.Title</strong><small>@groupName[q.Group] · @q.Hint@(q.Oldest!=null?" · "+AdminQueueService.Waiting(q.Oldest,now):"")</small></span><b>@q.Count</b>@Ui.Icon("chevron")</a></li>}</ul>
+   }
+   @if(quiet.Count>0)
+   {
+    <div class="adm-quiet"><span>Đang trống</span>@foreach(var q in quiet){<a href="@q.Href">@q.Title</a>}</div>
+   }
+  </section>
+
+  <section class="adm-card" aria-labelledby="adm-recent">
+   <div class="adm-card-head"><h2 id="adm-recent">Hoạt động gần đây</h2><a class="adm-link" href="/Admin/Audit">Xem tất cả</a></div>
+   @if(recent.Count==0){<p class="adm-muted">Chưa có thao tác nào được ghi.</p>}
+   else
+   {
+    <ol class="adm-feed">@foreach(var n in recent){var a=n.MaTaiKhoan is long id?actors.GetValueOrDefault(id):null;<li><span class="adm-feed-dot" aria-hidden="true"></span><div><strong>@AuditLabels.Event(n.LoaiSuKien)</strong><span>@(a?.Name??"Hệ thống") · @AuditLabels.Target(n.DoiTuong)@(n.MaDoiTuong is long o&&o>0?" #"+o:"")</span></div><time datetime="@n.ThoiDiem.ToString("o")">@Ago(n.ThoiDiem)</time></li>}</ol>
+   }
+  </section>
+ </div>
 </div>

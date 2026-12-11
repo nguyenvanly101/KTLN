@@ -245,6 +245,7 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
   if(providerId!=null)branchId=(await branches.CurrentBranch())?.Id??-1; // nha cung cap: chi co so dang chon
   IQueryable<CuocTroChuyen> query=db.Set<CuocTroChuyen>().AsNoTracking().Where(c=>(!c.IsGroup&&(c.TravelerId==UserId||c.PeerId==UserId))||(c.IsGroup&&db.Set<ThanhVienChat>().Any(t=>t.ConversationId==c.Id&&t.AccountId==UserId&&t.LeftAt==null))||(providerId!=null&&c.BranchId!=null&&db.Set<CoSoDichVu>().Any(b=>b.Id==c.BranchId&&b.ProviderId==providerId)));
   if(branchId!=null)query=query.Where(c=>c.BranchId==branchId);
+  query=query.Where(c=>!db.Set<CuocTroChuyenDaXoa>().Any(x=>x.ConversationId==c.Id&&x.AccountId==UserId&&x.DenTin>=c.LastMessageId)); // da xoa o phia minh, chua co tin moi
   if(filter=="done")query=query.Where(c=>c.State=="Done");else if(filter=="open")query=query.Where(c=>c.State=="Open");
   var rows=await query.Where(c=>c.LastMessageId>0).OrderByDescending(c=>c.LastMessageAt).Take(100).ToListAsync();
   var branchIds=rows.Where(r=>r.BranchId!=null).Select(r=>r.BranchId!.Value).Distinct().ToList();
@@ -308,7 +309,11 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
  {
   var (cv,_,_,side1)=await Open(id);
   limit=Math.Clamp(limit,1,100);
-  var q=db.Set<TinNhanChat>().AsNoTracking().Where(m=>m.ConversationId==id&&m.DeletedAt==null); // đặc tả 4.263: 50 tin gần nhất còn hiển thị
+  var cleared=await ClearedUpTo(id);
+  // đặc tả 4.263: 50 tin gần nhất còn hiển thị. Tin người gửi thu hồi vẫn hiện dòng "đã thu hồi" (như Messenger);
+  // tin quản trị ẩn và tin hết hạn lưu thì không. Bỏ các tin mình đã gỡ và các tin trước mốc mình xóa cuộc trò chuyện.
+  var q=db.Set<TinNhanChat>().AsNoTracking().Where(m=>m.ConversationId==id&&m.Id>cleared&&(m.DeletedAt==null||m.NoiDungThuHoi!=null)
+   &&!db.Set<TinNhanDaGo>().Any(h=>h.AccountId==UserId&&h.MessageId==m.Id));
   List<TinNhanChat> rows;
   if(after>0)rows=await q.Where(m=>m.Id>after).OrderBy(m=>m.Id).Take(limit).ToListAsync();
   else{if(before>0)q=q.Where(m=>m.Id<before);rows=await q.OrderByDescending(m=>m.Id).Take(limit).ToListAsync();rows.Reverse();}
@@ -397,9 +402,9 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
   Require(await branches.PublicBranches().AnyAsync(b=>b.Id==branchId),"Không tìm thấy cơ sở.",404);
   var ids=db.Set<DichVuCoSo>().Where(x=>x.BranchId==branchId).Select(x=>x.ServiceId);
   var rows=await Resolve<TravelService>().PublicServices().AsNoTracking().Where(s=>ids.Contains(s.MaDichVu)&&s.TrangThaiTiepNhan==TrangThaiTiepNhan.TiepNhan).OrderBy(s=>s.TenDichVu)
-   .Select(s=>new{s.MaDichVu,s.TenDichVu,s.LoaiDichVu,s.GiaThamKhao,s.DonViGia,s.AttributesJson}).ToListAsync();
+   .Select(s=>new{s.MaDichVu,s.TenDichVu,s.LoaiDichVu,s.GiaThamKhao,s.DonViGia,s.AttributesJson,s.ThoiGianPhucVu}).ToListAsync();
   var branchAttrs=await db.Set<CoSoDichVu>().AsNoTracking().Where(b=>b.Id==branchId).Select(b=>b.AttributesJson).FirstOrDefaultAsync();
-  return rows.Select(s=>{var stay=PlanRules.IsStayKind(s.LoaiDichVu);var (ci,co)=stay?PlanRules.StayTimes(s.AttributesJson,branchAttrs):(null,null);
+  return rows.Select(s=>{var stay=PlanRules.IsStayKind(s.LoaiDichVu);var (ci,co)=stay?PlanRules.StayTimesWithText(s.ThoiGianPhucVu,s.AttributesJson,branchAttrs):(null,null);
    return new ChatServiceDto(s.MaDichVu,s.TenDichVu,s.LoaiDichVu,s.GiaThamKhao,s.DonViGia,stay,ci?.ToString("HH:mm"),co?.ToString("HH:mm"));}).ToList();
  }
  async Task CheckRate()
@@ -478,7 +483,13 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
   var cmd=new CommandInput{Id=y.MaYeuCau,Version=Token(y.RowVersion),BusinessVersion=y.PhienBan,Decision=a.Decision,Reason=a.Reason??"",Text=a.Text??"",Start=a.Start,End=a.End,People=a.People,Quantity=a.Quantity,Cost=a.Cost};
   await Resolve<IDatDichVuService>().ChapNhanAsync(cmd);
   var after=await db.YeuCauDatDichVu.AsNoTracking().SingleAsync(x=>x.MaYeuCau==a.RequestId);
-  var text=after.TrangThai switch
+  var text=StatusText(after,a.Decision,traveler);
+  ChatMessageDto? msg=null;
+  await Execute(async()=>{msg=await AppendCard(c.Id,traveler,"Event",text,after.MaYeuCau);});
+  Notify(c.TravelerId,await SecondAccount(c),new{t="msg",c=c.Id,m=msg!.Id});
+ }
+ /// <summary>Cau su kien ghi vao chat sau khi trang thai yeu cau doi (dung chung cho chat va trang chi tiet yeu cau).</summary>
+ static string StatusText(YeuCauDatDichVu after,string? decision,bool traveler)=>after.TrangThai switch
   {
    TrangThaiYeuCau.DaXacNhan=>"Đã xác nhận: hai bên thống nhất yêu cầu #"+after.MaYeuCau+".",
    TrangThaiYeuCau.TuChoi=>"Cơ sở không nhận yêu cầu #"+after.MaYeuCau+(string.IsNullOrWhiteSpace(after.LyDo)?"":": "+after.LyDo),
@@ -486,13 +497,9 @@ public sealed partial class ChatService(AppDbContext context,IHttpContextAccesso
    TrangThaiYeuCau.DaHuy=>"Yêu cầu #"+after.MaYeuCau+" đã hủy. "+after.LyDo,
    TrangThaiYeuCau.HoanThanh=>"Cơ sở ghi nhận đã phục vụ yêu cầu #"+after.MaYeuCau+". Mời khách đánh giá.",
    TrangThaiYeuCau.KhongThucHien=>"Cơ sở ghi nhận khách không đến theo yêu cầu #"+after.MaYeuCau+".",
-   TrangThaiYeuCau.KhongTiepTuc=>a.Decision=="Rut"?"Khách đã rút yêu cầu #"+after.MaYeuCau+".":"Khách không đồng ý đề xuất, yêu cầu #"+after.MaYeuCau+" không tiếp tục.",
+   TrangThaiYeuCau.KhongTiepTuc=>decision=="Rut"?"Khách đã rút yêu cầu #"+after.MaYeuCau+".":"Khách không đồng ý đề xuất, yêu cầu #"+after.MaYeuCau+" không tiếp tục.",
    _=>(traveler?"Khách":"Cơ sở")+" đã cập nhật yêu cầu #"+after.MaYeuCau+"."
   };
-  ChatMessageDto? msg=null;
-  await Execute(async()=>{msg=await AppendCard(c.Id,traveler,"Event",text,after.MaYeuCau);});
-  Notify(c.TravelerId,await SecondAccount(c),new{t="msg",c=c.Id,m=msg!.Id});
- }
 
  // ------------------------------------------------------------------ ket noi dong hanh ngay trong chat
  /// <summary>Loi ru di cung cong khai cua mot nguoi ma toi chua gui/chua duoc chap nhan (de chon trong chat).</summary>

@@ -39,7 +39,71 @@ public partial class NhatKyService(AppDbContext context, IHttpContextAccessor ac
     public async Task<List<NhatKyThaoTac>> LayDanhSachAsync()
     {
         RoleRequired(AdminRole);
-        return await db.NhatKyThaoTac.OrderByDescending(x => x.ThoiDiem).ThenByDescending(x => x.MaNhatKy).Take(200).ToListAsync();
+        return await TheoMaAsync(await db.NhatKyThaoTac.OrderByDescending(x => x.ThoiDiem).ThenByDescending(x => x.MaNhatKy).Take(200).Select(x => x.MaNhatKy).ToListAsync());
+    }
+
+    /// <summary>
+    /// Lấy dòng nhật ký theo mã, giữ thứ tự. Sắp xếp trên cả dòng (có cột lý do dài) cần cấp bộ nhớ lớn, trên máy ít RAM
+    /// SQL Server có thể chờ cấp phát tới 25 giây; nên chỉ sắp xếp trên mã rồi mới đọc các cột.
+    /// </summary>
+    async Task<List<NhatKyThaoTac>> TheoMaAsync(List<long> ids)
+    {
+        if (ids.Count == 0) return [];
+        var rows = await db.NhatKyThaoTac.AsNoTracking().Where(x => ids.Contains(x.MaNhatKy)).ToDictionaryAsync(x => x.MaNhatKy);
+        return ids.Where(rows.ContainsKey).Select(id => rows[id]).ToList();
+    }
+
+    public async Task<AuditPage> LayTrangAsync(string? nhom, string? q, int page)
+    {
+        RoleRequired(AdminRole);
+        const int size = 50;
+        nhom = AuditLabels.Normalize(nhom);
+        q = string.IsNullOrWhiteSpace(q) ? null : q.Trim();
+        if (q?.Length > 100) q = q[..100];
+        string[] login = AuditLabels.LoginEvents, security = AuditLabels.SecurityEvents;
+
+        IQueryable<NhatKyThaoTac> Group(IQueryable<NhatKyThaoTac> src, string g) => g switch
+        {
+            AuditLabels.Logins => src.Where(x => login.Contains(x.LoaiSuKien)),
+            AuditLabels.Security => src.Where(x => security.Contains(x.LoaiSuKien)),
+            AuditLabels.All => src,
+            _ => src.Where(x => !login.Contains(x.LoaiSuKien) && !security.Contains(x.LoaiSuKien)),
+        };
+
+        var source = db.NhatKyThaoTac.AsNoTracking();
+        if (q != null)
+        {
+            var key = q.TrimStart('#');
+            if (long.TryParse(key, out var number))
+                source = source.Where(x => x.MaTaiKhoan == number || x.MaDoiTuong == number);
+            else
+            {
+                var accounts = await db.TaiKhoan.AsNoTracking().Where(a => a.Email != null && a.Email.Contains(q)).Select(a => a.MaTaiKhoan)
+                    .Union(db.HoSoNguoiDung.AsNoTracking().Where(p => p.TenHienThi.Contains(q)).Select(p => p.MaTaiKhoan))
+                    .Union(db.NhaCungCapDichVu.AsNoTracking().Where(p => p.TenDonVi.Contains(q)).Select(p => p.MaTaiKhoan))
+                    .Take(500).ToListAsync();
+                var events = AuditLabels.Matching(q);
+                source = source.Where(x => (x.MaTaiKhoan != null && accounts.Contains(x.MaTaiKhoan.Value)) || events.Contains(x.LoaiSuKien) || (x.LyDo != null && x.LyDo.Contains(q)));
+            }
+        }
+
+        var counts = new Dictionary<string, int>();
+        foreach (var (g, _) in AuditLabels.Groups) counts[g] = await Group(source, g).CountAsync();
+        var total = counts[nhom];
+        var pages = Math.Max(1, (total + size - 1) / size);
+        page = Math.Clamp(page, 1, pages);
+        var ids = await Group(source, nhom).OrderByDescending(x => x.ThoiDiem).ThenByDescending(x => x.MaNhatKy)
+            .Skip((page - 1) * size).Take(size).Select(x => x.MaNhatKy).ToListAsync();
+        var rows = await TheoMaAsync(ids);
+
+        var actorIds = rows.Where(x => x.MaTaiKhoan != null).Select(x => x.MaTaiKhoan!.Value).Distinct().ToList();
+        var accountsInfo = await db.TaiKhoan.AsNoTracking().Where(a => actorIds.Contains(a.MaTaiKhoan)).Select(a => new { a.MaTaiKhoan, a.Email, a.SoDienThoai, a.VaiTro }).ToListAsync();
+        var names = await db.HoSoNguoiDung.AsNoTracking().Where(p => actorIds.Contains(p.MaTaiKhoan)).ToDictionaryAsync(p => p.MaTaiKhoan, p => p.TenHienThi);
+        var orgs = await db.NhaCungCapDichVu.AsNoTracking().Where(p => actorIds.Contains(p.MaTaiKhoan)).ToDictionaryAsync(p => p.MaTaiKhoan, p => p.TenDonVi);
+        var actors = accountsInfo.ToDictionary(a => a.MaTaiKhoan, a => new AuditActor(
+            orgs.GetValueOrDefault(a.MaTaiKhoan) ?? names.GetValueOrDefault(a.MaTaiKhoan) ?? a.Email ?? a.SoDienThoai ?? "Tài khoản #" + a.MaTaiKhoan,
+            a.Email ?? a.SoDienThoai, Labels.Status(a.VaiTro.ToString())));
+        return new AuditPage(rows, actors, counts, nhom, q, new PageNavigation("/Admin/Audit", q ?? "", nhom, page, total, size));
     }
 
     public async Task<AdminOverview> TongQuanAsync()

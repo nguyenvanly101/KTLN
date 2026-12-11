@@ -44,6 +44,25 @@ public sealed class TinNhanChat
  public DateTime CreatedAt { get; set; }
  /// <summary>Mã lượt gửi (M5, chống gửi trùng khi bấm lại hoặc mạng chậm).</summary>
  public Guid? MaLuotGui { get; set; }
+ /// <summary>Bản sao ẩn khi người gửi thu hồi: chỉ quản trị viên xem khi có báo cáo.</summary>
+ public string? NoiDungThuHoi { get; set; }
+ /// <summary>Ảnh hoặc tệp của tin đã thu hồi, giữ lại để quản trị viên đối chiếu.</summary>
+ public string? TepThuHoi { get; set; }
+}
+/// <summary>Tin một người đã gỡ ở phía mình; người khác vẫn thấy.</summary>
+public sealed class TinNhanDaGo
+{
+ public long MessageId { get; set; }
+ public long AccountId { get; set; }
+ public DateTime CreatedAt { get; set; }
+}
+/// <summary>Mốc xóa cuộc trò chuyện ở phía một người: ẩn các tin có Id ≤ DenTin.</summary>
+public sealed class CuocTroChuyenDaXoa
+{
+ public long ConversationId { get; set; }
+ public long AccountId { get; set; }
+ public long DenTin { get; set; }
+ public DateTime XoaLuc { get; set; }
 }
 public sealed class TinMauChat
 {

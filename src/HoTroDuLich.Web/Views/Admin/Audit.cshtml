@@ -1,2 +1,41 @@
-@model List<NhatKyThaoTac>
-@{ViewData["Title"]="Nhật ký thao tác";}<div class="container-wide"><div class="page-head"><div><h1>Nhật ký hoạt động</h1><p>Xem lịch sử thao tác và các quyết định trên hệ thống.</p></div><div class="actions"></div></div><div class="panel table-wrap"><table class="table"><thead><tr><th>Thời điểm (giờ Việt Nam)</th><th>Người thực hiện</th><th>Sự kiện</th><th>Đối tượng</th><th>Trước → Sau</th><th>Lý do</th></tr></thead><tbody>@foreach(var n in Model){<tr><td>@Ui.LocalTime(n.ThoiDiem).ToString("dd/MM/yyyy HH:mm")</td><td>#@n.MaTaiKhoan</td><td>@n.LoaiSuKien</td><td>@n.DoiTuong #@n.MaDoiTuong</td><td>@Labels.Status(n.TrangThaiTruoc) → @Labels.Status(n.TrangThaiSau)</td><td>@n.LyDo</td></tr>}</tbody></table></div></div>
+@model AuditPage
+@{
+ ViewData["Title"]="Nhật ký hoạt động";
+ string Href(string group)=>"/Admin/Audit?status="+group+(Model.Query==null?"":"&q="+Uri.EscapeDataString(Model.Query));
+ var showIp=Model.Group is AuditLabels.Logins or AuditLabels.Security or AuditLabels.All;
+}
+<div class="container-wide audit-page">
+ <div class="page-head"><div><span class="eyebrow">Quản trị</span><h1>Nhật ký hoạt động</h1><p>Ai đã làm gì, lúc nào, trên đối tượng nào. Dùng để đối chiếu khi có khiếu nại hoặc nghi ngờ truy cập trái phép.</p></div><span class="count-pill">@Model.Navigation.Total mục</span></div>
+ <nav class="pl-tabs" aria-label="Nhóm sự kiện">@foreach(var (key,label) in AuditLabels.Groups){<a class="@(Model.Group==key?"active":"")" href="@Href(key)" aria-current="@(Model.Group==key?"page":null)">@label <span class="audit-count">@Model.Counts.GetValueOrDefault(key)</span></a>}</nav>
+ <form action="/Admin/Audit" method="get" class="list-filters panel">
+  <input type="hidden" name="status" value="@Model.Group"/>
+  <div class="field"><label for="audit-q">Tìm theo người, sự kiện hoặc mã</label><input class="form-control" id="audit-q" name="q" value="@Model.Query" maxlength="100" placeholder="Ví dụ: khach@hanhtrinh.vn, Khóa tài khoản, #20034"/></div>
+  <button class="btn btn-dark" type="submit">@Ui.Icon("filter") Tìm</button>@if(Model.Query!=null){<a class="filter-reset" href="@("/Admin/Audit?status="+Model.Group)">Xóa tìm kiếm</a>}
+ </form>
+ @if(Model.Rows.Count==0)
+ {
+  <div class="pl-empty"><h2>Không có mục nào</h2><p>@(Model.Query==null?"Chưa có sự kiện trong nhóm này.":"Không tìm thấy mục khớp với “"+Model.Query+"”. Thử nhóm “Tất cả” hoặc từ khóa khác.")</p></div>
+ }
+ else
+ {
+  <div class="panel table-wrap"><table class="table audit-table">
+   <thead><tr><th>Thời điểm</th><th>Người thực hiện</th><th>Sự kiện</th><th>Đối tượng</th><th>Thay đổi</th><th>Lý do / ghi chú</th></tr></thead>
+   <tbody>
+   @foreach(var n in Model.Rows)
+   {
+    var actor=n.MaTaiKhoan is long a?Model.Actors.GetValueOrDefault(a):null;
+    var before=AuditLabels.State(n.TrangThaiTruoc);var after=AuditLabels.State(n.TrangThaiSau);
+    <tr>
+     <td class="audit-time"><time datetime="@n.ThoiDiem.ToString("o")">@Ui.LocalTime(n.ThoiDiem).ToString("dd/MM/yyyy HH:mm")</time>@if(showIp&&!string.IsNullOrEmpty(n.DiaChiIP)){<small>IP @n.DiaChiIP</small>}</td>
+     <td>@if(actor!=null){<strong>@actor.Name</strong><small>@actor.Role@(actor.Contact!=null&&actor.Contact!=actor.Name?" · "+actor.Contact:"")</small>}else if(n.MaTaiKhoan is long id){<strong>Tài khoản #@id</strong>}else{<span class="muted">Khách chưa đăng nhập</span>}</td>
+     <td>@AuditLabels.Event(n.LoaiSuKien)</td>
+     <td>@AuditLabels.Target(n.DoiTuong)@if(n.MaDoiTuong is long o&&o>0){<span class="muted"> #@o</span>}</td>
+     <td class="audit-change">@if(n.TrangThaiTruoc==null&&n.TrangThaiSau==null){<span class="muted">—</span>}else if(n.TrangThaiTruoc==null){<span title="@n.TrangThaiSau">@after</span>}else{<span title="@n.TrangThaiTruoc">@before</span><text> → </text><span title="@n.TrangThaiSau">@after</span>}</td>
+     <td class="audit-reason">@(string.IsNullOrWhiteSpace(n.LyDo)?"—":n.LyDo)</td>
+    </tr>
+   }
+   </tbody>
+  </table></div>
+ }
+ <partial name="_PageNavigation" model="Model.Navigation"/>
+</div>

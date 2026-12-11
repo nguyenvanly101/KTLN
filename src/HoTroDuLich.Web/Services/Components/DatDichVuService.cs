@@ -219,7 +219,9 @@ public partial class DatDichVuService(AppDbContext context, IHttpContextAccessor
                     KiemTraChuaQuaGio(y.NgayBatDau, y.ThoiGianDenDi, s.LoaiDichVu, "Đã qua giờ khách hẹn dùng dịch vụ nên không xác nhận được. Hãy từ chối hoặc đề xuất giờ khác.");
                 else
                 {
-                    Ensure(!string.IsNullOrWhiteSpace(i.Reason), "0701-06", "Reason");
+                    // De xuat khac: phan giai thich (Text) cung la ly do; form chi tiet va khung chat chi gui Text.
+                    if (i.Decision == "DeXuatKhac" && string.IsNullOrWhiteSpace(i.Reason)) i.Reason = i.Text?.Length > 500 ? i.Text[..500] : i.Text ?? "";
+                    Ensure(!string.IsNullOrWhiteSpace(i.Reason), i.Decision == "DeXuatKhac" ? "0701-08" : "0701-06", "Reason");
                     KiemTraLyDo(i.Reason);
                 }
                 if (i.Decision == "DeXuatKhac")

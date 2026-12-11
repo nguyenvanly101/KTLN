@@ -199,7 +199,7 @@ public abstract class NghiepVuService(AppDbContext context, IHttpContextAccessor
         return phone;
     }
 
-    public static bool ValidPassword(string value, string email) => value.Length is >= 8 and <= 100 && value.Any(char.IsLetter) && value.Any(char.IsDigit) && !value.Contains(email, StringComparison.OrdinalIgnoreCase);
+    public static bool ValidPassword(string value, string? email, string? phone = null) => value.Length is >= 8 and <= 100 && value.Any(char.IsLetter) && value.Any(char.IsDigit) && (string.IsNullOrEmpty(email) || !value.Contains(email, StringComparison.OrdinalIgnoreCase)) && (string.IsNullOrEmpty(phone) || !value.Contains(phone));
     protected ITimeLimitedDataProtector DeactivationProtector => http.HttpContext!.RequestServices.GetRequiredService<IDataProtectionProvider>().CreateProtector("HoTroDuLich.NgungTaiKhoan.v1").ToTimeLimitedDataProtector();
 
     protected static readonly (string Domain, string Input)[] ServiceFields = [("DiaChiPhucVu", "Address"), ("DonViGia", "PriceUnit"), ("ChinhSachHuy", "CancellationPolicy"), ("AnhJson", "PhotoPaths"), ("TenDichVu", "Name"), ("LoaiDichVu", "Type"), ("KhuVucPhucVu", "Region"), ("DonViId", "DonViId"), ("MoTa", "Description"), ("MaDiaDiem", "PlaceId"), ("GiaThamKhao", "Price"), ("ThoiGianPhucVu", "Hours"), ("DieuKienPhucVu", "Terms"), ("TamNgungTu", "PauseFrom"), ("TamNgungDen", "PauseTo"), ("LyDoTamNgung", "PauseReason"), ("AttributesJson", "AttributesJson")];

@@ -30,6 +30,24 @@ public sealed class TinNhanChatConfiguration:IEntityTypeConfiguration<TinNhanCha
   e.Property(x=>x.EditedAt).HasColumnType("datetime2(3)");e.Property(x=>x.DeletedAt).HasColumnType("datetime2(3)");
   e.Property(x=>x.CreatedAt).HasColumnType("datetime2(3)").HasDefaultValueSql("SYSUTCDATETIME()");
   e.HasIndex(x=>new{x.ConversationId,x.Id}).HasDatabaseName("IX_Msg_Chat");
+  e.Property(x=>x.NoiDungThuHoi).HasColumnType("nvarchar(2000)").HasMaxLength(2000);
+  e.Property(x=>x.TepThuHoi).HasColumnType("nvarchar(300)").HasMaxLength(300);
+ }
+}
+public sealed class TinNhanDaGoConfiguration:IEntityTypeConfiguration<TinNhanDaGo>
+{
+ public void Configure(EntityTypeBuilder<TinNhanDaGo> e)
+ {
+  e.ToTable("TinNhanDaGo");e.HasKey(x=>new{x.AccountId,x.MessageId});
+  e.Property(x=>x.CreatedAt).HasColumnType("datetime2(0)").HasDefaultValueSql("SYSUTCDATETIME()");
+ }
+}
+public sealed class CuocTroChuyenDaXoaConfiguration:IEntityTypeConfiguration<CuocTroChuyenDaXoa>
+{
+ public void Configure(EntityTypeBuilder<CuocTroChuyenDaXoa> e)
+ {
+  e.ToTable("CuocTroChuyenDaXoa");e.HasKey(x=>new{x.AccountId,x.ConversationId});
+  e.Property(x=>x.XoaLuc).HasColumnType("datetime2(0)").HasDefaultValueSql("SYSUTCDATETIME()");
  }
 }
 public sealed class TinMauChatConfiguration:IEntityTypeConfiguration<TinMauChat>

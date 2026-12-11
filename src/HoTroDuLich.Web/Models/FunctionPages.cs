@@ -1,6 +1,8 @@
 using HoTroDuLich.Web.Domain;
 namespace HoTroDuLich.Web.Models;
 
+public sealed record AuditActor(string Name, string? Contact, string Role);
+public sealed record AuditPage(List<NhatKyThaoTac> Rows, Dictionary<long, AuditActor> Actors, Dictionary<string, int> Counts, string Group, string? Query, PageNavigation Navigation);
 public record AdminOverview(int PendingServices, int PendingVerifications, int Providers, int PendingExplanations);
 public record AdminReviewRow(BanCapNhatDichVu Revision, string ProviderName);
 public record AdminVerificationRow(HoSoXacMinhNhaCungCap Profile, string ProviderName);

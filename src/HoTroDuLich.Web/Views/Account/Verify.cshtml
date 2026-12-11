@@ -1,0 +1,87 @@
+@model XacMinhPage
+@{
+ Layout="_AccountLayout";ViewData["AccountTab"]="contact";ViewData["AccountGate"]=Model.BatBuoc;
+ ViewData["Title"]="Email và số điện thoại";
+}
+@functions{
+ string? Err(string k)=>TempData["XmError_"+k] as string;
+ string? Dev(string k)=>TempData["XmDev_"+k] as string;
+ static string Ten(bool email)=>email?"email":"số điện thoại";
+
+ async Task ChangeForm(XacMinhKenh k,string id,bool email)
+ {
+  var verified=k.XacMinhLuc!=null;
+  <form action="/tai-khoan/xac-minh/doi" method="post" class="acc-inline-form">@Html.AntiForgeryToken()<input type="hidden" name="kenh" value="@k.Kenh"/>
+   <div class="field"><label for="@(id)-new">@(k.DiaChi==null?(email?"Email":"Số điện thoại"):(email?"Email mới":"Số điện thoại mới"))</label>
+    @if(email){<input class="form-control" id="@(id)-new" name="giaTri" type="email" maxlength="256" autocomplete="email" placeholder="ten@vidu.com" required value="@(verified?null:k.DiaChi)"/>}
+    else{<input class="form-control" id="@(id)-new" name="giaTri" type="tel" inputmode="tel" autocomplete="tel" placeholder="0901 234 567" required value="@(verified?null:k.DiaChi)"/>}
+   </div>
+   @if(verified){<div class="field"><label for="@(id)-pw">Mật khẩu hiện tại</label><input class="form-control" id="@(id)-pw" name="matKhau" type="password" autocomplete="current-password" required/></div>}
+   <button class="btn @(k.DiaChi==null?"btn-dark":"btn-outline")" type="submit">@(k.DiaChi==null?"Thêm "+Ten(email):"Lưu")</button>
+  </form>
+  await Task.CompletedTask;
+ }
+}
+<header class="acc-head">
+ <h1>@(Model.BatBuoc?"Xác minh tài khoản":"Email và số điện thoại")</h1>
+ <p>Dùng để đăng nhập, nhận mã bảo vệ và lấy lại tài khoản. Mã xác minh gồm 6 chữ số, có hiệu lực @XacMinhService.PhutHieuLuc phút; nhập sai @XacMinhService.SoLanSaiToiDa lần thì mã bị hủy.</p>
+</header>
+@if(Model.BatBuoc)
+{
+ <div class="acc-notice" role="status"><strong>Còn một bước nữa.</strong> Xác minh email hoặc số điện thoại bạn vừa đăng ký để bắt đầu dùng Hành Trình. Thông tin còn lại có thể bổ sung sau, tùy bạn.</div>
+}
+@foreach(var k in new[]{Model.Email,Model.Sms})
+{
+ var email=k.Kenh=="Email";var id=email?"xm-email":"xm-sms";var err=Err(k.Kenh);var dev=Dev(k.Kenh);
+ // Khi bat buoc xac minh: an the chua co dia chi de nguoi dung tap trung vao lien he da dang ky.
+ if(Model.BatBuoc&&k.DiaChi==null){continue;}
+ <section class="acc-card acc-channel" id="@id" aria-labelledby="@(id)-title">
+  <div class="acc-channel-top">
+   <span class="acc-row-icon">@Ui.Icon(email?"send":"l-phone")</span>
+   <div class="acc-row-main"><strong id="@(id)-title">@(email?"Email":"Số điện thoại")</strong><span>@(k.DiaChi??("Chưa có "+Ten(email)))</span></div>
+   @if(k.XacMinhLuc!=null){<span class="xm-badge ok">@Ui.Icon("check") Đã xác minh</span>}else if(k.DiaChi!=null){<span class="xm-badge">Chưa xác minh</span>}else{<span class="xm-badge muted">Không bắt buộc</span>}
+  </div>
+  @if(err!=null){<p class="xm-error" role="alert">@err</p>}
+
+  @if(k.DiaChi==null)
+  {
+   <p class="acc-help">@(email?"Thêm email để có thêm cách đăng nhập và nhận mã khi quên mật khẩu.":"Thêm số điện thoại để người cùng chuyến đi liên lạc với bạn và để có thêm cách đăng nhập.")</p>
+   await ChangeForm(k,id,email);
+  }
+  else if(k.XacMinhLuc==null)
+  {
+   <div class="acc-steps">
+    @if(dev!=null){<p class="xm-dev" role="status"><strong>Chế độ thử:</strong> website chưa được cấu hình gửi @(email?"email":"SMS") nên mã hiện ở đây: <code>@dev</code></p>}
+    @if(k.DangChoMa)
+    {
+     <form action="/tai-khoan/xac-minh/nhap" method="post" class="acc-inline-form">@Html.AntiForgeryToken()<input type="hidden" name="kenh" value="@k.Kenh"/>
+      <div class="field"><label for="@(id)-code">Nhập mã 6 số đã gửi tới @k.DiaChi</label>
+       <input class="form-control xm-code" id="@(id)-code" name="ma" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="______"/></div>
+      <button class="btn btn-dark" type="submit">Xác minh</button>
+     </form>
+     <form action="/tai-khoan/xac-minh/gui" method="post" class="acc-actions">@Html.AntiForgeryToken()<input type="hidden" name="kenh" value="@k.Kenh"/>
+      <span class="acc-help">Chưa nhận được mã?</span>
+      @if(k.ChoGuiLai>0){<span class="acc-help">Gửi lại sau @k.ChoGuiLai giây.</span>}else{<button class="btn btn-link xm-resend" type="submit">Gửi lại mã</button>}
+     </form>
+    }
+    else
+    {
+     <form action="/tai-khoan/xac-minh/gui" method="post" class="acc-actions">@Html.AntiForgeryToken()<input type="hidden" name="kenh" value="@k.Kenh"/>
+      <button class="btn btn-dark" type="submit">Gửi mã xác minh</button>
+      <span class="acc-help">@(email?"Mã được gửi tới hộp thư của bạn; hãy xem cả mục Thư rác.":"Mã được gửi qua tin nhắn SMS.")</span>
+     </form>
+    }
+   </div>
+   <details class="acc-more"><summary>@(email?"Nhập sai email? Sửa email":"Nhập sai số? Sửa số điện thoại")</summary>@{await ChangeForm(k,id,email);}</details>
+  }
+  else
+  {
+   <p class="acc-help">Xác minh lúc @Ui.LocalTime(k.XacMinhLuc.Value).ToString("HH:mm, dd/MM/yyyy"). Đổi sang @Ten(email) khác thì cần xác minh lại.</p>
+   <details class="acc-more"><summary>Đổi @Ten(email)</summary>@{await ChangeForm(k,id,email);}</details>
+  }
+ </section>
+}
+@if(Model.BatBuoc)
+{
+ <form action="/Account/Logout" method="post" class="acc-actions">@Html.AntiForgeryToken()<span class="acc-help">Không phải tài khoản của bạn?</span><button class="btn btn-link" type="submit">Đăng xuất</button></form>
+}

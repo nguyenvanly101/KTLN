@@ -77,7 +77,7 @@
     <label class="pe-check"><input type="checkbox" id="pe-f-view"/> Chỉ trong vùng bản đồ đang xem</label>
     <label class="pe-check"><input type="checkbox" id="pe-f-saved"/> Chỉ mục đã lưu của tôi</label>
    </div></details>
-   <p class="pe-pick-count" id="pe-pick-count" aria-live="polite"></p>
+   <div class="pe-pick-countrow"><p class="pe-pick-count" id="pe-pick-count" aria-live="polite"></p><button type="button" class="pe-maptoggle" id="pe-pick-maptoggle" aria-controls="pe-pick-mapwrap" aria-expanded="false">Xem bản đồ</button></div>
    <div id="pe-pick-list-wrap"><div class="pe-pick-list" id="pe-pick-list" aria-live="polite"></div><button type="button" class="btn btn-outline pe-more-btn" id="pe-pick-more" hidden>Xem thêm kết quả</button></div>
    <div class="pe-confirm" id="pe-confirm" hidden>
     <strong id="pe-c-name"></strong><small id="pe-c-meta"></small>
@@ -86,7 +86,7 @@
     <div class="pe-dlg-foot"><button type="button" class="btn btn-outline" id="pe-c-back">Bỏ chọn</button><button type="button" class="btn btn-dark" id="pe-c-add">Thêm</button></div>
    </div>
   </div>
-  <div class="pe-pick-mapwrap"><div class="pe-pick-map" id="pe-pick-map"></div><p class="pe-pick-nomap" id="pe-pick-nomap" hidden>Các kết quả này chưa có vị trí trên bản đồ, bạn vẫn chọn được từ danh sách.</p><p class="pe-legend"><span class="d saved"></span> Đã lưu <span class="d explore"></span> Khám phá <span class="d goong"></span> Gợi ý từ Goong</p></div>
+  <div class="pe-pick-mapwrap" id="pe-pick-mapwrap"><div class="pe-pick-map" id="pe-pick-map"></div><p class="pe-pick-nomap" id="pe-pick-nomap" hidden>Các kết quả này chưa có vị trí trên bản đồ, bạn vẫn chọn được từ danh sách.</p><p class="pe-legend"><span class="d saved"></span> Đã lưu <span class="d explore"></span> Khám phá <span class="d goong"></span> Gợi ý từ Goong</p></div>
  </div>
  <form id="pe-manual" class="pe-manual" hidden>
   <div class="field"><label for="pe-m-name">Tên hoạt động <b class="req">*</b></label><input class="form-control" id="pe-m-name" maxlength="300" autocomplete="off" placeholder="Ví dụ: Dạo phố cổ buổi tối"/></div>

@@ -21,6 +21,18 @@
   var frame = h('iframe'); frame.setAttribute('data-chat-dock-frame', ''); frame.title = 'Hộp thư'; panel.appendChild(frame);
   document.body.appendChild(panel); document.body.appendChild(bubble);
 
+  // Trang co thanh thao tac co dinh o day man hinh (vi du thanh Luu ke hoach): dua nut chat len tren thanh, khong de de len nut Luu.
+  function lift() {
+    var top = 0;
+    document.querySelectorAll('.pe-bar,[data-bottom-bar]').forEach(function (bar) {
+      var s = getComputedStyle(bar), r = bar.getBoundingClientRect();
+      if ((s.position === 'fixed' || s.position === 'sticky') && s.display !== 'none' && r.height > 0 && r.bottom >= window.innerHeight - 2) top = Math.max(top, r.height);
+    });
+    bubble.style.bottom = top ? (top + 12) + 'px' : '';
+  }
+  lift(); window.addEventListener('resize', lift); window.addEventListener('scroll', lift, { passive: true });
+  if (window.ResizeObserver) { var ro = new ResizeObserver(lift); document.querySelectorAll('.pe-bar,[data-bottom-bar]').forEach(function (b) { ro.observe(b); }); }
+
   // Dia chi trong khung: bo/them embed=1 bang URL de khong ghep sai khi co tham so khac.
   function plainUrl(l) { var u = new URL(l.href); u.searchParams.delete('embed'); return u.pathname + u.search; }
   function embedUrl(path) { var u = new URL(path, location.origin); u.searchParams.set('embed', '1'); return u.pathname + u.search; }

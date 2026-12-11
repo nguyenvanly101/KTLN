@@ -1,3 +1,4 @@
+using HoTroDuLich.Web.Domain;
 using HoTroDuLich.Web.Models;
 using HoTroDuLich.Web.Services;
 using Microsoft.AspNetCore.Authentication;
@@ -22,18 +23,33 @@ public class AccountController(TravelService s, IConfiguration config, BranchSer
     {
         var a = await S.Authenticate(i);
         await SessionAuthentication.SignIn(HttpContext, a);
-        if (!a.PhaiDoiMatKhau && string.IsNullOrEmpty(i.ReturnUrl) && a.VaiTro.ToString() == TravelService.ProviderRole && !await branchService.HasAnyBranch(a.MaTaiKhoan))
-            return LocalRedirect("/nha-cung-cap/co-so/them");
-        return LocalRedirect(a.PhaiDoiMatKhau ? "/tai-khoan/doi-mat-khau" : Url.IsLocalUrl(i.ReturnUrl) ? i.ReturnUrl! : SucAccess.Home((a.VaiTro).ToString()));
+        return LocalRedirect(await AfterSignIn(a, i.ReturnUrl));
     }
 
+    /// <summary>Trang sau khi đăng nhập: phải đổi mật khẩu / xác minh thì đi vòng (giữ trang cần về), còn lại về đúng trang đang xem.</summary>
+    internal static async Task<string> AfterSignIn(HttpContext http, TaiKhoan a, string? returnUrl, BranchService? branches = null)
+    {
+        var target = ReturnTo.Safe(returnUrl);
+        if (a.PhaiDoiMatKhau || a.ChuaXacMinhLienHe)
+        {
+            ReturnTo.Remember(http, target);
+            return a.PhaiDoiMatKhau ? "/tai-khoan/doi-mat-khau" : XacMinhController.Page;
+        }
+        if (target != null) return target;
+        if (branches != null && a.VaiTro.ToString() == TravelService.ProviderRole && !await branches.HasAnyBranch(a.MaTaiKhoan)) return "/nha-cung-cap/co-so/them";
+        return SucAccess.Home(a.VaiTro.ToString());
+    }
+    Task<string> AfterSignIn(TaiKhoan a, string? returnUrl) => AfterSignIn(HttpContext, a, returnUrl, branchService);
+
     [SucAuthorize(SucAccess.Registration), HttpGet]
-    public IActionResult Register(string? accountType) => View(new RegisterInput { Role = accountType == "provider" ? TravelService.ProviderRole : TravelService.Traveler });
+    public IActionResult Register(string? accountType, string? returnUrl) => View(new RegisterInput { Role = accountType == "provider" ? TravelService.ProviderRole : TravelService.Traveler, ReturnUrl = ReturnTo.Safe(returnUrl) });
     [SucAuthorize(SucAccess.Registration), HttpPost, EnableRateLimiting("auth")]
     public async Task<IActionResult> Register(RegisterInput i)
     {
-        await S.Register(i);
-        return Done("/Account/Login", "Đăng ký thành công. Hãy đăng nhập; nhà cung cấp sẽ được dẫn tới bước khai cơ sở đầu tiên và chờ xác minh để công bố.");
+        var a = await S.Register(i);
+        ReturnTo.Remember(HttpContext, i.ReturnUrl);
+        await SessionAuthentication.SignIn(HttpContext, a);
+        return Done(XacMinhController.Page, "Đã tạo tài khoản. Bước cuối: xác minh " + (a.Email != null ? "email" : "số điện thoại") + " để bảo vệ tài khoản.");
     }
 
     [Authorize, HttpPost]
@@ -67,7 +83,7 @@ public class AccountController(TravelService s, IConfiguration config, BranchSer
     {
         var a = await S.ChangePassword(i);
         await SessionAuthentication.SignIn(HttpContext, a);
-        return Done(SucAccess.Home(S.Role), "Đã đổi mật khẩu và kết thúc các phiên đăng nhập cũ.");
+        return Done(ReturnTo.Take(HttpContext) ?? SucAccess.Home(S.Role), "Đã đổi mật khẩu và kết thúc các phiên đăng nhập cũ.");
     }
 
     [SucAuthorize(SucAccess.Deactivation), HttpGet]

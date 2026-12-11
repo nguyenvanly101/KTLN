@@ -33,6 +33,8 @@
     book: q('[data-chat-book]'), bookToggle: q('[data-chat-book-toggle]'), bookClose: q('[data-chat-book-close]')
   };
   var base = '/tin-nhan';
+  if (el.listEmpty) el.listEmpty.dataset.text = el.listEmpty.textContent;
+  el.avatar = q('[data-chat-avatar]');
   var mEl = { replyBar: q('[data-chat-replybar]'), replyText: q('[data-chat-reply-text]'), replyCancel: q('[data-chat-reply-cancel]'), pdf: q('[data-chat-pdf]'), geo: q('[data-chat-location]'), emojiBtn: q('[data-chat-emoji]'), emojiPop: q('[data-chat-emoji-pop]') };
   var GLYPH = { like: '👍', love: '❤️', haha: '😂', wow: '😮', sad: '😢', angry: '😡' };
   var EMOJIS = ['😀', '😂', '😍', '🥰', '😊', '😉', '😎', '🤔', '😢', '😡', '👍', '👏', '🙏', '❤️', '🔥', '🎉', '✈️', '🏖️', '🏔️', '🍜', '☕', '📍', '🚗', '🏨'];
@@ -62,6 +64,30 @@
   }
 
   // ---------------------------------------------------------------- danh sach
+  // Anh dai dien bang chu cai dau, mau co dinh theo ten; nhom va co so co bieu tuong rieng.
+  function avatar(name, kind, big) {
+    var s = h('span', 'chat-avatar' + (big ? ' is-lg' : '') + (kind ? ' is-' + kind : ''));
+    s.setAttribute('aria-hidden', 'true');
+    fillAvatar(s, name, kind); return s;
+  }
+  function fillAvatar(s, name, kind) {
+    s.replaceChildren(); s.className = s.className.replace(/ (is-(group|branch|person)|av-\d)/g, '') + (kind ? ' is-' + kind : '');
+    if (kind === 'group' || kind === 'branch') { s.innerHTML = '<svg class="icon" aria-hidden="true"><use href="/images/icons.svg#' + (kind === 'group' ? 'users' : 'pin') + '"></use></svg>'; return; }
+    var n = String(name || '?').trim(), parts = n.split(/\s+/), last = parts[parts.length - 1] || '?';
+    s.textContent = last.charAt(0).toUpperCase();
+    var code = 0; for (var i = 0; i < n.length; i++) code = (code * 31 + n.charCodeAt(i)) >>> 0;
+    s.classList.add('av-' + (code % 8));
+  }
+  function kindOf(c) { return c.group ? 'group' : (!isProvider && c.branchId > 0) ? 'branch' : 'person'; }
+  var local = { term: '', filter: '' };
+  function fold(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase(); }
+  function visible(c) {
+    if (local.filter === 'unread' && !(c.unread > 0)) return false;
+    if (local.filter === 'group' && !c.group) return false;
+    if (local.filter === 'branch' && !(c.branchId > 0 && !c.group)) return false;
+    if (local.term && fold(c.who + ' ' + (c.branchName || '') + ' ' + (c.preview || '')).indexOf(fold(local.term)) < 0) return false;
+    return true;
+  }
   function loadList() {
     var qs = [];
     if (isProvider) { if (st.branch) qs.push('coSo=' + encodeURIComponent(st.branch)); if (st.filter) qs.push('loc=' + st.filter); if (st.term) qs.push('q=' + encodeURIComponent(st.term)); }
@@ -69,27 +95,43 @@
   }
   function renderList() {
     el.list.replaceChildren();
+    var shown = 0;
     st.items.forEach(function (c) {
+      if (!isProvider && !visible(c)) return;
+      shown++;
       var li = h('li', 'chat-item' + (c.id === st.openId ? ' active' : '') + (c.unread > 0 ? ' unread' : ''));
       var a = h('a'); a.href = base + '/' + c.id; a.dataset.id = c.id;
+      if (c.id === st.openId) a.setAttribute('aria-current', 'true');
+      a.appendChild(avatar(c.who, kindOf(c)));
+      var body = h('div', 'chat-item-body');
       var top = h('div', 'chat-item-top'); top.appendChild(h('strong', null, c.who)); top.appendChild(h('time', null, ago(c.at)));
-      a.appendChild(top);
-      if (c.group) a.appendChild(h('small', 'chat-item-branch', 'Nhóm · ' + c.members + ' thành viên'));
-      else if (c.branchName && c.branchName !== c.who) a.appendChild(h('small', 'chat-item-branch', c.branchName));
-      var prev = h('p', null, (c.lastFromMe ? 'Bạn: ' : '') + (c.preview || ''));
-      var row = h('div', 'chat-item-row'); row.appendChild(prev);
+      body.appendChild(top);
+      var sub = c.group ? 'Nhóm · ' + c.members + ' thành viên' : (c.branchName && c.branchName !== c.who ? c.branchName : '');
+      if (sub) body.appendChild(h('small', 'chat-item-branch', sub));
+      var row = h('div', 'chat-item-row'); row.appendChild(h('p', null, (c.lastFromMe ? 'Bạn: ' : '') + (c.preview || 'Chưa có tin nhắn')));
       if (c.unread > 0) row.appendChild(h('span', 'chat-dot', c.unread > 99 ? '99+' : String(c.unread)));
-      a.appendChild(row);
-      if (c.pending > 0) a.appendChild(h('div', 'chat-pending', isProvider ? c.pending + ' yêu cầu đặt chờ xác nhận' : 'Cơ sở đề xuất điều kiện khác — cần bạn phản hồi'));
-      if (c.label || c.state === 'Done') { var tags = h('div', 'chat-tags'); if (c.label) tags.appendChild(h('span', 'chat-tag', c.label)); if (c.state === 'Done') tags.appendChild(h('span', 'chat-tag done', 'Đã xử lý')); a.appendChild(tags); }
+      body.appendChild(row);
+      if (c.pending > 0) body.appendChild(h('div', 'chat-pending', isProvider ? c.pending + ' yêu cầu đặt chờ xác nhận' : 'Cơ sở đề xuất điều kiện khác — cần bạn phản hồi'));
+      if (c.label || c.state === 'Done') { var tags = h('div', 'chat-tags'); if (c.label) tags.appendChild(h('span', 'chat-tag', c.label)); if (c.state === 'Done') tags.appendChild(h('span', 'chat-tag done', 'Đã xử lý')); body.appendChild(tags); }
+      a.appendChild(body);
       a.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); openThread(c.id); });
       li.appendChild(a); el.list.appendChild(li);
     });
-    el.listEmpty.hidden = st.items.length > 0 || !!st.startBranch || !!st.startPeer;
+    var filtered = !isProvider && (local.term || local.filter) && st.items.length > 0;
+    el.listEmpty.textContent = filtered ? 'Không có cuộc trò chuyện phù hợp.' : el.listEmpty.dataset.text;
+    el.listEmpty.hidden = shown > 0 || (!filtered && (!!st.startBranch || !!st.startPeer));
   }
+  var localSearch = q('[data-chat-local-search]');
+  if (localSearch) localSearch.addEventListener('input', function () { local.term = localSearch.value.trim(); renderList(); });
+  app.querySelectorAll('[data-chat-local-filter]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      app.querySelectorAll('[data-chat-local-filter]').forEach(function (x) { x.classList.toggle('active', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+      local.filter = b.dataset.chatLocalFilter; renderList();
+    });
+  });
 
   // ---------------------------------------------------------------- khung chat
-  function setPane(on) { el.pane.hidden = !on; el.placeholder.hidden = on; app.classList.toggle('chat-open', on); }
+  function setPane(on) { el.pane.hidden = !on; el.placeholder.hidden = on; app.classList.toggle('chat-open', on); if (on) { var cg = q('[data-chat-create-group]'); if (cg) cg.hidden = true; } }
   function renderMessages(list, append) {
     var box = el.messages, stick = box.scrollHeight - box.scrollTop - box.clientHeight < 80 || !append;
     if (!append) box.replaceChildren();
@@ -318,7 +360,7 @@
     var mine = isMine(m);
     var w = h('div', 'chat-msg ' + (mine ? 'mine' : 'theirs') + (m.kind === 'Auto' ? ' auto' : '')); w.dataset.id = m.id; w.dataset.day = dayOf(m.at); w.dataset.mine = mine ? '1' : '';
     if (inGroup() && !mine && m.sender) w.appendChild(h('small', 'chat-sender', m.sender));
-    if (m.deleted) { w.appendChild(h('div', 'chat-bubble chat-gone', m.body || 'Tin nhắn đã được thu hồi')); w.appendChild(h('small', 'chat-time', timeOf(m.at))); return w; }
+    if (m.deleted) { var gone = h('div', 'chat-bubble chat-gone', m.body || (mine ? 'Bạn đã thu hồi một tin nhắn' : 'Tin nhắn đã được thu hồi')); w.appendChild(gone); w.appendChild(h('small', 'chat-time', timeOf(m.at))); if (m.kind !== 'Auto') w.appendChild(msgTools(m, w, null)); return w; }
     var b = h('div', 'chat-bubble');
     if (m.replyTo) { var qt = h('button', 'chat-quote'); qt.type = 'button'; qt.appendChild(h('strong', null, m.replyAuthor || 'Tin nhắn')); qt.appendChild(h('span', null, m.replyText || '')); qt.addEventListener('click', function () { jumpTo(m.replyTo); }); b.appendChild(qt); }
     if (m.kind === 'Auto') b.appendChild(h('small', 'chat-auto-tag', 'Trả lời tự động'));
@@ -390,31 +432,98 @@
       api('/chat/' + st.openId + '/bao-cao', { method: 'POST', body: fd }).then(function () { toastLite('Đã gửi báo cáo. Quản trị viên sẽ xem xét.'); }).catch(function (e) { showError(e.message); });
     });
   }
+  // Menu tung tin (kieu Messenger): nut ⋯ khi re chuot, nhan giu tren dien thoai.
+  var MSG_KINDS = ['Text', 'Image', 'Location', 'File'];
+  var openMenu = null;
+  function closeMsgMenu() { if (openMenu) { var w0 = openMenu.parentNode; openMenu.remove(); openMenu = null; if (w0) w0.classList.remove('menu-open'); } }
+  document.addEventListener('click', function (e) { if (openMenu && !openMenu.contains(e.target) && !e.target.closest('[data-msg-more]')) closeMsgMenu(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeMsgMenu(); });
+  el.messages.addEventListener('scroll', function () { closeMsgMenu(); }, { passive: true });
+  function copyText(t) {
+    var done = function () { toastLite('Đã sao chép.'); };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(t).then(done).catch(function () { showError('Không sao chép được.'); }); return; }
+    var ta = h('textarea'); ta.value = t; ta.setAttribute('readonly', ''); ta.className = 'chat-copy-buffer'; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { showError('Không sao chép được.'); } ta.remove();
+  }
+  function startEdit(m, bubble) {
+    var p = bubble && bubble.querySelector('p'); if (!p) return;
+    var inp = h('input', 'form-control'); inp.value = m.body; inp.maxLength = 2000; p.replaceWith(inp); inp.focus();
+    function done(save) {
+      if (!save) { replaceMessage(m.id); return; }
+      var fd = new FormData(); fd.append('body', inp.value);
+      api('/chat/' + st.openId + '/tin/' + m.id + '/sua', { method: 'POST', body: fd }).then(function () { replaceMessage(m.id); }).catch(function (e) { showError(e.message); replaceMessage(m.id); });
+    }
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); done(true); } else if (e.key === 'Escape') done(false); });
+    inp.addEventListener('blur', function () { if (inp.isConnected) done(inp.value.trim() !== m.body); });
+  }
+  function recall(m) {
+    window.htConfirm('Thu hồi tin nhắn này với mọi người? Mọi người trong cuộc trò chuyện sẽ chỉ thấy dòng “Tin nhắn đã được thu hồi”.', { ok: 'Thu hồi', danger: true }).then(function (ok) {
+      if (ok) api('/chat/' + st.openId + '/tin/' + m.id + '/thu-hoi', { method: 'POST' }).then(function () { replaceMessage(m.id); loadList(); }).catch(function (e) { showError(e.message); });
+    });
+  }
+  function removeNode(w) {
+    var prev = w.previousElementSibling, next = w.nextElementSibling; w.remove();
+    if (prev && prev.classList.contains('chat-day') && (!next || next.classList.contains('chat-day'))) prev.remove();
+    updateReceipts();
+  }
+  function hideForMe(m, w) {
+    window.htConfirm('Gỡ tin nhắn này ở phía bạn? Tin chỉ biến mất với bạn, người khác trong cuộc trò chuyện vẫn thấy.', { ok: 'Gỡ' }).then(function (ok) {
+      if (ok) api('/chat/' + st.openId + '/tin/' + m.id + '/go', { method: 'POST' }).then(function () { removeNode(w); if (st.replyTo === m.id) clearReply(); }).catch(function (e) { showError(e.message); });
+    });
+  }
+  function msgMenu(m, w, bubble) {
+    if (openMenu && openMenu.parentNode === w) { closeMsgMenu(); return; }
+    closeMsgMenu();
+    var mine = isMine(m), live = !m.deleted, normal = MSG_KINDS.indexOf(m.kind) >= 0;
+    var age = (Date.now() - new Date(m.at).getTime()) / 60000;
+    var menu = h('div', 'chat-msg-menu'); menu.setAttribute('role', 'menu');
+    if (live && m.kind !== 'Auto') {
+      var row = h('div', 'chat-msg-menu-reacts');
+      Object.keys(GLYPH).forEach(function (k) { var b = h('button', null, GLYPH[k]); b.type = 'button'; b.setAttribute('aria-label', 'Thả ' + k); b.addEventListener('click', function () { closeMsgMenu(); reactTo(m, k); }); row.appendChild(b); });
+      menu.appendChild(row);
+    }
+    function item(label, fn, cls) { var b = h('button', cls || null, label); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.addEventListener('click', function () { closeMsgMenu(); fn(); }); menu.appendChild(b); return b; }
+    if (live) item('Trả lời', function () { setReply(m); });
+    if (live && mine && m.kind === 'Text' && age <= 15) item('Sửa', function () { startEdit(m, bubble); });
+    if (live && m.body) item('Sao chép', function () { copyText(m.body); });
+    if (live && mine && normal) item('Thu hồi với mọi người', function () { recall(m); }, 'is-danger');
+    item('Gỡ ở phía bạn', function () { hideForMe(m, w); });
+    if (!mine && normal) item('Báo cáo', function () { sendReport(m.id); });
+    w.appendChild(menu); w.classList.add('menu-open'); openMenu = menu;
+    // Dat menu theo vi tri bong bong (position: fixed) de khong bi khung cuon cat; khong du cho ben duoi thi mo len tren.
+    if (!window.matchMedia('(hover: none)').matches) {
+      var a = (bubble || w).getBoundingClientRect(), r = menu.getBoundingClientRect(), vh = window.innerHeight, vw = window.innerWidth;
+      var top = a.bottom + 4; if (top + r.height > vh - 8) top = Math.max(8, a.top - r.height - 4);
+      var left = mine ? a.right - r.width : a.left; left = Math.min(Math.max(8, left), vw - r.width - 8);
+      menu.style.setProperty('top', top + 'px'); menu.style.setProperty('left', left + 'px');
+    }
+    var first = menu.querySelector('button'); if (first) first.focus({ preventScroll: true });
+  }
+  function longPress(w, fn) {
+    var t = null, sx = 0, sy = 0;
+    w.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1 || e.target.closest('a,button,input,textarea,.chat-msg-menu')) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY;
+      t = setTimeout(function () { t = null; w.dataset.pressed = '1'; if (navigator.vibrate) navigator.vibrate(10); fn(); }, 450);
+    }, { passive: true });
+    w.addEventListener('touchmove', function (e) { if (t && (Math.abs(e.touches[0].clientX - sx) > 10 || Math.abs(e.touches[0].clientY - sy) > 10)) { clearTimeout(t); t = null; } }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (ev) { w.addEventListener(ev, function (e) { if (t) { clearTimeout(t); t = null; } if (w.dataset.pressed) { delete w.dataset.pressed; if (e.cancelable) e.preventDefault(); } }); });
+    w.addEventListener('contextmenu', function (e) { if (window.matchMedia('(hover: none)').matches) e.preventDefault(); });
+  }
   function msgTools(m, w, bubble) {
     var tools = h('div', 'chat-msg-tools');
     function tool(label, title, fn) { var b = h('button', null, label); b.type = 'button'; b.title = title; b.setAttribute('aria-label', title); b.addEventListener('click', fn); tools.appendChild(b); return b; }
-    var pop = h('div', 'chat-react-pop'); pop.hidden = true;
-    Object.keys(GLYPH).forEach(function (k) { var b = h('button', null, GLYPH[k]); b.type = 'button'; b.addEventListener('click', function () { pop.hidden = true; reactTo(m, k); }); pop.appendChild(b); });
-    tool('😊', 'Thả biểu cảm', function () { pop.hidden = !pop.hidden; });
-    tool('↩', 'Trả lời', function () { setReply(m); });
-    if (!isMine(m) && ['Text', 'Image', 'Location', 'File'].indexOf(m.kind) >= 0) tool('⚑', 'Báo cáo tin nhắn', function () { sendReport(m.id); });
-    var age = (Date.now() - new Date(m.at).getTime()) / 60000;
-    if (isMine(m) && m.kind === 'Text' && age <= 15) tool('✎', 'Sửa tin', function () {
-      var p = bubble.querySelector('p'); if (!p) return;
-      var inp = h('input', 'form-control'); inp.value = m.body; inp.maxLength = 2000; p.replaceWith(inp); inp.focus();
-      function done(save) {
-        if (!save) { replaceMessage(m.id); return; }
-        var fd = new FormData(); fd.append('body', inp.value);
-        api('/chat/' + st.openId + '/tin/' + m.id + '/sua', { method: 'POST', body: fd }).then(function () { replaceMessage(m.id); }).catch(function (e) { showError(e.message); replaceMessage(m.id); });
-      }
-      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); done(true); } else if (e.key === 'Escape') done(false); });
-    });
-    if (isMine(m) && ['Text', 'Image', 'Location', 'File'].indexOf(m.kind) >= 0 && age <= 10) tool('🗑', 'Thu hồi', function () {
-      window.htConfirm('Thu hồi tin nhắn này? Mọi người trong cuộc trò chuyện sẽ chỉ thấy dòng “Tin nhắn đã được thu hồi”.', { ok: 'Thu hồi' }).then(function (ok) {
-        if (ok) api('/chat/' + st.openId + '/tin/' + m.id + '/thu-hoi', { method: 'POST' }).then(function () { replaceMessage(m.id); }).catch(function (e) { showError(e.message); });
-      });
-    });
-    tools.appendChild(pop); return tools;
+    if (!m.deleted) {
+      var pop = h('div', 'chat-react-pop'); pop.hidden = true;
+      Object.keys(GLYPH).forEach(function (k) { var b = h('button', null, GLYPH[k]); b.type = 'button'; b.addEventListener('click', function () { pop.hidden = true; reactTo(m, k); }); pop.appendChild(b); });
+      if (m.kind !== 'Auto') tool('😊', 'Thả biểu cảm', function () { closeMsgMenu(); pop.hidden = !pop.hidden; });
+      tool('↩', 'Trả lời', function () { setReply(m); });
+      tools.appendChild(pop);
+    }
+    var more = tool('⋯', 'Thêm', function () { msgMenu(m, w, bubble); });
+    more.dataset.msgMore = ''; more.setAttribute('aria-haspopup', 'menu');
+    longPress(w, function () { msgMenu(m, w, bubble); });
+    return tools;
   }
   function updateReceipts() {
     if (inGroup()) return;
@@ -423,20 +532,22 @@
     var last = nodes.length ? nodes[nodes.length - 1] : null;
     if (last) { var r = last.querySelector('.chat-receipt'); r.textContent = Number(last.dataset.id) <= st.otherRead ? ' · Đã xem' : ' · Đã gửi'; }
   }
-  function renderContext(c) {
+  function renderContext(c, phone) {
     if (!el.context) return;
     el.context.replaceChildren(); el.context.hidden = !c; if (!c) return;
-    if (c.photo) { var img = h('img'); img.src = c.photo; img.alt = ''; img.width = 56; img.height = 56; el.context.appendChild(img); }
-    var box = h('div'); var a = h('a'); a.href = c.url; a.appendChild(h('strong', null, c.name)); box.appendChild(a);
-    box.appendChild(h('small', null, c.address));
-    var facts = [c.hours, c.price].filter(Boolean).join(' · '); if (facts) box.appendChild(h('small', null, facts));
+    if (c.photo) { var img = h('img'); img.src = c.photo; img.alt = ''; img.width = 44; img.height = 44; el.context.appendChild(img); }
+    var box = h('div', 'chat-context-copy');
+    var facts = [c.address, c.hours, c.price].filter(Boolean).join(' · ');
+    box.appendChild(h('span', null, facts || c.name));
+    if (phone) box.appendChild(h('small', null, 'Cần gấp? Gọi ' + phone));
     el.context.appendChild(box);
+    var a = h('a', 'chat-context-link', 'Xem cơ sở'); a.href = c.url; el.context.appendChild(a);
   }
   function applyThread(t) {
     clearReply();
     st.thread = t; st.openId = t.item.id; st.otherRead = t.otherReadId;
     setPane(true); showError('');
-    el.title.textContent = t.item.who;
+    el.title.textContent = t.item.who; if (el.avatar) fillAvatar(el.avatar, t.item.who, kindOf(t.item));
     var group = !!t.item.group;
     var first = t.me === 'Traveler', hasBranch = t.item.branchId > 0;
     if (group) { first = false; hasBranch = false; }
@@ -445,14 +556,14 @@
     else if (t.otherOnline) sub = 'Đang hoạt động' + (sub ? ' · ' + sub : '');
     el.sub.textContent = sub;
     el.meta.replaceChildren();
-    if (first && t.phone) el.meta.appendChild(h('span', null, 'Cần gấp? Gọi ' + t.phone));
+    if (first && t.phone && !t.context) el.meta.appendChild(h('span', null, 'Cần gấp? Gọi ' + t.phone));
     el.branchLink.hidden = !hasBranch; el.branchLink.href = '/co-so/' + t.item.branchId; el.branchLink.textContent = 'Xem cơ sở';
     var rb = q('[data-chat-report]'); if (rb) rb.hidden = group;
     el.blockBtn.hidden = group; el.blockBtn.textContent = t.blockedByMe ? 'Bỏ chặn' : 'Chặn';
     el.stateBtn.hidden = true;
     if (!first && hasBranch) { el.stateBtn.hidden = false; el.stateBtn.textContent = t.item.state === 'Done' ? 'Mở lại' : '✓ Đã xử lý'; el.stateBtn.title = t.item.state === 'Done' ? 'Mở lại cuộc trò chuyện' : 'Đánh dấu đã xử lý'; if (el.note) el.note.value = t.note || ''; if (el.label) el.label.value = t.item.label || ''; loadQuick(t.item.branchId); } else { el.quick.hidden = true; }
     if (el.noteBox) el.noteBox.hidden = first || !hasBranch;
-    renderMembers(t); renderContext(t.context);
+    renderMembers(t); renderContext(t.context, first ? t.phone : null);
     el.blocked.hidden = t.canSend; el.blocked.textContent = t.blocked || '';
     el.form.hidden = !t.canSend;
     st.lastId = t.messages.length ? t.messages[t.messages.length - 1].id : 0;
@@ -498,7 +609,7 @@
   function startMode(info) {
     st.startBranch = info.branchId; st.startPeer = null; st.openId = null; st.thread = null; st.lastId = 0; st.otherRead = 0;
     setPane(true); showError('');
-    el.title.textContent = info.branchName; el.sub.textContent = [info.eta, info.actual].filter(Boolean).join(' · ');
+    el.title.textContent = info.branchName; if (el.avatar) fillAvatar(el.avatar, info.branchName, 'branch'); el.sub.textContent = [info.eta, info.actual].filter(Boolean).join(' · ');
     el.branchLink.hidden = false; el.branchLink.href = '/co-so/' + info.branchId; el.branchLink.textContent = 'Xem cơ sở';
     el.stateBtn.hidden = true; el.blockBtn.hidden = true; if (el.noteBox) el.noteBox.hidden = true; el.meta.replaceChildren(); el.messages.replaceChildren();
     if (info.greeting) el.messages.appendChild(h('div', 'chat-greeting', info.greeting));
@@ -511,7 +622,7 @@
   function startPeerMode(info) {
     st.startPeer = info.peerId; st.startBranch = null; st.openId = null; st.thread = null; st.lastId = 0; st.otherRead = 0;
     setPane(true); showError('');
-    el.title.textContent = info.peerName; el.sub.textContent = 'Trao đổi trước khi cùng đi';
+    el.title.textContent = info.peerName; if (el.avatar) fillAvatar(el.avatar, info.peerName, 'person'); el.sub.textContent = 'Trao đổi trước khi cùng đi';
     el.branchLink.hidden = true; el.stateBtn.hidden = true; el.blockBtn.hidden = true; if (el.noteBox) el.noteBox.hidden = true; el.quick.hidden = true;
     el.bookToggle.hidden = true; el.book.hidden = true; el.meta.replaceChildren(); el.messages.replaceChildren();
     el.messages.appendChild(h('div', 'chat-greeting', 'Giới thiệu bản thân và nói về chuyến đi bạn dự định. Hai bạn trò chuyện tại đây trước khi quyết định đi cùng.'));
@@ -695,6 +806,17 @@
       rows.forEach(function (r) { var b = h('button', 'chat-chip' + (score(r, lastIn) > 0 ? ' suggest' : ''), (score(r, lastIn) > 0 ? '✨ ' : '') + r.title); b.type = 'button'; b.title = r.body; b.addEventListener('click', function () { el.input.value = (el.input.value ? el.input.value + '\n' : '') + r.body; autosize(); el.input.focus(); }); el.quick.appendChild(b); });
     }).catch(function () { el.quick.hidden = true; });
   }
+  var clearBtn = q('[data-chat-clear]');
+  if (clearBtn) clearBtn.addEventListener('click', function () {
+    if (!st.openId) return; var id = st.openId;
+    window.htConfirm('Xóa cuộc trò chuyện này? Các tin nhắn chỉ bị xóa ở phía bạn, người kia vẫn thấy. Khi có tin nhắn mới, cuộc trò chuyện sẽ hiện lại.', { ok: 'Xóa', danger: true }).then(function (ok) {
+      if (!ok) return;
+      api('/chat/' + id + '/xoa', { method: 'POST' }).then(function () {
+        try { localStorage.removeItem('chat-draft:c' + id); } catch (e) { /* bo qua */ }
+        st.openId = null; st.thread = null; setPane(false); app.classList.remove('chat-open'); history.pushState({}, '', base); loadList(); toastLite('Đã xóa cuộc trò chuyện ở phía bạn.');
+      }).catch(function (e) { showError(e.message); });
+    });
+  });
   var reportBtn = q('[data-chat-report]'); if (reportBtn) reportBtn.addEventListener('click', function () { if (st.openId) sendReport(null); });
   el.blockBtn.addEventListener('click', function () {
     if (!st.thread) return; var fd = new FormData(); fd.append('block', st.thread.blockedByMe ? 'false' : 'true');
@@ -709,6 +831,7 @@
     el.note.addEventListener('change', saveMeta); el.label.addEventListener('change', saveMeta);
     app.querySelectorAll('[data-chat-filter]').forEach(function (b) { b.addEventListener('click', function () { app.querySelectorAll('[data-chat-filter]').forEach(function (x) { x.classList.toggle('active', x === b); }); st.filter = b.dataset.chatFilter; loadList(); }); });
     // Menu "+" (tep PDF, vi tri) dong lai sau khi chon; o soan tin da tu cao bang autosize().
+    document.addEventListener('click', function (e) { app.querySelectorAll('details.chat-plus[open],details.chat-more[open]').forEach(function (d) { if (!d.contains(e.target)) d.open = false; }); });
     app.querySelectorAll('.chat-plus-menu > *').forEach(function (b) { b.addEventListener('click', function () { var d = b.closest('details'); if (d) setTimeout(function () { d.open = false; }, 0); }); });
     var noteToggle = q('[data-chat-note-toggle]');
     if (noteToggle && el.noteBox) noteToggle.addEventListener('click', function () { el.noteBox.classList.toggle('open'); var d = noteToggle.closest('details'); if (d) d.open = false; if (el.noteBox.classList.contains('open') && el.note) el.note.focus(); });

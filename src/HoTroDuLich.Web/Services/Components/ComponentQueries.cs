@@ -65,7 +65,7 @@ public partial class DangKyService:ITaiKhoan,IHoSoNguoiDung,INhaCungCap,IHoSoXac
  public Task<TaiKhoan?> LayTaiKhoan(long id)=>db.TaiKhoan.SingleOrDefaultAsync(x=>x.MaTaiKhoan==id);
  public Task<bool> DangHoatDong(long id)=>db.TaiKhoan.AnyAsync(x=>x.MaTaiKhoan==id&&x.TrangThai==TrangThaiTaiKhoan.HoatDong);
  public Task<bool> SoDienThoaiDaDung(string phone,long? except=null)=>db.TaiKhoan.AnyAsync(x=>x.SoDienThoai==phone&&(except==null||x.MaTaiKhoan!=except));
- public async Task CapNhatSoDienThoai(long id,string? phone){var a=await LayTaiKhoan(id).HoacLoi("Không tìm thấy dữ liệu.");a.SoDienThoai=NormalizePhone(phone);}
+ public async Task CapNhatSoDienThoai(long id,string? phone){var a=await LayTaiKhoan(id).HoacLoi("Không tìm thấy dữ liệu.");var moi=NormalizePhone(phone);if(a.Email==null&&moi==null)throw new BusinessException("Tài khoản chưa có email nên cần giữ số điện thoại để đăng nhập.",422,field:"Phone");if(a.SoDienThoai!=moi)a.SoDienThoaiXacMinhLuc=null;a.SoDienThoai=moi;}
  public async Task NgungTaiKhoan(long id){var a=await LayTaiKhoan(id).HoacLoi("Không tìm thấy dữ liệu.");a.TrangThai=TrangThaiTaiKhoan.DaNgung;a.ThoiDiemNgung=Clock.BayGioUtc;a.DauPhien=Guid.NewGuid();}
  public async Task<List<SharedPerson>> LayThongTinChiaSe(IEnumerable<long> ids,long? viewer){Require(viewer==null||viewer==UserId,"Không có quyền dùng danh tính khác.",403);var result=new List<SharedPerson>();foreach(var id in ids.Distinct())result.Add(await LayThongTinChiaSe(id));return result;}
  public async Task CapNhatTruong(long id,ProfileInput i){var p=await LayHoSo(id);p.TenHienThi=i.Name;p.GioiThieu=i.Bio;p.NoiSinhSong=i.City;p.SoThich=i.Interests;p.ThongTinChiaSe=Enum.Parse<ThongTinChiaSe>(i.Privacy);p.ThoiDiemCapNhat=Clock.BayGioUtc;}

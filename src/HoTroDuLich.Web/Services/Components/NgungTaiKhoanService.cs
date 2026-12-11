@@ -21,7 +21,7 @@ public partial class NgungTaiKhoanService(AppDbContext context, IHttpContextAcce
         var obligations = new List<AccountObligation>();
         var hasOpen=await Resolve<IYeuCauDatDichVu>().CoNghiaVuMo(UserId,Enum.Parse<VaiTro>(Role));
         List<YeuCauDatDichVu> bookings = hasOpen?await serviceDatDichVu.TruyVanYeuCau().Where(x => new HoTroDuLich.Web.Domain.TrangThaiYeuCau[] { HoTroDuLich.Web.Domain.TrangThaiYeuCau.ChoPhanHoi, HoTroDuLich.Web.Domain.TrangThaiYeuCau.DeXuatKhac, HoTroDuLich.Web.Domain.TrangThaiYeuCau.DaXacNhan, HoTroDuLich.Web.Domain.TrangThaiYeuCau.ChoKiemTra }.Contains(x.TrangThai)).ToListAsync():[];
-        obligations.AddRange(bookings.Select(x => new AccountObligation("Yêu cầu #" + x.MaYeuCau + " · " + Labels.Status(x.TrangThai.ToString()), "/Bookings/Detail/" + x.MaYeuCau)));
+        obligations.AddRange(bookings.Select(x => new AccountObligation("Yêu cầu đặt dịch vụ #" + x.MaYeuCau + " · " + Labels.Status(x.TrangThai.ToString()), "/Bookings/Detail/" + x.MaYeuCau)));
         if (Role == Traveler&&await Resolve<IThoaThuanDongHanh>().CoThoaThuanHieuLuc(UserId))
         {
             var agreements = await serviceThoaThuanDongHanh.TruyVanThoaThuan().Where(x => x.TrangThai == HoTroDuLich.Web.Domain.TrangThaiThoaThuan.DaXacNhan).ToListAsync();

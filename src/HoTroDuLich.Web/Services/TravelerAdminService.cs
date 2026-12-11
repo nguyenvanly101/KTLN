@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HoTroDuLich.Web.Services;
 
-public sealed record TravelerRow(long Id,string Email,string? Phone,string Name,DateTime CreatedAt,bool Active,int Posts,int Reports);
+public sealed record TravelerRow(long Id,string? Email,string? Phone,string Name,DateTime CreatedAt,bool Active,int Posts,int Reports);
 public sealed record TravelerPage(List<TravelerRow> Items,string Query,string Status,int Total);
 
 /// <summary>Quan tri vien quan ly tai khoan khach du lich: tim, xem, khoa / mo khoa.</summary>
@@ -18,7 +18,7 @@ public sealed class TravelerAdminService(AppDbContext context,IHttpContextAccess
   var query=db.TaiKhoan.AsNoTracking().Where(a=>a.VaiTro==VaiTro.KHACH_DU_LICH);
   if(status=="DaNgung")query=query.Where(a=>a.TrangThai==TrangThaiTaiKhoan.DaNgung);
   else if(status=="HoatDong")query=query.Where(a=>a.TrangThai==TrangThaiTaiKhoan.HoatDong);
-  if(q.Length>0)query=query.Where(a=>a.Email.Contains(q)||(a.SoDienThoai!=null&&a.SoDienThoai.Contains(q))||db.HoSoNguoiDung.Any(h=>h.MaTaiKhoan==a.MaTaiKhoan&&h.TenHienThi.Contains(q)));
+  if(q.Length>0)query=query.Where(a=>(a.Email!=null&&a.Email.Contains(q))||(a.SoDienThoai!=null&&a.SoDienThoai.Contains(q))||db.HoSoNguoiDung.Any(h=>h.MaTaiKhoan==a.MaTaiKhoan&&h.TenHienThi.Contains(q)));
   var total=await query.CountAsync();
   var rows=await query.OrderByDescending(a=>a.MaTaiKhoan).Take(100).Select(a=>new{a.MaTaiKhoan,a.Email,a.SoDienThoai,a.ThoiDiemTao,a.TrangThai,
    Name=db.HoSoNguoiDung.Where(h=>h.MaTaiKhoan==a.MaTaiKhoan).Select(h=>h.TenHienThi).FirstOrDefault(),

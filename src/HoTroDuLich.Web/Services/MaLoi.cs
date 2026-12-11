@@ -57,6 +57,7 @@ public static class MaLoi {
  ["0701-04"] = (404, "Không tìm thấy yêu cầu"),
  ["0701-05"] = (409, "Yêu cầu đã thay đổi (khách đã sửa, rút hoặc đã được xử lý)"),
  ["0701-06"] = (400, "Vui lòng nhập lý do từ chối"),
+ ["0701-08"] = (400, "Vui lòng giải thích điều kiện đề xuất cho khách"),
  ["0701-07"] = (422, "Điều kiện đề xuất trùng với yêu cầu hiện tại"),
  ["0801-01"] = (404, "Không tìm thấy yêu cầu"),
  ["0801-02"] = (422, "Yêu cầu/thỏa thuận không còn ở trạng thái được sửa hoặc hủy"),

@@ -34,7 +34,7 @@ public sealed class ReviewReplyInput : CommandInput
 public sealed class ReviewModerationInput : CommandInput
 {
     public string Part { get; set; } = "Review";
-    [MaxLength(500,ErrorMessage="Lý do tối đa 500 ký tự.")] public new string? Reason { get; set; }
+    // Lý do dùng thuộc tính của CommandInput (tối đa 500 ký tự, được để trống): hiện lại nội dung không cần lý do.
 }
 public sealed record ReviewEntry(DanhGiaDichVu Review,string ServiceName,long ServiceId);
 public sealed record ReviewFeed(DichVuDuLich Service,List<DanhGiaDichVu> Items,int Total,double? Average,int Page);

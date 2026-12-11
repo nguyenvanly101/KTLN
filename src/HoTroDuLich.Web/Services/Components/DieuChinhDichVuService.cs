@@ -98,7 +98,7 @@ public partial class DieuChinhDichVuService(AppDbContext context, IHttpContextAc
             db.Add(new DeNghiDieuChinhDichVu { MaLuotGui = i.SubmissionId, MaYeuCau = i.Id, LoaiDeNghi = System.Enum.Parse<HoTroDuLich.Web.Domain.LoaiDeNghi>(i.Kind), DieuKienCu = BookingSnapshot(y), NgayBatDauMoi = i.Kind == "ThayDoi" ? i.Start : null, NgayKetThucMoi = i.Kind == "ThayDoi" ? i.End : null, SoNguoiMoi = i.Kind == "ThayDoi" ? i.People : null, SoLuongMoi = i.Kind == "ThayDoi" ? i.Quantity : null, GioMoi = i.Kind == "ThayDoi" ? i.Time : null, DieuKienMoi = i.Kind == "ThayDoi" ? i.Terms : null, LyDo = i.Reason.Trim(), TrangThai = HoTroDuLich.Web.Domain.TrangThaiDeNghiDieuChinh.ChoPhanHoi });
             var s = await Find<DichVuDuLich>(y.MaDichVu);
             var p = await Find<NhaCungCapDichVu>(s.MaNhaCungCap);
-            serviceThongBao.Tao(p.MaTaiKhoan,"DeNghiDieuChinhMoi","Có đề nghị điều chỉnh yêu cầu #" + i.Id,"/Bookings/Detail/" + i.Id);
+            serviceThongBao.Tao(p.MaTaiKhoan,"DeNghiDieuChinhMoi","Khách đề nghị " + (i.Kind == "Huy" ? "hủy" : "điều chỉnh") + " yêu cầu #" + i.Id,"/Bookings/Detail/" + i.Id);
         });
     }
 
@@ -162,7 +162,7 @@ public partial class DieuChinhDichVuService(AppDbContext context, IHttpContextAc
             if (d.TrangThai == HoTroDuLich.Web.Domain.TrangThaiDeNghiDieuChinh.ChapNhan && d.LoaiDeNghi == HoTroDuLich.Web.Domain.LoaiDeNghi.ThayDoi && (d.GioMoi != null || d.NgayBatDauMoi != null))
                 KiemTraChuaQuaGio(y.NgayBatDau, y.ThoiGianDenDi, s.LoaiDichVu, "Ngày giờ mới của đề nghị đã qua nên không áp dụng được nữa.");
             d.ThoiDiemPhanHoi = Clock.BayGioUtc;
-            serviceThongBao.Tao(customer ? p.MaTaiKhoan : y.MaTaiKhoan,d.TrangThai==TrangThaiDeNghiDieuChinh.ChapNhan?"DeNghiDieuChinhDuocChapNhan":d.TrangThai==TrangThaiDeNghiDieuChinh.TuChoi?"DeNghiDieuChinhBiTuChoi":d.TrangThai==TrangThaiDeNghiDieuChinh.DeXuatKhac?"DeNghiDieuChinhCoDeXuatKhac":"DeNghiDieuChinhDaRut","Đề nghị điều chỉnh #" + d.MaDeNghi + ": " + Labels.Status((d.TrangThai).ToString()),"/Bookings/Detail/" + y.MaYeuCau);
+            serviceThongBao.Tao(customer ? p.MaTaiKhoan : y.MaTaiKhoan,d.TrangThai==TrangThaiDeNghiDieuChinh.ChapNhan?"DeNghiDieuChinhDuocChapNhan":d.TrangThai==TrangThaiDeNghiDieuChinh.TuChoi?"DeNghiDieuChinhBiTuChoi":d.TrangThai==TrangThaiDeNghiDieuChinh.DeXuatKhac?"DeNghiDieuChinhCoDeXuatKhac":"DeNghiDieuChinhDaRut","Yêu cầu #" + y.MaYeuCau + ": đề nghị điều chỉnh " + Labels.Status((d.TrangThai).ToString()).ToLowerInvariant(),"/Bookings/Detail/" + y.MaYeuCau);
         });
     }
 

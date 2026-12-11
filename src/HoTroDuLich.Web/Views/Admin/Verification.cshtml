@@ -1,2 +1,46 @@
 @model (HoSoXacMinhNhaCungCap Profile,NhaCungCapDichVu Provider,List<TaiLieuXacMinh> Files,List<QuyetDinhXacMinh> Decisions)
-@{ViewData["Title"]="Xác minh nhà cung cấp";var h=Model.Profile;var p=Model.Provider;}<div class="container-narrow"><a class="back" href="/Admin/Verifications">← Hồ sơ xác minh</a><div class="page-head"><div><h1>@p.TenDonVi</h1><p>Hồ sơ #@h.MaHoSo · Người đại diện: @h.NguoiDaiDien</p></div><div class="actions"></div></div><div class="panel"><span class="badge @Labels.Badge(h.TrangThaiXuLy.ToString())">@Labels.Status(h.TrangThaiXuLy.ToString())</span><dl class="facts"><div><dt>Địa chỉ</dt><dd>@p.DiaChi</dd></div><div><dt>Liên hệ</dt><dd>@p.SoDienThoai · @p.EmailLienHe</dd></div></dl><p class="prose">@h.NoiDungDangKy</p><h3>Tài liệu xác minh</h3>@foreach(var f in Model.Files){<a class="help" href="/Account/Download?kind=verification&id=@f.MaTaiLieu">↓ @f.TenTepGoc · Lần nộp @f.LanNop</a>}@if(Model.Files.Count==0){<p class="help">Chưa có tệp đính kèm.</p>}@foreach(var d in Model.Decisions){<div class="notice">Lượt @d.LanXuLy · @Labels.Status(d.KetQua.ToString()) · @d.LyDo @d.KetQuaXacMinh</div>}</div>@if(h.TrangThaiXuLy.ToString()=="ChoXacMinh"){<div class="panel"><h2>Quyết định xác minh</h2><partial name="_DecisionForm" model='new DecisionFormModel("/Admin/Verify",new Dictionary<string,string>{["Id"]=h.MaHoSo.ToString(),["Version"]=TravelService.Token(h.RowVersion)},[new("DaXacMinh","Xác minh","Giấy tờ khớp. Nhà cung cấp được hoạt động và đăng dịch vụ.","Ghi chú cho nhà cung cấp (không bắt buộc)",false,"Ví dụ: Giấy phép kinh doanh khớp tên đơn vị và người đại diện."),new("CanBoSung","Yêu cầu bổ sung","Thiếu hoặc chưa rõ giấy tờ. Nhà cung cấp sửa rồi gửi lại.","Cần bổ sung gì",true,"Ví dụ: Ảnh giấy phép bị mờ, gửi lại bản rõ hơn."),new("TuChoi","Từ chối","Hồ sơ không hợp lệ. Nhà cung cấp không được hoạt động.","Lý do từ chối",true,"Ví dụ: Thông tin đơn vị không khớp với giấy phép.",true)],"Reason","Nhà cung cấp sẽ thấy nội dung này trong thông báo và trang hồ sơ. Tối đa 500 ký tự.")'/></div>}</div>
+@{ViewData["Title"]="Xác minh nhà cung cấp";var h=Model.Profile;var p=Model.Provider;var waiting=h.TrangThaiXuLy.ToString()=="ChoXacMinh";}
+<div class="container-wide adm-detail">
+ <a class="back" href="/Admin/Verifications">← Hồ sơ xác minh</a>
+ <div class="page-head">
+  <div>
+   <span class="eyebrow">Hồ sơ #@h.MaHoSo · Nhà cung cấp #@p.MaNhaCungCap</span>
+   <h1>@p.TenDonVi</h1>
+   <p class="adm-head-badges"><span class="badge @Labels.Badge(h.TrangThaiXuLy.ToString())">@Labels.Status(h.TrangThaiXuLy.ToString())</span><span>Người đại diện: <b>@h.NguoiDaiDien</b></span></p>
+  </div>
+ </div>
+
+ <div class="adm-detail-grid">
+  <div class="adm-detail-main">
+   <section class="panel">
+    <h2>Nội dung đăng ký</h2>
+    @if(string.IsNullOrWhiteSpace(h.NoiDungDangKy)){<p class="help">Nhà cung cấp không ghi thêm nội dung.</p>}else{<p class="prose">@h.NoiDungDangKy</p>}
+    <h3 class="adm-sub">Tài liệu xác minh</h3>
+    @if(Model.Files.Count==0){<p class="help">Chưa có tệp đính kèm.</p>}
+    else{<ul class="adm-files">@foreach(var f in Model.Files){<li><a class="adm-file" href="/Account/Download?kind=verification&id=@f.MaTaiLieu">↓ @f.TenTepGoc</a><span class="help">Lần nộp @f.LanNop</span></li>}</ul>}
+   </section>
+   @if(waiting)
+   {
+    <section class="panel">
+     <h2>Quyết định xác minh</h2>
+     <partial name="_DecisionForm" model='new DecisionFormModel("/Admin/Verify",new Dictionary<string,string>{["Id"]=h.MaHoSo.ToString(),["Version"]=TravelService.Token(h.RowVersion)},[new("DaXacMinh","Xác minh","Giấy tờ khớp. Nhà cung cấp được hoạt động và đăng dịch vụ.","Ghi chú cho nhà cung cấp (không bắt buộc)",false,"Ví dụ: Giấy phép kinh doanh khớp tên đơn vị và người đại diện."),new("CanBoSung","Yêu cầu bổ sung","Thiếu hoặc chưa rõ giấy tờ. Nhà cung cấp sửa rồi gửi lại.","Cần bổ sung gì",true,"Ví dụ: Ảnh giấy phép bị mờ, gửi lại bản rõ hơn."),new("TuChoi","Từ chối","Hồ sơ không hợp lệ. Nhà cung cấp không được hoạt động.","Lý do từ chối",true,"Ví dụ: Thông tin đơn vị không khớp với giấy phép.",true)],"Reason","Nhà cung cấp sẽ thấy nội dung này trong thông báo và trang hồ sơ. Tối đa 500 ký tự.")'/>
+    </section>
+   }
+  </div>
+  <aside class="adm-detail-side">
+   <section class="panel">
+    <h2>Thông tin đơn vị</h2>
+    <dl class="adm-facts">
+     <div><dt>Địa chỉ</dt><dd>@(string.IsNullOrWhiteSpace(p.DiaChi)?"—":p.DiaChi)</dd></div>
+     <div><dt>Điện thoại</dt><dd>@(string.IsNullOrWhiteSpace(p.SoDienThoai)?"—":p.SoDienThoai)</dd></div>
+     <div><dt>Email</dt><dd>@(string.IsNullOrWhiteSpace(p.EmailLienHe)?"—":p.EmailLienHe)</dd></div>
+    </dl>
+   </section>
+   <section class="panel">
+    <h2>Các lượt xử lý</h2>
+    @if(Model.Decisions.Count==0){<p class="help">Đây là lượt xem xét đầu tiên.</p>}
+    <ol class="adm-timeline">@foreach(var d in Model.Decisions){<li><span class="adm-timeline-meta">Lượt @d.LanXuLy</span><h3>@Labels.Status(d.KetQua.ToString())</h3>@if(!string.IsNullOrWhiteSpace(d.LyDo)){<p>@d.LyDo</p>}@if(!string.IsNullOrWhiteSpace(d.KetQuaXacMinh)){<p class="help">@d.KetQuaXacMinh</p>}</li>}</ol>
+   </section>
+  </aside>
+ </div>
+</div>

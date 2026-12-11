@@ -75,6 +75,8 @@ public sealed partial class DiscoveryService(AppDbContext db,TravelService trave
  long Me=>travel.UserId;
  bool Admin=>travel.Role==TravelService.AdminRole;
  IQueryable<DiscoveryEntry> Public(){var services=travel.PublicServices();var publicBranches=branches.PublicBranches();return db.Set<DiscoveryEntry>().Where(e=>e.Status=="Published"&&(e.PlaceId==null||db.DiaDiemDuLich.Any(p=>p.MaDiaDiem==e.PlaceId&&p.DangHienThi))&&(e.ServiceId==null||services.Any(s=>s.MaDichVu==e.ServiceId))&&(e.BranchId==null||publicBranches.Any(b=>b.Id==e.BranchId)));}
+ /// <summary>Muc Kham pha dang cong bo (dich vu/dia diem/chi nhanh con hien thi), cho trang lap ke hoach tu loc va xep hang.</summary>
+ public IQueryable<DiscoveryEntry> PublicEntries()=>Public();
  public async Task<DiscoveryEntry> PublicEntry(long id)=>await Public().AsNoTracking().SingleOrDefaultAsync(e=>e.Id==id)??throw new BusinessException("Thông tin này chưa được công bố hoặc đã được ẩn.",404);
  public async Task<long?> LegacyId(long? place=null,long? service=null)=>await Public().Where(x=>(place!=null&&x.PlaceId==place)||(service!=null&&x.ServiceId==service)).Select(x=>(long?)x.Id).FirstOrDefaultAsync();
  void Signed()=>travel.RoleRequired(TravelService.Traveler,TravelService.ProviderRole,TravelService.AdminRole);

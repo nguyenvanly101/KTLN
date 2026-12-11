@@ -88,15 +88,30 @@ public sealed partial class ChatService
   var result=new List<ChatReportDto>();
   foreach(var r in rows)
   {
-   var ctx=new List<string>();
+   var ctx=new List<string>();bool recalled=false,hasFile=false;
    if(r.MessageId is long mid)
    {
-    var around=await db.Set<TinNhanChat>().AsNoTracking().Where(m=>m.ConversationId==r.ConversationId&&m.Id<=mid&&(m.DeletedAt==null||m.Id==mid)).OrderByDescending(m=>m.Id).Take(4).ToListAsync();
-    ctx=around.OrderBy(m=>m.Id).Select(m=>(m.Id==mid?"▶ ":"")+(m.SenderId!=null?names.GetValueOrDefault(m.SenderId.Value,"#"+m.SenderId):"Hệ thống")+": "+Cut(m.Body,200)+(m.DeletedAt!=null?" (đã ẩn)":"")).ToList();
+    // Tin da thu hoi van hien ban sao an (chi quan tri xem duoc) de doi chieu bao cao.
+    var around=await db.Set<TinNhanChat>().AsNoTracking().Where(m=>m.ConversationId==r.ConversationId&&m.Id<=mid&&(m.DeletedAt==null||m.NoiDungThuHoi!=null||m.Id==mid)).OrderByDescending(m=>m.Id).Take(4).ToListAsync();
+    string Text(TinNhanChat m)=>m.NoiDungThuHoi!=null?Cut(m.NoiDungThuHoi,200)+" (người gửi đã thu hồi)":Cut(m.Body,200)+(m.DeletedAt!=null?" (đã ẩn)":"");
+    ctx=around.OrderBy(m=>m.Id).Select(m=>(m.Id==mid?"▶ ":"")+(m.SenderId!=null?names.GetValueOrDefault(m.SenderId.Value,"#"+m.SenderId):"Hệ thống")+": "+Text(m)).ToList();
+    var target=around.FirstOrDefault(m=>m.Id==mid);
+    recalled=target?.NoiDungThuHoi!=null;hasFile=target?.TepThuHoi!=null;
    }
-   result.Add(new ChatReportDto(r.Id,r.ReporterId,names.GetValueOrDefault(r.ReporterId,"#"+r.ReporterId),r.TargetId,r.TargetId==null?null:names.GetValueOrDefault(r.TargetId.Value,"#"+r.TargetId),r.ConversationId,r.Reason,r.Note,Utc(r.CreatedAt),ctx,r.MessageId));
+   result.Add(new ChatReportDto(r.Id,r.ReporterId,names.GetValueOrDefault(r.ReporterId,"#"+r.ReporterId),r.TargetId,r.TargetId==null?null:names.GetValueOrDefault(r.TargetId.Value,"#"+r.TargetId),r.ConversationId,r.Reason,r.Note,Utc(r.CreatedAt),ctx,r.MessageId,recalled,hasFile));
   }
   return result;
+ }
+ /// <summary>Ảnh hoặc tệp của tin bị báo cáo mà người gửi đã thu hồi: chỉ quản trị viên mở được.</summary>
+ public async Task<(string Path,string Name)> ReportFile(long reportId)
+ {
+  RoleRequired(AdminRole);
+  var r=await db.Set<BaoCaoChat>().AsNoTracking().SingleOrDefaultAsync(x=>x.Id==reportId)??throw new BusinessException("Không tìm thấy báo cáo.",404);
+  var f=r.MessageId==null?null:await db.Set<TinNhanChat>().AsNoTracking().Where(m=>m.Id==r.MessageId&&m.ConversationId==r.ConversationId).Select(m=>m.TepThuHoi).FirstOrDefaultAsync();
+  Require(f!=null,"Không có tệp.",404);
+  var path=Resolve<ILuuTepService>().DuongDanAnToan(f!);
+  Require(System.IO.File.Exists(path)&&Path.GetExtension(path).ToLowerInvariant() is ".jpg" or ".jpeg" or ".png" or ".pdf","Không tìm thấy tệp.",404);
+  return (path,"tin-"+r.MessageId+Path.GetExtension(path).ToLowerInvariant());
  }
  /// <summary>Xử lý báo cáo; mặc định ẩn tin nhắn bị báo cáo (đặc tả 4.303 anNoiDung), quản trị có thể đóng mà không ẩn.</summary>
  public async Task CloseReport(long id,bool anTin=true)

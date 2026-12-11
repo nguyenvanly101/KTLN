@@ -44,6 +44,27 @@ public sealed partial class ChatService
   await Execute(async()=>{msg=await AppendCard(c.Id,false,"Event","Cơ sở đã nhận cọc "+Labels.Money(row.Amount)+" cho yêu cầu #"+y.MaYeuCau+".",y.MaYeuCau);});
   Notify(c.TravelerId,await SecondAccount(c),new{t="msg",c=c.Id,m=msg!.Id});
  }
+ /// <summary>
+ /// Ghi mot dong su kien vao cuoc tro chuyen cua yeu cau (neu yeu cau da co the trong chat) de hai ben thay
+ /// cac thao tac lam o trang chi tiet yeu cau: xac nhan, tu choi, de nghi doi, ghi ket qua...
+ /// </summary>
+ public async Task BookingEvent(long requestId,string text)
+ {
+  if(UserId==0||Role is not (Traveler or ProviderRole))return;
+  var convId=await db.Set<TinNhanChat>().AsNoTracking().Where(m=>m.BookingRequestId==requestId&&m.Kind=="Booking").Select(m=>(long?)m.ConversationId).FirstOrDefaultAsync();
+  if(convId is not long id)return;
+  var c=await db.Set<CuocTroChuyen>().AsNoTracking().SingleAsync(x=>x.Id==id);
+  if(c.BlockedById!=null)return;
+  ChatMessageDto? msg=null;
+  await Execute(async()=>{msg=await AppendCard(c.Id,Role==Traveler,"Event",text,requestId);});
+  Notify(c.TravelerId,await SecondAccount(c),new{t="msg",c=c.Id,m=msg!.Id});
+ }
+ /// <summary>Su kien theo trang thai hien tai cua yeu cau (sau khi phan hoi / ghi ket qua o trang chi tiet).</summary>
+ public async Task BookingStatusEvent(long requestId,string? decision)
+ {
+  var after=await db.YeuCauDatDichVu.AsNoTracking().SingleOrDefaultAsync(x=>x.MaYeuCau==requestId);
+  if(after!=null)await BookingEvent(requestId,StatusText(after,decision,Role==Traveler));
+ }
  /// <summary>Ten hien thi cua khach (trang chi tiet yeu cau cua nha cung cap).</summary>
  public Task<string> NameOf(long account)=>TravelerName(account);
  /// <summary>Yeu cau co ghi co so thi hai ben nhan tin duoc voi nhau.</summary>
@@ -210,7 +231,15 @@ public sealed class ChatReminderService(AppDbContext db,ChatBroker broker,IDongH
    m.DeletedAt=clock.BayGioUtc;m.Body="";m.ImagePath=null;m.FilePath=null;m.FileName=null;m.Lat=null;m.Lng=null;
   }
   if(old.Count>0){db.RemoveRange(await db.Set<PhanUngTin>().Where(r=>old.Select(o=>o.Id).Contains(r.MessageId)).ToListAsync());await db.SaveChangesAsync();}
-  return old.Count;
+  // Ban sao an cua tin da thu hoi cung chi giu toi moc luu.
+  var recalled=await db.Set<TinNhanChat>().Where(m=>m.NoiDungThuHoi!=null&&m.CreatedAt<cutoff).Take(500).ToListAsync();
+  foreach(var m in recalled)
+  {
+   if(m.TepThuHoi!=null){try{var path=files.DuongDanAnToan(m.TepThuHoi);if(System.IO.File.Exists(path))System.IO.File.Delete(path);}catch{/* se don sau */}}
+   m.NoiDungThuHoi=null;m.TepThuHoi=null;
+  }
+  if(recalled.Count>0)await db.SaveChangesAsync();
+  return old.Count+recalled.Count;
  }
 }
 

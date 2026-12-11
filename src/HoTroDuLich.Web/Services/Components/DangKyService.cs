@@ -15,23 +15,26 @@ using System.Security.Cryptography;
 namespace HoTroDuLich.Web.Services;
 public partial class DangKyService(AppDbContext context, IHttpContextAccessor accessor, IWebHostEnvironment environment, IConfiguration configuration, IServiceProvider provider, INhatKyService serviceNhatKy) : NghiepVuService(context, accessor, environment, configuration, provider), IDangKyService
 {
-    public async Task DangKyAsync(RegisterInput i)
+    public async Task<TaiKhoan> DangKyAsync(RegisterInput i)
     {
         Ensure(new[] { Traveler, ProviderRole }.Contains(i.Role), "1001-01");
         i.Phone = NormalizePhone(i.Phone);
         i.ContactPhone = NormalizePhone(i.ContactPhone);
         Validate(i, "1001-02");
-        var email = i.Email.Trim().ToLowerInvariant();
-        Ensure(ValidPassword(i.Password, email) && i.Password == i.ConfirmPassword, "1001-03", "Password");
-        Ensure(!await db.TaiKhoan.AnyAsync(x => x.Email == email || (i.Phone != null && x.SoDienThoai == i.Phone)), "1001-04");
+        var email = string.IsNullOrWhiteSpace(i.Email) ? null : i.Email.Trim().ToLowerInvariant();
+        Ensure(email != null || i.Phone != null, "1001-02", "Email");
+        Ensure(ValidPassword(i.Password, email, i.Phone) && i.Password == i.ConfirmPassword, "1001-03", "Password");
+        Ensure(!await db.TaiKhoan.AnyAsync(x => (email != null && x.Email == email) || (i.Phone != null && x.SoDienThoai == i.Phone)), "1001-04");
         var files = await StoreFiles(i.Role == ProviderRole ? i.Documents.Take(5).ToList() : []);
+        TaiKhoan? created = null;
         await Execute(async () =>
         {
-            Ensure(!await db.TaiKhoan.AnyAsync(x => x.Email == email || (i.Phone != null && x.SoDienThoai == i.Phone)), "1001-04");
-            var a = new TaiKhoan
+            Ensure(!await db.TaiKhoan.AnyAsync(x => (email != null && x.Email == email) || (i.Phone != null && x.SoDienThoai == i.Phone)), "1001-04");
+            var a = created = new TaiKhoan
             {
                 Email = email,
                 SoDienThoai = i.Phone,
+                PhaiXacMinhLienHe = true,
                 VaiTro = System.Enum.Parse<HoTroDuLich.Web.Domain.VaiTro>(i.Role),
                 TrangThai = HoTroDuLich.Web.Domain.TrangThaiTaiKhoan.HoatDong
             };
@@ -47,7 +50,7 @@ public partial class DangKyService(AppDbContext context, IHttpContextAccessor ac
                     TenDonVi = string.IsNullOrWhiteSpace(i.Organization) ? i.Name.Trim() : i.Organization.Trim(),
                     DiaChi = string.IsNullOrWhiteSpace(i.Address) ? "Cập nhật khi tạo cơ sở" : i.Address.Trim(),
                     SoDienThoai = i.ContactPhone ?? i.Phone!,
-                    EmailLienHe = string.IsNullOrWhiteSpace(i.ContactEmail) ? email : i.ContactEmail.Trim().ToLowerInvariant(),
+                    EmailLienHe = string.IsNullOrWhiteSpace(i.ContactEmail) ? email! : i.ContactEmail.Trim().ToLowerInvariant(),
                     NguoiLienHe = string.IsNullOrWhiteSpace(i.ContactName) ? i.Name.Trim() : i.ContactName.Trim(),
                     LoaiHinh = string.IsNullOrWhiteSpace(i.OrganizationType) ? "Chưa phân loại" : i.OrganizationType.Trim(),
                     TrangThaiXacMinh = HoTroDuLich.Web.Domain.TrangThaiXacMinh.ChoXacMinh
@@ -69,6 +72,7 @@ public partial class DangKyService(AppDbContext context, IHttpContextAccessor ac
 
             serviceNhatKy.Ghi("DangKyTaiKhoan", "TaiKhoan", a.MaTaiKhoan, null, i.Role);
         });
+        return created!;
     }
 
     public async Task<HoSoNguoiDung> LayHoSo(long id) => await db.HoSoNguoiDung.SingleOrDefaultAsync(x => x.MaTaiKhoan == id) ?? throw new BusinessException("Không tìm thấy hồ sơ.", 404);

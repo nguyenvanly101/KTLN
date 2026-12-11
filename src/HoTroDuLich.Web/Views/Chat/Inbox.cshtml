@@ -9,13 +9,23 @@
  @Html.AntiForgeryToken()
  <div class="chat-app" data-chat-app data-me="@Model.Me" data-account="@User.FindFirstValue(ClaimTypes.NameIdentifier)" data-open="@Model.OpenId" data-filter-branch="@Model.BranchFilter" data-start-branch="@Model.Start?.BranchId">
   <aside class="chat-list panel" aria-label="Danh sách cuộc trò chuyện">
-   @if(!branch){<div class="chat-toolbar"><button type="button" class="btn btn-outline" data-chat-notify hidden title="Nhận thông báo khi có tin nhắn mới lúc bạn đang ở tab khác">🔔 Bật thông báo</button><button type="button" class="btn btn-dark" data-chat-open-compose>@Ui.Icon("plus") Tin nhắn mới</button><button type="button" class="btn btn-outline" data-chat-open-create>@Ui.Icon("users") Tạo nhóm</button></div>}
-   @if(!branch){<div class="chat-compose" data-chat-compose hidden><input class="form-control" type="search" placeholder="Gõ tên bạn bè hoặc cơ sở…" data-chat-compose-q aria-label="Tìm người hoặc cơ sở"/><div class="chat-compose-results" data-chat-compose-results></div></div>}
+   <div class="chat-list-head">
+    <h2>@(branch?"Tin nhắn khách":"Tin nhắn")</h2>
+    <div class="chat-list-tools">
+     @if(!branch){<button type="button" class="chat-icon-btn" data-chat-notify hidden title="Bật thông báo khi có tin mới lúc bạn ở tab khác" aria-label="Bật thông báo tin nhắn">@Ui.Icon("bell")</button>
+      <button type="button" class="chat-icon-btn" data-chat-open-create title="Tạo nhóm chat" aria-label="Tạo nhóm chat">@Ui.Icon("users")</button>
+      <button type="button" class="chat-icon-btn is-primary" data-chat-open-compose title="Tin nhắn mới" aria-label="Tin nhắn mới">@Ui.Icon("plus")</button>}
+     else{<a class="chat-icon-btn" href="/nha-cung-cap/tin-nhan/cai-dat" title="Cài đặt &amp; tin mẫu" aria-label="Cài đặt và tin mẫu">@Ui.Icon("l-wrench")</a>}
+    </div>
+   </div>
+   @if(!branch){<div class="chat-compose" data-chat-compose hidden><p class="chat-compose-label">Nhắn cho bạn bè hoặc một cơ sở</p><input class="form-control" type="search" placeholder="Gõ tên bạn bè hoặc cơ sở…" data-chat-compose-q aria-label="Tìm người hoặc cơ sở"/><div class="chat-compose-results" data-chat-compose-results></div></div>
+    <div class="chat-filters"><div class="chat-search">@Ui.Icon("search")<input type="search" placeholder="Tìm cuộc trò chuyện" data-chat-local-search aria-label="Tìm cuộc trò chuyện"/></div>
+     <div class="chat-tabs" role="tablist" aria-label="Lọc cuộc trò chuyện"><button type="button" class="active" data-chat-local-filter="">Tất cả</button><button type="button" data-chat-local-filter="unread">Chưa đọc</button><button type="button" data-chat-local-filter="group">Nhóm</button><button type="button" data-chat-local-filter="branch">Cơ sở</button></div></div>}
    @if(branch)
    {
     <div class="chat-filters">@if(Model.Branches.Count>1){<select class="form-select" data-chat-branch aria-label="Cơ sở"><option value="">Mọi cơ sở</option>@foreach(var b in Model.Branches){<option value="@b.Id" selected="@(Model.BranchFilter==b.Id)">@b.Name</option>}</select>}
      <div class="chat-tabs" role="tablist"><button type="button" class="active" data-chat-filter="">Tất cả</button><button type="button" data-chat-filter="unread">Chưa đọc</button><button type="button" data-chat-filter="booking">Chờ xác nhận</button><button type="button" data-chat-filter="done">Đã xử lý</button></div>
-     <div class="chat-search-row"><input class="form-control" type="search" placeholder="Tìm khách hoặc nội dung…" data-chat-search aria-label="Tìm trong tin nhắn"/><a class="chat-gear" href="/nha-cung-cap/tin-nhan/cai-dat" title="Cài đặt &amp; tin mẫu" aria-label="Cài đặt và tin mẫu">⚙</a></div></div>
+     <div class="chat-search">@Ui.Icon("search")<input type="search" placeholder="Tìm khách hoặc nội dung…" data-chat-search aria-label="Tìm trong tin nhắn"/></div></div>
    }
    <ul class="chat-items" data-chat-list></ul>
    <p class="chat-empty" data-chat-list-empty hidden>@(branch?"Chưa có tin nhắn nào.":"Chưa có tin nhắn. Mở trang cơ sở hoặc một bài tìm bạn đồng hành rồi bấm “Nhắn tin”.")</p>
@@ -29,9 +39,9 @@
     <div class="form-actions"><button type="button" class="btn btn-dark" data-chat-group-go>Tạo nhóm</button><button type="button" class="btn btn-outline" data-chat-create-close>Hủy</button></div>
    </div>
    <div class="chat-pane" data-chat-pane hidden>
-    <header class="chat-head"><button type="button" class="chat-back" data-chat-back aria-label="Quay lại danh sách">←</button><div class="chat-head-main"><strong data-chat-title></strong><small data-chat-sub></small></div>
-     <div class="chat-head-actions"><button type="button" class="btn btn-outline" data-chat-state hidden></button><button type="button" class="btn btn-outline" data-chat-members-toggle hidden>@Ui.Icon("users") Thành viên</button>
-      <details class="chat-more" data-header-menu><summary aria-label="Thêm thao tác">⋯</summary><div class="chat-more-menu"><a data-chat-branch-link href="#" hidden>Xem cơ sở</a>@if(branch){<button type="button" data-chat-note-toggle>Ghi chú nội bộ &amp; nhãn</button>}<button type="button" data-chat-block hidden></button><button type="button" data-chat-report hidden>Báo cáo</button></div></details></div></header>
+    <header class="chat-head"><button type="button" class="chat-back" data-chat-back aria-label="Quay lại danh sách">@Ui.Icon("arrow")</button><span class="chat-avatar is-lg" data-chat-avatar aria-hidden="true"></span><div class="chat-head-main"><strong data-chat-title></strong><small data-chat-sub></small></div>
+     <div class="chat-head-actions"><button type="button" class="btn btn-outline" data-chat-state hidden></button><button type="button" class="chat-icon-btn" data-chat-members-toggle hidden title="Thành viên nhóm" aria-label="Thành viên nhóm">@Ui.Icon("users")</button>
+      <details class="chat-more" data-header-menu><summary class="chat-icon-btn" aria-label="Thêm thao tác" title="Thêm thao tác">⋯</summary><div class="chat-more-menu"><a data-chat-branch-link href="#" hidden>Xem cơ sở</a>@if(branch){<button type="button" data-chat-note-toggle>Ghi chú nội bộ &amp; nhãn</button>}<button type="button" data-chat-block hidden></button><button type="button" data-chat-report hidden>Báo cáo</button><button type="button" class="is-danger" data-chat-clear>Xóa cuộc trò chuyện</button></div></details></div></header>
     <div class="chat-context" data-chat-context hidden></div>
     <div class="chat-members" data-chat-members hidden>
      <div class="chat-members-row"><input class="form-control" maxlength="100" data-chat-rename aria-label="Tên nhóm"/><button type="button" class="btn btn-outline" data-chat-rename-go>Đổi tên</button></div>
@@ -66,16 +76,25 @@
     </form>
     <div class="chat-replybar" data-chat-replybar hidden><span data-chat-reply-text></span><button type="button" data-chat-reply-cancel aria-label="Bỏ trả lời">✕</button></div>
     <div class="chat-emoji-pop" data-chat-emoji-pop hidden></div>
+    <div class="chat-file" data-chat-file hidden>@Ui.Icon("image")<span data-chat-file-name></span><button type="button" class="chat-file-clear" data-chat-file-clear aria-label="Bỏ tệp đã chọn">✕</button></div>
+    <div class="chat-actions">
+     <button type="button" class="chat-action-chip" data-chat-book-toggle hidden>@Ui.Icon("ticket") Đặt dịch vụ</button>
+     <button type="button" class="chat-action-chip" data-chat-connect-toggle hidden>@Ui.Icon("users") Mời vào chuyến đi</button>
+    </div>
     <form class="chat-composer" data-chat-form>
-     <button type="button" class="btn btn-outline chat-book-toggle" data-chat-connect-toggle hidden>@Ui.Icon("users") Mời vào chuyến đi</button>
-     <button type="button" class="btn btn-outline chat-book-toggle" data-chat-book-toggle hidden>@Ui.Icon("ticket") Đặt dịch vụ</button>
-     <label class="chat-attach" title="Gửi ảnh">@Ui.Icon("image")<span class="sr-only">Gửi ảnh</span><input type="file" accept="image/jpeg,image/png" data-chat-image hidden/></label>
-     <button type="button" class="chat-attach" title="Biểu tượng cảm xúc" data-chat-emoji>😊<span class="sr-only">Biểu tượng cảm xúc</span></button>
-     <details class="chat-plus"><summary class="chat-attach" title="Gửi thêm">＋<span class="sr-only">Gửi thêm tệp hoặc vị trí</span></summary><div class="chat-plus-menu"><label>📄 Tệp PDF<input type="file" accept="application/pdf" data-chat-pdf hidden/></label><button type="button" data-chat-location>📍 Vị trí của tôi</button></div></details>
-     <textarea class="form-control" rows="1" maxlength="2000" placeholder="Nhập tin nhắn…" data-chat-input aria-label="Nội dung tin nhắn"></textarea>
-     <button class="btn btn-dark" type="submit" data-chat-send>@Ui.Icon("send") <span>Gửi</span></button>
+     <details class="chat-plus"><summary class="chat-icon-btn" title="Gửi ảnh, tệp hoặc vị trí" aria-label="Gửi ảnh, tệp hoặc vị trí">@Ui.Icon("plus")</summary>
+      <div class="chat-plus-menu">
+       <label>@Ui.Icon("image") Ảnh (JPG, PNG)<input type="file" accept="image/jpeg,image/png" data-chat-image hidden/></label>
+       <label>📄 Tệp PDF<input type="file" accept="application/pdf" data-chat-pdf hidden/></label>
+       <button type="button" data-chat-location>📍 Vị trí của tôi</button>
+      </div>
+     </details>
+     <div class="chat-input">
+      <textarea rows="1" maxlength="2000" placeholder="Nhập tin nhắn…" data-chat-input aria-label="Nội dung tin nhắn"></textarea>
+      <button type="button" class="chat-emoji-btn" title="Biểu tượng cảm xúc" aria-label="Biểu tượng cảm xúc" data-chat-emoji>😊</button>
+     </div>
+     <button class="chat-send" type="submit" data-chat-send aria-label="Gửi tin nhắn" title="Gửi (Enter)">@Ui.Icon("send")</button>
     </form>
-    <div class="chat-file" data-chat-file hidden><span data-chat-file-name></span> <button type="button" class="text-link" data-chat-file-clear>Bỏ ảnh</button></div>
     @if(branch){<div class="chat-note" data-chat-notebox hidden><label for="chat-note">Ghi chú nội bộ (khách không thấy)</label><textarea class="form-control" id="chat-note" rows="2" maxlength="500" data-chat-note></textarea><input class="form-control" maxlength="30" placeholder="Nhãn: đã đặt, hỏi giá…" data-chat-label aria-label="Nhãn cuộc trò chuyện"/></div>}
     <p class="chat-error" data-chat-error role="alert" hidden></p>
    </div>

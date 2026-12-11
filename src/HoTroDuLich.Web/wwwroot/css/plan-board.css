@@ -176,3 +176,36 @@
 .pe-e-order[hidden]{display:none}
 .pe-e-order span{grid-column:1/-1;font-size:13.5px;color:var(--muted)}
 .pe-e-order .btn{width:100%;justify-content:center;white-space:nowrap}
+
+/* Hop thoai them dich vu: dong dem ket qua kem nut bat ban do (chi hien tren man hep) */
+.pe-pick-countrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.pe-pick-countrow .pe-pick-count{margin:0}
+.pe-maptoggle{display:none;border:1px solid #d5dce8;background:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600;color:#0b5fd1;cursor:pointer}
+.pe-maptoggle:hover{background:#eef4fd}
+.pe-picker #pe-groups,.pe-picker #pe-kinds{scrollbar-width:none}
+.pe-picker #pe-groups::-webkit-scrollbar,.pe-picker #pe-kinds::-webkit-scrollbar{display:none}
+/* Man hep (<= 860px): ca hop thoai cuon mot luong; danh sach ket qua ngay duoi bo loc; ban do an, bat bang nut. */
+@media(max-width:860px){
+ dialog[open].pe-picker:not(.pe-narrow){height:calc(100dvh - 24px);max-height:none;overflow:hidden;padding:14px}
+ .pe-picker .pe-pick-grid{display:flex;flex-direction:column;gap:10px;overflow-y:auto;overscroll-behavior:contain;flex:1;min-height:0}
+ .pe-picker .pe-pick-left{display:contents}
+ .pe-picker .pe-pick-left>*{flex-shrink:0}
+ .pe-picker #pe-pick-list-wrap{min-height:0!important;max-height:none!important;overflow:visible;flex:none}
+ .pe-maptoggle{display:inline-block}
+ .pe-picker .pe-pick-mapwrap{display:none;flex:none}
+ .pe-picker.pe-map-on .pe-pick-mapwrap{display:flex;order:1}
+ .pe-picker #pe-pick-list-wrap{order:2}
+ .pe-picker .pe-pick-map{height:240px!important;min-height:240px;flex:none}
+ .pe-picker #pe-confirm{order:3;border-top:0;padding-top:0}
+ /* Dang xac nhan mot muc: chi hien bieu mau xac nhan; "Bo chon" quay lai danh sach. */
+ .pe-picker .pe-pick-grid:has(#pe-confirm:not([hidden])) .pe-pick-left>:not(#pe-confirm),
+ .pe-picker .pe-pick-grid:has(#pe-confirm:not([hidden])) .pe-pick-mapwrap{display:none!important}
+}
+.pe-page [aria-invalid="true"]{border-color:#c0392b!important;box-shadow:0 0 0 3px rgba(192,57,43,.14)!important}
+.pe-picker .pe-card-sm.is-added{border-color:#9cc3f5;background:#f5f9ff}
+/* Nut sua nhanh trong canh bao: goi y lich cho ngay trong, goi y cho o cho dem chua co */
+.pe-warnside li:has(.pe-warnfix){display:flex;align-items:center;gap:6px;padding-right:8px}
+.pe-warnside li:has(.pe-warnfix)>a{flex:1}
+.pe-warnfix{flex:none;border:1px solid #d9a63a;background:#fff;color:#5c3d00;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.pe-warnfix:hover{background:#fdeccb}.pe-warnfix:disabled{opacity:.6;cursor:wait}
+.pe-warnlist li:has(.pe-warnfix){display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:default}

@@ -97,7 +97,7 @@ public class ProviderController(TravelService s,BranchService branches) : AppCon
     {
         i.AttributesJson = BranchTemplates.Collect(Request.Form, DanhMuc.ChuanHoa(i.Type));
         await S.SaveService(i);
-        return Done("/Provider", i.AppliedNow ? "Đã cập nhật ngay: giá, giờ phục vụ, điều kiện và tạm ngừng không cần chờ duyệt." : i.Operation == "LuuNhap" ? "Đã lưu bản nháp dịch vụ." : "Đã gửi phiên bản chờ duyệt. Nội dung đang công bố chỉ thay đổi sau khi Admin chấp thuận.");
+        return Done("/Provider", i.AppliedNow ? "Đã cập nhật ngay: giá, giờ phục vụ, điều kiện và tạm ngừng không cần chờ duyệt." : i.Operation == "LuuNhap" ? "Đã lưu bản nháp dịch vụ." : "Đã gửi phiên bản chờ duyệt. Nội dung đang công bố chỉ thay đổi sau khi quản trị viên chấp thuận.");
     }
 
     [SucAuthorize(SucAccess.ServiceManagement)]
@@ -141,7 +141,7 @@ public class ProviderController(TravelService s,BranchService branches) : AppCon
     public async Task<IActionResult> Explain(CommandInput i)
     {
         await S.Explain(i);
-        return Done("/Provider/Rights", "Đã gửi giải trình. Quyền hoạt động chỉ thay đổi khi Admin quyết định.");
+        return Done("/Provider/Rights", "Đã gửi giải trình. Quyền hoạt động chỉ thay đổi khi quản trị viên quyết định.");
     }
 
     [SucAuthorize(SucAccess.ProviderRights)]

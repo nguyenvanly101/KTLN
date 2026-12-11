@@ -620,7 +620,7 @@ public sealed class PostService(AppDbContext context,IHttpContextAccessor access
   var commentIds=rows.Where(x=>x.r.CommentId!=null).Select(x=>x.r.CommentId!.Value).ToList();
   var comments=await db.Set<BinhLuan>().AsNoTracking().Where(c=>commentIds.Contains(c.Id)).ToDictionaryAsync(c=>c.Id,c=>c.Content);
   return rows.Select(x=>new PostReportDto(x.r.Id,names.GetValueOrDefault(x.r.ReporterId,"?"),x.r.Reason,x.r.Note,Utc(x.r.CreatedAt),x.r.PostId,x.r.CommentId,
-   x.r.CommentId!=null?"[Bình luận] "+Cut(comments.GetValueOrDefault(x.r.CommentId.Value,""),200):Cut(x.p.Content,200),names.GetValueOrDefault(x.p.AuthorId,"?"),x.p.DeletedAt!=null||x.r.Status=="Hidden")).ToList();
+   x.r.CommentId!=null?Cut(comments.GetValueOrDefault(x.r.CommentId.Value,""),2000):Cut(x.p.Content,2000),names.GetValueOrDefault(x.p.AuthorId,"?"),x.p.DeletedAt!=null||x.r.Status=="Hidden")).ToList();
  }
  /// <summary>Quan tri vien xu ly: an noi dung (bai viet hoac binh luan) hoac bo qua bao cao.</summary>
  public async Task HandleReport(long id,bool hide)

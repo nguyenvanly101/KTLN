@@ -27,5 +27,5 @@ public class AdminController(TravelService s):AppController(s){
  [HttpPost] public async Task<IActionResult> Rights(CommandInput i){await S.SetProviderRights(i);return Done("/Admin/Provider/"+i.Id);}
  [SucAuthorize(SucAccess.ProviderRights)]
  [HttpPost] public async Task<IActionResult> Explanation(CommandInput i,long providerId){await S.ReviewExplanation(i);return Done("/Admin/Provider/"+providerId);}
- public async Task<IActionResult> Audit()=>View(await S.AuditLog());
+ public async Task<IActionResult> Audit(string? q,string? status,int page=1)=>View(await S.AuditPage(status,q,page));
 }

@@ -58,7 +58,7 @@ public partial class DangNhapService(AppDbContext context, IHttpContextAccessor 
         var a = await Find<TaiKhoan>(UserId);
         var hasher = new PasswordHasher<TaiKhoan>();
         Ensure(hasher.VerifyHashedPassword(a, a.MatKhauBam, i.OldPassword) != PasswordVerificationResult.Failed, "1101-02", "OldPassword");
-        Ensure(ValidPassword(i.NewPassword, a.Email) && i.NewPassword == i.ConfirmPassword && i.NewPassword != i.OldPassword, "1001-03", "NewPassword");
+        Ensure(ValidPassword(i.NewPassword, a.Email, a.SoDienThoai) && i.NewPassword == i.ConfirmPassword && i.NewPassword != i.OldPassword, "1001-03", "NewPassword");
         await Execute(async () =>
         {
             a=await Resolve<ITaiKhoan>().LayTaiKhoan(UserId).HoacLoi("Không tìm thấy dữ liệu.");

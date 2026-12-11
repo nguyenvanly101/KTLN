@@ -4,7 +4,7 @@ namespace HoTroDuLich.Web.Domain;
 public partial class TaiKhoan
 {
     public long MaTaiKhoan { get; set; }
-    public string Email { get; set; } = "";
+    public string? Email { get; set; }
     public string? SoDienThoai { get; set; }
     public string MatKhauBam { get; set; } = "";
     public VaiTro VaiTro { get; set; } = default;

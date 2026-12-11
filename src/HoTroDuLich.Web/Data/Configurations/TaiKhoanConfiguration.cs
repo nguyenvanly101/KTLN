@@ -7,7 +7,7 @@ public sealed class TaiKhoanConfiguration : IEntityTypeConfiguration<TaiKhoan> {
  e.ToTable("TaiKhoan");
  e.HasKey(x => x.MaTaiKhoan);
  e.Property(x => x.Email).HasMaxLength(256);
- e.ToTable(t => t.HasCheckConstraint("CK_TaiKhoan_Email", "[Email] LIKE '%_@_%._%' AND [Email] NOT LIKE '% %'"));
+ e.ToTable(t => t.HasCheckConstraint("CK_TaiKhoan_Email", "[Email] IS NULL OR ([Email] LIKE '%_@_%._%' AND [Email] NOT LIKE '% %')"));
  e.Property(x => x.SoDienThoai).HasMaxLength(15);
  e.ToTable(t => t.HasCheckConstraint("CK_TaiKhoan_SoDienThoai", "[SoDienThoai] LIKE '0%' AND [SoDienThoai] NOT LIKE '%[^0-9]%' AND LEN([SoDienThoai]) BETWEEN 10 AND 11"));
  e.Property(x => x.MatKhauBam).HasMaxLength(500);
@@ -17,7 +17,7 @@ public sealed class TaiKhoanConfiguration : IEntityTypeConfiguration<TaiKhoan> {
  e.ToTable(t => t.HasCheckConstraint("CK_TaiKhoan_TrangThai", "[TrangThai] IN ('HoatDong','DaNgung')"));
  e.Property(x => x.RowVersion).IsRowVersion();
  e.ToTable(t => t.HasCheckConstraint("CK_TaiKhoan_Ngung", "(TrangThai = 'DaNgung' AND ThoiDiemNgung IS NOT NULL) OR (TrangThai = 'HoatDong' AND ThoiDiemNgung IS NULL)"));
- e.HasIndex(x => x.Email, "UX_TaiKhoan_Email").IsUnique().HasDatabaseName("UX_TaiKhoan_Email");
+ e.HasIndex(x => x.Email, "UX_TaiKhoan_Email").IsUnique().HasDatabaseName("UX_TaiKhoan_Email").HasFilter("Email IS NOT NULL");
  e.HasIndex(x => x.SoDienThoai, "UX_TaiKhoan_SoDienThoai").IsUnique().HasDatabaseName("UX_TaiKhoan_SoDienThoai").HasFilter("SoDienThoai IS NOT NULL");
  e.Property(x=>x.MaTaiKhoan).HasColumnType("bigint");
  e.Property(x=>x.Email).HasColumnType("nvarchar(256)");
@@ -34,5 +34,7 @@ public sealed class TaiKhoanConfiguration : IEntityTypeConfiguration<TaiKhoan> {
  e.Property(x=>x.ThoiDiemTao).HasDefaultValueSql("SYSUTCDATETIME()", "DF_TaiKhoan_ThoiDiemTao");
  e.Property(x=>x.ThoiDiemDangNhapCuoi).HasColumnType("datetime2(0)");
  e.Property(x=>x.ThoiDiemNgung).HasColumnType("datetime2(0)");
+ e.Property(x=>x.EmailXacMinhLuc).HasColumnType("datetime2(0)");
+ e.Property(x=>x.SoDienThoaiXacMinhLuc).HasColumnType("datetime2(0)");
  }
 }

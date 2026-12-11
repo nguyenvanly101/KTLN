@@ -1,20 +1,152 @@
 @model BranchPublicPage
 @inject ChatService Chat
 @inject PostService BranchPosts
-@{var viewerTraveler=User.IsInRole(TravelService.Traveler);var signedIn=User.Identity?.IsAuthenticated==true;var b=Model.Branch;var planId=(ViewBag.TripPlan as KeHoachChuyenDi)?.MaKeHoach;ViewData["Title"]=b.Name;var returnUrl=Context.Request.Query["returnUrl"].ToString();}
-<div class="container-wide pl-public-detail"><a class="back" href="@(Url.IsLocalUrl(returnUrl)?returnUrl:Url.Action("Index","Places",new{planId}))">← Quay lại tìm kiếm</a><div class="pl-detail-heading"><div><span class="eyebrow">@DanhMuc.Ten(b.Type) · CƠ SỞ ĐƯỢC CÔNG BỐ</span><h1>@b.Name</h1><p>@Ui.Icon("pin") @b.Address</p><small>Nhà cung cấp: @Model.Provider.TenDonVi · Phiên bản cơ sở được duyệt @b.PublishedVersion</small></div><div class="pl-detail-actions"><a class="btn btn-dark" href="@PlaceText.GoogleUrl(b.Name,b.GooglePlaceId,Model.Position)">@Ui.Icon("pin") Xem trên bản đồ</a>@if(viewerTraveler){<form method="post" action="/Saved/AddBranch">@Html.AntiForgeryToken()<input type="hidden" name="branchId" value="@b.Id"/><button class="btn btn-outline" type="submit">@Ui.Icon("plus") Lưu lựa chọn</button></form>}else if(!signedIn){<a class="btn btn-outline" href="/Account/Login?returnUrl=@Uri.EscapeDataString("/Saved/SauDangNhap?coSo="+b.Id)">@Ui.Icon("plus") Lưu lựa chọn</a>}</div></div>
+@{
+ // Trang cong khai cua mot co so: dau trang (ten, dia chi, viec chinh) -> dich vu -> gioi thieu & dieu kien -> tin moi -> kinh nghiem; cot phai: nhan tin + vi tri.
+ // Hoi gi ve co so thi nhan tin truc tiep (khong co muc hoi dap rieng).
+ var viewerTraveler=User.IsInRole(TravelService.Traveler);var signedIn=User.Identity?.IsAuthenticated==true;var canChat=!signedIn||viewerTraveler;
+ var b=Model.Branch;var planId=(ViewBag.TripPlan as KeHoachChuyenDi)?.MaKeHoach;ViewData["Title"]=b.Name;var returnUrl=Context.Request.Query["returnUrl"].ToString();
+ var community=ViewBag.Community as DiscoveryDetailPage;
+ var facts=BranchFactsModel.From(b);
+ var photos=Ui.ServicePhotos(b.PhotosJson);
+ var hours=DiscoveryText.HoursLabel(facts.OpenDays,facts.OpenTime,facts.CloseTime)??(string.IsNullOrWhiteSpace(b.Hours)?null:b.Hours);
+ var price=DiscoveryText.PriceLabel(facts.PriceFrom,facts.PriceTo,facts.PriceUnit);
+ var minPrice=Model.Services.Where(s=>s.GiaThamKhao>0).Select(s=>(decimal?)s.GiaThamKhao).Min();
+ var chatInfo=await Chat.PublicInfo(b.Id);
+ var chatUrl=signedIn?"/tin-nhan/co-so/"+b.Id:"/Account/Login?returnUrl="+Uri.EscapeDataString("/tin-nhan/co-so/"+b.Id);
+ var news=await BranchPosts.PublicBranchPosts(b.Id,3);
+ var described=BranchTemplates.Describe(facts.Type,facts.AttributesJson);
+ (bool? Value,string Yes,string No)[] amenities=[(b.Parking,"Có chỗ đỗ ô tô","Không có chỗ đỗ ô tô"),(b.AccessibleEntrance,"Lối vào không bậc thang","Lối vào có bậc thang"),(b.VegetarianOptions,"Có món chay","Không có món chay"),(b.VeganOnly,"Quán thuần chay",null!)];
+ var knownAmenities=amenities.Where(a=>a.Value==true||(a.Value==false&&a.No!=null)).ToList();
+}
+<div class="container-wide pl-public-detail br-page">
+ <a class="back" href="@(Url.IsLocalUrl(returnUrl)?returnUrl:Url.Action("Index","Places",new{planId}))">← Quay lại tìm kiếm</a>
+
+ <header class="br-hero">
+  @if(photos.Length>0)
+  {
+   <div class="br-gallery br-gallery-@Math.Min(photos.Length,5)" aria-label="Ảnh thực tế của @b.Name">
+    @for(var n=0;n<Math.Min(photos.Length,5);n++){<a href="/co-so/@b.Id/anh/@n" target="_blank" rel="noopener"><img src="/co-so/@b.Id/anh/@n" alt="Ảnh @(n+1) của @b.Name" loading="@(n==0?"eager":"lazy")"/></a>}
+   </div>
+  }
+  <div class="br-head">
+   <div class="br-title">
+    <span class="eyebrow">@DanhMuc.Ten(b.Type)</span>
+    <h1>@b.Name</h1>
+    <p class="br-address">@Ui.Icon("pin") @b.Address</p>
+    <p class="br-provider">Thuộc @Model.Provider.TenDonVi</p>
+   </div>
+   <div class="br-actions">
+    @if(canChat){<a class="btn btn-dark" href="@chatUrl" data-branch-chat>@Ui.Icon("chat") Nhắn tin cho cơ sở</a>}
+    @if(viewerTraveler){<form method="post" action="/Saved/AddBranch">@Html.AntiForgeryToken()<input type="hidden" name="branchId" value="@b.Id"/><button class="btn btn-outline" type="submit">@Ui.Icon("plus") Lưu lựa chọn</button></form>}
+    else if(!signedIn){<a class="btn btn-outline" href="/Account/Login?returnUrl=@Uri.EscapeDataString("/Saved/SauDangNhap?coSo="+b.Id)">@Ui.Icon("plus") Lưu lựa chọn</a>}
+    <a class="btn btn-outline" href="@PlaceText.GoogleUrl(b.Name,b.GooglePlaceId,Model.Position)">@Ui.Icon("pin") Bản đồ</a>
+   </div>
+  </div>
+  <dl class="br-quick">
+   <div><dt>Giờ mở cửa</dt><dd>@(hours??"Chưa công bố")</dd></div>
+   <div><dt>Giá tham khảo</dt><dd>@(price??(minPrice!=null?"Từ "+Labels.Money(minPrice):"Xem từng dịch vụ"))</dd></div>
+   <div><dt>Dịch vụ</dt><dd>@Model.Services.Count dịch vụ</dd></div>
+   <div><dt>Trả lời tin nhắn</dt><dd>@(chatInfo.Accepting?chatInfo.Eta:"Đang tạm ngưng")</dd></div>
+  </dl>
+ </header>
+
  <partial name="_TripContext"/>
- <div class="pl-detail-grid"><div class="pl-detail-main"><article><section class="panel"><h2>Thông tin của đúng cơ sở này</h2><partial name="/Views/Branches/_BranchFacts.cshtml" model="BranchFactsModel.From(b)"/><p class="prose">@b.Summary</p><dl class="facts"><div><dt>Số liên hệ cơ sở</dt><dd>@(b.Phone??"Chưa công bố")</dd></div><div><dt>Chỗ đỗ ô tô</dt><dd>@PlaceText.Known(b.Parking)</dd></div><div><dt>Có lựa chọn món chay</dt><dd>@PlaceText.Known(b.VegetarianOptions)</dd></div><div><dt>Quán thuần chay</dt><dd>@PlaceText.Known(b.VeganOnly)</dd></div><div><dt>Lối vào không bậc thang</dt><dd>@PlaceText.Known(b.AccessibleEntrance)</dd></div></dl>@if(b.Website!=null){<a href="@b.Website" target="_blank" rel="noopener noreferrer">Website cơ sở @Ui.Icon("arrow")</a>}<p class="help">Thông tin do nhà cung cấp công bố và được duyệt trên website. Giá và dịch vụ được công bố riêng bên dưới.</p></section>
- <section class="pl-branch-services"><div class="pl-section-title"><div><span class="eyebrow">Áp dụng tại @b.Name</span><h2>@Model.Services.Count dịch vụ tại cơ sở</h2></div></div>@if(Model.Services.Count==0){<div class="panel"><p>Nhà cung cấp chưa có dịch vụ được duyệt tại cơ sở này.</p></div>}@foreach(var service in Model.Services){<article class="panel pl-service-row"><div><span class="eyebrow">@DanhMuc.Ten(service.LoaiDichVu)</span><h3><a asp-controller="Explore" asp-action="Detail" asp-route-id="@service.MaDichVu" asp-route-branchId="@b.Id" asp-route-planId="@planId">@service.TenDichVu</a></h3><partial name="/Views/Shared/_Rating.cshtml" model="(long?)service.MaDichVu"/><p class="prose">@service.MoTa</p><small>Thời gian phục vụ dịch vụ: @(service.ThoiGianPhucVu??"Cần xác nhận")</small></div><div><strong class="pl-service-price">@Labels.Money(service.GiaThamKhao)</strong><small>/ @(service.DonViGia??"chưa công bố đơn vị")</small><a class="btn btn-outline" asp-controller="Explore" asp-action="Detail" asp-route-id="@service.MaDichVu" asp-route-branchId="@b.Id" asp-route-planId="@planId">Xem dịch vụ @Ui.Icon("arrow")</a>@if(!signedIn||viewerTraveler){<a class="btn btn-dark" href="/tin-nhan/co-so/@b.Id?dichVu=@service.MaDichVu">@Ui.Icon("chat") Nhắn tin để đặt</a>}</div></article>}</section></article>
- @if(ViewBag.Community is DiscoveryDetailPage community){<partial name="/Views/Places/_BranchCommunity.cshtml" model="community"/>}
- @{var news=await BranchPosts.PublicBranchPosts(b.Id,3);}
- @if(news.Count>0){<section class="panel pl-branch-news"><h2>Tin mới từ cơ sở</h2>@foreach(var n in news){<article><small class="soc-meta">@Ui.LocalTime(n.CreatedAt).ToString("dd/MM/yyyy")</small><p>@(n.Content.Length>300?n.Content[..300]+"…":n.Content)</p></article>}</section>}
- @if(viewerTraveler)
- {
-  <details class="panel wrong-info"><summary>Thông tin chưa đúng? Báo cho cơ sở</summary>
-   <form action="/co-so/@b.Id/bao-sai" method="post">@Html.AntiForgeryToken()<input type="hidden" name="SubmissionId" value="@Guid.NewGuid()"/><div class="field"><label for="wi-field">Thông tin nào chưa đúng</label><select class="form-select" id="wi-field" name="field">@foreach(var f in QaService.WrongFields){<option value="@f.Key">@f.Label</option>}</select></div><div class="field"><label for="wi-detail">Mô tả</label><textarea class="form-control" id="wi-detail" name="detail" rows="3" minlength="5" maxlength="500" required placeholder="Ví dụ: Quán đã đổi giờ mở cửa thành 8:00"></textarea></div><button class="btn btn-outline" type="submit">Gửi báo cáo</button></form></details>
- }
- </div><aside><div class="panel pl-sticky"><h2>Vị trí & dịch vụ quanh cơ sở</h2>@if(Model.Position!=null){<partial name="/Views/Places/_PointMap.cshtml" model="Model.Position"/>}@if(Model.Warning!=null){<p class="notice">@Model.Warning</p>}<p>@b.Address</p>@{var chatInfo=await Chat.PublicInfo(b.Id);}
- @if(!signedIn||viewerTraveler){<div class="chat-cta"><a class="btn btn-dark" href="@(signedIn?"/tin-nhan/co-so/"+b.Id:"/Account/Login?returnUrl="+Uri.EscapeDataString("/tin-nhan/co-so/"+b.Id))" data-branch-chat>@Ui.Icon("chat") Nhắn tin cho cơ sở</a><small>@(chatInfo.Accepting?chatInfo.Eta+(chatInfo.Actual!=null?" · "+chatInfo.Actual:""):"Cơ sở đang tạm ngưng nhận tin nhắn")</small></div>}
- <div class="pl-action-stack"><a class="btn btn-dark" href="@PlaceText.Around("Branch",b.Id,planId:planId)">Tìm quanh cơ sở này</a><a href="@PlaceText.Around("Branch",b.Id,category:"AnUong",planId:planId)">Quán ăn gần đây @Ui.Icon("arrow")</a><a href="@PlaceText.Around("Branch",b.Id,category:"LuuTru",planId:planId)">Khách sạn gần đây @Ui.Icon("arrow")</a><a href="@PlaceText.Around("Branch",b.Id,category:"PhuongTien",planId:planId)">Thuê xe gần đây @Ui.Icon("arrow")</a></div></div></aside></div>
+
+ <nav class="br-tabs" aria-label="Mục trên trang">
+  <a href="#dich-vu">Dịch vụ</a><a href="#gioi-thieu">Giới thiệu</a>@if(news.Count>0){<a href="#tin-moi">Tin mới</a>}@if(community!=null){<a href="#experiences">Kinh nghiệm</a>}<a href="#vi-tri">Vị trí</a>
+ </nav>
+
+ <div class="pl-detail-grid br-grid">
+  <div class="pl-detail-main">
+   <section class="br-section" id="dich-vu" aria-labelledby="br-services-title">
+    <div class="br-section-head"><h2 id="br-services-title">Dịch vụ tại cơ sở</h2><span>@Model.Services.Count dịch vụ đã được duyệt</span></div>
+    @if(Model.Services.Count==0){<p class="br-empty">Nhà cung cấp chưa có dịch vụ được duyệt tại cơ sở này. Bạn có thể nhắn tin để hỏi thêm.</p>}
+    <div class="br-services">
+     @foreach(var s in Model.Services)
+     {
+      var detail=Url.Action("Detail","Explore",new{id=s.MaDichVu,branchId=b.Id,planId});
+      <article class="br-service">
+       <a class="br-service-media" href="@detail" tabindex="-1" aria-hidden="true"><img src="@Ui.ServiceImage(s)" alt="" loading="lazy"/></a>
+       <div class="br-service-body">
+        <span class="br-service-kind">@DanhMuc.Ten(s.LoaiDichVu)</span>
+        <h3><a href="@detail">@s.TenDichVu</a></h3>
+        <partial name="/Views/Shared/_Rating.cshtml" model="(long?)s.MaDichVu"/>
+        @if(!string.IsNullOrWhiteSpace(s.MoTa)){<p>@s.MoTa</p>}
+        @if(!string.IsNullOrWhiteSpace(s.ThoiGianPhucVu)){<small>@Ui.Icon("clock") @s.ThoiGianPhucVu</small>}
+       </div>
+       <div class="br-service-side">
+        <strong>@Labels.Money(s.GiaThamKhao)</strong>@if(!string.IsNullOrWhiteSpace(s.DonViGia)){<small>/ @s.DonViGia</small>}
+        <div class="br-service-actions">
+         <a class="btn btn-outline" href="@detail">Chi tiết</a>
+         @if(canChat){<a class="btn btn-dark" href="/tin-nhan/co-so/@b.Id?dichVu=@s.MaDichVu">Đặt qua tin nhắn</a>}
+        </div>
+       </div>
+      </article>
+     }
+    </div>
+   </section>
+
+   <section class="br-section" id="gioi-thieu" aria-labelledby="br-about-title">
+    <div class="br-section-head"><h2 id="br-about-title">Giới thiệu</h2></div>
+    @if(!string.IsNullOrWhiteSpace(b.Summary)){<p class="br-prose">@b.Summary</p>}
+    @if(knownAmenities.Count>0){<ul class="br-amenities">@foreach(var a in knownAmenities){<li class="@(a.Value==true?"yes":"no")">@if(a.Value==true){@Ui.Icon("check")}else{<span class="br-no" aria-hidden="true">–</span>} @(a.Value==true?a.Yes:a.No)</li>}</ul>}
+    @if(described.Count>0)
+    {
+     <dl class="br-facts">@foreach(var (label,items) in described){<div><dt>@label</dt><dd>@if(items.Count==1){@items[0]}else{<ul>@foreach(var item in items){<li>@item</li>}</ul>}</dd></div>}</dl>
+    }
+    <dl class="br-facts">
+     @if(!string.IsNullOrWhiteSpace(b.Hours)&&hours!=b.Hours){<div><dt>Ghi chú giờ mở cửa</dt><dd>@b.Hours</dd></div>}
+     <div><dt>Điện thoại cơ sở</dt><dd>@(b.Phone??"Chưa công bố — nhắn tin cho cơ sở")</dd></div>
+     @if(b.Website!=null){<div><dt>Website</dt><dd><a class="text-link" href="@b.Website" target="_blank" rel="noopener noreferrer">@b.Website</a></dd></div>}
+    </dl>
+    @if(community!=null){<partial name="/Views/Places/_BranchCommunity.cshtml" model="community" view-data='new ViewDataDictionary(ViewData){["CommunityPart"]="terms"}'/>}
+    <p class="br-note">Thông tin do nhà cung cấp công bố và được duyệt trên Hành Trình.</p>
+   </section>
+
+   @if(news.Count>0)
+   {
+    <section class="br-section" id="tin-moi" aria-labelledby="br-news-title">
+     <div class="br-section-head"><h2 id="br-news-title">Tin mới từ cơ sở</h2></div>
+     <div class="br-news">@foreach(var n in news){<article><time>@Ui.LocalTime(n.CreatedAt).ToString("dd/MM/yyyy")</time><p>@(n.Content.Length>300?n.Content[..300]+"…":n.Content)</p></article>}</div>
+    </section>
+   }
+
+   @if(community!=null){<partial name="/Views/Places/_BranchCommunity.cshtml" model="community" view-data='new ViewDataDictionary(ViewData){["CommunityPart"]="experiences"}'/>}
+
+   @if(viewerTraveler)
+   {
+    <details class="br-report">
+     <summary>@Ui.Icon("l-triangle-alert") Thông tin trên trang chưa đúng? Báo cho cơ sở</summary>
+     <form action="/co-so/@b.Id/bao-sai" method="post">@Html.AntiForgeryToken()<input type="hidden" name="SubmissionId" value="@Guid.NewGuid()"/>
+      <div class="field"><label for="wi-field">Thông tin nào chưa đúng</label><select class="form-select" id="wi-field" name="field">@foreach(var f in QaService.WrongFields){<option value="@f.Key">@f.Label</option>}</select></div>
+      <div class="field"><label for="wi-detail">Mô tả</label><textarea class="form-control" id="wi-detail" name="detail" rows="3" minlength="5" maxlength="500" required placeholder="Ví dụ: Quán đã đổi giờ mở cửa thành 8:00"></textarea></div>
+      <button class="btn btn-outline" type="submit">Gửi báo cáo</button>
+     </form>
+    </details>
+   }
+  </div>
+
+  <aside class="br-aside">
+   <div class="pl-sticky br-aside-stack">
+    @if(canChat)
+    {
+     <section class="br-card br-chat" aria-labelledby="br-chat-title">
+      <h2 id="br-chat-title">Cần hỏi gì thêm?</h2>
+      <p>Giờ mở cửa, giá, chỗ trống hay cách đi — nhắn trực tiếp, cơ sở trả lời bạn trong tin nhắn.</p>
+      <a class="btn btn-dark" href="@chatUrl" data-branch-chat>@Ui.Icon("chat") Nhắn tin cho cơ sở</a>
+      <small>@(chatInfo.Accepting?chatInfo.Eta+(chatInfo.Actual!=null?" · "+chatInfo.Actual:""):"Cơ sở đang tạm ngưng nhận tin nhắn")</small>
+     </section>
+    }
+    <section class="br-card" id="vi-tri" aria-labelledby="br-map-title">
+     <h2 id="br-map-title">Vị trí</h2>
+     @if(Model.Position!=null){<partial name="/Views/Places/_PointMap.cshtml" model="Model.Position"/>}
+     @if(Model.Warning!=null){<p class="notice">@Model.Warning</p>}
+     <p class="br-address">@Ui.Icon("pin") @b.Address</p>
+     <a class="btn btn-outline br-around" href="@PlaceText.Around("Branch",b.Id,planId:planId)">Tìm quanh cơ sở này</a>
+     <nav class="br-around-links" aria-label="Gần cơ sở"><a href="@PlaceText.Around("Branch",b.Id,category:"AnUong",planId:planId)">Quán ăn</a><a href="@PlaceText.Around("Branch",b.Id,category:"LuuTru",planId:planId)">Chỗ ở</a><a href="@PlaceText.Around("Branch",b.Id,category:"PhuongTien",planId:planId)">Thuê xe</a></nav>
+    </section>
+   </div>
+  </aside>
+ </div>
 </div>

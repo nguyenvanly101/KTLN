@@ -9,7 +9,9 @@ public sealed partial class DiscoveryService
 {
  void Validate(object input){var errors=new List<ValidationResult>();if(!Validator.TryValidateObject(input,new(input),errors,true))throw new BusinessException(errors[0].ErrorMessage??"Kiểm tra dữ liệu đã nhập.",400,field:errors[0].MemberNames.FirstOrDefault());}
  public Task<List<DiscoveryEntry>> ParentChoices()=>db.Set<DiscoveryEntry>().AsNoTracking().Where(e=>(e.Kind=="Destination"||e.Kind=="Area")&&(Admin||e.Status=="Published")).OrderBy(e=>e.Title).Take(300).ToListAsync();
- async Task<DiscoveryEntry> Editable(long id){Signed();var e=await db.Set<DiscoveryEntry>().SingleOrDefaultAsync(x=>x.Id==id)??throw new BusinessException("Không tìm thấy thông tin.",404);if(!Admin)Need(e.ServiceId!=null&&await db.DichVuDuLich.AnyAsync(s=>s.MaDichVu==e.ServiceId&&db.NhaCungCapDichVu.Any(p=>p.MaNhaCungCap==s.MaNhaCungCap&&p.MaTaiKhoan==Me)),"Chỉ đề nghị bổ sung thông tin cho dịch vụ của bạn.",403);return e;}
+ /// <summary>Mục tra cứu thuộc nhà cung cấp đang đăng nhập: gắn với dịch vụ hoặc cơ sở của họ.</summary>
+ System.Linq.Expressions.Expression<Func<DiscoveryEntry,bool>> OwnedByMe(){var me=Me;return e=>(e.ServiceId!=null&&db.DichVuDuLich.Any(s=>s.MaDichVu==e.ServiceId&&db.NhaCungCapDichVu.Any(p=>p.MaNhaCungCap==s.MaNhaCungCap&&p.MaTaiKhoan==me)))||(e.BranchId!=null&&db.Set<CoSoDichVu>().Any(b=>b.Id==e.BranchId&&db.NhaCungCapDichVu.Any(p=>p.MaNhaCungCap==b.ProviderId&&p.MaTaiKhoan==me)));}
+ async Task<DiscoveryEntry> Editable(long id){Signed();var e=await db.Set<DiscoveryEntry>().SingleOrDefaultAsync(x=>x.Id==id)??throw new BusinessException("Không tìm thấy thông tin.",404);if(!Admin)Need(await db.Set<DiscoveryEntry>().Where(x=>x.Id==id).Where(OwnedByMe()).AnyAsync(),"Chỉ đề nghị bổ sung thông tin cho dịch vụ hoặc cơ sở của bạn.",403);return e;}
  public async Task<DiscoveryEditInput?> EditForm(long id=0)
  {
   if(id>0&&!await db.Set<DiscoveryEntry>().AnyAsync(x=>x.Id==id)){Signed();return null;}
@@ -76,7 +78,7 @@ public sealed partial class DiscoveryService
  public async Task<DiscoveryManagePage> Manage(string tab="entries",DiscoveryCommand? input=null)
  {
   travel.RoleRequired(TravelService.AdminRole,TravelService.ProviderRole);Need(new[]{"entries","questions","experiences","reports","proposals"}.Contains(tab),"Trang quản lý không hợp lệ.",400);
-  var entries=db.Set<DiscoveryEntry>().AsNoTracking();if(!Admin)entries=entries.Where(e=>e.ServiceId!=null&&db.DichVuDuLich.Any(s=>s.MaDichVu==e.ServiceId&&db.NhaCungCapDichVu.Any(p=>p.MaNhaCungCap==s.MaNhaCungCap&&p.MaTaiKhoan==Me)));
+  var entries=db.Set<DiscoveryEntry>().AsNoTracking();if(!Admin)entries=entries.Where(OwnedByMe());
   var questions=await db.Set<DiscoveryQuestion>().AsNoTracking().Where(x=>entries.Any(e=>e.Id==x.EntryId)).OrderByDescending(x=>x.Status=="Pending").ThenByDescending(x=>x.Id).Take(100).ToListAsync();
   var reports=Admin?await db.Set<DiscoveryReport>().AsNoTracking().OrderByDescending(x=>x.Status=="Pending").ThenByDescending(x=>x.Id).Take(100).ToListAsync():[];
   var experiences=Admin?await db.Set<DiscoveryExperience>().AsNoTracking().OrderByDescending(x=>x.Status=="Pending").ThenByDescending(x=>x.Id).Take(100).ToListAsync():[];

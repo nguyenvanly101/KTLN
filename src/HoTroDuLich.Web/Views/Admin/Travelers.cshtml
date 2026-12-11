@@ -1,15 +1,16 @@
 @model TravelerPage
 @{ViewData["Title"]="Khách du lịch";}
-<div class="container-wide">
+<div class="container-wide adm-travelers">
  <div class="page-head"><div><span class="eyebrow">Quản lý tài khoản</span><h1>Khách du lịch</h1><p>Tìm tài khoản, xem hoạt động và khóa khi vi phạm. Khóa sẽ hủy phiên đăng nhập hiện tại.</p></div><span class="count-pill">@Model.Total tài khoản</span></div>
  <form action="/quan-tri/khach-du-lich" method="get" class="list-filters panel">
   <div class="field"><label for="tv-q">Tìm theo tên, email, số điện thoại</label><input class="form-control" id="tv-q" name="q" value="@Model.Query" maxlength="100"/></div>
   <div class="field"><label for="tv-status">Trạng thái</label><select class="form-select" id="tv-status" name="status"><option value="" selected="@(Model.Status=="")">Tất cả</option><option value="HoatDong" selected="@(Model.Status=="HoatDong")">Đang hoạt động</option><option value="DaNgung" selected="@(Model.Status=="DaNgung")">Đã khóa</option></select></div>
   <button class="btn btn-dark" type="submit">Lọc</button><a class="filter-reset" href="/quan-tri/khach-du-lich">Đặt lại</a>
  </form>
- @if(Model.Items.Count==0){<div class="empty"><h2>Không có tài khoản phù hợp</h2></div>}
- else{<div class="panel table-wrap"><table class="table"><thead><tr><th>Khách</th><th>Liên hệ</th><th>Tham gia</th><th>Bài viết</th><th>Báo cáo</th><th>Trạng thái</th><th></th></tr></thead><tbody>
- @foreach(var t in Model.Items){<tr><td><b>@t.Name</b><span class="help">#@t.Id</span></td><td>@t.Email<span class="help">@t.Phone</span></td><td>@Ui.LocalTime(t.CreatedAt).ToString("dd/MM/yyyy")</td><td>@t.Posts</td><td>@t.Reports</td><td><span class="badge">@(t.Active?"Hoạt động":"Đã khóa")</span></td>
-  <td><form action="/quan-tri/khach-du-lich/trang-thai" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@t.Id"/><input type="hidden" name="active" value="@((!t.Active).ToString().ToLowerInvariant())"/>@if(t.Active){<input class="form-control" name="reason" maxlength="300" placeholder="Lý do khóa" required aria-label="Lý do khóa"/>}<button class="btn btn-outline" type="submit">@(t.Active?"Khóa":"Mở khóa")</button></form></td></tr>}
+ @if(Model.Items.Count==0){<div class="empty"><h3>Không có tài khoản phù hợp</h3><p>Thử từ khóa khác hoặc bỏ bộ lọc trạng thái.</p></div>}
+ else{<div class="panel table-wrap"><table class="table"><thead><tr><th>Khách</th><th>Liên hệ</th><th>Tham gia</th><th>Bài viết</th><th>Báo cáo</th><th>Trạng thái</th><th><span class="visually-hidden">Thao tác</span></th></tr></thead><tbody>
+ @foreach(var t in Model.Items){<tr><td><b>@t.Name</b><span class="help">#@t.Id</span></td><td>@t.Email<span class="help">@t.Phone</span></td><td>@Ui.LocalTime(t.CreatedAt).ToString("dd/MM/yyyy")</td><td>@t.Posts</td><td>@if(t.Reports>0){<span class="badge pending">@t.Reports</span>}else{<span>0</span>}</td><td><span class="badge @(t.Active?"success":"danger")">@(t.Active?"Hoạt động":"Đã khóa")</span></td>
+  <td class="adm-row-action">@if(t.Active){<details class="adm-pop"><summary class="btn btn-outline btn-small">Khóa</summary><form action="/quan-tri/khach-du-lich/trang-thai" method="post" class="adm-pop-body">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@t.Id"/><input type="hidden" name="active" value="false"/><label for="lock-@t.Id">Lý do khóa @t.Name</label><textarea class="form-control" id="lock-@t.Id" name="reason" maxlength="300" rows="3" required placeholder="Ví dụ: đăng nội dung lừa đảo nhiều lần"></textarea><p class="help">Khách bị đăng xuất ngay. Yêu cầu đặt đang chờ tự đóng; đơn đã xác nhận giữ nguyên và cơ sở được báo.</p><button class="btn btn-danger btn-small" type="submit">Khóa tài khoản</button></form></details>}
+  else{<form action="/quan-tri/khach-du-lich/trang-thai" method="post">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@t.Id"/><input type="hidden" name="active" value="true"/><button class="btn btn-outline btn-small" type="submit">Mở khóa</button></form>}</td></tr>}
  </tbody></table></div>}
 </div>

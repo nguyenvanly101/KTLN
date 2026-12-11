@@ -8,7 +8,7 @@ namespace HoTroDuLich.Web.Services;
 /// <summary>Thao tac voi tung tin: tra loi, sua, thu hoi, bieu cam, vi tri, tep PDF.</summary>
 public sealed partial class ChatService
 {
- public const int EditMinutes=15,RecallMinutes=10;
+ public const int EditMinutes=15;
  static readonly string[] Reactions=["like","love","haha","wow","sad","angry"];
 
  /// <summary>Chuyen tin thanh DTO: nguoi gui, "mine", tin duoc tra loi, bieu cam.</summary>
@@ -52,7 +52,7 @@ public sealed partial class ChatService
   var m=await db.Set<TinNhanChat>().SingleOrDefaultAsync(x=>x.Id==messageId&&x.ConversationId==conversationId)??throw new BusinessException("Không tìm thấy tin nhắn.",404);
   Require(m.SenderId==UserId&&m.DeletedAt==null,"Bạn chỉ thao tác được với tin chưa thu hồi do chính bạn gửi.",403);
   Require(kinds.Contains(m.Kind),"Loại tin này không thao tác được.",422);
-  Require(Clock.BayGioUtc-m.CreatedAt<=TimeSpan.FromMinutes(minutes),"Đã quá "+minutes+" phút, không thể thực hiện.",409);
+  if(minutes>0)Require(Clock.BayGioUtc-m.CreatedAt<=TimeSpan.FromMinutes(minutes),"Đã quá "+minutes+" phút, không thể thực hiện.",409);
   return (c,m);
  }
  public async Task EditMessage(long conversationId,long messageId,string? text)
@@ -64,17 +64,46 @@ public sealed partial class ChatService
   if(c.LastMessageId==m.Id)c.LastPreview=Preview(body,false);
   await db.SaveChangesAsync();await PublishUpdate(c,m.Id);
  }
+ /// <summary>Thu hồi với mọi người, không giới hạn thời gian. Người nhận chỉ thấy "đã thu hồi";
+ /// nội dung và tệp được giữ ẩn (NoiDungThuHoi, TepThuHoi) để quản trị viên đối chiếu khi có báo cáo.</summary>
  public async Task RecallMessage(long conversationId,long messageId)
  {
-  var (c,m)=await OwnMessage(conversationId,messageId,RecallMinutes,"Text","Image","Location","File");
-  var files=new[]{m.ImagePath,m.FilePath}.Where(x=>x!=null).Select(x=>x!).ToList();
+  var (c,m)=await OwnMessage(conversationId,messageId,0,"Text","Image","Location","File");
+  var copy=m.Kind switch
+  {
+   "Image"=>"[Ảnh]"+(string.IsNullOrWhiteSpace(m.Body)?"":" "+m.Body),
+   "File"=>"[Tệp] "+m.FileName,
+   "Location"=>"[Vị trí] "+m.Lat?.ToString(System.Globalization.CultureInfo.InvariantCulture)+", "+m.Lng?.ToString(System.Globalization.CultureInfo.InvariantCulture)+(string.IsNullOrWhiteSpace(m.Body)?"":" "+m.Body),
+   _=>m.Body
+  };
+  m.NoiDungThuHoi=Cut(copy,2000);m.TepThuHoi=m.ImagePath??m.FilePath;
   m.DeletedAt=Clock.BayGioUtc;m.Body="";m.ImagePath=null;m.FilePath=null;m.FileName=null;m.Lat=null;m.Lng=null;
   db.RemoveRange(await db.Set<PhanUngTin>().Where(r=>r.MessageId==m.Id).ToListAsync());
   if(c.LastMessageId==m.Id)c.LastPreview="Tin nhắn đã được thu hồi";
   await db.SaveChangesAsync();
-  foreach(var f in files){try{var path=Resolve<ILuuTepService>().DuongDanAnToan(f);if(System.IO.File.Exists(path))System.IO.File.Delete(path);}catch{/* tep se duoc don sau */}}
   await PublishUpdate(c,m.Id);
  }
+ /// <summary>Gỡ một tin ở phía mình: chỉ mình không thấy nữa, người khác vẫn thấy.</summary>
+ public async Task HideMessage(long conversationId,long messageId)
+ {
+  await Open(conversationId);
+  Require(await db.Set<TinNhanChat>().AnyAsync(x=>x.Id==messageId&&x.ConversationId==conversationId),"Không tìm thấy tin nhắn.",404);
+  if(await db.Set<TinNhanDaGo>().AnyAsync(x=>x.AccountId==UserId&&x.MessageId==messageId))return;
+  db.Add(new TinNhanDaGo{AccountId=UserId,MessageId=messageId,CreatedAt=Clock.BayGioUtc});
+  try{await db.SaveChangesAsync();}catch(DbUpdateException){/* da go o tab khac */}
+ }
+ /// <summary>Xóa cuộc trò chuyện ở phía mình: ẩn mọi tin hiện có; có tin mới thì cuộc trò chuyện hiện lại với các tin mới.</summary>
+ public async Task ClearConversation(long conversationId)
+ {
+  await Open(conversationId);
+  var last=await db.Set<TinNhanChat>().Where(m=>m.ConversationId==conversationId).MaxAsync(m=>(long?)m.Id)??0;
+  var row=await db.Set<CuocTroChuyenDaXoa>().SingleOrDefaultAsync(x=>x.AccountId==UserId&&x.ConversationId==conversationId);
+  if(row==null)db.Add(new CuocTroChuyenDaXoa{AccountId=UserId,ConversationId=conversationId,DenTin=last,XoaLuc=Clock.BayGioUtc});
+  else{row.DenTin=Math.Max(row.DenTin,last);row.XoaLuc=Clock.BayGioUtc;}
+  try{await db.SaveChangesAsync();}catch(DbUpdateException){/* da xoa o tab khac */}
+  await MarkRead(conversationId);
+ }
+ async Task<long> ClearedUpTo(long conversationId)=>await db.Set<CuocTroChuyenDaXoa>().AsNoTracking().Where(x=>x.AccountId==UserId&&x.ConversationId==conversationId).Select(x=>(long?)x.DenTin).FirstOrDefaultAsync()??0;
  /// <summary>Tha / doi / bo bieu cam voi mot tin. Chon lai cung bieu cam thi bo.</summary>
  public async Task React(long conversationId,long messageId,string? emoji)
  {

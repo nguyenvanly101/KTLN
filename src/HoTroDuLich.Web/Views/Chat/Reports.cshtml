@@ -10,7 +10,8 @@
    <p><strong>@r.Reporter</strong> báo cáo @(r.Target??"cuộc trò chuyện") · @Ui.LocalTime(r.At).ToString("dd/MM/yyyy HH:mm")</p>
    @if(!string.IsNullOrWhiteSpace(r.Note)){<p class="prose">Ghi chú: @r.Note</p>}
    @if(r.Context.Count>0){<pre class="prose">@string.Join("\n",r.Context)</pre>}
-   @if(Model.Status=="Open"){<form method="post" action="/quan-tri/bao-cao-chat/xu-ly">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id"/>@if(r.MessageId!=null){<button class="btn btn-outline" type="submit" name="anTin" value="true">Ẩn tin nhắn và đóng</button><button class="btn btn-outline" type="submit" name="anTin" value="false">Đóng, không ẩn</button>}else{<input type="hidden" name="anTin" value="false"/><button class="btn btn-outline" type="submit">Đánh dấu đã xử lý</button>}</form>}
+   @if(r.Recalled){<p class="help">Người gửi đã thu hồi tin này: người trong cuộc trò chuyện không còn thấy nội dung. Bản sao trên chỉ quản trị viên xem được.@if(r.HasFile){<text> </text><a class="text-link" href="/quan-tri/bao-cao-chat/@r.Id/tep" target="_blank" rel="noopener">Xem ảnh hoặc tệp đã thu hồi</a>}</p>}
+   @if(Model.Status=="Open"){<form method="post" action="/quan-tri/bao-cao-chat/xu-ly">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id"/>@if(r.MessageId!=null&&!r.Recalled){<button class="btn btn-outline" type="submit" name="anTin" value="true">Ẩn tin nhắn và đóng</button><button class="btn btn-outline" type="submit" name="anTin" value="false">Đóng, không ẩn</button>}else{<input type="hidden" name="anTin" value="false"/><button class="btn btn-outline" type="submit">Đánh dấu đã xử lý</button>}</form>}
   </article>
  }
 </div>

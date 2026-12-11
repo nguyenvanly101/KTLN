@@ -94,7 +94,7 @@ public partial class TravelService(AppDbContext context, IHttpContextAccessor ac
     public Task RecordResult(CommandInput i) => Resolve<IKetQuaDichVuService>().LuuKetQuaAsync(i);
     public Task ResultAction(CommandInput i) => Resolve<IKetQuaDichVuService>().GuiPhanAnhAsync(i);
     public Task<List<YeuCauDatDichVu>> ResultBookings() => Resolve<IKetQuaDichVuService>().DanhSachAsync();
-    public Task Register(RegisterInput i) => Resolve<IDangKyService>().DangKyAsync(i);
+    public Task<HoTroDuLich.Web.Domain.TaiKhoan> Register(RegisterInput i) => Resolve<IDangKyService>().DangKyAsync(i);
     public Task<HoSoNguoiDung> ProfileOf(long id) => Resolve<IDangKyService>().LayHoSo(id);
     public Task<Dictionary<long, string>> DisplayNames() => Resolve<IDangKyService>().LayTenHienThiAsync();
     public Task<SharedPerson> SharedProfile(long accountId) => Resolve<IDangKyService>().LayThongTinChiaSe(accountId);
@@ -128,6 +128,7 @@ public partial class TravelService(AppDbContext context, IHttpContextAccessor ac
     public Task<int> UnreadCount() => Resolve<IThongBaoService>().DemChuaDocAsync();
     public void Audit(string kind, string target, long id, string? before, string? after, string? reason = null) => Resolve<INhatKyService>().Ghi(kind, target, id, before, after, reason);
     public Task<List<NhatKyThaoTac>> AuditLog() => Resolve<INhatKyService>().LayDanhSachAsync();
+    public Task<AuditPage> AuditPage(string? group, string? q, int page) => Resolve<INhatKyService>().LayTrangAsync(group, q, page);
     public Task<AdminOverview> AdminOverview() => Resolve<INhatKyService>().TongQuanAsync();
     public string UploadPath(string file) => Resolve<ILuuTepService>().DuongDanAnToan(file);
     public Task<(string Path, string Name, string ContentType)> AuthorizedFile(string kind, long id) => Resolve<ILuuTepService>().TaiTepAsync(kind, id);

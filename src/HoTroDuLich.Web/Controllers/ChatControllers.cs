@@ -67,6 +67,8 @@ public sealed class ChatApiController(ChatService chat,ChatBroker broker):Contro
  [HttpGet("{id:long}/tin/{messageId:long}")] public Task<IActionResult> GetMessage(long id,long messageId)=>Run(async()=>await chat.GetMessage(id,messageId));
  [HttpPost("{id:long}/tin/{messageId:long}/sua"),EnableRateLimiting("chat")] public Task<IActionResult> EditMessage(long id,long messageId,[FromForm]string? body)=>Run(async()=>{await chat.EditMessage(id,messageId,body);return new{ok=true};});
  [HttpPost("{id:long}/tin/{messageId:long}/thu-hoi"),EnableRateLimiting("chat")] public Task<IActionResult> RecallMessage(long id,long messageId)=>Run(async()=>{await chat.RecallMessage(id,messageId);return new{ok=true};});
+ [HttpPost("{id:long}/tin/{messageId:long}/go"),EnableRateLimiting("chat")] public Task<IActionResult> HideMessage(long id,long messageId)=>Run(async()=>{await chat.HideMessage(id,messageId);return new{ok=true};});
+ [HttpPost("{id:long}/xoa"),EnableRateLimiting("chat")] public Task<IActionResult> Clear(long id)=>Run(async()=>{await chat.ClearConversation(id);return new{ok=true};});
  [HttpPost("{id:long}/tin/{messageId:long}/cam-xuc"),EnableRateLimiting("chat")] public Task<IActionResult> ReactMessage(long id,long messageId,[FromForm]string? emoji)=>Run(async()=>{await chat.React(id,messageId,emoji);return new{ok=true};});
  [HttpGet("{id:long}/tep/{messageId:long}")]
  public async Task<IActionResult> File(long id,long messageId)
@@ -154,5 +156,12 @@ public sealed class ChatPagesController(TravelService travel,ChatService chat):A
 public sealed class ChatReportsController(TravelService travel,ChatService chat):AppController(travel)
 {
  [HttpGet("/quan-tri/bao-cao-chat")] public async Task<IActionResult> Index(string? status)=>V("Chat/Reports",(status=="Done"?"Done":"Open",await chat.ReportQueue(status=="Done"?"Done":"Open")));
+ [HttpGet("/quan-tri/bao-cao-chat/{id:long}/tep")]
+ public async Task<IActionResult> RecalledFile(long id)
+ {
+  try{var (path,name)=await chat.ReportFile(id);var ext=Path.GetExtension(path).ToLowerInvariant();Response.Headers.CacheControl="private, no-store";
+   return await this.TepTrongKho(path,ext==".pdf"?"application/pdf":ext==".png"?"image/png":"image/jpeg",ext==".pdf"?name:null);}
+  catch(BusinessException e){return StatusCode(e.Status,e.Message);}
+ }
  [HttpPost("/quan-tri/bao-cao-chat/xu-ly")] public async Task<IActionResult> Close(long id,bool anTin=true){await chat.CloseReport(id,anTin);return Done("/quan-tri/bao-cao-chat",anTin?"Đã ẩn tin nhắn bị báo cáo và đánh dấu đã xử lý.":"Đã đánh dấu đã xử lý.");}
 }

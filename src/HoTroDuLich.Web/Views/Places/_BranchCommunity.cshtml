@@ -1,25 +1,26 @@
 @model DiscoveryDetailPage
-@* Trang cơ sở: điều kiện sử dụng, hỏi đáp và kinh nghiệm lấy từ mục tra cứu của cơ sở (DiscoveryEntry.BranchId). Biểu mẫu kinh nghiệm gửi về /Discovery/Experience, xong quay lại /co-so/{id}. *@
+@* Phần lấy từ mục tra cứu của cơ sở (DiscoveryEntry.BranchId), chia hai: ViewData["CommunityPart"]="terms" (điều kiện sử dụng, đặt trong Giới thiệu) hoặc "experiences" (kinh nghiệm của du khách). Không có hỏi đáp: khách hỏi cơ sở bằng tin nhắn. *@
 @{var e=Model.Entry;var signed=User.Identity?.IsAuthenticated==true;var traveler=User.IsInRole(TravelService.Traveler);var self="/co-so/"+e.BranchId;var topic=ViewData["ExperienceTopic"] as string;
- var act=ViewContext.RouteData.Values["action"]?.ToString();var sharing=act=="Experience";var known=Model.Features.Where(f=>f.State!="Unknown").ToList();
+ var act=ViewContext.RouteData.Values["action"]?.ToString();var sharing=act=="Experience";var part=ViewData["CommunityPart"] as string??"experiences";var known=Model.Features.Where(f=>f.State!="Unknown").ToList();
  bool hasTerms=e.Hours!=null||e.Includes!=null||e.Excludes!=null||Model.Prices.Count>0||known.Count>0;}
-<section class="panel pl-branch-block" id="dieu-kien"><h2>Điều kiện sử dụng</h2>
- @if(!hasTerms){<p>Cơ sở chưa công bố điều kiện riêng. Điều kiện của từng dịch vụ có trong trang dịch vụ; bạn cũng có thể nhắn tin cho cơ sở để hỏi thêm.</p>}
- else{
+@if(part=="terms")
+{
+ if(hasTerms)
+ {
+<div class="br-terms" id="dieu-kien"><h3>Điều kiện sử dụng</h3>
   <dl class="ds-facts"><div><dt>Thời gian phục vụ</dt><dd>@(e.Hours??"Chưa có thông tin xác nhận")</dd></div><div><dt>Bao gồm</dt><dd>@(e.Includes??"Chưa công bố")</dd></div><div><dt>Khoản trả thêm / chưa bao gồm</dt><dd>@(e.Excludes??"Chưa công bố — hỏi lại trước khi đặt")</dd></div></dl>
   @if(Model.Prices.Count>0){<div class="ds-table-wrap"><table class="ds-table"><caption>Mức giá và điều kiện được công bố</caption><thead><tr><th>Đối tượng / hạng mục</th><th>Mức giá</th><th>Điều kiện</th></tr></thead><tbody>@foreach(var p in Model.Prices){<tr><td>@p.Label</td><td>@(p.Amount==null?"Chưa xác nhận":Labels.Money(p.Amount)) / @p.Unit</td><td>@if(!string.IsNullOrEmpty(p.Conditions)){<p>@p.Conditions</p>}@if(!string.IsNullOrEmpty(p.Included)){<p>Bao gồm: @p.Included</p>}@if(!string.IsNullOrEmpty(p.Extra)){<p>Trả thêm: @p.Extra</p>}@if(p.From!=null||p.Until!=null){<small>@p.From?.ToString("dd/MM/yyyy") – @p.Until?.ToString("dd/MM/yyyy") @(p.Until<TravelService.Today?"· Đã hết hiệu lực":"")</small>}</td></tr>}</tbody></table></div>}
   @if(known.Count>0){<h3>Tiếp cận và tiện ích</h3><div class="ds-feature-grid">@foreach(var f in known){<div><strong>@(DiscoveryText.Features.TryGetValue(f.Code,out var label)?label:f.Code)</strong><span class="ds-state state-@f.State">@DiscoveryText.State(f.State)</span>@if(!string.IsNullOrEmpty(f.Note)){<small>@f.Note</small>}</div>}</div>}
+</div>
  }
-</section>
-<section class="panel pl-branch-block" id="questions"><div class="pl-block-head"><div><span class="eyebrow">Làm rõ trước khi đến</span><h2>Hỏi đáp</h2></div></div>
- @if(Model.Questions.Count==0){<p>Chưa có câu hỏi nào được trả lời.</p>}
- @foreach(var q in Model.Questions){<article class="ds-discussion"><h3>@q.Question</h3><small>@Model.Names.GetValueOrDefault(q.OwnerId,"Người dùng") · @Ui.LocalTime(q.CreatedAt).ToString("dd/MM/yyyy") · @DiscoveryText.State(q.Status)</small>@if(q.Status=="Answered"){<p class="ds-prose">@q.Answer</p><small>Trả lời bởi @Model.Names.GetValueOrDefault(q.AnsweredBy??0,"Cơ sở") · @Ui.LocalTime(q.AnsweredAt!.Value).ToString("dd/MM/yyyy")</small>}else{<p class="help">Câu hỏi của bạn đang chờ cơ sở trả lời.</p>}</article>}
-
-</section>
-<section class="panel pl-branch-block" id="experiences"><h2>Kinh nghiệm của du khách</h2>
+}
+else
+{
+<section class="br-section pl-branch-block" id="experiences" aria-labelledby="br-exp-title"><div class="br-section-head"><h2 id="br-exp-title">Kinh nghiệm của du khách</h2></div>
  <nav class="ds-topic-nav" aria-label="Chủ đề kinh nghiệm"><a href="@self#experiences" aria-current="@(topic==null?"true":null)">Tất cả</a>@foreach(var t in DiscoveryText.Topics){<a href="@self?topic=@t.Key#experiences" aria-current="@(topic==t.Key?"true":null)">@t.Value</a>}</nav>
  @if(Model.Experiences.Count==0){<p>Chưa có kinh nghiệm nào@(topic!=null?" cho chủ đề này":"") được công bố.</p>}
  @foreach(var x in Model.Experiences){<article class="ds-discussion"><h3>@x.Title <small>@x.Rating/5</small></h3><small>@Model.Names.GetValueOrDefault(x.OwnerId,"Người chia sẻ") · Trải nghiệm @x.VisitedOn.ToString("dd/MM/yyyy") · @DiscoveryText.State(x.Status)</small><p class="ds-prose">@x.Body</p></article>}
  @if(traveler){<details @(sharing?"open":"")><summary>Chia sẻ kinh nghiệm của bạn</summary><form method="post" action="/Discovery/Experience" class="ds-form">@Html.AntiForgeryToken()@if(sharing){<div asp-validation-summary="All" class="ds-errors" role="alert"></div>}<input type="hidden" name="EntryId" value="@e.Id"/><input type="hidden" name="SubmissionId" value="@Model.Input.SubmissionId"/><label for="ds-exp-title">Tiêu đề</label><input id="ds-exp-title" name="Name" maxlength="150" required/><div class="ds-pair"><div><label for="ds-visited">Ngày trải nghiệm</label><input id="ds-visited" name="VisitedOn" type="date" max="@TravelService.Today.ToString("yyyy-MM-dd")" required/></div><div><label for="ds-rating">Đánh giá</label><select id="ds-rating" name="Rating">@for(var n=5;n>=1;n--){<option value="@n">@n/5</option>}</select></div></div><label for="ds-exp-topic">Chủ đề</label><select id="ds-exp-topic" name="Topics">@foreach(var t in DiscoveryText.Topics){<option value="@t.Key">@t.Value</option>}</select><label for="ds-exp-body">Điều bạn muốn chia sẻ</label><textarea id="ds-exp-body" name="Body" maxlength="2000" rows="4" required></textarea><p class="help">Nội dung được công khai sau kiểm duyệt.</p><button class="btn btn-dark">Gửi để kiểm duyệt</button></form></details>}
  else if(!signed){<a href="/Account/Login?returnUrl=@Uri.EscapeDataString(self+"#experiences")">Đăng nhập để chia sẻ kinh nghiệm</a>}
 </section>
+}

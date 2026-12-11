@@ -1,4 +1,31 @@
 @model DeactivationInput
-@{ViewData["Title"]="Ngừng sử dụng tài khoản";}
-<div class="container-narrow"><a class="back" href="/ho-so/xem-ho-so">← Hồ sơ cá nhân</a><div class="page-head"><div><span class="eyebrow">Quản lý tài khoản</span><h1>Ngừng sử dụng tài khoản</h1><p>Xác thực lại để xem các nghĩa vụ cần hoàn tất và hệ quả trước khi xác nhận.</p></div></div>
-<div class="panel"><form action="/tai-khoan/ngung-su-dung/xac-thuc-lai" method="post">@Html.AntiForgeryToken()<div asp-validation-summary="All" role="alert" tabindex="-1"></div><div class="field"><label asp-for="Password">Mật khẩu hiện tại</label><input class="form-control" asp-for="Password" type="password" autocomplete="current-password" required/><span asp-validation-for="Password"></span></div><div class="form-actions"><button class="btn btn-dark" type="submit">Kiểm tra điều kiện</button><a class="btn btn-outline" href="/ho-so/xem-ho-so">Quay lại hồ sơ</a></div></form></div></div>
+@{
+ Layout="_AccountLayout";ViewData["AccountTab"]="deactivate";ViewData["Title"]="Ngừng sử dụng tài khoản";
+ var provider=User.IsInRole(TravelService.ProviderRole);
+}
+<header class="acc-head">
+ <h1>Ngừng sử dụng tài khoản</h1>
+ <p>Nếu chỉ muốn tạm nghỉ, bạn không cần ngừng tài khoản. Đọc kỹ những điều dưới đây trước khi tiếp tục.</p>
+</header>
+<section class="acc-card" aria-labelledby="acc-what-title">
+ <div class="acc-card-head"><h2 id="acc-what-title">Khi ngừng tài khoản</h2></div>
+ <ul class="acc-list">
+  <li>@Ui.Icon("logout")<span>Bạn bị đăng xuất trên mọi thiết bị và không đăng nhập lại được bằng tài khoản này.</span></li>
+  @if(provider){<li>@Ui.Icon("l-ticket-x")<span>Các dịch vụ của bạn ngừng nhận yêu cầu đặt mới.</span></li>}
+  else{<li>@Ui.Icon("users")<span>Tin tìm bạn đồng hành dừng hiển thị; các đề nghị kết nối đang chờ hết hiệu lực.</span></li>}
+  <li>@Ui.Icon("l-history")<span>Lịch sử đặt dịch vụ, đánh giá và giao dịch vẫn được lưu để đối chiếu khi cần.</span></li>
+ </ul>
+</section>
+<section class="acc-card" aria-labelledby="acc-steps-title">
+ <div class="acc-card-head"><h2 id="acc-steps-title">Các bước</h2></div>
+ <ol class="acc-list acc-numbered">
+  <li><b>1</b><span>Nhập mật khẩu để xác nhận đúng là bạn.</span></li>
+  <li><b>2</b><span>Hệ thống kiểm tra việc còn dang dở (đặt chỗ chưa xong, thỏa thuận đồng hành, đề nghị điều chỉnh…). Nếu còn, bạn cần xử lý xong trước.</span></li>
+  <li><b>3</b><span>Xem lại những gì sẽ thay đổi và xác nhận lần cuối trong vòng 5 phút.</span></li>
+ </ol>
+</section>
+<form action="/tai-khoan/ngung-su-dung/xac-thuc-lai" method="post" class="acc-card is-danger" aria-labelledby="acc-pw-title">@Html.AntiForgeryToken()
+ <div class="acc-card-head"><h2 id="acc-pw-title">Xác nhận bằng mật khẩu</h2><p>Bước này chưa ngừng tài khoản; bạn còn xem lại trước khi quyết định.</p></div>
+ <div asp-validation-summary="All" role="alert" tabindex="-1"></div>
+ <div class="acc-inline-form"><div class="field"><label asp-for="Password">Mật khẩu hiện tại</label><input class="form-control" asp-for="Password" type="password" autocomplete="current-password" required/><span asp-validation-for="Password"></span></div><button class="btn btn-dark" type="submit">Tiếp tục</button></div>
+</form>

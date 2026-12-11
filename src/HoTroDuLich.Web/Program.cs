@@ -25,6 +25,7 @@ builder.Services.AddControllersWithViews(o =>
     o.ModelBindingMessageProvider.SetValueMustNotBeNullAccessor(_ => "Vui lòng nhập thông tin bắt buộc.");
     o.ModelBindingMessageProvider.SetValueMustBeANumberAccessor(f => $"{f} phải là một số hợp lệ.");
 });
+HoTroDuLich.Web.Models.VietnameseMetadataProvider.LocalizeValidators(typeof(Program).Assembly);
 builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(builder.Configuration.GetConnectionString("HoTroDuLich")));
 builder.Services.AddMemoryCache();
 // Mot tac vu nen gap loi (vi du SQL qua gio khi may thieu bo nho) khong duoc lam dung ca website.
@@ -54,7 +55,12 @@ builder.Services.AddHostedService<ChatReminderWorker>();
 builder.Services.AddScoped<FriendService>();
 builder.Services.AddScoped<PostService>();
 builder.Services.AddScoped<TravelerAdminService>();
+builder.Services.AddScoped<AdminQueueService>();
 builder.Services.AddScoped<TripShareService>();
+builder.Services.AddScoped<XacMinhService>();
+builder.Services.AddScoped<IGuiMaXacMinh,GuiMaEmail>();
+builder.Services.AddScoped<IGuiMaXacMinh,GuiMaSms>();
+builder.Services.AddHttpClient("XacMinhSms",c=>c.Timeout=TimeSpan.FromSeconds(15));
 builder.Services.AddScoped<TripSplitService>();
 builder.Services.AddSingleton<MapSettings>();
 builder.Services.AddScoped<PlanBoardService>();
@@ -94,6 +100,19 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     o.Cookie.Name = builder.Environment.IsDevelopment() ? "DLTT.Auth" : "__Host-DLTT.Auth";
     o.Cookie.Path = "/";
     o.Cookie.SecurePolicy = builder.Environment.IsDevelopment() ? CookieSecurePolicy.SameAsRequest : CookieSecurePolicy.Always;
+    // Chua dang nhap: API/tin nhan tra 401 (JS tu xu ly); trang thuong chuyen sang dang nhap kem trang dang xem
+    // (gui bieu mau thi lay trang chua bieu mau) de dang nhap xong quay lai dung cho do.
+    o.Events.OnRedirectToLogin = c =>
+    {
+        var p = c.Request.Path;
+        if (p.StartsWithSegments("/api") || p.StartsWithSegments("/chat") || c.Request.Headers.Accept.ToString().Contains("application/json") || c.Request.Headers.XRequestedWith == "XMLHttpRequest")
+        {
+            c.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return c.Response.WriteAsJsonAsync(new { message = "Bạn cần đăng nhập để dùng chức năng này.", login = ReturnTo.Link(ReturnTo.FromReferer(c.HttpContext)) });
+        }
+        c.Response.Redirect(ReturnTo.Link(ReturnTo.Current(c.HttpContext)));
+        return Task.CompletedTask;
+    };
     o.Events.OnRedirectToAccessDenied = c =>
     {
         c.Response.StatusCode = StatusCodes.Status403Forbidden;
@@ -109,6 +128,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         var db = c.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
         var a = await db.TaiKhoan.AsNoTracking().SingleOrDefaultAsync(x => x.MaTaiKhoan == id);
         c.HttpContext.Items["MustChangePassword"] = a?.PhaiDoiMatKhau == true;
+        c.HttpContext.Items["MustVerifyContact"] = a?.ChuaXacMinhLienHe == true;
         if (a == null || a.TrangThai != HoTroDuLich.Web.Domain.TrangThaiTaiKhoan.HoatDong || a.DauPhien.ToString() != c.Principal?.FindFirstValue("stamp") || !long.TryParse(c.Principal?.FindFirstValue("issued"), out var issued) || DateTime.UtcNow.Ticks - issued > TimeSpan.FromHours(8).Ticks)
             c.RejectPrincipal();
     };
@@ -171,7 +191,19 @@ app.Use(async (c, next) =>
         "/tai-khoan/dang-xuat"
     }.Contains(path, StringComparer.OrdinalIgnoreCase))
     {
+        if (!ReturnTo.Has(c)) ReturnTo.Remember(c, ReturnTo.Current(c));
         c.Response.Redirect("/tai-khoan/doi-mat-khau");
+        return;
+    }
+
+    // Tai khoan vua dang ky: phai xac minh email hoac so dien thoai truoc khi dung chuc nang khac.
+    if (c.User.Identity?.IsAuthenticated == true && c.Items["MustVerifyContact"] is true
+        && !path.StartsWith("/tai-khoan/xac-minh", StringComparison.OrdinalIgnoreCase)
+        && !new[] { "/Account/Logout", "/tai-khoan/dang-xuat" }.Contains(path, StringComparer.OrdinalIgnoreCase)
+        && !Path.HasExtension(path))
+    {
+        if (!ReturnTo.Has(c)) ReturnTo.Remember(c, ReturnTo.Current(c));
+        c.Response.Redirect("/tai-khoan/xac-minh");
         return;
     }
 
@@ -186,7 +218,8 @@ app.Use(async (c, next) =>
         "/tai-khoan/dang-ky/chon-vai-tro"
     }.Contains(path, StringComparer.OrdinalIgnoreCase))
     {
-        c.Response.Redirect(SucAccess.Home(c.User.FindFirstValue(ClaimTypes.Role) ?? ""));
+        // Da dang nhap ma mo trang dang nhap/dang ky (vd. link cu co returnUrl): ve trang can den, khong ve trang chu.
+        c.Response.Redirect(ReturnTo.Safe(c.Request.Query["returnUrl"].ToString()) ?? SucAccess.Home(c.User.FindFirstValue(ClaimTypes.Role) ?? ""));
         return;
     }
 

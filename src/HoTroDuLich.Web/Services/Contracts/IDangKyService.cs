@@ -15,7 +15,7 @@ using System.Security.Cryptography;
 namespace HoTroDuLich.Web.Services;
 public partial interface IDangKyService
 {
-    Task DangKyAsync(RegisterInput i);
+    Task<TaiKhoan> DangKyAsync(RegisterInput i);
     Task<HoSoNguoiDung> LayHoSo(long id);
     Task<Dictionary<long, string>> LayTenHienThiAsync();
     Task<SharedPerson> LayThongTinChiaSe(long accountId);

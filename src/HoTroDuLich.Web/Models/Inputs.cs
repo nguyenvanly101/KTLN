@@ -6,7 +6,9 @@ public class LoginInput {
  public string? ReturnUrl {get;set;}
 }
 public class RegisterInput : IValidatableObject {
- [Required,EmailAddress,MaxLength(256)] [Display(Name="Email")] public string Email {get;set;}="";
+ /// <summary>Trang quay lại sau khi đăng ký và xác minh xong.</summary>
+ public string? ReturnUrl {get;set;}
+ [EmailAddress,MaxLength(256)] [Display(Name="Email")] public string? Email {get;set;}
  [Required,MinLength(8),MaxLength(100)] [Display(Name="Mật khẩu")] public string Password {get;set;}="";
  [Compare(nameof(Password))] [Display(Name="Xác nhận mật khẩu")] public string ConfirmPassword {get;set;}="";
  [Required,MaxLength(100)] [Display(Name="Tên")] public string Name {get;set;}="";
@@ -24,6 +26,12 @@ public class RegisterInput : IValidatableObject {
  public IEnumerable<ValidationResult> Validate(ValidationContext context) {
   if(!Password.Any(char.IsLetter)||!Password.Any(char.IsDigit)||(!string.IsNullOrWhiteSpace(Email)&&Password.Contains(Email,StringComparison.OrdinalIgnoreCase)))
    yield return new("Mật khẩu phải có chữ và số, không chứa email.", [nameof(Password)]);
+  if(!string.IsNullOrWhiteSpace(Phone)&&Password.Contains(Phone.Trim()))
+   yield return new("Mật khẩu không được chứa số điện thoại.", [nameof(Password)]);
+  if(string.IsNullOrWhiteSpace(Email)&&string.IsNullOrWhiteSpace(Phone))
+   yield return new("Nhập email hoặc số điện thoại (ít nhất một) để xác minh tài khoản.",[nameof(Email)]);
+  if(Role=="NHA_CUNG_CAP"&&string.IsNullOrWhiteSpace(Email)&&string.IsNullOrWhiteSpace(ContactEmail))
+   yield return new("Nhà cung cấp cần email để nhận thông báo đặt chỗ.",[nameof(Email)]);
   if(Role=="NHA_CUNG_CAP"&&string.IsNullOrWhiteSpace(Phone))
    yield return new("Nhà cung cấp cần số điện thoại để khách liên hệ.",[nameof(Phone)]);
  }
@@ -176,7 +184,7 @@ public class IncidentInput {
 public class ProfileInput {
  public string Version {get;set;}="";
  [Required,MaxLength(100)] [Display(Name="Tên")] public string Name {get;set;}="";
- [RegularExpression("^0[0-9]{9}$")] [Display(Name="Số điện thoại")] public string? Phone {get;set;}
+ [RegularExpression("^0[0-9]{9,10}$")] [Display(Name="Số điện thoại")] public string? Phone {get;set;}
  [MaxLength(500)] [Display(Name="Giới thiệu")] public string? Bio {get;set;}
  [MaxLength(200)] [Display(Name="Nơi sinh sống")] public string? City {get;set;}
  [MaxLength(500)] [Display(Name="Sở thích")] public string? Interests {get;set;}

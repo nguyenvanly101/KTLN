@@ -6,11 +6,11 @@
  @if(Model.Items.Count==0){<div class="empty"><h3>Không có báo cáo nào</h3></div>}
  @foreach(var r in Model.Items)
  {
-  <article class="panel pv-section"><h2>#@r.Id · @r.Reason</h2>
+  <article class="panel pv-section"><h2>@ChatService.ReasonLabel(r.Reason) <span class="help">· báo cáo #@r.Id</span></h2>
    <p><strong>@r.Reporter</strong> báo cáo nội dung của <strong>@r.Author</strong> · @Ui.LocalTime(r.At).ToString("dd/MM/yyyy HH:mm")</p>
    @if(!string.IsNullOrWhiteSpace(r.Note)){<p class="prose">Ghi chú: @r.Note</p>}
-   <p class="prose">@r.Excerpt</p>
-   <p><a class="text-link" href="/bai-viet/@r.PostId">Mở bài viết</a>@if(r.Hidden){<span class="badge"> Đã ẩn</span>}</p>
+   <blockquote class="prose report-quote">@r.Excerpt</blockquote>
+   <p class="help">@(r.CommentId!=null?"Bình luận trong bài viết #"+r.PostId:"Bài viết #"+r.PostId)@if(r.Hidden){<span class="badge"> Đã ẩn</span>}</p>
    @if(Model.Status=="Open"){<div class="actions">
     <form method="post" action="/quan-tri/bao-cao-bai-viet/xu-ly">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id"/><input type="hidden" name="hide" value="true"/><button class="btn btn-dark" type="submit">Ẩn nội dung</button></form>
     <form method="post" action="/quan-tri/bao-cao-bai-viet/xu-ly">@Html.AntiForgeryToken()<input type="hidden" name="id" value="@r.Id"/><input type="hidden" name="hide" value="false"/><button class="btn btn-outline" type="submit">Bỏ qua</button></form></div>}

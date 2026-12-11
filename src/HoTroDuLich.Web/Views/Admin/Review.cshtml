@@ -1,2 +1,22 @@
 @model (BanCapNhatDichVu Pending,DichVuDuLich Current,NhaCungCapDichVu Provider)
-@{ViewData["Title"]="Xét duyệt dịch vụ";var v=Model.Pending;var s=Model.Current;}<div class="container-wide"><a class="back" href="/Admin/ServiceReviews">← Hàng chờ xét duyệt</a><div class="page-head"><div><h1>Xét duyệt thông tin dịch vụ</h1><p>@Model.Provider.TenDonVi · Phiên bản @v.SoPhienBan</p></div><div class="actions"></div></div><partial name="/Views/Admin/_ServiceDetailsReview.cshtml" model="Model"/><div class="comparison"><div class="panel old"><span class="eyebrow">Đang công bố · phiên bản @s.PhienBanCongBo</span><h2>@s.TenDichVu</h2><p>@s.KhuVucPhucVu · @DanhMuc.Ten(s.LoaiDichVu) · @Labels.Money(s.GiaThamKhao)</p><p class="prose">@s.MoTa</p><p class="prose">@s.DieuKienPhucVu</p><p>@s.ThoiGianPhucVu</p><p>Địa điểm liên quan: @(s.MaDiaDiem?.ToString()??"Không có")</p><p class="help">Tạm ngừng: @s.TamNgungTu — @s.TamNgungDen · @s.LyDoTamNgung</p></div><div class="panel"><span class="eyebrow">Đề nghị công bố · phiên bản @v.SoPhienBan</span><h2>@v.TenDichVu</h2><p>@v.KhuVucPhucVu · @DanhMuc.Ten(v.LoaiDichVu) · @Labels.Money(v.GiaThamKhao)</p><p class="prose">@v.MoTa</p><p class="prose">@v.DieuKienPhucVu</p><p>@v.ThoiGianPhucVu</p><p>Địa điểm liên quan: @(v.MaDiaDiem?.ToString()??"Không có")</p><p class="help">Tạm ngừng: @v.TamNgungTu — @v.TamNgungDen · @v.LyDoTamNgung</p></div></div>@if(v.TrangThaiDuyet.ToString()=="ChoDuyet"){<div class="panel"><h2>Quyết định cho phiên bản @v.SoPhienBan</h2><partial name="_DecisionForm" model='DecisionFormModel.Review("/quan-tri/xet-duyet-dich-vu/duyet",new Dictionary<string,string>{["Id"]=v.MaBanCapNhat.ToString(),["Version"]=v.SoPhienBan.ToString()},"DaDuyet","Duyệt và công bố","Phiên bản này hiện ngay với khách.","CanSua","Yêu cầu sửa","Nhà cung cấp sửa rồi gửi lại. Phiên bản đang công bố giữ nguyên.","TuChoi","Không công bố phiên bản này.")'/></div>}</div>
+@{ViewData["Title"]="Xét duyệt dịch vụ";var v=Model.Pending;var s=Model.Current;}<div class="container-wide"><a class="back" href="/Admin/ServiceReviews">← Hàng chờ xét duyệt</a><div class="page-head"><div><h1>Xét duyệt thông tin dịch vụ</h1><p>@Model.Provider.TenDonVi · Phiên bản @v.SoPhienBan</p></div><div class="actions"></div></div><partial name="/Views/Admin/_ServiceDetailsReview.cshtml" model="Model"/>@{
+ string Pause(DateOnly? from,DateOnly? to,string? why)=>from==null&&to==null?"Không tạm ngừng":$"{from:dd/MM/yyyy} – {to:dd/MM/yyyy}"+(string.IsNullOrWhiteSpace(why)?"":" · "+why);
+ var rows=new List<(string Label,string Old,string New,bool Long)>{
+  ("Tên dịch vụ",s.TenDichVu,v.TenDichVu,false),
+  ("Khu vực phục vụ",s.KhuVucPhucVu??"",v.KhuVucPhucVu??"",false),
+  ("Loại dịch vụ",DanhMuc.Ten(s.LoaiDichVu),DanhMuc.Ten(v.LoaiDichVu),false),
+  ("Giá tham khảo",Labels.Money(s.GiaThamKhao),Labels.Money(v.GiaThamKhao),false),
+  ("Thời gian phục vụ",s.ThoiGianPhucVu??"",v.ThoiGianPhucVu??"",false),
+  ("Mô tả",(s.MoTa??"").Trim(),(v.MoTa??"").Trim(),true),
+  ("Điều kiện phục vụ",(s.DieuKienPhucVu??"").Trim(),(v.DieuKienPhucVu??"").Trim(),true),
+  ("Địa điểm liên quan",s.MaDiaDiem?.ToString()??"Không có",v.MaDiaDiem?.ToString()??"Không có",false),
+  ("Tạm ngừng",Pause(s.TamNgungTu,s.TamNgungDen,s.LyDoTamNgung),Pause(v.TamNgungTu,v.TamNgungDen,v.LyDoTamNgung),false)};
+ var changed=rows.Count(r=>r.Old!=r.New);
+}
+<section class="panel adm-diff-panel">
+ <div class="adm-diff-head"><h2>So sánh phiên bản</h2><span class="adm-pill@(changed>0?" is-warn":"")">@(changed>0?$"{changed} mục thay đổi":"Không có thay đổi")</span></div>
+ <div class="table-wrap"><table class="table adm-diff"><thead><tr><th scope="col">Mục</th><th scope="col">Đang công bố · phiên bản @s.PhienBanCongBo</th><th scope="col">Đề nghị · phiên bản @v.SoPhienBan</th></tr></thead><tbody>
+ @foreach(var r in rows){var diff=r.Old!=r.New;<tr class="@(diff?"is-changed":"")"><th scope="row">@r.Label@if(diff){<span class="adm-diff-tag">Đổi</span>}</th><td class="@(r.Long?"adm-diff-long":"")">@(string.IsNullOrEmpty(r.Old)?"—":r.Old)</td><td class="@(r.Long?"adm-diff-long":"")">@(string.IsNullOrEmpty(r.New)?"—":r.New)</td></tr>}
+ </tbody></table></div>
+</section>
+@if(v.TrangThaiDuyet.ToString()=="ChoDuyet"){<div class="panel"><h2>Quyết định cho phiên bản @v.SoPhienBan</h2><partial name="_DecisionForm" model='DecisionFormModel.Review("/quan-tri/xet-duyet-dich-vu/duyet",new Dictionary<string,string>{["Id"]=v.MaBanCapNhat.ToString(),["Version"]=v.SoPhienBan.ToString()},"DaDuyet","Duyệt và công bố","Phiên bản này hiện ngay với khách.","CanSua","Yêu cầu sửa","Nhà cung cấp sửa rồi gửi lại. Phiên bản đang công bố giữ nguyên.","TuChoi","Không công bố phiên bản này.")'/></div>}</div>

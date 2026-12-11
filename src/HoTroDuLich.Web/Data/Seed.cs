@@ -68,7 +68,7 @@ public static class Seed
             NguoiLienHe = "Nguyễn Hoài Nam",
             DiaChi = "12 Nguyễn Văn Cừ, Đà Lạt",
             SoDienThoai = "0901234567",
-            EmailLienHe = accounts[1].Email,
+            EmailLienHe = accounts[1].Email!,
             TrangThaiXacMinh = HoTroDuLich.Web.Domain.TrangThaiXacMinh.DaXacMinh,
             TrangThaiQuyenHoatDong = HoTroDuLich.Web.Domain.TrangThaiQuyenHoatDong.DangHoatDong
         };

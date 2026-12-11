@@ -4,6 +4,8 @@
  {
   403=>("Bạn không có quyền xem trang này","Trang này dành cho vai trò khác hoặc thuộc về tài khoản khác. Nếu bạn nghĩ đây là nhầm lẫn, hãy đăng nhập đúng tài khoản."),
   404=>("Không tìm thấy trang","Đường dẫn có thể đã thay đổi, hoặc nội dung đã bị gỡ."),
+  429=>("Bạn thao tác hơi nhanh","Để bảo vệ tài khoản, hệ thống tạm giới hạn số lần gửi trong thời gian ngắn. Vui lòng đợi khoảng một phút rồi thử lại."),
+  >=400 and <500=>("Chưa thể xử lý yêu cầu","Yêu cầu không hợp lệ hoặc đã hết hạn. Hãy quay lại trang trước, tải lại rồi thử lần nữa."),
   _=>("Đã có lỗi xảy ra","Hệ thống chưa xử lý được yêu cầu này. Bạn thử lại sau ít phút; nếu vẫn lỗi, gửi mã lỗi bên dưới cho quản trị viên.")
  };
  ViewData["Title"]=title;
@@ -12,6 +14,6 @@
  <span class="error-code" aria-hidden="true">@Model.Status</span>
  <h1>@title</h1>
  <p>@text</p>
- <div class="actions"><a class="btn btn-dark" href="/">Về trang chính</a><button type="button" class="btn btn-outline" data-history-back>Quay lại</button>@if(Model.Status==403&&User.Identity?.IsAuthenticated!=true){<a class="btn btn-outline" href="/Account/Login">Đăng nhập</a>}</div>
+ <div class="actions"><a class="btn btn-dark" href="/">Về trang chính</a><button type="button" class="btn btn-outline" data-history-back>Quay lại</button>@if(Model.Status==403&&User.Identity?.IsAuthenticated!=true){<a class="btn btn-outline" href="@ReturnTo.Link(Context.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodeReExecuteFeature>() is {} sc?sc.OriginalPath+sc.OriginalQueryString:null)">Đăng nhập</a>}</div>
  @if(Model.Status>=500&&Model.ShowRequestId){<p class="help">Mã lỗi: <code>@Model.RequestId</code></p>}
 </div>

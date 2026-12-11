@@ -15,7 +15,7 @@
  // Gio: luu tru = gio den du kien (phong giu theo gio nhan phong cua co so); loai khac = gio dung dich vu, bat buoc.
  var stay = PlanRules.IsStayKind(Model.LoaiDichVu);
  var branchAttrs = branch == null ? null : await Context.RequestServices.GetRequiredService<HoTroDuLich.Web.Data.AppDbContext>().Set<CoSoDichVu>().Where(x => x.Id == branch).Select(x => x.AttributesJson).FirstOrDefaultAsync();
- var (checkIn, checkOut) = stay ? PlanRules.StayTimes(Model.AttributesJson, branchAttrs) : (null, null);
+ var (checkIn, checkOut) = stay ? PlanRules.StayTimesWithText(Model.ThoiGianPhucVu, Model.AttributesJson, branchAttrs) : (null, null);
  // Dat tu mot hang muc trong chuyen di: dien san ngay va gio cua hang muc.
  HoatDongLichTrinh? fromActivity = null;
  if (trip != null && long.TryParse(Context.Request.Query["activityId"], out var actId))

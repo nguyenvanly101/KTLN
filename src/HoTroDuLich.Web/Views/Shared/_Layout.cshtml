@@ -27,8 +27,6 @@
  workspace=workspace||(signed&&new[]{"Branches","BranchAdmin","Landmarks","Chat","Social"}.Contains(route));
  workspace=workspace||(signed&&route=="Discovery"&&new[]{"Library","Manage","Edit"}.Contains(action));
  workspace=workspace||(signed&&traveler&&route is "Discovery" or "Explore" or "Places" or "TripSplit");
- var svcReportCount=workspace&&admin?await Travel.AdminServiceReportCount():0;
- var disputeCount=workspace&&admin?await Travel.AdminDisputeCount():0;
  if(traveler)workspace=false; // khach: thanh tren duy nhat, khong thanh ben
  var tripArea=new[]{"Plans","Bookings","Support","Preparation","Expenses","Journey","Reviews"}.Contains(route);
  var companionArea=route is "Companions" or "Together";
@@ -38,6 +36,7 @@
  var roleName=admin?"Không gian quản trị":provider?"Nhà cung cấp":"Không gian của bạn";
  var pageSection=route switch {"Chat"=>"Tin nhắn","Social"=>"Bảng tin","Branches"=>"Cơ sở của tôi","BranchAdmin"=>"Xét duyệt cơ sở","TravelerAdmin"=>"Khách du lịch","ServiceKinds"=>"Loại dịch vụ","Landmarks"=>"Địa điểm & cửa vào","Places"=>"Địa điểm & dịch vụ","Discovery"=>"Thông tin tra cứu","Journey"=>"Hành trình","Reviews"=>"Đánh giá","Availability"=>"Lịch phục vụ","Preparation"=>"Chuẩn bị","Expenses"=>"Chi tiêu","Saved"=>"Đã lưu","Plans"=>"Chuyến đi","Bookings"=>"Đặt dịch vụ","Support"=>"Hỗ trợ chuyến đi","Companions"=>"Đồng hành","Together"=>"Đồng hành","Account"=>"Tài khoản","Provider"=>"Đối tác","Admin"=>"Quản trị",_=>"Khám phá"};
  if(admin&&route=="Branches")pageSection="Xét duyệt cơ sở"; // trang duyet co so cua quan tri dung chung thu muc view Branches
+ if(admin){var adminPath=(Context.Request.Path.Value??"").ToLowerInvariant();if(adminPath.StartsWith("/quan-tri/bao-cao-chat"))pageSection="Báo cáo tin nhắn";else if(adminPath.StartsWith("/quan-tri/moc-dia-diem"))pageSection="Địa điểm & cửa vào";else if(adminPath.StartsWith("/admin/audit"))pageSection="Nhật ký hoạt động";}
 }
 <!DOCTYPE html>
 <html lang="vi">
@@ -59,9 +58,11 @@
  <link rel="stylesheet" href="~/css/chat.css" asp-append-version="true"/>
  <link rel="stylesheet" href="~/css/social.css" asp-append-version="true"/>
  <link rel="stylesheet" href="~/css/taste.css" asp-append-version="true"/>
+ <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true"/>
+ <link rel="stylesheet" href="~/css/chat-ui.css" asp-append-version="true"/>
  @if(route=="Discovery"||placeMap){<link rel="stylesheet" href="~/lib/leaflet/leaflet.css" asp-append-version="true"/>}
 </head>
-<body class="@(workspace?"is-workspace":"is-public")@(workspace&&provider?" is-provider":"") experience-refresh">
+<body class="@(workspace?"is-workspace":"is-public")@(workspace&&provider?" is-provider":"")@(workspace&&admin?" is-admin":"") experience-refresh">
 <a class="skip-link" href="#main-content">Đến nội dung chính</a>
 <header class="topbar">
  <a class="brand" href="@home" aria-label="Hành Trình — Trang chủ"><span class="brandmark">@Ui.Icon("compass")</span><span>Hành Trình<span class="brand-sub">ĐI ĐỂ CÓ CHUYỆN KỂ</span></span></a>
@@ -85,6 +86,18 @@
   @if(traveler||provider){<a class="@(route=="Social"?"active":"")" href="/bang-tin">Bảng tin</a>}
   @if(!provider){<a class="@((route is "Explore" or "Discovery" or "Places" or "Saved")?"active":"")" href="@(traveler?"/Discovery":"/")">Khám phá</a>}
   @if(canPlan){<a class="@(tripArea?"active":"")" href="/Plans">Chuyến đi</a>}
+  @if(traveler){
+   @* Loi tat ca nhan (giong cot trai bang tin) chi hien trong menu dien thoai, tach rieng duoi cac muc chinh. *@
+   <div class="nav-shortcuts" aria-label="Lối tắt của bạn" role="group">
+    <a href="/nguoi/@Travel.UserId">@Ui.Icon("user") Trang cá nhân</a>
+    <a href="@(friendRequests>0?"/ban-be?tab=loi-moi":"/ban-be")">@Ui.Icon("users") <span>Bạn bè</span>@if(friendRequests>0){<span class="nav-count">@(friendRequests>99?"99+":friendRequests.ToString())<span class="visually-hidden"> lời mời kết bạn</span></span>}</a>
+    <a href="/tin-nhan">@Ui.Icon("chat") Tin nhắn</a>
+    <a href="/bang-tin?tab=da-luu">@Ui.Icon("check") Bài đã lưu</a>
+    <a href="/Saved">@Ui.Icon("check") Địa điểm &amp; dịch vụ đã lưu</a>
+    <a href="/Plans">@Ui.Icon("calendar") Chuyến đi của tôi</a>
+    <a href="/Bookings">@Ui.Icon("ticket") Đặt dịch vụ của tôi</a>
+   </div>
+  }
  }
  </nav>
  <div class="account-nav">
@@ -92,8 +105,8 @@
   @if(traveler&&!workspace){<a class="btn btn-dark nav-create" href="/lapkehoach">@Ui.Icon("plus") Tạo chuyến đi</a>}
   @if(traveler||provider){<a class="icon-button chat-link @(route=="Chat"?"active":"")" href="@(provider?"/nha-cung-cap/tin-nhan":"/tin-nhan")" aria-label="Tin nhắn">@Ui.Icon("chat")<span class="chat-badge" data-chat-badge @(chatUnread>0?"":"hidden")>@(chatUnread>99?"99+":chatUnread.ToString())</span></a>}
   <a class="icon-button notification-link" href="/thong-bao" aria-label="Thông báo, @unread chưa đọc">@Ui.Icon("bell")@if(unread>0){<span class="notification-count">@(unread>99?"99+":unread.ToString())</span>}</a>
-  <details class="account-menu" data-header-menu><summary aria-label="Menu tài khoản của @name"><span class="avatar">@Ui.Initial(name)</span><span class="account-name">@name</span>@Ui.Icon("chevron")</summary><div class="account-dropdown"><span class="dropdown-label">@Labels.Status(role)</span>@if(canProfile){<a href="/Account/Profile">@Ui.Icon("user") Thông tin cá nhân</a>}<a href="/Account/Notifications">@Ui.Icon("bell") Thông báo</a><a href="/Account/Password">@Ui.Icon("shield") Đổi mật khẩu</a><form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit">@Ui.Icon("logout") Đăng xuất</button></form></div></details>
- }else{<a class="login-link" href="/Account/Login">Đăng nhập</a><a class="btn btn-dark signup-link" href="/Account/Register">Bắt đầu @Ui.Icon("arrow")</a>}
+  <details class="account-menu" data-header-menu><summary aria-label="Menu tài khoản của @name"><span class="avatar">@Ui.Initial(name)</span><span class="account-name">@name</span>@Ui.Icon("chevron")</summary><div class="account-dropdown"><span class="dropdown-label">@Labels.Status(role)</span>@if(traveler){<a href="/nguoi/@Travel.UserId">@Ui.Icon("user") Thông tin cá nhân</a>}<a href="/Account/Notifications">@Ui.Icon("bell") Thông báo</a>@if(canProfile){<a href="/Account/Profile">@Ui.Icon("l-id-card") Cài đặt tài khoản</a>}else{<a href="/tai-khoan/doi-mat-khau">@Ui.Icon("shield") Đổi mật khẩu</a>}<form action="/Account/Logout" method="post">@Html.AntiForgeryToken()<button type="submit">@Ui.Icon("logout") Đăng xuất</button></form></div></details>
+ }else{var authReturn=ReturnTo.Current(Context);<a class="login-link" href="@ReturnTo.Link(authReturn)">Đăng nhập</a><a class="btn btn-dark signup-link" href="@ReturnTo.Link(authReturn,"/Account/Register")">Bắt đầu @Ui.Icon("arrow")</a>}
  <button type="button" class="menu-toggle icon-button" aria-label="Mở menu điều hướng" aria-controls="@(sideNav?"workspace-navigation":"main-navigation")" aria-expanded="false">@Ui.Icon("menu")</button>
  </div>
 </header>
@@ -116,18 +129,34 @@
    <a class="sidebar-direct @(route=="Chat"?"active":"")" href="/nha-cung-cap/tin-nhan">@Ui.Icon("chat") <span>Tin nhắn</span>@if(chatUnread>0){<span class="pv-nav-count">@(chatUnread>99?"99+":chatUnread.ToString())</span>}</a>
    <a class="sidebar-direct @(route=="Branches"?"active":"")" href="/nha-cung-cap/co-so">@Ui.Icon("pin") Cơ sở của tôi</a>
   }else if(admin){
-   <a class="sidebar-direct @(route=="Admin"&&action=="Index"?"active":"")" href="/Admin">@Ui.Icon("grid") Tổng quan</a>
-   <details class="sidebar-group" open="@(route=="BranchAdmin"||route=="Landmarks"||(route=="Together"&&action=="Moderation")||route=="Reviews"||(route=="Admin"&&new[]{"ServiceReviews","Review","Verifications","Verification"}.Contains(action)))"><summary>@Ui.Icon("check")<span>Duyệt & xác minh</span>@Ui.Icon("chevron")</summary><div class="sidebar-subnav"><a class="@(new[]{"ServiceReviews","Review"}.Contains(action)?"active":"")" href="/Admin/ServiceReviews">Xét duyệt dịch vụ</a><a class="@(route=="BranchAdmin"?"active":"")" href="/quan-tri/co-so">Xét duyệt cơ sở</a><a class="@(route=="Landmarks"?"active":"")" href="/quan-tri/moc-dia-diem">Địa điểm & cửa vào</a><a class="@(route=="Chat"?"active":"")" href="/quan-tri/bao-cao-chat">Báo cáo tin nhắn</a><a class="@(new[]{"Verifications","Verification"}.Contains(action)?"active":"")" href="/Admin/Verifications">Xác minh nhà cung cấp</a><a class="@(route=="Reviews"?"active":"")" href="/Reviews/Moderation">Đánh giá dịch vụ</a></div></details>
-   <a class="sidebar-direct @(route=="ServiceKinds"?"active":"")" href="/quan-tri/loai-dich-vu">@Ui.Icon("grid") Loại dịch vụ</a>
-   <a class="sidebar-direct @(route=="TravelerAdmin"?"active":"")" href="/quan-tri/khach-du-lich">@Ui.Icon("users") Khách du lịch</a>
-   <a class="sidebar-direct @(new[]{"Providers","Provider","Consequences"}.Contains(action)?"active":"")" href="/Admin/Providers">@Ui.Icon("shield") Nhà cung cấp</a>
-   <a class="sidebar-direct @((route=="Chat"||(route=="Together"&&action=="Moderation")||route=="Reviews")?"active":"")" href="/quan-tri/bao-cao-bai-viet">@Ui.Icon("bell") Báo cáo bài viết</a>
-   <a class="sidebar-direct @(route=="Support"?"active":"")" href="/quan-tri/su-co">@Ui.Icon("help") <span>Sự cố trong chuyến</span>@if(incidentCount>0){<span class="pv-nav-count">@incidentCount</span>}</a>
-   <a class="sidebar-direct @(route=="ServiceReports"?"active":"")" href="/quan-tri/bao-cao-dich-vu">@Ui.Icon("bell") <span>Báo cáo dịch vụ</span>@if(svcReportCount>0){<span class="pv-nav-count">@svcReportCount</span>}</a>
-   <a class="sidebar-direct @(route=="ResultDisputes"?"active":"")" href="/quan-tri/khieu-nai-ket-qua">@Ui.Icon("help") <span>Khiếu nại kết quả</span>@if(disputeCount>0){<span class="pv-nav-count">@disputeCount</span>}</a>
-   <a class="sidebar-direct @(action=="Audit"?"active":"")" href="/Admin/Audit">@Ui.Icon("clock") Nhật ký hoạt động</a>
+   var ap=(Context.Request.Path.Value??"").ToLowerInvariant();
+   bool On(params string[] prefixes)=>prefixes.Any(x=>ap==x||ap.StartsWith(x+"/"));
+   var adminQueues=Context.RequestServices.GetRequiredService<AdminQueueService>();
+   var aq=(await adminQueues.All()).ToDictionary(q=>q.Key,q=>q.Count);
+   int Q(params string[] keys)=>keys.Sum(k=>aq.GetValueOrDefault(k));
+   Microsoft.AspNetCore.Html.IHtmlContent Item(string href,string icon,string label,bool active,int count)=>new Microsoft.AspNetCore.Html.HtmlString(
+    "<a class=\"sidebar-direct"+(active?" active":"")+"\" href=\""+href+"\""+(active?" aria-current=\"page\"":"")+">"+((Microsoft.AspNetCore.Html.HtmlString)Ui.Icon(icon)).Value+"<span>"+System.Net.WebUtility.HtmlEncode(label)+"</span>"+(count>0?"<span class=\"pv-nav-count\" aria-label=\""+count+" việc chờ\">"+(count>99?"99+":count.ToString())+"</span>":"")+"</a>");
+   @Item("/Admin","grid","Tổng quan",ap is "/admin" or "/admin/index",0)
+   <p class="adm-nav-label">Hàng chờ duyệt</p>
+   @Item("/Admin/ServiceReviews","ticket","Dịch vụ",On("/admin/servicereviews","/admin/review","/quan-tri/xet-duyet-dich-vu"),Q("dich-vu"))
+   @Item("/quan-tri/co-so","pin","Cơ sở",On("/quan-tri/co-so"),Q("co-so"))
+   @Item("/Admin/Verifications","l-id-card","Xác minh nhà cung cấp",On("/admin/verifications","/admin/verification","/quan-tri/xac-minh"),Q("xac-minh"))
+   <p class="adm-nav-label">Báo cáo & khiếu nại</p>
+   @Item("/quan-tri/bao-cao-dich-vu","l-shield-alert","Báo cáo dịch vụ",On("/quan-tri/bao-cao-dich-vu"),Q("bao-cao-dich-vu"))
+   @Item("/quan-tri/bao-cao-bai-viet","l-message-square","Báo cáo bài viết",On("/quan-tri/bao-cao-bai-viet"),Q("bao-cao-bai-viet"))
+   @Item("/quan-tri/bao-cao-chat","chat","Báo cáo tin nhắn",On("/quan-tri/bao-cao-chat"),Q("bao-cao-tin-nhan"))
+   @Item("/Reviews/Moderation","l-pen-line","Đánh giá dịch vụ",On("/reviews/moderation"),0)
+   @Item("/quan-tri/su-co","l-siren","Sự cố trong chuyến",On("/quan-tri/su-co")||route=="Support",Q("su-co"))
+   @Item("/quan-tri/khieu-nai-ket-qua","l-triangle-alert","Khiếu nại kết quả",On("/quan-tri/khieu-nai-ket-qua"),Q("khieu-nai"))
+   <p class="adm-nav-label">Quản lý</p>
+   @Item("/Admin/Providers","shield","Nhà cung cấp",On("/admin/providers","/admin/provider","/admin/consequences","/quan-tri/quyen-hoat-dong"),Q("giai-trinh"))
+   @Item("/quan-tri/khach-du-lich","users","Khách du lịch",On("/quan-tri/khach-du-lich"),0)
+   @Item("/quan-tri/loai-dich-vu","l-list-checks","Loại dịch vụ",On("/quan-tri/loai-dich-vu"),0)
+   @Item("/quan-tri/moc-dia-diem","l-map","Địa điểm & cửa vào",On("/quan-tri/moc-dia-diem"),0)
+   @Item("/Discovery/Manage","compass","Thông tin tra cứu",route=="Discovery"&&!ap.StartsWith("/co-so"),Q("tra-cuu"))
+   <p class="adm-nav-label">Hệ thống</p>
+   @Item("/Admin/Audit","l-history","Nhật ký hoạt động",On("/admin/audit"),0)
   }
-   @if(admin){<a class="sidebar-direct @(route=="Discovery"?"active":"")" href="/Discovery/Manage">@Ui.Icon("compass") Thông tin tra cứu</a>}
    <div class="sidebar-divider"></div>
    <a class="sidebar-direct @(route=="Account"?"active":"")" href="@(canProfile?"/Account/Profile":"/Account/Notifications")">@Ui.Icon("user") Tài khoản</a>
   </nav>
@@ -154,7 +183,7 @@
  }
  <main id="main-content">@if(TempData["Success"] is string success){<div class="toast-message" role="status">@Ui.Icon("check")<span>@success</span><button type="button" class="dismiss" aria-label="Đóng thông báo">×</button></div>}@RenderBody()<partial name="_SimplePager"/></main>
  @if(!workspace&&route!="Map"){
-  <footer class="site-footer">@if(!signed){<div class="footer-invitation"><span class="eyebrow">Có một Việt Nam đang chờ bạn</span><h2>Chuyến đi hay bắt đầu<br/>từ một ý tưởng.</h2><a class="btn btn-lime" href="@(canPlan?"/Plans/Edit":"/")">@(canPlan?"Lên kế hoạch của bạn":"Khám phá Việt Nam") @Ui.Icon("arrow")</a></div>}<div class="footer-main"><div><a class="brand" href="/">@Ui.Icon("compass") Hành Trình</a><p>Đi theo cách của bạn.<br/>Kết nối những trải nghiệm mới.</p></div><div><h3>Khám phá</h3><a href="/?type=DiaDiem">Điểm đến</a><a href="/">Dịch vụ du lịch</a><a href="/bang-tin?tab=dong-hanh">Tìm bạn đồng hành</a></div><div><h3>Hành trình của bạn</h3>@if(canPlan){<a href="/Plans">Chuyến đi của tôi</a><a href="/Bookings">Đặt dịch vụ</a><a href="/Support">Hỗ trợ chuyến đi</a>}@if(!signed){<a href="/Account/Register?accountType=provider">Trở thành đối tác</a>}</div></div><div class="footer-bottom"><span>© @DateTime.Now.Year Hành Trình</span><span><a href="/dieu-khoan-su-dung">Điều khoản sử dụng</a> · <a href="/chinh-sach-bao-mat">Quyền riêng tư</a></span><span>Ảnh điểm đến và dịch vụ mang tính minh họa.</span><span>KHÁM PHÁ · KẾ HOẠCH · ĐỒNG HÀNH</span></div></footer>
+  <footer class="site-footer">@if(!signed){<div class="footer-invitation"><span class="eyebrow">Có một Việt Nam đang chờ bạn</span><h2>Chuyến đi hay bắt đầu<br/>từ một ý tưởng.</h2><a class="btn btn-lime" href="@(canPlan?"/Plans/Edit":"/")">@(canPlan?"Lên kế hoạch của bạn":"Khám phá Việt Nam") @Ui.Icon("arrow")</a></div>}<div class="footer-main"><div><a class="brand" href="/">@Ui.Icon("compass") Hành Trình</a><p>Đi theo cách của bạn.<br/>Kết nối những trải nghiệm mới.</p></div><div><h3>Khám phá</h3><a href="/?type=DiaDiem">Điểm đến</a><a href="/">Dịch vụ du lịch</a><a href="/bang-tin?tab=dong-hanh">Tìm bạn đồng hành</a></div><div><h3>Hành trình của bạn</h3>@if(canPlan){<a href="/Plans">Chuyến đi của tôi</a><a href="/Bookings">Đặt dịch vụ</a><a href="/Support">Hỗ trợ chuyến đi</a>}@if(!signed){<a href="@ReturnTo.Link(ReturnTo.Current(Context),"/Account/Register?accountType=provider")">Trở thành đối tác</a>}</div></div><div class="footer-bottom"><span>© @DateTime.Now.Year Hành Trình</span><span><a href="/dieu-khoan-su-dung">Điều khoản sử dụng</a> · <a href="/chinh-sach-bao-mat">Quyền riêng tư</a></span><span>Ảnh điểm đến và dịch vụ mang tính minh họa.</span><span>KHÁM PHÁ · KẾ HOẠCH · ĐỒNG HÀNH</span></div></footer>
  }
 </div></div><div class="nav-scrim" hidden></div>
 @if(ViewData["RejectedForm"] is string rejected){<script id="rejected-input" type="application/json">@Html.Raw(rejected)</script>}
